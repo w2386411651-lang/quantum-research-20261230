@@ -1,0 +1,208 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=24mm,top=24mm,bottom=23mm,headheight=14pt]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{deep}{HTML}{163148}
+\definecolor{accent}{HTML}{00695F}
+\definecolor{quiet}{HTML}{425F74}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,pdftitle={Exact quantum partial search is not monotone under majorization}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}QUANTUM QUERY COMPLEXITY}
+\fancyhead[R]{\small\color{quiet}Unequal blocks \enspace / \enspace Research draft}
+\fancyfoot[L]{\small\color{quiet}30 December 2026 \qquad Local draft for verification}
+\fancyfoot[R]{\small\bfseries\color{accent}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 0.8pt minus 0.8pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\topic}[1]{\par\medskip{\large\bfseries\color{accent}#1}\par\nobreak}
+\newcommand{\lead}[1]{\textbf{\color{deep}#1.}\ }
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\step}[2]{\clearpage\pdfbookmark[1]{#2}{p#1}{\Large\bfseries\color{deep}#1\quad #2}\par\medskip}
+\linespread{1.07}
+\renewcommand{\arraystretch}{1.12}
+\raggedbottom
+\IfFileExists{times.ttf}{
+\DeclareFontFamily{TU}{review}{}
+\DeclareFontShape{TU}{review}{m}{n}{<->"[times.ttf]"}{}
+\DeclareFontShape{TU}{review}{b}{n}{<->"[timesbd.ttf]"}{}
+\DeclareFontShape{TU}{review}{bx}{n}{<->"[timesbd.ttf]"}{}
+\DeclareFontShape{TU}{review}{m}{it}{<->"[timesi.ttf]"}{}
+\renewcommand{\rmdefault}{review}
+\renewcommand{\ttdefault}{review}
+}{}
+\begin{document}
+\color{deep}
+\pdfbookmark[1]{The reversal}{p1}
+{\fontsize{23}{27}\selectfont\bfseries Exact quantum partial search is not\\monotone under majorization\par}
+\medskip
+{\color{quiet}RuoyuLiu \qquad 30 December 2026}\par
+\topic{Abstract}
+A database contains a unique marked address. A quantum algorithm must identify its block with certainty. Moving an address from one block to a block of equal or greater size might seem to simplify the task. We give a counterexample on 38 addresses. Two successive moves between the same blocks change the exact worst-case cost from four queries to five and back to four. Using rational feasibility and separation certificates, we show that 38 is the smallest total size at which majorization can increase the cost. We classify all 104 ordered pairs giving a reversal at this size. The separation persists at a small positive error tolerance.
+
+\topic{1\quad A reversal in two moves}
+Write $Q(p)$ for the least number of standard bit queries that suffice on every input for the partition $p$. We sort the block sizes in nonincreasing order. For partitions of the same total size, $x\succeq y$ means that each prefix sum of $x$ is at least the corresponding sum of $y$, padding with zeros. An exponent denotes repetition of a part.
+
+\lead{Theorem 1} For any partition $r$ of 8 with largest part at most 3, the following costs are exact. The table uses $r=(3,3,2)$ to exhibit a case without singleton blocks.
+\begin{center}
+\begin{tabular}{@{}lclc@{}}\toprule
+& Two changing blocks & Remaining blocks & Queries\\\midrule
+$y$ & $6,\ 6$ & $6,\ 6,\ 6,\ 3,\ 3,\ 2$ & 4\\
+$x$ & $7,\ 5$ & $6,\ 6,\ 6,\ 3,\ 3,\ 2$ & {\bfseries\color{accent}5}\\
+$z$ & $8,\ 4$ & $6,\ 6,\ 6,\ 3,\ 3,\ 2$ & 4\\\bottomrule
+\end{tabular}
+\end{center}
+Thus $z\succeq x\succeq y$ and $Q(x)>Q(y)$. For each of the other 12 partitions of 8 all three costs are four. Moving a single address preserves the database size and the number of possible answers. It need not preserve the availability of a four-query algorithm.
+
+\lead{Theorem 2} For every $N\le37$, $x\succeq y$ implies $Q(x)\le Q(y)$. At $N=38$ all ordered pairs violating this inequality have the form
+\[
+ y=(6^5,s),\qquad x=(7,6^3,5,r)\ \text{or}\ (7^2,6,5^2,r),
+\]
+where $r,s$ are partitions of 8 with largest parts at most 3, and $r\succeq s$. There are 104 such pairs, including ten single transfers.
+
+The proofs are computer-assisted. Sections 2\textendash{}4 give a certificate system and the complete finite checks. Section 5 quantifies the effect of allowing errors. Section 6 lists the verification steps and the scope of the result.
+
+
+\step{2}{An exact test for one query}
+\lead{Model} For a unique marked address $a$, one query sends $|j,b\rangle$ to $|j,b\oplus [j=a]\rangle$. The workspace and input-independent controls are unrestricted. The positive eigenspace of the answer-bit flip permits coherent idling. Purify any measurements and pad early-stopping branches by idling. We take the real part of the inner product, viewing complex vectors as real vectors. The constructions below use real amplitudes.
+
+\lead{Full address test} Let $\psi_a$ denote the state immediately before a query and $\delta_a$ its change in a common coordinate system. Write $G$ for the Gram matrix of the states, $X_{ab}=\langle\psi_a,\delta_b\rangle$, and $D$ for the Gram matrix of the changes. The exact one-step condition is
+\[
+ \begin{pmatrix}G&X\\ X^\top&D\end{pmatrix}\succeq0,\qquad
+ D\ \text{diagonal},\qquad G'=G+X+X^\top+D .                         \tag{1}
+\]
+Both state Grams must have unit diagonal. Start at the all-ones matrix. The final entries between addresses from different blocks must vanish.
+
+Necessity follows because $\delta_a=-2P_a\psi_a$, where the projections $P_a$ onto the negative answer direction at different addresses have orthogonal ranges. Conversely factor the joint matrix as a Gram matrix. Equal norms imply $2\langle\psi_a,\delta_a\rangle=-\norm{\delta_a}^2$. Reflection along $\delta_a$ therefore gives the desired output whenever $\delta_a\ne0$. All nonzero change directions are orthogonal, so encode them simultaneously as the corresponding negative answer directions. Put the orthogonal complement in idle space. Equal Grams at successive boundaries give an input-independent isometry on the span, extendible to a unitary after adding workspace. Final orthogonality enables exact readout.
+
+\lead{Reduction by length} Index distinct lengths in increasing order. Class $i$ has $m_i$ blocks of size $n_i$, with $L_i=m_i n_i$. Average (1) over permutations of equal blocks and permutations within blocks, using the same relabeling at each time. All constraints are convex and preserved. In this form, $B$ denotes the Gram of class means. For two addresses $a,b$ in class $i$ let $J_{ab}$ be 1 if their blocks agree and 0 otherwise. Write
+\[
+ G_{ab}= B_{ii}+(m_i J_{ab}-1)q_i+(L_i[a=b]-m_iJ_{ab})r_i .
+                                                                    \tag{2}
+\]
+Across classes $i,j$ use $G_{ab}=B_{ij}$. The last two terms act on the between-block and within-block contrast spaces, respectively. Their matrices are $L_i$ times the corresponding orthogonal projections multiplied by $q_i,r_i$. A missing space is omitted. Thus $q_i,r_i\ge0$ and
+\[
+ B_{ii}=1-(m_i-1)q_i-(L_i-m_i)r_i .
+\]
+This representation follows by splitting the address space into class constants, block constants summing to zero in each class, and vectors summing to zero in each block. An invariant matrix has one common entry across classes and at most three kinds of entries within a class, exactly as in (2).
+
+For example, the unequal instance with an eight-singleton tail has four classes with $(n_i,m_i)=(1,8),(5,1),(6,3),(7,1)$. The middle class of six-element blocks contributes both types of contrasts. The singletons contribute no within-block contrasts.
+
+
+\step{3}{Rational witnesses and separating matrices}
+Let $C$ be the cross Gram of the old class means and their changes. Set $D_{aa}=L_i d_i$ in class $i$. On the constant subspaces of (1), divide each class basis vector by $\sqrt{L_i}$ on both copies. On each contrast space divide the joint matrix by $L_i$. The resulting conditions are
+\[
+ \begin{pmatrix}B&C\\ C^\top&\diag d\end{pmatrix}\succeq0,\qquad
+ B'=B+C+C^\top+\diag d,\phantom{\quad}\]
+\[
+ \mathcal L(q_i,q_i',d_i),\ \mathcal L(r_i,r_i',d_i)\succeq0 ,
+ \quad
+ \mathcal L(a,b,d)=
+  \begin{pmatrix}a&(b-a-d)/2\\(b-a-d)/2&d\end{pmatrix}.
+\]
+Only existing contrasts are tested. To see the scaling, the address change Gram is $L_i d_i I$ on class $i$. Each normalized contrast direction thus has squared increment $d_i$ after dividing the joint Gram by $L_i$. Once the two endpoint norms and this squared increment are fixed, polarization fixes the cross term. In the implementation $\mathcal L$ is written in old and new coordinates, with diagonal $a,b$ and off-diagonal $(a+b-d)/2$, an invertible congruence. Putting the subspaces back together proves sufficiency.
+
+\lead{First step} Write $d_i=x_i$. Since the initial state is common and all contrasts vanish, each existing contrast after one step equals $x_i$. The cross Gram has $C_{ij}=-L_jx_j/2$ by the unit-diagonal constraint. Orthogonality of the changes gives
+\[
+ x_i\ge0,\qquad \sum_i L_i^2x_i\le4,\qquad
+ B'_{ij}=1-(L_ix_i+L_jx_j)/2+[i=j]x_i .
+\]
+Indeed the squared projections of the common state onto the class change directions sum to $\sum_i L_i^2 x_i/4$. Unused norm can be placed in idle space.
+
+\lead{Middle and last steps} For a middle step choose $d,q',r'$ and off-diagonal $C$. The diagonal entries satisfy $2C_{ii}=B'_{ii}-B_{ii}-d_i$. For the last step let $d=y$, $B'=\diag b$. Equation (2) and orthogonality require $q_i'=b_i$ when $m_i>1$ and $r_i'=(1-m_i b_i)/(L_i-m_i)$ when $n_i>1$. If $n_i=1$ then $b_i=1/m_i$. Write
+\[
+               C=(\diag b-B-\diag y)/2+Z,\qquad Z^\top=-Z .
+\]
+All change lengths squared lie in $[0,4]$, all existing contrast variables and $b_i$ in $[0,1]$, and every free entry of $C,Z$ in $[-2,2]$ by Cauchy\textendash{}Schwarz.
+
+\lead{Verification} These substitutions leave affine matrices $M_j(v)$ and a box $l\le v\le u$. A feasible witness consists of rational values of $v$. An exclusion witness supplies positive semidefinite integer weights $W_j$ such that
+\[
+ \sum_j\tr(W_j M_j(v))=c+\sum_i a_i v_i,\qquad
+ c+\sum_i\max(a_i l_i,a_i u_i)<0.                                    \tag{3}
+\]
+The left side must be nonnegative at every feasible point. The coefficients are recovered by evaluation at zero and at each coordinate unit vector. Positive semidefiniteness is checked by exact symmetric elimination, with a zero pivot allowed only for a zero residual row. Numerical optimization only supplied candidate data.
+
+
+\step{4}{Why 38 is the first reversal}
+\lead{Proof of Theorem 1} Merging whole answer blocks preserves feasibility. Deleting addresses does too, since queries to deleted locations can idle. The five certificates in \texttt{verify\_angle\_counterexample.py} for four queries are
+\begin{center}
+\begin{tabular}{@{}llr@{}}\toprule
+Block sizes & Result & Bound in (3)\\\midrule
+$(6^5,1^8)$ & feasible & \\
+$(7,6^3,5,4,1^4)$ & feasible & \\
+$(8,6^3,4,1^8)$ & feasible & \\
+$(7,6^3,5,3,3,2)$ & excluded & $-12223/30$\\
+$(7,6^3,5,2^4)$ & excluded & $-7901/30$\\\bottomrule
+\end{tabular}
+\end{center}
+For $y,z$ merge the eight singletons as desired. For $x$ with a tail part of size at least four use the second feasible row. Each of the ten tails with parts at most three can be merged into $(3,3,2)$ or $(2,2,2,2)$, as verified by enumerating the 22 partitions of 8. For instance, the tail $(3,3,2)$ directly uses the first exclusion. The alternative tail $(2,2,2,2)$ needs the second one. The three-query exclusions for all 66 configurations follow from the sweep below. Five queries suffice for exact location on 38 addresses.
+
+\lead{Proof of Theorem 2} At depth zero the partition must have one block. At depth one let $w_i$ be the initial probability of querying address $i$ with the negative answer phase. Distinct answers require $w_i+w_j=1/2$. For at least three blocks this forces every $w_i=1/4$. For two blocks the minimum total weight equals half the smaller size. These conditions are also sufficient by choosing the weights and idling with any remainder. Both sets are upward closed in majorization.
+
+At depth $t$ all partitions are feasible if $N\sin^2(\pi/(4t+2))\le1$. Give each address initial negative-phase amplitude $\sin(\pi/(4t+2))$, idle with the remainder and reflect around the initial state after each query. The usual two-dimensional rotation puts unit amplitude on the marked address. This covers $N\le10,20,33,38$ for $t=2,3,4,5$, respectively.
+
+For $t=2,3,4$, delete addresses from feasible witnesses and then merge blocks. Enlarge exclusions by adding addresses or splitting blocks. The checker confirms disjoint, exhaustive coverage at every size up to 38. It uses respectively $9,43,64$ feasible and $14,104,213$ infeasible witnesses. Across all 146,784 partitions the counts for $Q=0,1,2,3,4,5$ are $38,75,858,12744,118327,14742$.
+
+For each size, every partition lies on exactly one side of the test at every threshold. In particular, at size 38 the four-query sets have sizes 18,095 and 7,920. No majorization comparisons are used to label a partition.
+
+A second check directly compares prefixes for all pairs at depth four from sizes 34 through 38. Among the 257,076,034 pairs consisting of one feasible and one excluded partition of equal size, exactly 104 have the excluded member majorizing the feasible one. All occur at 38 and have exactly the form in Theorem 2. Verification of the other depths and the reduction to unit transfers are detailed in Section 6.
+
+
+\step{5}{A quantitative separation}
+For $x=(7,6^3,5,1^8)$ allow an algorithm to decline to answer by query four. Let $E$ be the joint probability of answering incorrectly by then and $U$ the probability of no answer by then. The marked address is uniform. We prove
+\[
+ \sqrt{E/E_0}+U/U_0\ge1,\qquad
+ E_0>5.33\cdot10^{-10},\quad U_0>4.30\cdot10^{-5}.                    \tag{4}
+\]
+Consequently the separation from $y=(6^5,1^8)$ persists for some positive error rates even if the algorithm only has to meet an average accuracy target.
+
+Let $\eta_{ij}$ be the average final inner product across classes $i,j$. Within a class take the average over ordered pairs of addresses from distinct blocks. Set $\eta_{ii}=0$ for a one-block class. Let $E_i,U_i$ be the conditional probabilities in class $i$. Keep the output in orthogonal registers. The two correct components are orthogonal for distinct answers. Bound the inner products involving a wrong answer by the sum of the two error amplitudes, and those in the unanswered space by the geometric mean of the unanswered probabilities. Both marginal address distributions in a class are uniform, so
+\[
+         |\eta_{ij}|\le \sqrt{E_i}+\sqrt{E_j}+(U_i+U_j)/2 .
+\]
+
+\lead{Relaxing only the last step} In the last joint matrix let $R$ be the upper right block of its weight. Denote the weights of $q_i',r_i'$ from their two-dimensional tests by $u_i,v_i$, setting missing terms to zero. In the final state $B'_{ij}=\eta_{ij}$ for distinct classes and $q_i'=B'_{ii}-\eta_{ii}$ when there is a between-block contrast. For $n_i>1$ use $b_i=B'_{ii}$, so the change in $r_i'$ is $(m_i-1)\eta_{ii}/(L_i-m_i)$. For $n_i=1$ the change in $B'_{ii}$ is $(m_i-1)\eta_{ii}/m_i$. The skew part of $C$ still satisfies the same box bounds. The upper bound in (3) therefore increases by at most $\sum_i c_i(2\sqrt{E_i}+U_i)$, where
+\[
+ c_i=|a_i|+\tfrac12\sum_{j\ne i}|R_{ij}+R_{ji}|,\quad
+ a_i=\begin{cases}
+ (m_i-1)v_i/(L_i-m_i)-u_i & n_i>1,\\
+ ((m_i-1)R_{ii}-u_i)/m_i & n_i=1 .
+ \end{cases}
+\]
+The certificate \texttt{angle\_address\_boost.json} gives an exact upper bound $-D_0$ with $D_0=52437350503/120$ before relaxation. For sizes $1,5,6,7$, respectively, the class totals are $(8,5,18,7)$ and
+\[
+ c=\left(\frac{17088421466117}{8},1275719686304,
+          \frac{65801811357413}{15},1654876588391\right).
+\]
+By Cauchy\textendash{}Schwarz, $D_0\le2\sqrt{38E\sum_i c_i^2/L_i}+38U\max_i(c_i/L_i)$. This proves (4) with $E_0=D_0^2/(152\sum_i c_i^2/L_i)$ and $U_0=D_0/(38\max_i(c_i/L_i))$. Neither constant is claimed optimal.
+
+
+\step{6}{Reproduction and scope}
+\lead{Why single transfers suffice} Suppose $x\succeq y$ and $x\ne y$. Let $i$ be the first position at which they differ. Then $x_i>y_i$. Choose the first $j>i$ where the prefix sums agree again. Then $y_j>x_j$. Add one to $y_i$ and subtract one from $y_j$. The result is still sorted. Indeed $y_i$ cannot tie its predecessor, and a tie of $y_j$ with its successor would make the next prefix gap negative. Each intermediate prefix gap was at least one, so the new partition remains majorized by $x$. The sum of absolute coordinate differences falls by two. Repetition reaches $x$. A reversal must therefore cross an edge from a feasible to an excluded partition at some fixed depth.
+
+\lead{Computer-assisted checks} Use the companion files together, Python 3.11 or later and the standard library. Run with assertions enabled.
+\begin{center}
+\begin{tabular}{@{}ll@{}}\toprule
+Command & Verification\\\midrule
+\texttt{python -B verify\_angle\_counterexample.py} & Five four-query certificates\\
+\texttt{python -B verify\_angle\_finite.py} & All costs up to size 38\\
+\texttt{python -B verify\_angle\_38.py} & All 104 ordered pairs\\
+\texttt{python -B verify\_angle\_address.py} & Address lift and (4)\\
+\texttt{python -B verify\_angle\_audit.py} & Second sweep at depth four\\\bottomrule
+\end{tabular}
+\end{center}
+The finite sweep generates partitions by adding an address and cross-checks their numbers by the additive partition recurrence. At two and three queries it finds no upward transfer leaving the feasible set. At four it finds exactly the ten edges of Theorem 1. Lower thresholds can therefore be discarded when counting all reversals. The second sweep expands the feasible witnesses for sizes 34 through 38 into full address matrices, propagates the dual weights backwards and compares all prefixes using bit sets. Both checks use the same underlying witness data. No estimate of floating-point convergence enters the proof.
+
+\lead{Context} Grover and Radhakrishnan~\cite{GR} study equal blocks. Barnum~\cite{B} gives a general semidefinite framework for query algorithms. Moenius~\cite{M} studies optimal costs for equal blocks and discusses unequal sizes in Section 8, item 5. Our question concerns the order of the exact complexities of two different partitions. We make no attribution of a monotonicity conjecture to those authors. Nothing here determines its failure frequency at sizes greater than 38 or implies a hardware speedup.
+
+{\small
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
+\bibitem{GR} L. K. Grover and J. Radhakrishnan. \href{https://arxiv.org/abs/quant-ph/0407122}{Is partial quantum search of a database any easier?} 2004.
+\bibitem{B} H. N. Barnum. \href{https://arxiv.org/abs/quant-ph/0703141}{Semidefinite programming characterization and spectral adversary method for quantum complexity with noncommuting unitary queries.} 2007.
+\bibitem{M} M. Moenius. \href{https://zenodo.org/records/25481936/files/Moenius_partial_search.pdf}{Optimal query complexity of partial search with a fixed number of blocks.} December 2026, pp. 5\textendash{}6 and 28.
+\end{thebibliography}}
+Author: RuoyuLiu
+\end{document}

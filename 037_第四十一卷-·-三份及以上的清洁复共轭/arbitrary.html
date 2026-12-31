@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>长短块混合，哪些档位能省一次？ · 第二十七卷</title>
+<style>
+:root{
+  --ink:#172f49;--text:#435b72;--rule:#d1dce4;--paper:#fff;--quiet:#eef3f7;
+  --blue:#2b5483;--deep:#142f4b;--teal:#007263;--mint:#dcf5ed;
+  --rust:#99432c;--peach:#fce9df;--digits:"SFMono-Regular",Consolas,"Liberation Mono",monospace
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#f5f7f8;font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1080px,92%);margin:auto}
+header,nav,.brand,footer,.row,.choices,.tag,.legend,.line{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,footer,.row{justify-content:space-between}
+header{border-bottom:1px solid var(--rule);padding:18px 0}
+.brand{font-weight:780;letter-spacing:.025em}
+.mark{display:flex;gap:3px}.mark i{background:var(--teal);width:6px;height:21px;border-radius:2px}.mark i:nth-child(even){background:var(--deep)}
+a{font-weight:680;text-underline-offset:4px;color:var(--text)}a:hover{color:var(--teal)}
+nav{gap:21px}nav a{text-decoration:none;font-size:.9rem}nav a:hover{text-decoration:underline}
+h1,h2,h3,p,figcaption,figure,dl,dd{margin:0}
+h1,h2,h3{line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,3.8vw,2.9rem);letter-spacing:-.025em}
+h2{font-size:clamp(1.28rem,2.2vw,1.67rem)}
+h3{font-size:1.04rem}
+p,dt,figcaption,small,footer,.small{color:var(--text)}
+.small,dt,footer,figcaption{font-size:.87rem}
+.intro{padding:23px 0 8px}.intro p{max-width:56em;margin-top:9px;font-size:1.02rem}
+section,details{scroll-margin-top:15px}
+button,input,select{font:inherit;font-weight:660;border:1px solid #a5b9ca;border-radius:8px;min-height:43px;color:var(--ink);background:var(--paper)}
+button,select,summary,input[type=range]{cursor:pointer}
+button{padding:6px 12px;line-height:1.4}
+button:disabled{opacity:.42;cursor:default}
+button:hover:not(:disabled),select:hover{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:white}
+:focus-visible{outline:3px solid #3980d9;outline-offset:3px}
+code{font-family:var(--digits);font-size:.91em;overflow-wrap:anywhere}
+.section-title{padding:15px 0 12px}
+.tag{color:var(--teal);font-weight:740;font-size:.93rem;background:var(--mint);border-radius:5px;padding:3px 10px}
+
+.bench,.graph,.panel,details{background:white;border:1px solid var(--rule);border-radius:16px;padding:21px 24px}
+.bench{margin:12px 0;border:none;background:var(--deep);color:white;display:grid;grid-template-columns:1fr 1.08fr 1.08fr;gap:22px}
+.bench p{color:#d1e1ef;font-size:.9rem}
+.bench h3{font-size:1rem}
+.bench output{display:block;font:700 clamp(1.65rem,3vw,2.2rem)/1.4 var(--digits);letter-spacing:-.035em;padding:4px 0}
+.bench>div+div{padding-left:24px;border-left:1px solid #ffffff35}
+.bench .mix{color:#98f0d6}.bench .near{color:#b6d1ff}.bench .current{color:#ffbf9f}
+.graph,.bench,.panel{box-shadow:0 6px 23px #17314c06}
+.graph{padding-bottom:16px}
+.graphHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.ratioBox{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.ratioBox input{width:157px}
+label,.label{font-size:.95rem;font-weight:720}
+.choices{gap:7px}.choices button{min-height:37px;font-size:.9rem;border-radius:19px}
+input[type=text]{font:680 1.04rem/1.4 var(--digits);text-align:center;padding:5px 8px;width:100%}
+.ratioBox input[type=text]{width:165px}
+input[aria-invalid=true]{border-color:var(--rust);box-shadow:0 0 0 1px var(--rust)}
+.notice{padding-top:8px;font-size:.9rem}
+.error{color:var(--rust);font-size:.92rem;font-weight:650;margin-top:8px}
+.legend{font-size:.91rem;gap:11px 22px;font-weight:650}
+.legend strong{display:inline-flex;align-items:center;gap:7px}
+.legend strong:before{content:"";display:block;width:21px;border-top:3px solid currentColor}
+.legend .current:before{border-top-style:dashed}
+.mix{color:var(--teal)}.near{color:var(--blue)}.current{color:var(--rust)}
+.chartTitle{margin:18px 0 15px;padding-top:15px;border-top:1px solid var(--rule)}
+.chartWrap{margin:20px 16px 6px 46px;position:relative}
+.plot{height:clamp(152px,18vw,209px);position:relative;border-bottom:1px solid #96aabb}
+#curves{width:100%;height:100%;overflow:visible;display:block;position:absolute;inset:0}
+.y{position:absolute;width:37px;left:-46px;text-align:right;transform:translateY(-50%);color:var(--text);font:500 .85rem var(--digits)}
+.guide{stroke:#e0e6ec;stroke-width:1;vector-effect:non-scaling-stroke}
+.curve{stroke-width:2.9;vector-effect:non-scaling-stroke;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#minePath{stroke-width:2.5;stroke-dasharray:5 6}
+#pointer{border-left:1.5px dashed var(--ink);position:absolute;top:-6px;bottom:-7px}
+.dot{position:absolute;transform:translate(-50%,-50%);width:12px;height:12px;background:currentColor;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px currentColor}
+#mineDot{border-radius:1px;transform:translate(-50%,-50%) rotate(45deg);width:10px;height:10px}
+input[type=range]{display:block;accent-color:var(--deep);width:calc(100% + 16px);margin:2px -8px 0;padding:0;min-height:29px}
+.axis{height:23px;position:relative;color:var(--text);font:600 .85rem var(--digits)}
+.axis span{position:absolute;transform:translateX(-50%)}
+figcaption{margin-top:4px}
+#compose{margin:13px 0 19px}
+.two{display:grid;grid-template-columns:1fr 1.1fr;gap:15px}
+.panel h3{margin-bottom:7px}
+.panel .choices{margin:14px 0}
+.fields{display:grid;grid-template-columns:1fr 1fr 88px 37px;align-items:center;gap:8px}
+.fields+ .fields,.fields:first-child{margin-top:7px}
+.fields .small{font-weight:650}
+.fields button{padding:0;font:700 1.05rem var(--digits);min-height:38px}
+.fields input{min-height:39px}
+.fields output{font:650 .92rem var(--digits);text-align:center}
+#add{font-size:.9rem;min-height:36px}
+.addline{margin:12px 0 0}
+.rail{margin-top:16px}
+.rail .row{gap:3px;font-size:.93rem;font-weight:680}
+.rail output{font:680 .95rem var(--digits)}
+.bar{position:relative;height:14px;background:#dae4ef;border-radius:3px;overflow:hidden;margin-top:5px}
+.bar i{display:block;position:absolute;left:0;height:100%;background:#8193a8}
+.bar.win{background:#f3ece9}.bar.win i{background:var(--rust)}
+#lineWin{color:var(--rust);margin-top:21px}
+.footNote{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
+.barKey{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:middle}
+#winPanel[data-broken=yes] .bar{background:var(--quiet)}
+details{margin-top:10px}summary{font-weight:720}details p{margin-top:9px;font-size:.93rem}
+.math{background:#f1f6f8;border-left:3px solid #6b95a5;padding:10px 15px;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--rule);padding:17px 0 25px;margin-top:23px}
+noscript{display:block;padding:14px;color:var(--rust);background:#fff}
+@media(max-width:920px){
+  .bench,.graph,.panel,details{padding:17px}
+  .bench{gap:14px}.bench>div+div{padding-left:14px}
+  .graphHead{gap:8px}.choices button{min-height:35px;font-size:.86rem}
+  .fields{grid-template-columns:1fr 1fr 76px 33px;gap:6px}
+  .fields output{font-size:.87rem}
+}
+@media(max-width:770px){
+  .two{grid-template-columns:1fr}
+  .graphHead{align-items:stretch}
+  .bench{grid-template-columns:1fr 1fr;gap:15px}
+  .bench>div:last-child{grid-column:1/-1;border:none;padding:11px 0 0;border-top:1px solid #ffffff35;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+  .bench>div:last-child p{flex-basis:100%}
+  .bench h3{font-size:.96rem}.bench p{font-size:.84rem}
+  .bench output{padding:1px 0}
+  .ratioBox,.graphHead .choices{width:100%}.ratioBox input[type=text]{width:0;flex:1}
+  .choices button{flex:auto}
+  .legend{font-size:.84rem;gap:5px 12px}
+  .chartTitle{gap:7px;margin-top:11px}
+  .legend strong:before{width:16px}
+  .chartWrap{margin-right:10px}
+  header{padding:13px 0}.intro{padding-top:19px}
+}
+@media(max-width:420px){
+  .bench,.graph,.panel,details{padding:14px}
+  .bench{gap:10px}.bench>div+div{padding-left:10px}
+  .bench output{font-size:1.4rem}.bench h3{font-size:.89rem}
+  .fields{gap:4px;grid-template-columns:1fr 1fr 66px 33px}
+  .fields .small{font-size:.8rem}.fields output{font-size:.8rem}
+  .fields input[type=text]{padding-left:4px;padding-right:4px;font-size:.95rem}
+  .rail .row,.rail output{font-size:.85rem}
+  .legend{font-size:.8rem;gap:6px 9px}
+  .graphHead .choices button{padding:5px 8px}
+}
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>量子查询研究 · 第二十七卷</div>
+  <nav aria-label="章节"><a href="#compare">比较</a><a href="#compose">自定义分块</a><a href="#meaning">档位与公式</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>长短块混合，受益档位的极限比例可达 25%</h1>
+    <p>数据库恰有一个标记。大块有 A 个地址，小侧有 S 个地址，分成若干小块。若能查询两侧、只报标记所在块，何时能比“只查小侧”和“还要定位小侧地址”这两种任务都少查一次？</p>
+    <p>先固定 A/S 的极限和小侧的分块形状。把只分清两侧所需查询次数相同的 S 归为一档。下图统计有多少档能出现这种节省，每个受益档位只计一次。</p>
+  </div>
+  <noscript>请启用 JavaScript 使用此离线演示。页面只展示极限公式，不能核定有限规模的查询次数。</noscript>
+  <section id="compare" aria-label="档位比例比较">
+    <div class="bench" aria-live="polite" aria-atomic="true">
+      <div>
+        <h3>最优长短混合</h3>
+        <output class="mix" id="bestMix">25.0000%</output>
+        <p id="mixInfo">50% 的小侧地址放进单点块，其余合成长块。</p>
+      </div>
+      <div>
+        <h3>最佳近等分</h3>
+        <output class="near" id="bestEven">12.9844%</output>
+        <p id="evenInfo">小块数 K 约为 0.234393 √S。</p>
+      </div>
+      <div>
+        <h3>当前自定义分法</h3>
+        <output class="current" id="mine">25.0000%</output>
+        <p id="mineInfo">固定一半地址在单点块，另一半在长块。</p>
+      </div>
+    </div>
+    <figure class="graph">
+      <div class="graphHead">
+        <div class="ratioBox">
+          <label for="ratio">大块与小侧之比 u</label>
+          <input id="ratio" type="text" value="1.9310955326" autocomplete="off" aria-describedby="ratioNote ratioError">
+        </div>
+        <div class="choices">
+          <button id="peakMix" type="button">混合峰值</button>
+          <button id="peakEven" type="button">近等分峰值</button>
+          <button id="u15" type="button">1.5</button>
+          <button id="u4" type="button">4</button>
+          <button id="u10" type="button">10</button>
+        </div>
+      </div>
+      <p id="ratioNote" class="notice">u 为 A/S 的极限。输入大于 1 的数，或拖动图下滑杆。1 和 ∞ 只显示连续延伸的极限。</p>
+      <p id="ratioError" class="error" role="alert" hidden></p>
+      <div class="row chartTitle">
+        <h3>同时少查一次的档位比例</h3>
+        <div class="legend"><strong class="mix">最优混合</strong><strong class="near">最佳近等分</strong><strong class="current">自定义</strong></div>
+      </div>
+      <div class="chartWrap">
+        <div class="plot">
+          <span class="y" style="top:0">25%</span><span class="y" style="top:20%">20%</span>
+          <span class="y" style="top:40%">15%</span><span class="y" style="top:60%">10%</span>
+          <span class="y" style="top:80%">5%</span><span class="y" style="top:100%">0</span>
+          <svg viewBox="0 0 1000 250" preserveAspectRatio="none" id="curves" role="img" aria-labelledby="curveTitle curveDesc">
+            <title id="curveTitle">三种分法的档位比例随 u 的变化</title>
+            <desc id="curveDesc">在所有固定极限形状里，混合峰值为百分之二十五，最佳近等分的峰值约为百分之十三点三四五。</desc>
+            <path class="guide" d="M0 0H1000 M0 50H1000 M0 100H1000 M0 150H1000 M0 200H1000 M250 0V250 M500 0V250 M750 0V250"></path>
+            <path class="curve" stroke="#007263" id="mixPath"></path>
+            <path class="curve" stroke="#2b5483" id="evenPath"></path>
+            <path class="curve" stroke="#99432c" id="minePath"></path>
+          </svg>
+          <div id="pointer" aria-hidden="true"></div>
+          <i class="dot mix" id="mixDot" aria-hidden="true"></i>
+          <i class="dot near" id="evenDot" aria-hidden="true"></i>
+          <i class="dot current" id="mineDot" aria-hidden="true"></i>
+        </div>
+        <input type="range" id="sweep" min="0" max="10000" step="1" value="4822" aria-label="改变大块与小侧长度比 u">
+        <div class="axis" aria-hidden="true"><span style="left:0">1</span><span style="left:25%">4/3</span><span style="left:50%">2</span><span style="left:75%">4</span><span style="left:100%">∞</span></div>
+      </div>
+      <figcaption>横轴标注 u，位置按 1 − 1/u 排列。两条实线在各个 u 下分别选择最佳分法，虚线始终沿用下方的自定义形状。混合峰值在 u ≈ 1.93110，近等分峰值在 u ≈ 2.29325，约为 13.3451%。</figcaption>
+    </figure>
+    <p class="notice">分母为判别两侧的查询次数档位数。按全部整数 S 计，受益比例趋于零。每个受益规模恰好少查一次。此图只作极限演示，不能核定某个有限数据库的查询次数。</p>
+  </section>
+  <section id="compose" aria-labelledby="composeTitle">
+    <div class="row section-title">
+      <h2 id="composeTitle">试试自己的长短搭配</h2>
+      <span class="tag" id="customBadge">档位比例 25.0000%</span>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3>按地址分配权重</h3>
+        <p class="small" id="ruleHelp">每行代表一类块。长度 z 是块长除以 √S 的极限。0 表示远短于 √S，例如单点。∞ 表示远长于 √S，例如把剩余地址合成一块。权重按该类所含的小侧地址数计算，程序自动换算成比例。</p>
+        <div class="choices">
+          <button type="button" id="copyMix">采用此处最优混合</button>
+          <button type="button" id="copyEven">采用此处最佳近等分</button>
+          <button type="button" id="half">对半混合</button>
+          <button type="button" id="triple">三种长度</button>
+        </div>
+        <div class="fields" aria-hidden="true">
+          <span class="small">长度 z</span><span class="small">相对权重</span><span class="small" style="text-align:center">地址占比</span><span></span>
+        </div>
+        <div id="rows"></div>
+        <div class="row addline"><button id="add" type="button">＋ 添加一类</button><span class="small">长度可输入 0、正数、∞ 或 inf</span></div>
+        <p id="shapeError" class="error" role="alert" hidden></p>
+      </div>
+      <div class="panel" id="winPanel" aria-live="polite" aria-atomic="true">
+        <h3>一个档位怎样受益？</h3>
+        <p class="small">每档取最大的整数 S，观察其位置 θ。下方横轴从 0 到 1。深色段对应需 T + 1 次，浅色段对应 T 次。分界点只用于极限计数。</p>
+        <div class="rail">
+          <div class="row"><span>甲 · 查两侧，报块</span><output id="cut0"></output></div>
+          <div class="bar" aria-hidden="true"><i id="bar0"></i></div>
+        </div>
+        <div class="rail">
+          <div class="row"><span>乙 · 只查小侧，报块</span><output id="cut1"></output></div>
+          <div class="bar" aria-hidden="true"><i id="bar1"></i></div>
+        </div>
+        <div class="rail">
+          <div class="row"><span>丙 · 查两侧，定位小侧地址</span><output id="cut2"></output></div>
+          <div class="bar" aria-hidden="true"><i id="bar2"></i></div>
+        </div>
+        <div class="rail" id="lineWin">
+          <div class="row"><span>甲同时比乙、丙少一次</span><output id="interval"></output></div>
+          <div class="bar win" aria-hidden="true"><i id="benefit"></i></div>
+          <div class="row small"><span>θ = 0</span><span>θ = 1</span></div>
+        </div>
+        <p class="small footNote" id="comment"></p>
+      </div>
+    </div>
+  </section>
+  <section id="meaning" aria-labelledby="meaningTitle">
+    <h2 id="meaningTitle">档位与公式</h2>
+    <details open>
+      <summary>为什么受益档位能占四分之一？</summary>
+      <p>令 C = π/4，r = e/C。丙的分界为 r，乙的分界记为 b，甲的分界记为 a。受益要求 θ 高于甲的分界，同时低于乙、丙两条分界。因此受益比例为 min(b, r) − a。</p>
+      <p>逐块公式给出 a ≥ rb。若 b ≤ r，受益比例至多为 b(1 − r)。若 b ≥ r，受益比例至多为 r(1 − b)。两者都不超过 r(1 − r)，在 r = 1/2 时上限为 1/4。</p>
+      <p>把小侧占比 r 的地址分成单点块，其余地址合成长块，就有 b = r，a = r²。取 r = 1/2 时，三条分界依次为 1/4、1/2、1/2，对应的受益区间长度正好是 1/4。</p>
+    </details>
+    <details>
+      <summary>分母、位置 θ 和三种任务的定义</summary>
+      <p>每轮进行一次标准位查询，要求最坏情形下保证正确。标记在大块时，三种任务均只报大块。用 T = ⌈π/(4 arcsin(1/√S))⌉ 表示分清两侧所需的次数。甲、乙、丙各需 T 次或 T + 1 次。固定 u 和形状后，不能再针对每个 S 单独挑选最有利的极限分法。</p>
+      <p>令 U<sub>j</sub> = 1/sin²(π/(4j))。所有满足 T = j 的 S 构成一档，最大整数为 ⌊U<sub>j</sub>⌋。θ 是 U<sub>j</sub> 的小数部分。随着 j 增大，θ 在单位区间均匀分布。对 1 &lt; u &lt; ∞，充分大后同档的其他 S 无法同时受益。分界邻域的低阶误差不改变极限比例。</p>
+      <p>截至 X 约有 C√X 档。如果受益比例为 P，受益的整数 S 个数为 CP√X + o(√X)。P 描述各档中出现受益规模的频率，不衡量一次查询成功的概率或单次运行加速了多少。</p>
+    </details>
+    <details>
+      <summary>从输入的相对块长和权重算出三条分界</summary>
+      <p>写 λ = 1/√u，e = π(1 − λ²)/8 + (1 + λ²) sin(πλ)/(8λ)，r = e/C。令 φ(t) 在 0 ≤ t &lt; 1 时等于 t(5 − t)/(1 + 3t)，在 t ≥ 1 时等于 1。每行归一化地址权重记作 w，令 t = 2/(πz)，约定 z = 0 对应 t = ∞，z = ∞ 对应 t = 0。</p>
+      <p class="math">甲的分界 a = Σ w r φ(t/r)<br>乙的分界 b = Σ w φ(t)<br>丙的分界 r = e/C</p>
+      <p>对固定 u 的近等分，所有小块的长度都接近同一个 z√S。令 φ(t) = r 即得最佳近等分，小块数 K 约为 (πt/2)√S。再对 u 优化，峰值处 3t³ + 11t² + 3t − 1 = 0。</p>
+      <p>实线表示各个 u 对应的最优值。点击“采用”会复制此时的形状，之后改变 u 会保留复制的各行。数值与图形使用浮点近似，图中两端按连续性延伸。</p>
+    </details>
+  </section>
+</main>
+<footer>
+ <span>RuoyuLiu · 本页基于本卷逐块临界公式，限于理想查询模型。</span>
+  <a href="#top">返回顶部 ↑</a>
+</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const show=(id,v)=>{$(id).textContent=String(v);};
+const attr=(id,key,value)=>$(id).setAttribute(key,String(value));
+const click=(id,fn)=>$(id).addEventListener("click",fn);
+const p=Math.PI/2;
+const ratios={peakMix:1.931095532601664,peakEven:2.293254206367129,u15:1.5,u4:4,u10:10};
+const pct=v=>v>0&&v<.0000005?"<0.0001%":(100*v).toFixed(4)+"%";
+const concise=v=>v===Infinity?"∞":String(Number(v.toPrecision(7)));
+function parseValue(input,inf){
+  const raw=input.value.trim().replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+  if(inf&&/^(∞|inf|infinity)$/i.test(raw))return Infinity;
+  if(!/^\+?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw))return null;
+  const v=Number(raw);
+  if(!Number.isFinite(v)||v===0&&/[1-9]/.test(raw.split(/[eE]/)[0]))return null;
+  return v;
+}
+function metrics(u){
+  const d=(u===Infinity?1:(u-1)/u);
+  const l=1/Math.sqrt(u);
+  let r,h;
+  if(l>.5){
+    // Directly represent the small quantity 1-lambda near u=1.
+    const v=Math.PI*d/(1+l);
+    r=(d+(1+l*l)*Math.sin(v)/(Math.PI*l))/2;
+    h=1-r;
+  }else{
+    // Compute h=1-r accurately at the other end.
+    const v=Math.PI*l,v2=v*v;
+    const w=v<.05?v2*(1/6-v2*(1/120-v2*(1/5040-v2/362880))):1-Math.sin(v)/v;
+    h=(1+l*l)*w/2;
+    r=1-h;
+  }
+  const root=Math.sqrt(h*(16+9*h));
+  const denom=2+3*h+root;
+  const t=2*r/denom,oneT=(5*h+root)/denom;
+  const equal=2*t*oneT*oneT/((1+3*t)*(1+t));
+  return {d,r,h,t,mix:r*h,equal};
+}
+function phi(t){return t>=1?1:t*(5-t)/(1+3*t);}
+function outcome(model,shape){
+  const {r,h}=model;
+  let a=0,b=0,ba=0,ra=0;
+  for(const [z,w] of shape){
+    const t=(1/p)/z;
+    b+=w*phi(t);
+    a+=w*(t>=r?r:r*phi(t/r));
+    // Accumulate the two differences before taking their minimum.
+    if(t>=1)ba+=w*h;
+    else if(t>=r)ba+=w*(t<.5?phi(t)-r:h-(1-t)**2/(1+3*t));
+    else{
+      const x=t/r;
+      ba+=w*16*t*x*h/((1+3*t)*(1+3*x));
+      ra+=w*r*(1-x)**2/(1+3*x);
+    }
+  }
+  return {a:Math.min(a,1),b:Math.min(b,1),gain:Math.max(0,Math.min(ba,ra))};
+}
+const rawRows=[];
+const create=tag=>document.createElement(tag);
+function addRow(z,w){
+  const el=create("div"),length=create("input"),weight=create("input"),share=create("output"),btn=create("button");
+  const row={el,length,weight,share,btn};
+  rawRows.push(row);
+  el.className="fields";
+  length.value=String(z);weight.value=String(w);
+  for(const field of [length,weight]){
+    field.type="text";field.autocomplete="off";
+    field.setAttribute("aria-describedby","ruleHelp shapeError");
+    field.addEventListener("input",refreshShape);
+    el.appendChild(field);
+  }
+  btn.type="button";btn.textContent="−";
+  btn.addEventListener("click",()=>{
+    if(rawRows.length<2)return;
+    const i=rawRows.indexOf(row);
+    rawRows.splice(i,1);el.remove();refreshShape();
+    rawRows[Math.min(i,rawRows.length-1)].length.focus();
+  });
+  el.appendChild(share);el.appendChild(btn);$("rows").appendChild(el);
+}
+function replaceRows(pairs){
+  $("rows").replaceChildren();rawRows.length=0;
+  for(const [z,w] of pairs)addRow(z,w);
+  refreshShape();
+}
+function readShape(){
+  let bad=false,max=0;
+  const vals=rawRows.map(({length,weight,btn,share},j)=>{
+    const n=String(j+1);
+    length.setAttribute("aria-label","第 "+n+" 行相对长度");
+    weight.setAttribute("aria-label","第 "+n+" 行相对权重");
+    btn.setAttribute("aria-label","删除第 "+n+" 行");
+    share.setAttribute("aria-label","第 "+n+" 行地址占比");
+    btn.disabled=rawRows.length===1;
+    const z=parseValue(length,true),w=parseValue(weight,false);
+    length.setAttribute("aria-invalid",String(z===null));
+    weight.setAttribute("aria-invalid",String(w===null));
+    if(z===null||w===null)bad=true;
+    max=Math.max(max,w||0);
+    return [z,w];
+  });
+  const error=bad?"请填写非负数。长度还可填 ∞，权重必须有限。":max===0?"请让至少一项权重大于 0。":"";
+  show("shapeError",error);$("shapeError").hidden=!error;
+  if(error){for(const row of rawRows)row.share.textContent="—";return null;}
+  const sum=vals.reduce((s,pair)=>s+pair[1]/max,0);
+  return vals.map(([z,w],i)=>{
+    const part=(w/max)/sum;
+    rawRows[i].share.textContent=pct(part);
+    return [z,part];
+  });
+}
+const samples=Array.from({length:501},(_,j)=>metrics(500/(500-j)));
+function path(id,value){
+  attr(id,"d",samples.map((model,i)=>(i?"L":"M")+(2*i)+" "+(250-1000*value(model)).toFixed(5)).join(" "));
+}
+path("mixPath",m=>m.mix);
+path("evenPath",m=>m.equal);
+let shape=null,current=null;
+function refreshShape(){
+  shape=readShape();
+  if(shape)path("minePath",m=>outcome(m,shape).gain);
+  attr("minePath","visibility",shape?"visible":"hidden");
+  refresh();
+}
+function dot(id,d,gain){
+  $(id).hidden=false;
+  $(id).style.left=(100*d)+"%";
+  $(id).style.top=Math.max(0,100-400*gain)+"%";
+}
+function refresh(){
+  const u=parseValue($("ratio"),true);
+  const valid=u!==null&&u>=1;
+  current=valid?metrics(u):null;
+  const boundary=u===1||u===Infinity;
+  const err=valid?"":"请输入不小于 1 的数，或输入 ∞。";
+  show("ratioError",err);$("ratioError").hidden=valid;
+  attr("ratio","aria-invalid",!valid);
+  for(const [id,v] of Object.entries(ratios))attr(id,"aria-pressed",u===v);
+  for(const id of ["copyMix","copyEven"])$(id).disabled=!valid||boundary;
+  $("pointer").hidden=!valid;
+  if(valid){
+    const {d,r,t,mix,equal}=current;
+    const pos=Math.round(10000*d);
+    $("sweep").value=String(pos);
+    attr("sweep","aria-valuetext","u 约为 "+concise(u));
+    $("pointer").style.left=(100*d)+"%";
+    dot("mixDot",d,mix);dot("evenDot",d,equal);
+    show("bestMix",pct(mix));show("bestEven",pct(equal));
+    show("mixInfo",boundary?"端点仅作连续延伸。":pct(r)+" 的小侧地址放进单点块，其余合成长块。");
+    show("evenInfo",boundary?"端点仅作连续延伸。":"小块数 K 约为 "+concise(p*t)+" √S。");
+  }else{
+    for(const id of ["bestMix","bestEven"])show(id,"—");
+    for(const id of ["mixInfo","evenInfo"])show(id,"请核对 u。");
+    for(const id of ["mixDot","evenDot"])$(id).hidden=true;
+    attr("sweep","aria-valuetext","拖动以重新设定 u");
+  }
+  const ready=!!(valid&&shape);
+  attr("winPanel","data-broken",ready?"no":"yes");
+  $("mineDot").hidden=!ready;
+  if(!ready){
+    const msg=valid?"请检查分块输入。":"请核对 u。";
+    show("customBadge","等待有效输入");show("mine","—");show("mineInfo",msg);
+    show("interval","—");show("comment",msg);
+    for(let i=0;i<3;i++){show("cut"+i,"—");$("bar"+i).style.width="0%";}
+    $("benefit").style.width="0%";$("benefit").style.left="0%";
+    return;
+  }
+  const {a,b,gain}=outcome(current,shape);
+  const {r,d,equal}=current;
+  dot("mineDot",d,gain);
+  show("mine",pct(gain));show("customBadge","档位比例 "+pct(gain));
+  const gap=gain-equal;
+  show("mineInfo",boundary?"端点仅作连续延伸。":Math.abs(gap)<.0000005?"与最佳近等分相差不到 0.0001 个百分点。":
+       "比最佳近等分"+(gap>0?"高 ":"低 ")+(100*Math.abs(gap)).toFixed(4)+" 个百分点。");
+  [a,b,r].forEach((q,i)=>{
+    show("cut"+i,q.toFixed(5));
+    $("bar"+i).style.width=(100*q)+"%";
+  });
+  $("benefit").style.left=(100*a)+"%";$("benefit").style.width=(100*gain)+"%";
+  show("interval",gain===0?"无正长度区间":gain<.00001?"区间长度 < 0.00001":a.toFixed(5)+" < θ < "+Math.min(b,r).toFixed(5));
+  const note=boundary?"这是端点处的连续延伸。":gain===0?"分界之间没有正长度的受益区间。极限比例为零仍允许个别规模受益。":
+    "取甲的分界到乙、丙较小分界之间的区间。区间长度就是受益档位比例 "+pct(gain)+"。";
+  show("comment",note);
+}
+$("ratio").addEventListener("input",refresh);
+$("sweep").addEventListener("input",()=>{
+  const i=Number($("sweep").value);
+  $("ratio").value=i===10000?"∞":String(10000/(10000-i));
+  refresh();
+});
+for(const [id,v] of Object.entries(ratios))click(id,()=>{$("ratio").value=String(v);refresh();});
+click("half",()=>replaceRows([[0,1],["∞",1]]));
+click("triple",()=>replaceRows([[0,1],[4,2],["∞",1]]));
+click("copyMix",()=>replaceRows([[0,current.r],["∞",current.h]]));
+click("copyEven",()=>replaceRows([[(1/p)/current.t,1]]));
+click("add",()=>{addRow(1,1);refreshShape();rawRows[rawRows.length-1].length.focus();});
+$("ratio").value=String(ratios.peakMix);
+replaceRows([[0,1],["∞",1]]);
+</script>
+</body>
+</html>

@@ -1,0 +1,610 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=21mm,right=21mm,top=21mm,bottom=20mm,headheight=15pt]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,xcolor,fancyhdr,hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\definecolor{ink}{HTML}{163148}
+\definecolor{accent}{HTML}{006961}
+\definecolor{graytext}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={Optimal shapes for exact quantum partial search},pdfsubject={Local research draft}}
+\font\cn="[localcn.ttc]" at 10.3pt
+\font\cnsmall="[localcn.ttc]" at 8.8pt
+\font\ctiny="[localcn.ttc]" at 8pt
+\font\cb="[localbd.ttc]" at 10.3pt
+\font\cc="[localbd.ttc]" at 13pt
+\font\ct="[localbd.ttc]" at 18pt
+\font\cf="[localbd.ttc]" at 23pt
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 0.45pt minus 0.08pt
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\currentchapter}{研究摘要}
+\fancyhead[L]{\cnsmall\color{accent} 量子查询复杂度 \quad / \quad 块长分布与最优分法}
+\fancyhead[R]{\cnsmall\color{graytext}\currentchapter}
+\fancyfoot[L]{\cnsmall\color{graytext} 2026 年 12 月 30 日 \qquad 本地研究稿 \enspace / \enspace 未经独立同行复核}
+\fancyfoot[R]{\cb\color{accent}\thepage}
+\setlength{\parskip}{3.5pt plus 1.2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.2}
+\raggedbottom
+\newcommand{\sect}[1]{\par\addvspace{7pt}\penalty-200{\color{accent}\cc #1\par}\nobreak\smallskip\nobreak}
+\newcommand{\page}[3]{\clearpage\renewcommand{\currentchapter}{#1\quad #2}\pdfbookmark[1]{#1 #2}{ch#1}{\cb\color{accent} #1\quad #2\par}\medskip{\ct #3}\par\bigskip}
+\newcommand{\badge}[1]{{\cb\color{accent}#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\A}{\mathrm A}
+\newcommand{\B}{\mathrm B}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\qcc}[1]{\text{\cn #1}}
+\allowdisplaybreaks[2]
+\clubpenalty=7000
+\widowpenalty=7000
+\hypersetup{unicode=true}\newcommand{\rank}{\operatorname{rank}}\newcommand{\minor}[1]{\par\addvspace{4pt}{\cb\color{accent}#1\par}\nobreak}
+\begin{document}
+\color{ink}\cn\baselineskip=16pt
+\abovedisplayskip=6pt plus 2pt minus 2pt\belowdisplayskip=6pt plus 2pt minus 2pt
+\abovedisplayshortskip=3pt plus 1pt\belowdisplayshortskip=4pt plus 1pt
+
+
+
+\vspace*{1mm}
+{\cb\color{accent} 量子查询复杂度 \quad / \quad 不等长分块 \quad / \quad 第二十八卷}\par
+\vspace{6mm}
+{\cf 五种块长，两个最优查询次数}\par
+\medskip
+{\cc\color{accent} 仅改变三种长度各有多少块}\par
+\bigskip
+数据库中恰有一个标记。大块长 \(196\,603\,200\)，其余 \(98\,301\,600\) 个地址分成 \(3\,034\,013\) 个小块。两份分拆使用同样的五种长度。最短块和最长块各有一个，均无单点。要求零错误地报告块号。\par
+\[
+ \begin{array}{lrr}
+  \qcc{任务}&\qcc{分法甲}&\qcc{分法乙}\\
+  \qcc{任意查询，只须报块}&7788&{\color{accent}7787}\\
+  \qcc{只查小侧，报块}&7788&7788\\
+  \qcc{任意查询，小侧精确定位}&7788&7788
+ \end{array}
+\]
+\hyperlink{part1}{第 1 章}给出严格整数证书，并证明在上述共同限制下，至少需要五种长度才能出现差异。\hyperlink{part2}{第 2 章}把相同长度集合的例子推广到无穷多个规模。\par
+\sect{每块都要互不等长时}
+\hyperlink{part3}{第 3 章}求出两种分法的差异出现得最频繁时应选多少块。大块长为小侧的两倍时，最高约为 \(42.68\%\)。分母是判别两侧所需的查询次数档位。每次只省一次查询。\par
+\sect{只能准备有限套方案时}
+\hyperlink{part4}{第 4、5 章}给出块数预算下最优分法和数值表。\hyperlink{part6}{第 6 章}研究预先准备几套分法、事后按数据库规模选择的情形。在块数足够时，一套和两套的最高档位比例分别为 \(25\%\) 和约 \(38.49\%\)。两项条件都要起作用。按所有小侧规模统计，比例均趋于零。\par
+\vfill
+{\cnsmall\color{graytext} RuoyuLiu。\\
+理想单槽查询模型。本地研究稿，未经独立同行评审或硬件验证，未对外发布。}\par
+\page{01}{五种长度}{五种相同的块长，最少查询次数为何不同}\hypertarget{part1}{}
+\sect{1. 只调整三种长度的重数}
+取可查询大块 \(A=196\,603\,200\)，其余 \(S=98\,301\,600\) 个地址按表分成小块。全局恰有一个标记，要求零错误地报告所在块，使用标准单槽位查询。表中数字为每种长度的块数。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}\toprule
+每个小块的长度 & 分法甲 & 分法乙\\ \midrule
+2 & 1 & 1\\ 
+4 & 12 & 1,424,668\\ 
+27 & 3,033,998 & 1,609,338\\ 
+8,191,799 & 1 & 5\\ 
+8,191,805 & 1 & 1\\ 
+总块数 & 3,034,013 & 3,034,013\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+\badge{精确最小次数。} 任何地址都能查且只要求报块时，分法甲需要 \badge{7788 次}，分法乙需要 \badge{7787 次}。若禁查大块，或者要求标记在小侧时指出具体地址，两种分法均须 7788 次。最短和最长的小块均只出现一次。两张表没有任何单点块。\par
+在共同长度集合、相同地址总数、相同块数及最短和最长块重数都固定时，五种长度已经是可能产生差别的最小数目。因为若至多四种，扣除最短和最长的已知重数后，只剩至多两个未知重数。由块数与地址数唯一确定。只有一种长度时更直接。重数相同的分拆可通过已知地址排列和答案重新编号互相转化。\par
+\badge{从甲到乙。} 记 \(B=8\,191\,799,\ M=8\,191\,805,\ d=356\,165\)。则\par
+\[
+                B=4+23d,\qquad B+4(d-1)=27d,\qquad 5B+M=S/2 .
+\]
+从甲取 \(d\) 个长 27 的块，改成一个长 \(B\) 的块和 \(d-1\) 个长 4 的块。对四个不相交的这样的集合各做一次，即得乙。每次改动都使块长更不均匀。乙中恰有一半地址在最短的三种小块内，甲中约六分之五的地址仅在 27 长块内。\par
+\sect{2. 上界由七列均值实现}
+沿用前卷整数实例的 \(S,A\) 与角度参数，有 \(T=7787,\ 0<\Delta<\beta/2\)。三项任务的次数都在 \(T,T+1\) 之间。前卷第 2 节已经证明小侧地址定位必须用 \(T+1\) 次，与原先分法无关。\par
+对乙，把前三种小块合为一组，组内输出具体地址。其余六个小块只报组名。在前卷整数实例第 3 节中，把三个组长换成\par
+\[
+                    (S/2,B,B,B,B,B,M).
+\]
+取 \(a_1=1,\ a_2=\cdots=a_7=0\)。仍有 \(\eta=1/\sqrt2,\ g=(1,0,\ldots,0)^*,\ \Phi=0\)。由此采用完全相同的前缀和反射公式，得到 \(H,G,L\) 七阶矩阵。令 \(u_i\) 为组长占比的平方根，\(R=uu^*\)，取\par
+\[
+             X=(G+H-L+GR-RG)/2 .
+\]
+则 \(X+X^*=G+H-L\)。以 224 位 Arb 实球计算，\(G\) 的全部顺序主子式均大于 \(2.99\)。矩阵 \(H-X^*G^{-1}X\) 的七个顺序主子式从低阶到高阶约为\par
+\[
+ \begin{gathered}
+        0.42966606,\quad0.33567982,\quad0.25176351,\quad0.17702551,\\
+        0.11064634,\quad0.05187308,\quad0.00001425613 .
+ \end{gathered}
+\]
+它们均严格大于 \(0.0000142\)。由 Schur 补得联合 Gram 正定，故最后两次反射同时可实现，乙恰需 \(T\) 次。\par
+\sect{3. 仅投影到长度 27 的小块}
+在前卷整数实例第 4 节的末轮限制中，直接取全部长度为 27 的小块，不做合并。设它们共有 \(k\) 个。按该节的记号令 \(\rho=27k/S,\ d_0^2=(k-1)/S,\ h=S^{-1/2}\)。可查大块时 \(e=E\simeq0.4073395635\)，禁查时 \(e=\pi/4\)。计算\par
+\[
+ \begin{aligned}
+ R_*&=2\Delta/(\beta-\Delta),\quad
+         v_*=(\sqrt{\Delta/e}+\beta/2)/\sqrt{1-h^2},\\
+ q_*&=\sqrt{1-(v_*+\sqrt{R_*/\rho})^2}
+                   -h v_*/\sqrt\rho-\sqrt{R_*}/d_0,\\
+ g_*&=27 e d_0^2 q_*^2-S(\Delta+e\Delta^2).
+ \end{aligned}
+\]
+若 \(T\) 次可行且 \(q_*>0\)，必须有 \(g_*\le0\)。下表前两列结果数值取近似，最后一列为严格下界。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}\toprule
+分法与条件 & \(\rho\) & \(q_*\) & \(g_*\) 严格超过\\ \midrule
+甲，可查询大块 & 0.83333278 & 0.97070738 & 0.05758\\ 
+乙，禁止查大块 & 0.44202868 & 0.95977203 & 0.05753\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+故甲用 \(T\) 次不可能，禁查时同样不可能。乙在禁查时也需要 \(T+1\) 次，全部结论得证。区间复算调用前卷旋转与 Gram 检查，同时检查重数、地址数及上述严格不等式。\par
+\page{02}{共同长度}{相同五种块长也能达到最大的查询次数差频率}\hypertarget{part2}{}
+\sect{1. 只看块数时可能遗漏多少次差异}
+设 \(A/S\to u>1\) 为有限常数，\(A\) 是可查询大块的长度，\(S\) 是其余地址的总数。承诺全局恰有一个标记。考察标准单槽位查询精确报块的最少最坏次数。记 \(C=\pi/4,\ h=S^{-1/2},\ e=E(1/\sqrt u)\)，此处使用未除以 \(C\) 的系数。只查小侧的情形也可取 \(e=C\)。写\par
+\[
+       B_e(k)=\min_{0\le x\le1}\{e x^2+k(5/2-4x+3x^2/2)\},\qquad
+       W_e=\sum_i\frac{n_i}S B_e(\sqrt S/n_i) .
+\]
+假设小块数 \(K\) 满足 \(K/\sqrt S\to\kappa\in(0,\infty)\)。令 \(T=\lceil\pi/(4\arcsin h)\rceil\)，按照 \(T\) 的取值分档。若同一个 \(S\) 有两种分法各恰需 \(T,T+1\) 次，则称这个 \(S\) 有差异。\par
+\badge{定理。} 截至 \(X\)，在指定的 \(K=K(S)\) 下，有差异的小侧长度数量为\par
+\[
+                    \boxed{\ B_e(\kappa)\sqrt X+o(\sqrt X).\ }       \tag{1}
+\]
+即使加上以下全部限制，式 (1) 也成立。\par
+{\color{accent}\(\bullet\)} 两种分法的长度集合完全相同，均只用五种长度。\par
+{\color{accent}\(\bullet\)} 最短块长为二，最短和最长的块都恰好各有一个。\par
+{\color{accent}\(\bullet\)} 两种分法可预先由 \(S,K\) 的整数公式给出。它们的临界值各自收敛，不需要逐档根据余量选择。\par
+因此最大档位比例为 \(B_e(\kappa)/C\)。当 \(\kappa\ge2e\) 时达到 \(e/C\)。仅查小侧时甚至可以达到全部档位的渐近比例一。这里的差异永远只有一次查询。\par
+\badge{上界。} \(B_e\) 是仿射函数族的下确界，因而凹且非降。对块长按地址占比取平均，得\par
+\[
+                  0\le W_e\le B_e(Kh)=B_e(\kappa)+o(1).
+\]
+前卷统一判据给出 \(\Delta=2T\arcsin h-\pi/2\)，在 \(S\Delta>B_e(\kappa)+\epsilon\) 时，对任意固定 \(\epsilon>0\)，充分大后所有分拆都只需 \(T\) 次。按前卷计数的均匀分布论证，令 \(\epsilon\downarrow0\) 得式 (1) 的上界。当 \(B_e(\kappa)=C\) 时，每档第二大整数只可能在档尾小数部分趋近零时出现差异，这些例外共 \(o(\sqrt X)\) 个，其余更早的整数都被排除。\par
+\sect{2. 五种长度的显式构造}
+令\par
+\[
+ \begin{aligned}
+ d&=\lceil S/K\rceil,\qquad R=\lfloor S^{1/4}\rfloor,\\
+ S-3K&=d(2R+1+q)+r,\qquad 0\le r<d,\\
+ q&=Ra+b,\qquad 0\le b<R.
+ \end{aligned}
+\]
+当 \(S\) 充分大，\(R\ge2,\ d\to\infty\)，且\par
+\[
+                   q=K-2R+O_\kappa(1),\qquad 0\le q\le K-5 .
+\]
+这是因为 \(0\le K-S/d<K/d=O_\kappa(1)\)，且 \(3K/d=O_\kappa(1)\)。先在每种长度上保留一个块，其余 \(K-5\) 个位置初值为三。要达到总数 \(S\)，还须分配 \(qd\) 个地址。两种分法如下。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}\toprule
+长度 & 分法一的块数 & 分法二的块数\\ \midrule
+\(2\) & 1 & 1\\ 
+\(3\) & \(K-4-q\) & \(K-4-a-b\)\\ 
+\(3+d\) & \(1+q\) & \(1+b\)\\ 
+\(3+Rd\) & 1 & \(1+a\)\\ 
+\(4+Rd+r\) & 1 & 1\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+各重数均为正。每一步取 \(R\) 个 \(3+d\) 的块，换为一个 \(3+Rd\) 和 \(R-1\) 个三。重复 \(a\) 次就从第一列到第二列，地址数和块数都不变。\par
+分法一中，长度 \(3+d\) 的块覆盖 \(1-o(1)\) 比例的地址，而 \(\sqrt S/(3+d)\to\kappa\)，故 \(W_e\to B_e(\kappa)\)。分法二中，前三行的地址占比是 \(O_\kappa(S^{-1/4})\)，末两行块长远大于 \(\sqrt S\)，故 \(W_e\to0\)。于是只要\par
+\[
+                  \epsilon<S\Delta<B_e(\kappa)-\epsilon ,
+\]
+充分大后第一种要 \(T+1\) 次，第二种只要 \(T\) 次。再用均匀分布即得下界，证毕。整数复算使用整数除法和整数平方根，检验两份表的五种长度和所有重数。\par
+\sect{3. 主序能保证什么}
+对有同一总和和同一块数的两个分拆，分别将其长度降序排列。若第一份的前 \(j\) 项和对每个 \(j\) 都至少为第二份的前 \(j\) 项和，称第一份主序支配第二份。把一组等长块改成上述更分散的一组会增大主序。式 (1) 中的极值因此也可在按主序可比的分拆之间实现。\par
+实际有限规模取 \(E=E(\lambda)\)。单块的临界值贡献\par
+\[
+     F(n)=\min_{0\le x\le1}\{E(n/S)x^2+h(5/2-4x+3x^2/2)\}
+\]
+关于 \(n\) 是凹函数。故主序较大的分拆有较小或相等的总临界值。直接证明可取各降序坐标处的支撑线斜率。设第一、第二份分别为 \(l_i,n_i\)，取 \(F\) 在 \(n_i\) 的上支撑斜率 \(s_i\)，则 \(s_i\) 非降，\par
+\[
+ \sum_i(F(l_i)-F(n_i))\le\sum_i s_i(l_i-n_i)
+         =\sum_{j<K}(s_j-s_{j+1})\sum_{i\le j}(l_i-n_i)\le0 .
+\]
+结合前卷 \(O(h)\) 的统一界，若主序较大的分拆反而需要多查一次，则两份临界值相差至多 \(O(h)\)，且 \(S\Delta\) 同时距两者 \(O(h)\)。当两份临界值都有固定极限时，反向差异只能出现在 \(o(\sqrt X)\) 个 \(S\) 上。若极限不同，充分大后不会出现反向差异。此论证保留了一般有限情形下查询数是否严格服从弱主序关系的问题。\par
+\page{03}{互异块长}{块长互异时，同样数量的块能相差多少}\hypertarget{part3}{}
+\sect{1. 结论与含义}
+小侧有 \(S\) 个地址，分成 \(K\) 个长度互不相同的非空块。每次标准位查询占一轮，要求零错误地报告标记所在块。比较两份分拆时，\(S,K\) 及大块的查询权限和大小全部相同。令 \(C=\pi/4\)。可查大块长为 \(A\)，全局恰有一个标记，取 \(A/S\to u>1\) 和\par
+\[
+ E=\frac{\pi(1-\lambda^2)}8+\frac{1+\lambda^2}{8\lambda}\sin(\pi\lambda),
+ \qquad \lambda=1/\sqrt u .
+\]
+禁查大块时令 \(E=C\)，等同于小侧可能全空、也可能有一个标记，空时须报空。本章用原尺度 \(0<E\le C\)。\par
+若 \(K/\sqrt S\to\kappa\)，则 \(0\le\kappa\le\sqrt2\)。记 \(W_E\) 为逐块构造式 (1) 的临界值。下面给出固定 \(S,K\) 时两个精确极值分拆、固定 \(\kappa\) 时临界值的全部极限，以及\badge{使两端差距最大的唯一 \(\kappa_*(E)\)}。临界值越小，越容易省下一次查询。\par
+例如可查大块是小侧的两倍时，最佳块数约为 \(0.46694\sqrt S\)。第一份分拆取从 \(1\) 开始的连续 \(K-1\) 种长度，余下地址合成一块。第二份把互异长度尽量排在 \(S/K\) 周围。按仅需分清两侧时的最少查询次数分档，约 \badge{42.68\%} 的档位中有一个 \(S\) 使第一份恰少查一次。禁查大块时，最佳块数约为 \(0.56217\sqrt S\)，这一比例升至 \badge{64.12\%}。比例的分母是档数，按全部小侧长度计的密度趋于零。\par
+\sect{2. 有限极值和全部极限}
+置 \(h=1/\sqrt S,\ c=1/(2E)\)。直接对每块的二次式取极小得到\par
+\[
+ W_E=h\sum_{i=1}^K F(n_i h),\qquad
+ F(x)=\min_{0\le t\le1}\{Ext^2+5/2-4t+3t^2/2\}
+ =\begin{cases}
+ Ex,&0\le x\le c,\\
+ 5/2-8/(2Ex+3),&x\ge c .
+ \end{cases}                                                        \tag{1}
+\]
+\(F\) 连续可微、严格递增、凹，斜率至多 \(E\)，在 \(x>c\) 严格凹，且 \(F<5/2\)。\par
+\badge{有限极值。} 可行充要条件为 \(S\ge K(K+1)/2\)。令 \(S-K(K+1)/2=Kq+r\)，其中 \(0\le r<K\)。按升序列出长度，两端可选\par
+\[
+ \begin{aligned}
+ \qcc{最小值}\quad &(1,2,\ldots,K-1,\ S-K(K-1)/2),\\
+ \qcc{最大值}\quad &n_i=i+q+\mathrm{1}_{\{i>K-r\}},\qquad 1\le i\le K .
+ \end{aligned}                                                       \tag{2}
+\]
+把式 (2) 分别代入式 (1) 即为精确值，线性段可能造成并列。这里的有限结论只关于 \(W_E\)。\par
+\badge{证明。} 任一升序分拆均有 \(n_i\ge i\)。把前 \(K-1\) 项依次降到 \(i\)，每次腾出一个地址给最后一项，始终保留严格递增。凹性保证总值不会增大，得到第一行。反向均衡时用 \(m_i=n_i-i\)，这是非负非降整数列。若最大、最小值之差至少二，就把最小值的最后一次出现加一，最大值的第一次出现减一。新列仍非降，\(\sum m_i^2\) 严格减少，凹性保证 \(W_E\) 不减。终点正是第二行。每步增加量至多 \(E/S\)，因为其中增加的一项斜率至多 \(E\)。\par
+定义原函数\par
+\[
+ J(x)=
+ \begin{cases}
+ Ex^2/2,&x\le c,\\
+ Ec^2/2+\dfrac52(x-c)-\dfrac4E\log\dfrac{2Ex+3}{4},&x>c .
+ \end{cases}
+\]
+对 \(0<\kappa\le\sqrt2\)，置 \(a=1/\kappa-\kappa/2,\ b=1/\kappa+\kappa/2\)，定义\par
+\[
+ \boxed{\quad L_E(\kappa)=J(\kappa),\quad
+ U_E(\kappa)=J(b)-J(a),\quad D_E(\kappa)=U_E(\kappa)-L_E(\kappa).\quad} \tag{3}
+\]
+在零点三者均取零。\badge{全部可达极限恰为闭区间 \([L_E,U_E]\)}。若 \(0<\kappa<\sqrt2\)，则 \(D_E>0\)。两个端点 \(\kappa=0,\sqrt2\) 都有 \(D_E=0\)。\par
+事实上，在式 (3) 暂用实际比值 \(Kh\) 代替 \(\kappa\)。第一份分拆的末项贡献至多 \(5h/2\)，余项是 \([0,Kh]\) 上的黎曼和，误差为 \(O(h)\)。第二份有\par
+\[
+ n_i h=a+(i-1/2)h+h(\mathrm{1}_{\{i>K-r\}}-r/K).
+\]
+由斜率界及 \(Kh\le\sqrt2\)，总和与 \([a,b]\) 积分之差一致为 \(O(h)\)。两个积分在 \(\kappa\downarrow0\) 时都趋于零。故取极限得到两端，用前述均衡步骤从第一份走到第二份，每步变化至多 \(E/S\)，故中间每个值也可作为极限。两积分区间同长，后者相当于前者右移 \(a\)，严格性由 \(F\) 严格递增可得。任何允许的 \(\kappa\) 均能取到，\(\kappa=\sqrt2\) 时取可行的最大 \(K\)，\(\kappa=0\) 时可固定 \(K=2\)。\par
+\badge{端点分拆的极限形状。} 若 \(0<\kappa\le\sqrt2\)，对每个块在 \(n_i h\) 放质量 \(h\)。任意弱极限都有密度 \(0\le\rho\le1\)，满足 \(\int\rho=\kappa,\ \int x\rho\le1\)。这是因为互异长度在任意区间内的总质量至多为区间长度加 \(h\)，而每份分拆的一阶矩为一，因而紧且极限一阶矩至多一。\(F\) 有界连续，可直接取极限。\par
+下端只能取 \(\rho=\mathrm{1}_{[0,\kappa]}\) 几乎处处，比较两者对 \(F(x)-F(\kappa)\) 的积分即知。此时第一矩为 \(\kappa^2/2\)，不足一的部分由长度远大于 \(\sqrt S\) 的块承载。上端在 \(b>c\) 时也只有一种密度 \(\mathrm{1}_{[a,b]}\)。取 \(F\) 在 \(a,b\) 两点的割线 \(\ell\)，则 \(F-\ell\) 在开区间内严格为正，在外部严格为负。以 \([a,b]\) 的指示函数替换 \(\rho\) 时，\(F-\ell\) 的积分只会增大，且 \(\ell\) 斜率为正、一阶矩增至一，故有唯一性。若 \(b\le c\)，上端为 \(E\)，由 \(F(x)\le Ex\) 可知取等条件为一阶矩等于一且密度支撑于 \([0,c]\)。\par
+\sect{3. 唯一最佳块数常数}
+固定 \(0<E\le C\)。令 \(R(v)\) 是下式关于 \(R\) 的正根，\par
+\[
+ (20-8v)R^2-(4+24v)R-(3+18v+5v^2-2v^3)=0,\qquad 0\le v\le1/2 .
+                                                                    \tag{4}
+\]
+\badge{定理。} 方程 \(vR(v)=E^2\) 在 \(0<v<1/2\) 恰有一个解，给出\par
+\[
+ \boxed{\quad\kappa_*=\frac vE,\qquad
+ \max_{\kappa}D_E(\kappa)=
+ \frac52\kappa_*-\frac4E\log\frac{2E b_*+3}{2E a_*+3}
+                    -\frac{E\kappa_*^2}{2}.\quad}                    \tag{5}
+\]
+这里 \(a_*,b_*\) 由式 (3) 的区间端点代入 \(\kappa_*\) 得到。最佳点一定满足 \(\kappa_*<c<a_*\)。最佳 \(\kappa_*\) 和最大差均随 \(E\) 严格增加。\par
+\badge{唯一性。} 令 \(x=1/\kappa+\kappa z\)，则 \(U_E=\int_{-1/2}^{1/2}\kappa F(x)\,dz\)。在 \(0<\kappa<\sqrt2\) 上\par
+\[
+ U_E''=\int_{-1/2}^{1/2}
+   \left[2z F'(x)+\kappa(z-1/\kappa^2)^2 F''(x)\right]dz\le0 .       \tag{6}
+\]
+可以在任意内部紧区间上求导，因 \(F'\) 局部 Lipschitz，且固定 \(\kappa\) 时只有至多一个 \(z\) 使 \(x=c\)。第一项把 \(z\) 与 \(-z\) 配对后非正，第二项由凹性非正。又 \(L_E''=F'(\kappa)>0\)，故 \(D_E\) 严格凹。结合边界值可知内点驻点唯一且给出最大值。\par
+\badge{解出驻点。} 式 (4) 的首项系数随 \(v\) 下降，后两项的绝对系数严格增加，故正根严格增加。又\par
+\[
+ R(0)=1/2,\qquad R(1/2)/2=(2+\sqrt{17})/8>C^2.
+\]
+于是 \(vR(v)=E^2\) 有唯一解。把 \(R=(1+v)/2\) 代入式 (4) 左边得 \(-24v-16v^2<0\)。故当 \(\kappa=v/E\) 时，\par
+\[
+ E\kappa=v<1/2,\qquad Ea=R(v)-v/2>1/2.
+\]
+这同时验证了 \(\kappa<c<a\) 和 \(\kappa^2<2/3\)，因此上端积分全在严格凹段，下端积分全在线性段。在这一开区间内，\(D_E\) 正是式 (5) 右端去掉星号的函数，其导数为\par
+\[
+ \frac52-E\kappa-\frac{8(3+4E/\kappa)}
+                       {(3+2E/\kappa)^2-E^2\kappa^2}.
+\]
+导数等于零恰好化为式 (4)，其中 \(R=E/\kappa,\ v=E\kappa\)。由严格凹性得到式 (5)。\par
+\badge{随 \(E\) 变化。} 由式 (4) 隐式求导，记 \(H=2(20-8v)R-(4+24v)>0\)。化简得\par
+\[
+ H(R-vR')=4R+6+(18-8R^2)v+2v^3>0 .
+\]
+最后一步用 \(1/2\le R<2\) 和 \(v\le1/2\)。所以 \(\kappa_*^2=v/R\) 严格增加。再对最大差求导，\(\kappa_*\) 的导数项因驻点而消去，得到\par
+\[
+ \frac{d}{dE}D_E(\kappa_*)=
+      \int_{a_*}^{b_*}\frac{16x}{(2Ex+3)^2}\,dx-\frac{\kappa_*^2}2>0 .
+\]
+的确，积分区间内 \(1/2<Ex\le R+v/2<9/4\)，所以 \(16Ex/(2Ex+3)^2\ge1/2\)。积分至少为 \(\kappa_*/(2E)\)，而 \(E\kappa_*<1/2\)。当 \(E\downarrow0\) 时，式 (4) 给出 \(R(v)=1/2+2v+O(v^2)\)，故 \(\kappa_*=2E-16E^3+O(E^5)\)，最大差为 \(E-2E^3+O(E^5)\)。最后一式也可由 \(Ex-F(x)=(2Ex-1)^2/(2(2Ex+3))\) 在上端区间内一致为 \(O(E^4)\) 得到。\par
+\sect{4. 少查一次的计数与数值}
+令 \(T=\lceil\pi/(4\arcsin h)\rceil\)，按 \(T=j\) 分档。固定可行块数序列 \(K/\sqrt S\to\kappa\)，对每个 \(S\) 取式 (2) 两份分拆。第一份恰用 \(T\) 次而第二份必须用 \(T+1\) 次的小侧长度 \(S\le X\) 的个数为\par
+\[
+ D_E(\kappa)\sqrt X+o(\sqrt X),\qquad
+ \qcc{对应档位比例}\ \longrightarrow\ D_E(\kappa)/C.                \tag{7}
+\]
+同样块数的任意两份互异分拆，即使依档位而选，也无法提高式 (7) 的首项。\par
+简述理由。由逐块下界和联合上界，\(d=S(2T\arcsin h-\pi/2)\) 高于或低于 \(W_E\) 任意固定正余量时，充分大的 \(S\) 分别恰需 \(T\) 或 \(T+1\) 次。实际 \(E\) 的趋零偏差只引起 \(W_E\) 的趋零偏差。故式 (2) 在区间 \((L_E,U_E)\) 内远离端点时必有差距，任何一对都只能在该区间加上趋零边界内有差距。\par
+沿用分档计数第 3 节，令 \(M_j=\csc^2(\pi/(4j))\)，档内最大整数处 \(d=C\{M_j\}+o(1)\)，其次为 \(C(1+\{M_j\})+o(1)\)，再往前至少为 \(2C-o(1)\)。因 \(U_E\le E\le C\)，即使 \(U_E=C\)，第二个整数也只在 \(\{M_j\}\) 趋零的零比例档内可能有影响。\(\{M_j\}\) 均匀分布，舍去端点任意小邻域再令宽度趋零即得式 (7)。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllllll@{}}\toprule
+大块长度比 \(u\) & \(E\) & \(\kappa_*\) & 最小 \(W_E\) 极限 & 最大 \(W_E\) 极限 & 差 & 档位比例\\ \midrule
+1.01 & 0.00778578 & 0.01556402 & 0.00000094 & 0.00778578 & 0.00778484 & 0.9912\%\\ 
+1.1 & 0.07216161 & 0.13878184 & 0.00069493 & 0.07213366 & 0.07143873 & 9.0959\%\\ 
+1.25 & 0.16045187 & 0.27347103 & 0.00599981 & 0.15944691 & 0.15344710 & 19.5375\%\\ 
+1.5 & 0.26998149 & 0.38393926 & 0.01989890 & 0.26265826 & 0.24275936 & 30.9091\%\\ 
+2 & 0.40733956 & 0.46693713 & 0.04440618 & 0.37962675 & 0.33522057 & 42.6816\%\\ 
+4 & 0.60702431 & 0.53200639 & 0.08590329 & 0.52324753 & 0.43734424 & 55.6844\%\\ 
+10 & 0.71776731 & 0.55283332 & 0.10968370 & 0.59052566 & 0.48084196 & 61.2227\%\\ 
+100 & 0.77890605 & 0.56136419 & 0.12272823 & 0.62427837 & 0.50155014 & 63.8593\%\\ 
+禁查 & 0.78539816 & 0.56216758 & 0.12410563 & 0.62772867 & 0.50362304 & 64.1233\%\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+复算程序用 Python 3.11 以上和 python-flint 0.9.0。运行 python -B verify\_shape\_distinct.py。对 \(S=1^2,2^2,\ldots,10^2\) 的全部 550,110 份互异分拆，以 \(E=1/8,1/2,3/4\) 做 1,650,330 次有理数比较。数值表用 256 位 Arb 实球运算，逐行把式 (4) 的 \(v\) 夹入宽度小于 \(10^{-41}\) 的区间，再用积分上下限求导独立核对驻点两侧的符号，输出经区间验证的舍入。另对 \(E=jC/128,\ 1\le j\le128\) 复核。以上计算检验公式及数值，式 (7) 依赖前卷的查询界。\par
+\page{04}{数值表}{块数预算与省下一次查询的档位比例}\hypertarget{part4}{}
+小侧有 \(S\) 个地址和 \(K\) 个块，另有一个可查询的大块，长度为 \(A\)。写 \(C=\pi/4\)，预算是 \(K\le(m+o(1))C\sqrt S\)。按只需分清两侧时的最少查询次数 \(T\) 分档。\badge{表中比例}统计这样的档位，其中有一个小侧长度，允许查大块且只要求报块时恰需 \(T\) 次，禁查大块或要求小侧报具体地址时都恰需 \(T+1\) 次。每档只计一次。比例的分母是档位总数。\par
+\sect{1. 可以选择大块长度比时}
+令 \(u=\lim A/S\)，\(e=E(1/\sqrt u)/C\)。正尺度为 \(k\)，其地址占比为 \(q\)。实现表中分拆时，把约 \(qS\) 个地址分成约 \(qkC\sqrt S\) 个尽量等长的块，其余地址合成一块。每个短块的长度约为 \(\sqrt S/(Ck)\)。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llllll@{}}\toprule
+预算 \(m\) & 最优 \(e\) & 大块长度比 \(u\) & 正尺度 \(k\) & 地址占比 \(q\) & 最优档位比例\\ \midrule
+1/20 & 0.09090028 & 1.09884077 & 0.22908713 & 0.21825757 & 7.1061\%\\ 
+1/10 & 0.15674952 & 1.18216964 & 0.35848434 & 0.27895221 & 11.3024\%\\ 
+1/4 & 0.28790007 & 1.38908977 & 0.68190525 & 0.36661985 & 18.2350\%\\ 
+32/77 & 0.37402597 & 1.56774483 & 1.00000000 & 0.41558442 & 21.8587\%\\ 
+1/2 & 0.40484575 & 1.64327604 & 1.15415878 & 0.43321596 & 22.9460\%\\ 
+3/4 & 0.46599535 & 1.81715893 & 1.58941427 & 0.47187194 & 24.6105\%\\ 
+9/10 & 0.48871420 & 1.89169417 & 1.83836609 & 0.48956517 & 24.9457\%\\ 
+1 & 0.50000000 & 1.93109553 & 2.00000000 & 0.50000000 & 25.0000\%\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+例如 \(m=32/77\) 时，精确取 \(k=1,\ q=32/77,\ e=144/385\)，得到 \(1296/5929\) 的档位比例。\badge{达到四分之一所需的最小预算是 \(m=1\)}。继续增加预算时，仍可采用末行分拆。\par
+\(u\) 由下面的严格递增函数反解。令 \(z=\pi/\sqrt u\)，则\par
+\[
+                 e=\frac12\left[1-\frac1u+
+                           \left(1+\frac1u\right)\frac{\sin z}{z}\right].
+\]
+复算程序用 256 位 Arb 实球运算二分，分别验证区间两端的函数值严格夹住目标。每个反解区间宽度小于 \(10^{-26}\)，并检查表中各小数的舍入。\par
+\sect{2. 大块长度比已给定时}
+当 \(e=1/4\) 时，\(u\) 约为 \(1.32252721\)。预算较小时，最优方案先增大短块覆盖的地址占比。在 \(m=9/58\) 之后，正尺度随预算增大，每个短块逐渐变短。到 \(m=1/2\) 时达到固定 \(e\) 的上限。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}\toprule
+预算 \(m\) & 地址占比 \(q\) & 正尺度 \(k\) & 最优档位比例\\ \midrule
+1/10 & 3/10 & 1/3 & 4/45\\ 
+9/58 & 27/58 & 1/3 & 4/29\\ 
+1/6 & 5/12 & 2/5 & 5/34\\ 
+7/38 & 7/19 & 1/2 & 3/19\\ 
+1/4 & 7/24 & 6/7 & 17/96\\ 
+1/2 & 1/4 & 2 & 3/16\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+两处分界值得留意。\(e=1/9\) 对应 \(u\approx1.12323998\)，此处\hyperlink{part5}{预算定理一}的首段最优正尺度跨过 \(k=2e\)。当 \(e=((4\sqrt{10}-5)/9)^2\approx0.72233202\)，对应 \(u\approx3.32024725\) 时，单一尺度首次在正预算下成为最优，此时 \(m\approx0.56660079\)。在更高的 \(e\) 下会出现一整段最优近等分。例如 \(e=81/100\)，\(u\approx4.72369457\)，单一尺度最优区间约为 \([0.60000000,0.73563362]\)，其中 \(m=2/3\) 的最优比例为 \(152/1629\)。\par
+\sect{3. 怎样核验}
+在 Python 3.11 及以上版本安装 python-flint 0.9.0，保留断言运行。\par
+{\small
+\begin{verbatim}
+python -B verify_shape_budget.py
+\end{verbatim}
+}
+{\color{accent}\(\bullet\)} 取 \(e=(i/24)^2,\ 1\le i\le23\) 和 \(m=j/48,\ 0\le j\le128\)，共 \badge{2967 组}。逐组用有理数构造达到表中公式的分布，再验证对偶上界与它完全相等。固定参数后，上界对所有实尺度的验证仅需把分母清去，在分段区间检查三次 Bernstein 系数非负，并检查常数尾段。另对 128 个有理正尺度逆推联合最优参数和对应证书。\par
+{\color{accent}\(\bullet\)} 取四份各占四分之一的地址质量，每份尺度从 \(0,1/12,\ldots,32/12\) 中任选，允许重复，忽略顺序。对上述 23 个 \(e\) 共核对 \badge{1,354,815} 个离散分布。用整数运算确认每个分布在自身预算下都没有超过相应上界。\par
+这些检查复核公式及表格。全部实参数的最优性和整数分拆的极限实现见\hyperlink{part5}{预算定理及证明}。\par
+\page{05}{块数预算}{块数预算如何决定最优分拆}\hypertarget{part5}{}
+\sect{1. 归一化和优化目标}
+令 \(C=\pi/4\)。小侧有 \(S\) 个地址，分成 \(K\) 个非空块，另有一个长度为 \(A\) 的可查询大块。假设 \(A/S\to u\in(1,\infty)\)。本章把临界值和尺度都除以 \(C\)，写\par
+\[
+ e=E(1/\sqrt u)/C\in(0,1),\qquad
+ E(\lambda)=\frac{\pi(1-\lambda^2)}8+
+              \frac{1+\lambda^2}{8\lambda}\sin(\pi\lambda).
+\]
+在小侧均匀随机选一个地址，其所在块的长度为 \(n\)，令 \(k=\sqrt S/(Cn)\)。记这个地址加权分布为 \(\mu\)。其一阶矩恰好是归一化块数，\par
+\[
+             \mathbb{E}_\mu k=\frac{K}{C\sqrt S}\le m+o(1).           \tag{1}
+\]
+设 \(m\ge0\) 固定。定义\par
+\[
+ \begin{aligned}
+ B_a(k)&=\min_{0\le x\le1}\{ax^2+k(5/2-4x+3x^2/2)\}\\
+       &=\begin{cases}
+       k(10a-k)/(4a+6k),&0\le k\le2a,\\
+       a,&k\ge2a,
+       \end{cases}\\
+ G(k)&=B_1(k),\qquad H(k)=B_e(k),\qquad D(k)=G(k)-H(k).
+ \end{aligned}
+\]
+由齐次性和任意分拆计数第 3 节，当归一化临界值 \((\mathbb{E} G,\mathbb{E} H)\) 收敛到固定点 \((w,v)\) 时，以下事件的极限档位比例是 \(\min(e,w)-v\)。大块可查且只要求报块时恰需 \(T\) 次，而禁查大块或要求小侧报具体地址时都恰需 \(T+1\) 次。这里按只判空的查询数 \(T\) 分档，每档至多计一次。对应截至 \(X\) 的小侧长度数为 \(C(\min(e,w)-v)\sqrt X+o(\sqrt X)\)。\par
+本章求\par
+\[
+        V_e(m)=\max_{\mu:\,\mathbb{E} k\le m}
+                    \big\{\min(e,\mathbb{E} G)-\mathbb{E} H\big\}.      \tag{2}
+\]
+最大值在实尺度分布上求。第 5 节说明它恰好等于式 (1) 预算下、固定极限临界点的最大档位比例。这里不允许依当前档位的小数部分改变极限临界点。\par
+\sect{2. 固定大块比例时的精确解}
+定义 \(R(k)=G(k)/k=(10-k)/(4+6k)\) 于 \(0<k\le2\)，并连续取 \(R(0)=5/2\)。令\par
+\[
+ \begin{gathered}
+ r=\sqrt e,\qquad
+ a=\begin{cases}
+ 2r/(4-3r),&0<e\le1/9,\\
+ 2r/3,&1/9\le e<1 ,
+ \end{cases}
+ \qquad b=5-3e-\sqrt{(1-e)(25-9e)},\\
+ k_0=\max(a,b),\qquad m_1=e/R(k_0),\qquad
+ k_m=\frac{10m-4e}{m+6e}\quad (m_1\le m\le2e).
+ \end{gathered}                                                       \tag{3}
+\]
+\(b\) 是 \(G(b)=e\) 的唯一解，满足 \(0<b<2e\)。\(a\) 是差值与块数之比 \(D(k)/k\) 的唯一最大点。写\par
+\[
+ \alpha=\frac{D(a)}a=
+ \begin{cases}
+  (5-8r+3r^2)/2,&e\le1/9,\\
+  8(1-r)/(3(1+r)),&e\ge1/9 .
+ \end{cases}
+\]
+令 \(\delta_k\) 表示集中于一个尺度 \(k\) 的单位质量，记 \(\nu(q,k)=(1-q)\delta_0+q\delta_k\)。\(q\) 代表地址占比。\par
+\badge{定理一。} 下表给出最优值和一份最优分布。端点处相邻行相同。若 \(a>b\)，第二行为空。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}\toprule
+预算区间 & \(V_e(m)\) & 一份最优分布\\ \midrule
+\(0\le m\le\min(a,m_1)\) & \(\alpha m\) & \(\nu(m/a,a)\)\\ 
+\(a\le m\le b\) & \(D(m)\) & \(\delta_m\)\\ 
+\(m_1\le m\le2e\) & \(e[1-H(k_m)/G(k_m)]\) & \(\nu(m/k_m,k_m)\)\\ 
+\(m\ge2e\) & \(e(1-e)\) & \(\nu(e,2)\)\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+直到 \(m=2e\)，最优分布唯一，且用足预算。超过 \(2e\) 时，全部最优分布恰为在零点有质量 \(1-e\)、在 \([2,\infty)\) 上有质量 \(e\) 且一阶矩不超过 \(m\) 的分布。\par
+\badge{转换边界。} 令\par
+\[
+                     e_*=\left(\frac{4\sqrt{10}-5}{9}\right)^2 .
+\]
+当 \(e<e_*\) 时，\(b<a\)，第一行在 \(m_1<a\) 处直接过渡到第三行。\(e>e_*\) 时 \(a<b\)，且 \(m_1=b\)，中间有一整段只用单一尺度。\(e=e_*\) 时 \(a=b=m_1\)，单一尺度只在这个正预算点出现。因此对 \(m>0\)，所需最少尺度数在 \(e\ge e_*\) 且 \(a\le m\le b\) 时为一，其他情形为二。零尺度可用长度远大于 \(\sqrt S\) 的块实现。\par
+另当 \(e>1/9\) 时，第三行中的正尺度从 \(k_0<2e\) 上升至 \(2\)，在\par
+\[
+                  m_2=e/R(2e)=\frac{2e(1+3e)}{5-e}
+\]
+处跨过 \(H(k)\) 的饱和点。此后第三行的最优值为 \(e(1-m/k_m)\)。当 \(e\le1/9\) 时，整个第三行已经是这个表达式。\par
+\sect{3. 割线斜率和最优性证明}
+对任一 \(e\le\theta\le1\)，令 \(D_\theta=\theta G-H\)。由最小值不超过任意凸组合，\par
+\[
+       \min(e,\mathbb{E} G)-\mathbb{E} H
+          \le (1-\theta)e+\mathbb{E} D_\theta .                        \tag{4}
+\]
+若 \(\mathbb{E} G=e\)，则任何 \(\theta\) 都取等。若 \(\theta=1\)，只要求 \(\mathbb{E} G\le e\)。\par
+\minor{3.1. 从原点出发的最佳直线}
+直接求导，在 \(k<2a'\) 时\par
+\[
+        B_{a'}-k B_{a'}'=\frac{16a'k^2}{(2a'+3k)^2},
+        \qquad B_{a'}''=-\frac{64(a')^2}{(2a'+3k)^3}.
+\]
+在 \(k\ge2a'\) 时第一项为 \(a'\)，一阶导数连续。对 \(0<k\le2\)，设\par
+\[
+ \Theta(k)=\frac{H-kH'}{G-kG'}
+   =\begin{cases}
+      e(2+3k)^2/(2e+3k)^2,&0<k\le2e,\\
+      e(2+3k)^2/(16k^2),&2e\le k\le2 .
+     \end{cases}                                                      \tag{5}
+\]
+这是从 \(1/e\) 严格下降至 \(e\) 的连续函数。因\par
+\[
+      \left(\frac{D_\theta(k)}k\right)'
+               =\frac{G-kG'}{k^2}(\Theta(k)-\theta),
+\]
+对 \(e<\theta\le1\)，商的唯一最大点是 \(k(\theta)=\Theta^{-1}(\theta)\)。确实，在 \(k\ge2\) 上该商为 \((\theta-e)/k\)，仍严格下降。其最大值 \(L(\theta)=D_\theta(k(\theta))/k(\theta)\) 严格为正。于是\par
+\[
+       D_\theta(k)\le L(\theta)k,
+       \quad\qcc{等号恰在 }k=0,\ k=k(\theta).                         \tag{6}
+\]
+当 \(\theta=e\) 时取 \(k(e)=2,\ L(e)=0\)，式 (6) 的等号集改为 \(\{0\}\cup[2,\infty)\)。\par
+令 \(\theta=1\)。由 \(\Theta(2e)=(1+3e)^2/(16e)\) 可见，\(k(1)\ge2e\) 恰当 \(e\le1/9\)。解 \(\Theta(k)=1\) 得式 (3) 的 \(a\)，代入得 \(\alpha\)。由于 \(G(2e)-e>0\)，有 \(b<2e\)。当 \(e\le1/9\)，必有 \(b<a\)。当 \(e>1/9\)，\par
+\[
+       G(a)=\frac{r(15-r)}{9(1+r)},\qquad
+       G(a)\ge e\ \Longleftrightarrow\ 9r^2+10r-15\le0.
+\]
+这就给出 \(e_*\)。若 \(a\ge b\)，则 \(m_1=e/R(a)\le a\)。若 \(a\le b\)，则 \(m_1=e/R(b)=b\)。\par
+\minor{3.2. 验证四段和取等条件}
+\badge{第一段。} 取 \(\theta=1\)，式 (4)、(6) 给出 \(\alpha m\) 的上界。在表中第一行的范围内，\(m/a\le1\) 且 \(mR(a)\le e\)。取 \(\nu(m/a,a)\) 即得等号。因 \(\alpha>0\)，必须用足预算，式 (6) 的等号集随即给出唯一性。\par
+\badge{第二段。} 此段存在时 \(a\le b<2e\)。差函数 \(D\) 在 \([a,2]\) 严格凹且严格递增。事实上，对 \(a\le k<2e\)，\par
+\[
+ \frac{H''(k)}{G''(k)}
+     =\Theta(k)\frac{e(2+3k)}{2e+3k}<1,
+\]
+故 \(D''<0\)。对 \(2e<k<2\) 有 \(D''=G''<0\)，且在 \(2e\) 一阶导数连续，\(D'(2)=0\)。把 \([0,a]\) 上的 \(D\) 换成 \(\alpha k\)，保留 \([a,2]\) 的 \(D\) 及其后常数段，得到凹的非降上界，因 \(D'(a)=\alpha\)。于是 \(a\le m\le b\) 时，由 Jensen 不等式有 \(\mathbb{E} D\le D(m)\)。取 \(\delta_m\) 即达，因为 \(G(m)\le e\)。当 \(m>a\) 时，支撑切线只在 \(m\) 处接触此上界，故只能取单一尺度。\(m=a\) 已由第一段覆盖。\par
+\badge{第三段。} \(R\) 在 \([0,2]\) 严格下降，且 \(R(2)=1/2\)。由 \(m=e/R(k)\) 解得式 (3) 的 \(k_m\)，从 \(k_0\) 单调增加到 \(2\)。因 \(k_m\ge b\)，有 \(m/k_m=e/G(k_m)\le1\)。取 \(\theta=\Theta(k_m)\)，因 \(k_m\ge a\)，故 \(e\le\theta\le1\)。式 (4)、(6) 给出\par
+\[
+              V_e(m)\le (1-\theta)e+L(\theta)m .
+\]
+取 \(\nu(m/k_m,k_m)\) 用足一阶矩且 \(\mathbb{E} G=e\)，同时达到两个等号。若 \(m<2e\)，式 (6) 的严格性与 \(L(\theta)>0\) 决定唯一分布。\par
+\badge{第四段。} 取 \(\theta=e\)，得到 \(e(1-e)\) 上界。因 \(0<e<1\)，式 (4) 等号要求 \(\mathbb{E} G=e\)，式 (6) 等号要求 \(k=0\) 或 \(k\ge2\)。所以至少要 \(2e\) 的预算，刚好达到时正尺度只能是 \(2\)。预算更大时全部等号分布亦如定理一所述。\par
+以上还给出预算边际增益。第一段斜率为 \(\alpha\)，第二段为 \(D'(m)\)，第三段内部为 \(L(\Theta(k_m))\)，第四段为零。第三段的导数可由上面取等的支撑直线及其斜率连续性得到。若 \(a<b\)，在 \(m=b\) 处斜率向下跳跃 \((1-\Theta(b))G'(b)>0\)。其余各交界点的左右斜率相同。\par
+\sect{4. 同时优化大块长度比}
+\badge{定理二。} 若 \(0<m<1\)，令\par
+\[
+ k^\star=\frac{30m+8\sqrt{5m(2+3m)}}{32+3m},\qquad
+ e^\star=mR(k^\star),\qquad q^\star=m/k^\star .
+\]
+则\par
+\[
+                  \boxed{\quad\max_{0<e<1} V_e(m)
+                         = e^\star(1-q^\star).\quad}                 \tag{7}
+\]
+唯一最优的 \(e\) 是 \(e^\star\)，唯一最优分布是 \(\nu(q^\star,k^\star)\)。若 \(m\ge1\)，最大值为 \(1/4\)，且 \(e=1/2\) 必要并足够，可取 \(\nu(1/2,2)\)。若 \(m=0\)，最大值为零。因此达到四分之一所需的最小预算是 \(m=1\)，即 \(K\) 的首项为 \((\pi/4)\sqrt S\)。每个 \(e\in(0,1)\) 对应唯一的固定极限比 \(u\)，由任意分拆计数第 3 节的单调性可知。\par
+\badge{证明。} \(m\ge1\) 和 \(m=0\) 由定理一直接得到。下设 \(0<m<1\)，固定 \(m\) 让 \(e\) 增加。式 (3) 中 \(a,b\) 都随 \(e\) 严格增加，故 \(m_1(e)\) 从零严格增加至二，且 \(m_1(e)<2e\)。因此先在 \(0<e\le m/2\) 走表中第四行，此时 \(e(1-e)\) 严格增加。然后进入第三行，直至 \(m=m_1(e)\)，之后是第二行或第一行。第一行里的 \(\alpha\) 严格递减。第二行里的 \(H(m)\) 随 \(e\) 严格增加，因为对 \(k>0\)，\par
+\[
+        \partial_e B_e(k)=\chi^2,\qquad
+        \chi=\min\{1,4k/(2e+3k)\}>0 .
+\]
+此式可由分段公式求导，交界也成立。后两种表达式在交界处连续，所以离开第三行后目标严格下降。\par
+在第三行内部写 \(k=k_m,\ q=m/k=e/G(k),\ \theta=\Theta(k)\)。有\par
+\[
+            \frac{\partial V_e(m)}{\partial e}
+                        =1-\theta-q\chi^2 .                          \tag{8}
+\]
+事实上 \(e=mG(k)/k,\ V_e(m)=e-mB_e(k)/k\)，联立求导后含 \(dk/de\) 的项由式 (5) 化为 \(-\theta\)。这里 \(k<2\) 且 \(R'(k)<0\)，所以 \(k\) 随 \(e\) 严格减少。\par
+若 \(k\ge2e\)，式 (8) 等于 \(1-e(2+3k)^2/(16k^2)-m/k\)，随 \(e\) 严格下降。其零点方程用 \(e=mR(k)\) 化成\par
+\[
+                        m=\frac{32k^2}{20+60k-3k^2}.                \tag{9}
+\]
+右端在 \(0<k<2\) 上严格递增，端点值为零和一，解正好是 \(k^\star\)。这个候选点确实落在所用分段内。首先 \(k^\star>m\)，由式 (9) 直接比较可得。其次，在式 (9) 下 \(k>2mR(k)\) 等价于\par
+\[
+           40-140k+206k^2-9k^3>0 .
+\]
+左侧至少为 \(40-140k+188k^2>0\)，最后一个二次式判别式为负。故 \(0<e^\star<k^\star/2<1\)。又因 \(k^\star<2\)，有 \(m<2e^\star\)。零点等式给出 \(\Theta(k^\star)=1-q^\star<1\)，故 \(k^\star>a\)。由 \(q^\star<1\) 得 \(G(k^\star)>e^\star\)，故 \(k^\star>b\)。这说明 \(m>m_1(e^\star)\)。\par
+还须排除第三行中 \(k<2e\) 的另一极值。此时将式 (8) 乘以正数 \((2e+3k)^2\)，得到\par
+\[
+      (1-e)(9k^2-4e)-\frac{16e k^2}{G(k)} .
+\]
+若 \(9k^2\le4e\)，显然为负。否则 \(e>k/2\) 给出 \(k>2/9\)，从而 \(R(k)<R(2/9)=11/6<2\)。所以\par
+\[
+ \frac{16e}{G(k)}>\frac8{R(k)}>4,\qquad
+ (1-e)(9-4e/k^2)\le(1-e)(9-1/e)\le4 ,
+\]
+末步用 \(9e+1/e\ge6\)。故式 (8) 仍严格为负。这证明 \(e^\star\) 是唯一最优点，且 \(H(k^\star)=e^\star\)，给出式 (7)。\par
+\sect{5. 整数实现、唯一性和仅看块数的保证}
+\badge{从整数到分布。} 取满足式 (1) 的任一分拆序列。由 Markov 不等式，尺度大于 \(L\) 的地址占比至多为 \((m+o(1))/L\)。因此分布族紧，任意子列中有弱收敛的子列，极限在有限非负尺度上且质量为一。先对 \(\min(k,L)\) 取极限，再令 \(L\to\infty\)，得极限一阶矩至多 \(m\)。\(G,H\) 有界连续，故两个临界值随之收敛。若临界值已经有固定极限，就能用式 (2) 上界其档位比例。若又达到最优且 \(m\le2e\)，所有收敛子列的极限分布必须是表中同一个分布。因此原分布序列也弱收敛到它，且由一阶矩下半连续性和预算上界，一阶矩必收敛到 \(m\)。这里的唯一性是按地址加权的极限分布唯一，块内地址的具体编排无须唯一。\par
+\badge{从分布到整数。} 对表中任一 \(\nu(q,k)\) 且 \(q>0,\ k>0\)，先给正尺度组 \(\lfloor qS\rfloor\) 个地址。将该组分成最接近 \(qk C\sqrt S\) 的整数个块，各块长度相差至多一。组内 \(k_i\to k\) 一致成立。剩余地址若有，合成一块，其尺度趋于零。于是归一化块数趋于 \(qk\)，两个临界值都趋于所需数值。纯零尺度可取两个近等长的大块。选 \(A\) 为最接近 \(uS\) 的整数即可。若要求 \(m>2e\) 仍用足预算，取 \(\nu(e,m/e)\)，正尺度至少二。于是从小预算到饱和区都只需至多两种尺度。若给定 \(m>0\) 且硬性要求 \(K\le\lfloor m C\sqrt S\rfloor\)，可相应少取至多两个正尺度块以吸收取整和额外大块，不改这些极限。\par
+\badge{仅看块数的保证。} 在固定极限临界点条件下，单凭预算无法保证同时优于禁查和定位的事件有正比例。即使要求归一化块数趋于给定 \(m>0\)，也可取 \(\lfloor m C\sqrt S\rfloor\) 个单点，其余地址成一块。两临界值都趋于零，所以同时优势的档位比例为零。这不影响上面的最优值。\par
+若只与小侧定位比较，则有不同结论。由 \(B_e\) 凹且非降，\(v\le B_e(m)\)。于是只报块所需 \(T\) 次而定位必须 \(T+1\) 次的档位比例至少为 \(e-B_e(m)\)。同理，在每档最大的那个小侧长度处，只报块可用 \(T\) 次的比例至少为 \(1-B_e(m)\)。即使临界值不收敛，这两个下界也适用于比例的下极限。事实上，先用 Jensen 不等式得逐个规模上的上界 \(B_e(m)+o(1)\)，再对严格超过这个阈值的档位用任意分拆计数第 3 节的均匀分布论证，最后令预留的固定正余量趋零。两项保证均可由单一尺度 \(k=m\) 的近等分达到，\(m=0\) 时用零尺度。\par
+\page{06}{预设方案}{只许准备若干套分法，最多覆盖多少档位}\hypertarget{part6}{}
+\sect{1. 从一种固定形状到多种预定形状}
+沿用\hyperlink{part5}{块数预算}的归一化。可查询的大块与小侧的长度比趋于 \(u>1\)，置 \(C=\pi/4,\ e=E(1/\sqrt u)/C\in(0,1)\)。小侧长 \(S\)，每套分法的块数 \(K\le(m+o(1))C\sqrt S\)。全局一个标记，要求保证答对，按最少单槽查询次数计。\par
+预先设计 \(r\) 套分法，每套可按 \(S\) 取整，要求其归一化临界值 \(w,v\) 趋于固定点。知道规模后可选其中任意一套，选择时不知道标记位置。若有一套能让“可查大块且只报小块”比“禁查大块”及“小侧必须报具体地址”都少用一次查询，便计为一次成功。分母仍按判别两侧的查询次数 \(T\) 分档。\par
+\badge{无块数限制的答案}是\par
+\[
+                  \boxed{\quad P_r=e(1-e^r).\quad}                   \tag{1}
+\]
+有预算时，取 \(m\ge2e\) 就够。实现方法是让第 \(j\) 套的短块覆盖小侧地址的 \(e^j\) 比例，短块长度约为 \(\sqrt S/(2C)\)，其余地址合成一块。只须 \(j=1,\ldots,r\)。再允许选择大块长度比时，唯一最优参数及最高档位比例为\par
+\[
+       e_r=(r+1)^{-1/r},\qquad
+       \max_e P_r=\frac{r}{(r+1)^{1+1/r}} .                         \tag{2}
+\]
+例如 \(r=1\) 时是 \(1/4\)，\(r=2\) 时为 \(2/(3\sqrt3)\)，约 \(38.49\%\)。随着方案数增加，最优档位比例可以趋近一。每个固定 \(r\) 的结论先令数据库规模趋于无穷，式 (2) 再令 \(r\) 增大。按全部整数规模计算，成功比例仍趋于零。以下给出任何预算下的答案和证明。\par
+\sect{2. 一套分法的下边界}
+按地址占比对 \(k=\sqrt S/(Cn)\) 取分布，其中 \(n\) 是地址所在块长。记\par
+\[
+ \begin{aligned}
+ B_a(k)&=\min_{0\le x\le1}\{a x^2+k(5/2-4x+3x^2/2)\},\\
+ G&=B_1,\quad H=B_e,\qquad w=\mathbb{E} G,\quad v=\mathbb{E} H .
+ \end{aligned}
+\]
+采用极限分布，预算为 \(\mathbb{E} k\le m\)。由凹性，\(w\le G(m)\)，且 \(v\le\min(e,w)\)。对 \(m=0\) 全部成功比例为零，以下取 \(m>0\)。定义\par
+\[
+ \begin{aligned}
+ g(w)&=\begin{cases}
+ e w,& 0\le w\le \min(m/2,G(m)),\\
+ m H(k_w)/k_w,&m/2<w\le G(m),
+ \end{cases}\\
+ k_w&=(10m-4w)/(m+6w),\qquad s=\min(e,G(m)).
+ \end{aligned}                                                       \tag{3}
+\]
+\badge{命题。} 固定 \(w\) 时，\(v\) 的最小值为 \(g(w)\)。函数 \(g\) 凸、连续可微且严格递增。在 \(0<w\le s\) 上有 \(0<g(w)<w\)。\par
+\badge{证明。} 首段由 \(H\ge eG\) 直接得到，取质量 \(w\) 在尺度二，其余在零，即达。第二段只可能在 \(m<2\) 时出现。此时 \(m\le k_w<2\)，满足 \(w=mG(k_w)/k_w\)。令\par
+\[
+       \Theta(k)=\frac{H(k)-kH'(k)}{G(k)-kG'(k)}\quad(0<k\le2).
+\]
+它由 \(1/e\) 严格递减到 \(e\)，见\hyperlink{part5}{预算定理式 (5)}。取 \(\theta=\Theta(k_w)\)。商 \((\theta G(k)-H(k))/k\) 在 \((0,2)\) 内的导数符号为 \(\Theta(k)-\theta\)，在二以后为 \((\theta-e)/k\) 的导数，故最大值 \(L>0\) 在 \(k_w\) 取得。这里允许 \(\theta>1\)，因为本节固定了 \(w\)。因此\par
+\[
+                       v\ge\theta w-Lm .
+\]
+取质量 \(m/k_w\) 在 \(k_w\)，其余在零，便有等号和式 (3)。该式求导得 \(g'(w)=\Theta(k_w)\)，严格递增，在接点 \(w=m/2\) 处右导数为 \(e\)。凸性及正性得证。对 \(w\le s\)，若第二段 \(k_w\ge2e\) 则 \(H(k_w)=e<G(k_w)\)，若 \(k_w<2e\)，由 \(G\) 的严格正极小点把其系数一换为 \(e\) 也得到 \(H(k_w)<G(k_w)\)。故 \(g(w)<w\)。两尺度分布的整数实现见\hyperlink{part5}{预算定理第 5 节}。\par
+\sect{3. 任意预算和任意套数}
+令 \(g^{[j]}\) 表示复合 \(j\) 次，\(g^{[0]}(t)=t\)。最大成功档位比例恰为\par
+\[
+      \boxed{\qquad P_r(m,e)=\max_{0\le t\le s}
+                         \left(t-g^{[r]}(t)\right).\qquad}           \tag{4}
+\]
+取到最大值的上端点 \(t_*\) 可由一个单调方程确定。若 \((g^{[r]})'(s)\le1\)，取 \(t_*=s\)。否则取唯一内点使\par
+\[
+                 \prod_{j=0}^{r-1}g'(g^{[j]}(t_*))=1 .              \tag{5}
+\]
+第 \(j\) 套取 \(w_j=g^{[j-1]}(t_*)\)，按式 (3) 实现 \(v_j=g(w_j)\)。这些方案的成功区间恰好首尾相接。\par
+\badge{证明。} 每一套在归一化的档尾小数部分上对应开区间 \((v,\min(e,w))\)。按前卷计数，有限套的总比例就是这些区间的并集长度。任一这样的区间都包含在 \((g(t),t)\) 内，其中 \(t=\min(e,w)\)，且扩大后的区间总能实现。因此只需研究这种标准区间。\par
+设 \(F_r(x)\) 是允许 \(r\) 套、上端点均不超过 \(x\le s\) 时的最长覆盖，\(F_0=0\)。若最大上端点为 \(t\)，其他与它重叠的区间 \((g(b),b)\) 满足 \(g(t)<b\le t\)。把它的上端点减至 \(g(t)\)，其新左端点不超过原左端点，不减少除有限个端点外的覆盖。因此\par
+\[
+        F_r(x)=\max_{0\le t\le x}\{t-g(t)+F_{r-1}(g(t))\}.
+\]
+置 \(D_r(x)=x-F_r(x)\)，则\par
+\[
+        D_0(x)=x,\qquad
+        D_r(x)=\min_{0\le t\le x}\{x-t+D_{r-1}(g(t))\}.              \tag{6}
+\]
+对任意非降凸且连续可微的 \(f\)，函数 \(\min_{0\le t\le x}(x-t+f(t))\) 的导数为 \(\min(1,f'(x))\)。这是因为 \(f(t)-t\) 先降后升，允许中间平段。故 \(D_r\) 也非降、凸且连续可微。归纳可得\par
+\[
+                D_r'(x)=\min\{1,(g^{[r]})'(x)\}.
+\]
+确实，递推导数给出 \(\min(1,g'(x)\min(1,(g^{[r-1]})'(g(x))))\)。若内层乘积不超过一，结论直接成立。若超过一，由于 \(g\) 非降且 \(g(x)\le x\)，各因子的最大值不超过 \(g'(x)\)，于是 \(g'(x)>1\)，结论仍成立。将同一导数公式用于 \(f=g^{[r]}\) 并对照零点，得到式 (4)。在 \(t\le m/2\) 上乘积为 \(e^r<1\)，其后首个因子严格增加，各其他因子非降且为正，故式 (5) 的选取唯一。\par
+\sect{4. 预算饱和与任意选取分法}
+由 \(g(t)\ge et\) 及 \(t\le e\)，式 (4) 不超过 \(e(1-e^r)\)。取等要求 \(t=e,\ g(e)=e^2\)，因此必须有 \(m\ge2e\)。此时整段都为线性，式 (1) 可达。对 \(e-e^{r+1}\) 求导即得式 (2)。\par
+若 \(m>0\)，则 \(g^{[r]}(s)\downarrow0\)，因为除了零没有不动点。迭代进入 \([0,m/2]\) 后每一次都恰乘 \(e\)，而式 (5) 在 \(s\) 的左端乘积也会逐次乘 \(e\)。所以从某个有限 \(r_0\) 起，\(t_*=s\)，且\par
+\[
+                    s-P_{r+1}=e(s-P_r)\qquad(r\ge r_0).
+\]
+若允许按每个 \(S\) 选择任意分法，只要存在一种合格的就计一次，其极限档位比例恰为 \(s=\min(e,G(m))\)。下界由任意有限 \(r\) 再令 \(r\to\infty\)。上界由 \(w\le G(m)+o(1)\) 和定位临界值 \(e\) 一致给出。若采用硬上限 \(\lfloor m C\sqrt S\rfloor\)，每套分法按\hyperlink{part5}{预算定理第 5 节}吸收取整即可。若 \(m=0\)，取任意 \(K=o(\sqrt S)\)，上界直接为零。\par
+有理复算对五个 \(e\)、六个预算及一至四套方案，逐个核对网格上的 75480 个区间组合，检查其总覆盖未超过用同一网格最高端点、允许其余端点按式 (3) 相接的最佳构造。这是有限检验，式 (4) 的证明对连续端点成立。\par
+有理复算对五个 \(e\)、六个预算及一至四套方案，逐个核对网格上的 75480 个区间组合，检查其总覆盖未超过用同一网格最高端点、允许其余端点按式 (3) 相接的最佳构造。这是有限检验，式 (4) 的证明对连续端点成立。\par
+\end{document}

@@ -1,0 +1,974 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=24mm,top=24mm,bottom=23mm,headheight=14pt]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{deep}{HTML}{163148}
+\definecolor{accent}{HTML}{00695F}
+\definecolor{quiet}{HTML}{425F74}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,pdftitle={Exact conjugation of three or more parallel targets}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}QUANTUM QUERY COMPLEXITY}
+\fancyhead[R]{\small\color{quiet}Complex conjugation \enspace / \enspace Research draft}
+\fancyfoot[L]{\small\color{quiet}30 December 2026 \qquad Local draft for verification}
+\fancyfoot[R]{\small\bfseries\color{accent}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 0.8pt minus 0.8pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\topic}[1]{\par\medskip{\large\bfseries\color{accent}#1}\par\nobreak}
+\newcommand{\lead}[1]{\textbf{\color{deep}#1.}\ }
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\step}[2]{\clearpage\pdfbookmark[1]{#2}{p#1}{\Large\bfseries\color{deep}#1\quad #2}\par\medskip}
+\linespread{1.075}
+\renewcommand{\arraystretch}{1.12}
+\raggedbottom
+\IfFileExists{times.ttf}{
+\DeclareFontFamily{TU}{review}{}
+\DeclareFontShape{TU}{review}{m}{n}{<->"[times.ttf]"}{}
+\DeclareFontShape{TU}{review}{b}{n}{<->"[timesbd.ttf]"}{}
+\DeclareFontShape{TU}{review}{bx}{n}{<->"[timesbd.ttf]"}{}
+\DeclareFontShape{TU}{review}{m}{it}{<->"[timesi.ttf]"}{}
+\renewcommand{\rmdefault}{review}
+\renewcommand{\ttdefault}{review}
+}{}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\DeclareFontShape{OML}{cmm}{m}{it}{<->cmmi10}{}
+\DeclareFontShape{OMS}{cmsy}{m}{n}{<->cmsy10}{}
+\begin{document}
+
+
+\allowdisplaybreaks[2]
+\newcommand{\D}{\mathbb Z[1/2]}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\cof}{\operatorname{cof}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\G}{\mathcal G}
+{\small\bfseries\color{accent}EXACT QUANTUM CIRCUITS \quad / \quad RESEARCH NOTE}\par
+\vspace{4mm}
+{\fontsize{21pt}{24pt}\selectfont\bfseries Exact conjugation of three or more parallel targets\par}
+\medskip
+{\small\color{quiet}RuoyuLiu. This local draft awaits independent review.}\par
+\bigskip
+\textbf{Abstract.}
+An unknown unitary acting on at least two qubits can be conjugated
+entrywise using \(d-1\) forward calls when arbitrary known operations
+are available, where \(d\) is the dimension.
+With bit flips, CNOT, Toffoli and paired Hadamards as the only
+known gates, we prove that the clean optimum is \(2d-1\).
+The obstruction at \(d-1\) is a family of forced squared coefficient
+norms obtained by reversing a polynomial circuit.
+The extra \(d\) calls suffice once for an entire circuit with any
+number of uses of the same conjugate gate, even when these uses
+are interleaved with forward calls and known operations.
+For \(r\ge 3\) parallel targets the overhead vanishes entirely.
+In dimension four, one clean conjugate needs seven calls
+and two together need only six.
+Our construction combines a strictly positive real solution of a
+system of linear equations with a signed dyadic solution of the same system.
+It gives a clean inversion bound below \(\pi d^2/2+2d\)
+with this four-gate library. The construction bounds oracle calls
+and can require very large finite workspaces.
+
+\section{The model and the results}
+
+Fix \(d=2^h\), \(h\ge1\), and an unknown \(U\in\mathrm U(d)\).
+One call applies \(U\) to a selected register. The circuit has fixed
+order, with no controlled oracle, measurement or postselection.
+Known operations come from
+\[
+             \G=\{X,\mathrm{CX},\mathrm{CCX},H\otimes H\},
+                  \qquad D=\D.
+\]
+Here \(X\) in the gate list denotes a bit flip. In polynomial identities
+\(X\) will denote a matrix of indeterminates.
+Clean implementation allows a common phase depending on \(U\),
+and requires every extra qubit to begin and end in zero.
+
+\lead{Theorem 1}
+The minimum number of forward calls for clean implementation of
+\(\overline U\) is one for \(d=2\) and \(2d-1\) for \(d\ge4\).
+The exclusion of \(d-1\) calls for \(d\ge4\) holds even if the
+circuit leaves an arbitrary record of \(U\) in an auxiliary register.
+
+\lead{Theorem 2}
+Consider a fixed circuit containing \(b\) occurrences of \(U\),
+\(r\ge1\) occurrences of \(\overline U\), and known gates from \(\G\).
+The whole input-output map can be implemented with
+\[
+                   b+r(d-1)+d
+\]
+forward calls and gates from \(\G\), with phase
+\((\det U)^{r+1}\) and all additional work qubits reset.
+The calls may act on overlapping registers. This compiler needs
+the complete circuit in advance. It need not provide access to
+intermediate conjugation outputs.
+
+\lead{Corollary}
+The clean minimum for \(\overline U^{\otimes r}\) is either
+\(r(d-1)\) or \(r(d-1)+d\). The asymptotic cost per output is
+\(d-1\) at fixed \(d\).
+
+
+\paragraph{Context.}
+The antisymmetric encoding of
+\href{https://arxiv.org/abs/1706.03481}{Miyazaki, Soeda and Murao}
+implements conjugation with \(d-1\) calls.
+The \href{https://arxiv.org/abs/1909.01366}{general probabilistic
+transformation bounds} rule out even positive success probability
+below that count. See also the
+\href{https://arxiv.org/pdf/2612.18264\#page=4}{multi-copy analysis}
+for unrestricted known operations. The normalized encoding itself
+typically requires an odd denominator. We study the cost of the
+entire task under a fixed library, including alternative sequential
+implementations. We first give a lower bound, then build a compiler.
+
+\section{A forced norm at the minimum degree}
+
+Let \(\delta(X)=\det X\) and \(C(X)=\cof(X)=\adj(X)^\top\),
+so that \(C(U)=\delta(U)\overline U\).
+A holomorphic polynomial identity on all unitaries extends to all
+complex matrices. Indeed every invertible matrix is \(V\exp H\)
+with \(V\) unitary and \(H\) Hermitian. Continue the identity on
+\(V\exp(itH)\) from real \(t\) to \(t=-i\), and then use density.
+
+\paragraph{Allowed degrees.}
+The data block \(F(X)\) of a clean \(k\)-call implementation of
+\(r\) conjugates has entries homogeneous of degree \(k\). It obeys
+\[
+        F(X)(X^\top)^{\otimes r}=s(X)I,\qquad |s(U)|=1 .
+\]
+Denote coefficientwise conjugation by a star.
+The identity \(s(X)s^*(X^{-\top})=1\), after clearing denominators,
+shows that \(s\) divides \(\delta^{k+r}\).
+The generic determinant is irreducible over \(\mathbb C\).
+Indeed the singular locus is the image of the multiplication map
+on pairs of rectangular matrices of sizes \(d\times(d-1)\) and
+\((d-1)\times d\), hence irreducible, and the determinant has degree
+one in a diagonal variable. Thus \(s=c\delta^j\) with \(|c|=1\)
+and \(k=jd-r\). On \(X=\diag(z,1,\ldots,1)\) the first diagonal
+entry of \(F\) is \(cz^{j-r}\), forcing \(j\ge r\).
+This proves the lower and congruence claims in the corollary.
+
+For one output at \(k=d-1\), even a circuit with a record of \(U\)
+must have data blocks \(F_\lambda(X)=c_\lambda C(X)\),
+\(\sum_\lambda |c_\lambda|^2=1\).
+Indeed a unitary channel makes all output vectors collinear on
+each pure input, and linearity on basis vectors and their sums
+makes the proportionality independent of the input.
+Then \(F_\lambda(X)X^\top=s_\lambda(X)I\).
+Since \(\delta F_\lambda=s_\lambda C\) and a nonzero cofactor
+has smaller degree than \(\delta\), we obtain
+\(\delta\mid s_\lambda\). The degree gives the claim.
+All \(c_\lambda\) are dyadic by evaluation at \(I\).
+
+\paragraph{Reverse the polynomial prefix.}
+Write \(P(X)\) for the state at any cut, with columns indexed by
+input \(j\) and rows by physical coordinates. Consider
+\[
+                           K(Z)=\delta(Z)P(Z^{-1}).
+\]
+At the end it consists of the blocks \(c_\lambda Z^\top\).
+Moving backwards, undo a known gate by its transpose and undo an
+oracle call by multiplying its port by \(Z\).
+Thus \(K\) has coefficients in \(D\).
+For each individual row of \(Z\), its degree is at most one.
+Scaling that row by \(u\) gives a factor \(u\) in the determinant
+and a factor \(u^{-1}\) in one column of the inverse.
+The forward polynomial \(P\) permits no higher power of \(u\).
+
+
+Write \(\Delta_{I,A}(Z)\) for a minor with ordered row and column
+lists. Repetitions give zero and sets are listed increasingly.
+At reverse stage \(s\), starting with \(s=1\) at the end, we claim
+\[
+ K_{\eta j}=\sum_{|B|=s-1,\, |I|=s}
+        c_{\eta I B}\Delta_{(B,j),I}(Z),\qquad
+ T_s(B)=\sum_{\eta,I}|c_{\eta I B}|^2=\frac d s .                 \tag{1}
+\]
+The appended row \(j\) comes last.
+Coefficients are unique, since for fixed \(j\notin B\) each monomial
+identifies both sets. Known gates preserve the squared sums.
+At \(s=1\) the claim follows from the final blocks.
+
+For the next reverse call write \(\eta=(\mu,a)\) with \(a\) the port.
+The new row at port \(b\) is
+\[
+           \sum_{a,I,B} c_{\mu a I B}Z_{ba}\Delta_{(B,j),I}(Z).
+\]
+Fix \(B\), choose \(j\notin B\), and take \(b\) to be the first
+index in \((B,j)\). Every term for this \(B\) has degree two
+in row \(b\), and no other \(B\) contributes the same row multidegree.
+Their sum is zero. In multilinear language
+\[
+    (v_0,\ldots,v_s)\longmapsto
+     \sum_{a,I}c_{\mu a I B}(v_0)_a
+                      \det[(v_i)_q]_{1\le i\le s,\ q\in I}
+\]
+vanishes for \(v_0=v_1\). It is alternating in the last \(s\)
+arguments, so polarization makes it alternating in all arguments.
+Consequently \(c_{\mu a I B}=0\) if \(a\in I\), and otherwise
+\[
+ c_{\mu a I B}=(-1)^{\mathrm{pos}_{H}(a)-1}u_{\mu H B},
+                         \qquad H=I\cup\{a\},
+\]
+where positions start at one. Each \(u\) equals an original
+coefficient up to sign. Expansion along the first row now gives
+\(\sum_{H,B}u_{\mu H B}\Delta_{(b,B,j),H}\), proving the next
+representation.
+
+Put \(W_{s+1}(B)=\sum_{\mu,H}|u_{\mu H B}|^2\).
+Each \(H\) contributes \(s+1\) times before this call.
+After it, different choices of \(b\) occupy distinct physical rows.
+Hence
+\[
+ T_s(B)=(s+1)W_{s+1}(B),\qquad
+ T_{s+1}(B')=\sum_{b\in B'}W_{s+1}(B'\setminus\{b\}).
+\]
+Induction gives (1). For \(d\ge4\), \(T_3(B)=d/3\notin D\),
+a contradiction. Together with the degree congruence this gives
+the clean lower bound. In dimension two, conjugating \(U\) by
+the real signed permutation \(XZ\) yields \(C(U)\).
+
+
+\section{Compiling coefficient matrices}
+
+We include the algebra needed to turn a family of polynomial identities
+into one circuit. All vector spaces in this section are finite dimensional.
+
+\lead{Gram factorization}
+Every positive semidefinite matrix \(M\) over \(D\) has a factorization
+\(M=P^\top P\) over \(D\). In the positive definite case the rows of
+\(P\) may be required to generate the entire free module.
+To prove the latter, first reserve rows \(2^{-k}I\) for large \(k\).
+The remaining matrix \(N\) is still positive definite. For a small
+positive dyadic \(\epsilon\), approximate a real square root of
+\(N-\epsilon I\) by a dyadic matrix \(S\) so closely that
+\(R=N-S^\top S\) is strictly diagonally dominant with positive diagonal.
+Subtract the rank-one terms
+\[
+    |R_{ij}|(e_i+\operatorname{sgn}(R_{ij})e_j)
+             (e_i+\operatorname{sgn}(R_{ij})e_j)^\top,\qquad i<j .
+\]
+The remainder is positive diagonal. Each nonnegative dyadic weight
+is a finite sum of dyadic squares by clearing a power of four.
+For singular \(M\) take a rational kernel basis, clear denominators
+and use integer elementary divisors to extend the saturated integer
+kernel to a unimodular basis. Congruence in this basis leaves one
+positive definite block and zeros. Factor and transform back.
+
+\lead{Dyadic isometries}
+A rectangular dyadic isometry can be synthesized after padding
+by zeros. For completeness, let its columns have common denominator
+\(2^k\). In any one unit column with \(k>0\), the number of odd
+numerators is a multiple of four by reducing its squared norm modulo
+four. Group them into fours, flip signs to make each \(1\bmod 4\),
+then apply \(H\otimes H\) on each group. Every output numerator at
+denominator \(2^k\) is now even. Iterate, permute the resulting
+unit column to a basis vector, and continue on its orthogonal complement.
+The other columns have zero in each fixed position. Reverse the reductions.
+
+For the required coordinate operations, compute Boolean controls with
+Toffoli and uncompute all scratch bits. Address transpositions reduce
+by CNOTs to two addresses differing at one bit, then use a pattern
+controlled flip. A sign can be applied by a computed flag and \(Z\),
+where a pair of Hadamards on both sides of a one-bit \(X\) gives
+\(Z\) on that bit. Permute four addresses to a common prefix.
+For \(K=H\otimes H\), \(P\) the swap and \(D_2=\mathrm{CZ}\), direct
+multiplication gives \(K=P D_2 K D_2 K D_2\).
+Control just the swap and the three diagonal gates on that prefix.
+The disabled branch performs \(K^2=I\). See also
+\href{https://arxiv.org/pdf/1908.06076\#page=7}{Amy, Glaudell and Ross}
+on exact dyadic synthesis.
+
+
+\lead{Alignment lemma}
+Two dyadic matrices \(A,B\) with the same number of columns
+can be mapped columnwise from one to the other by a single circuit
+over \(\G\), with zero padding on both sides, if and only if
+\[
+               A^\top A=B^\top B,\qquad
+               \row_D A=\row_D B .                              \tag{2}
+\]
+Here \(\row_D\) is the module of linear combinations of rows over \(D\).
+Necessity follows by running the circuit in both directions.
+For sufficiency, write \(A=XP,\ B=YP\), where the rows of \(P\)
+are a basis of the common module. Such a basis exists by clearing
+powers of two and using an integer row basis.
+Then \(E_X X=E_Y Y=I\) for dyadic left inverses,
+and \(X^\top X=Y^\top Y=S>0\). The zero module is trivial.
+The real partial isometry \(T_*=YS^{-1}X^\top\) may have odd
+denominators. The dyadic matrix
+\[
+ T_0=YE_X+E_Y^\top X^\top(I-XE_X)
+\]
+satisfies \(T_0X=Y,\ Y^\top T_0=X^\top\), as does
+\(T=T_0+(I-E_Y^\top Y^\top)Z(I-XE_X)\).
+Taking \(Z=T_*-T_0\) gives \(T_*\).
+Approximate just \(Z\) by a dyadic matrix to attain
+\(\|T-T_*\|<1/2\) in operator norm.
+Then \(T\) is isometric on the image of \(X\) and
+maps its orthogonal complement contractively into that of \(Y\).
+Factor \(I-T^\top T=R^\top R\).
+The isometry with rows \(T,R\) maps \(A\) to \(B\) padded by zeros,
+since \(RX=0\). The synthesis above proves (2).
+
+\paragraph{A linear test sufficient for a polynomial circuit.}
+At a layer list finitely many matrices \(f_\eta(X)\) of polynomial rows
+with one row for each of the \(d\) possible port values.
+Columns index the external input. Write \(g_\eta(X)=X f_\eta(X)\).
+For a matrix \(H\) on the list define
+\[
+ L(X,Y)=\sum_{\eta,\nu}H_{\eta\nu} f_\eta(X)^\top f_\nu(Y),\qquad
+ R(X,Y)=\sum_{\eta,\nu}H_{\eta\nu} g_\eta(X)^\top g_\nu(Y).          \tag{3}
+\]
+The formal matrices \(X,Y\) are independent.
+Require the first \(L\) to be the initial Gram kernel, the last
+\(R\) to be the desired output kernel, and each \(R\) to equal
+the next \(L\). All are rational linear equations in the layer weights.
+
+Suppose there is a strictly positive definite real solution and also
+a dyadic solution of arbitrary sign. Symmetrize the latter by averaging
+with its transpose, which exchanges \(X,Y\) and transposes the kernels.
+The homogeneous symmetric solution space has an integer vector basis
+over the reals. Add dyadic combinations of these vectors to the signed
+solution to approximate the positive solution. Strict positivity
+is open, so there is a positive definite dyadic solution.
+Use full-module factors \(H=P^\top P\) and form the actual rows
+\(\sum_\eta P_{\ell\eta}f_\eta\). One forward call replaces \(f\) by \(g\).
+
+Expand rows in monomials with columns indexed by monomial and external
+input. Matching kernels give equal coefficient Gram matrices.
+Factoring preserves row modules because \(P\) has a dyadic left inverse.
+Thus if the unweighted row lists match in row module at each cut,
+including the endpoints, (2) supplies the known gates.
+The circuit acts on coefficients simultaneously, so it works for every
+complex substitution. Positivity is needed only for the final
+collection of weights.
+
+
+\section{Signed transitions for two exterior tensors}
+
+Set \(m=d-1\), \(n=d+m\).
+Let \(w_A\) be the signed sum of all permutations of the increasing
+tuple \(A\), with coefficients \(\pm1\). Put
+\[
+    w=w_{[d]},\qquad E e_j=(-1)^j w_{[d]\setminus\{j\}},
+           \qquad W=w\otimes E,\qquad \Phi(X)=\delta(X)C(X).
+\]
+Minors give \(X^{\otimes d}w=\delta(X)w\) and
+\(X^{\otimes m}E=EC(X)\), so \(X^{\otimes n}W=W\Phi(X)\).
+Also \(w^\top w=d!\), \(E^\top E=m!I\).
+The first tensor will supply a determinant and the second carries data.
+
+For a subset \(S\) of the \(n\) slots let \(\Psi_S(X)\) be \(W\)
+with \(X\) applied at precisely those slots.
+At layer \(s\), take every \(S\) of size \(s-1\), every \(p\notin S\),
+and fix every coordinate except \(p\).
+This gives \(f_\eta\) from \(\Psi_S\) and \(g_\eta\) from
+\(\Psi_{S\cup\{p\}}\).
+Signs caused solely by reordering fixed lists can be absorbed in
+the linear coefficients.
+
+\lead{Local lemma}
+On these lists, (3) has a signed dyadic solution on the first \(m\)
+layers from \(I\) to \(C(X)^\top C(Y)\). On all \(n\) layers it
+has one from \(I\) to \(\Phi(X)^\top\Phi(Y)\).
+
+For lists \(A,B\) of length \(s\) write
+\[
+ \Gamma_s(A,B)=\sum_{|I|=s}\Delta_{I,A}(X)\Delta_{I,B}(Y),
+ \quad
+ \mathcal H_s=\operatorname{span}_D
+       \{\Gamma_s(A,B)e_j e_k^\top\}_{A,B,j,k} .
+\]
+An empty minor is one. We show that every desired \(R\in\mathcal H_s\)
+at layer \(1\le s\le d\) can be obtained with \(L\in\mathcal H_{s-1}\).
+When \(X=Y=I\) there is no change at any layer, so the initial constant
+kernel is fixed by evaluating the final one there.
+
+\paragraph{The right row.}
+Take a generator. For each increasing \(I\) of size \(s-1\),
+use the first \(s-1\) slots of the determinant tensor with outputs
+\(I\), query the next slot, and fix the remaining slots to the
+complement of \(B\). In the data tensor take a signed unit row
+selecting \(k\). Then
+\[
+ g^R_a(Y)=\Delta_{(I,a),B}(Y)e_k^\top,\qquad
+ f^R_u(Y)=(-1)^{s+\mathrm{pos}_B(u)}
+                   \Delta_{I,B\setminus\{u\}}(Y)e_k^\top
+\]
+for \(u\in B\), with \(f^R_u=0\) otherwise.
+If \(s=1\), take the same construction on the left with \(A,j\).
+For \(s\ge2\) the left query uses a different tensor.
+
+
+\paragraph{The left row.}
+Choose a list \(L\) of size \(s-1\) and distinct \(b,j\).
+Use the first \(s-1\) slots of the determinant tensor with outputs
+\(I\) and remaining coordinates the complement of \(L\).
+Use the first slot of the data tensor as the active port and its
+remaining coordinates as the complement of \(\{b,j\}\). Then
+\[
+ \begin{aligned}
+   f^L_u(X)&=\Delta_{I,L}(X)
+              (\mathbf1_{u=b}e_j^\top-\mathbf1_{u=j}e_b^\top),\\
+   g^L_a(X)&=\Delta_{I,L}(X)(X_{ab}e_j^\top-X_{aj}e_b^\top).
+ \end{aligned}
+\]
+The relative sign follows by interchanging the missing index of \(E\)
+and the port. In (3) pair these left and right choices and sum over
+\(I\). Before the call this gives an element of \(\mathcal H_{s-1}\).
+After the call use
+\[
+ \sum_{|I|=s-1}\sum_a X_{ab}\Delta_{I,L}(X)
+                    \Delta_{(I,a),B}(Y)=\Gamma_s((L,b),B).
+\]
+Indeed repeated rows vanish, and sorting \(I,a\) on the right
+provides the expansion sign for the last column on the left.
+Thus the result is
+\[
+        \Gamma_s((L,b),B)e_j e_k^\top
+                -\Gamma_s((L,j),B)e_b e_k^\top .                  \tag{4}
+\]
+If \(j\in A\), choose \(b\in A\setminus\{j\}\) and \(L=A\setminus\{b\}\).
+The second term vanishes. Otherwise let \(T=A\cup\{j\}\) and
+\(v_i=(-1)^{\mathrm{pos}_T(i)}\Gamma_s(T\setminus\{i\},B)e_i e_k^\top\).
+Taking \(L=T\setminus\{i,b\}\) in (4), with \(i\) in place of \(j\),
+gives \(v_i+v_b\) up to a common sign by sorting the appended columns.
+There are at least three indices, so
+\(2v_j=(v_j+v_b)+(v_j+v_c)-(v_b+v_c)\) isolates \(v_j\) over \(D\).
+This proves the backward step.
+
+
+\paragraph{Completing the local lemma.}
+The kernel \(C(X)^\top C(Y)\) belongs to \(\mathcal H_m\)
+by the cofactor formula, and equals \(I\) at \(X=Y=I\).
+This gives the first \(m\) layers.
+Separately run the backward step from
+\(K_d=\delta(X)\delta(Y)I\in\mathcal H_d\) to \(K_0=I\).
+For the last \(d\) layers in reverse order use
+\[
+   \widetilde K_{n-u}(X,Y)=\Phi(X)^\top K_u(X^{-1},Y^{-1})\Phi(Y).
+\]
+This is just relabeling. Indeed
+\(\Psi_S(X^{-1})\Phi(X)=\Psi_{[n]\setminus S}(X)\).
+Replace a pre-call set \(S\) with the complement of \(S\cup\{p\}\)
+and keep the same port and fixed coordinates. This interchanges the
+old pre- and post-call lists after substitution. It leaves the weights
+dyadic and the physical call forward. The identities extend from
+invertible matrices to all matrices. The new kernels at \(m,n\)
+are respectively \(C(X)^\top C(Y)\) and \(\Phi(X)^\top\Phi(Y)\).
+
+\section{One determinant for the whole circuit}
+
+Replace each occurrence of \(\overline U\) in the given circuit by
+\(C(X)\) and each forward call by \(X\). Let \(M(X)\) denote the
+resulting matrix polynomial. The desired final polynomial is
+\(\delta(X) M(X)\).
+Use \(T=b+rm\) main slots. Each ordinary call takes one slot,
+and each \(C(X)\) is a block of \(m\) slots on a data encoding \(E\).
+Interleave the \(d\) slots of a single independent determinant tensor
+\(w\) arbitrarily with the main order. Within each block and within
+the determinant tensor include every permutation of slots.
+
+\paragraph{Lists of rows.}
+For each complete order, at each call let the port vary and fix
+all remaining coordinates to obtain the rows in (3).
+Use unnormalized \(w\) with its already queried slots.
+In a data block use unnormalized \(E\) with its already queried
+slots, applied to the preceding main circuit polynomial.
+After a block replace \(EC(X)\) by \(C(X)\).
+Known main gates are performed in their specified order.
+When independent calls intervene at a block boundary, include
+copies of the order with encoding, decoding and adjacent known gates
+on either permissible side of those calls. These moves affect
+disjoint registers. In particular, a block can already be encoded
+before its first active slot and remain encoded after its last.
+
+
+\paragraph{Strict positivity.}
+Give every complete order strictly positive weight, summing to one.
+Use diagonal matrices on the lists. Multiply each order's weight
+by \(1/d!\) and additionally by \(1/m!\) if its data block is
+currently encoded. These are the squared normalization factors
+for \(w,E\). For each order, its successive kernels match identically,
+since \(E^\top E=m!I\) and known gates are orthogonal.
+The endpoints are the initial identity and the kernel of
+\(\delta M\). This proves strict feasibility over the reals.
+
+\paragraph{The signed dyadic solution.}
+Start with zero weights. Before the last conjugate block,
+allocate \(m\) layers to each conjugate block.
+Select rows from orders where the determinant tensor is untouched
+at the start of the block. Use the first \(m\) layers of the local
+lemma. Every local choice can be extended to a complete order.
+After its chosen prefix, finish the main block and allow any
+remaining independent slots later. At the level of (3), left and
+right choices can come from different orders.
+
+Write \(P(X)\) for the main prefix up to the block, excluding
+the determinant. Tensor the local weights with identity on the
+spectator indices and multiply the local rows on the right by \(P(X)\).
+These are precisely global list entries. Select copies as needed,
+adding their weights if the same row is used repeatedly.
+At the two ends of the segment the kernels are
+\[
+ P(X)^\top P(Y),\qquad
+ P(X)^\top\big(C(X)^\top C(Y)\otimes I\big)P(Y).
+\]
+In particular the second kernel is exactly what the next segment
+needs with the independent tensor still untouched. Individual
+orders need not reset that tensor. This argument works at the
+level of kernels, and assigns no physical state to a signed solution.
+
+Use \(m+d\) layers for the last conjugate block and apply the
+full local lemma, replacing \(C\) by \(\Phi\) at the right endpoint.
+The independent determinant is now present in the prefix.
+For ordinary calls use a single unit coordinate of the untouched
+determinant tensor before this last block, or the corresponding
+coordinate of the completed tensor after it. These give \(1\)
+or \(\delta(X)\) up to sign. Take diagonal unit weights on all
+spectator coordinates of the main circuit for that call.
+The total length is \(T+d\), as claimed.
+
+\paragraph{Modules at the cuts.}
+For an individual order the rows before and after any intervening
+known orthogonal operation generate the same module over \(D\).
+Encoding and decoding also preserve it, since every external index
+has its own signed unit coordinate in \(E\). No normalization factors
+occur in these row lists. Changing the designated port merely
+regroups physical coordinates. At the two endpoints the signed unit
+coordinate in \(w\) gives the same assertion for initialization and
+extraction of the factor \(\delta(X)\). Taking sums of the modules
+over all orders proves equality at every cut. Section 3 gives a
+physical circuit. Since \(C(U)=\delta(U)\overline U\),
+its phase is \(\delta(U)^{r+1}\). This proves Theorem 2 and gives the
+missing upper bound in Theorem 1 by setting \(r=1,b=0\).
+
+
+\section{Eliminating the extra calls for parallel outputs}
+
+\lead{Theorem 3}
+If \(d\ge4\) and \(r\ge 2d-6\), the minimum clean cost
+of the tensor-product target \(\overline U^{\otimes r}\)
+is exactly \(r(d-1)\). In particular, for \(d=4\), one clean target
+requires seven calls while two together require only six.
+Discarding the second output would in general leave an unknown record.
+The size condition here is sufficient. In this section parallel refers
+to the target. The implementing circuit may interleave known operations
+between forward calls.
+
+Use \(W=E^{\otimes r}\), \(N=rm\) and \(\Phi=C^{\otimes r}\).
+List all orders of the \(N\) slots, with row groups as in Section 4.
+All cuts match in row module by listing precisely the same queried
+subsets and all coordinate rows on either side. The signed unit rows
+of \(W\) give the endpoint matches.
+Uniformly averaging over orders with squared normalization
+\((m!)^{-r}\) gives a strictly positive real solution of (3).
+We construct a signed dyadic solution.
+
+\paragraph{One block with other inputs available.}
+Suppose \(a\ge d-2\) groups are untouched. We seek a signed
+transition in \(m\) layers from identity to the kernel of \(C\)
+on one of them, acting as identity on the others.
+Let \(V=D^d\). In \(\bigwedge^s V\otimes V^{\otimes a}\)
+write \(e_A\) for the wedge in list order and use the second
+factor for external input rows.
+For row list \(I\) of length \(s\), define the linear substitution
+\[
+ [e_A\otimes e_{\mathsf{j}}]_I(X)
+           =\Delta_{I,A}(X)e_{\mathsf{j}}^{\top},\qquad
+ K_s(T,T')=\sum_{|I|=s}[T]_I(X)^\top[T']_I(Y).
+\]
+For a list \(A\) of length \(s+1\) write
+\[
+          F_h(A)=\sum_{i=1}^{s+1}(-1)^{i-1}
+              e_{A_{\widehat i}}\otimes e_{a_i}^{(h)}
+\]
+where the hat deletes one position, \(h\) denotes a group, and
+unspecified external factors are arbitrary fixed basis vectors.
+This is alternating in \(A\).
+Each \([F_h(A)]_I\) for distinct \(A\) is an available row
+up to a common sign: query \(s\) slots of group \(h\) with
+outputs \(I\), fixing the rest to the complement of \(A\).
+Indeed deletion of entry \(a_i\) at position \(i\) of the
+completed permutation gives the sign \((-1)^{i+a_i}\),
+and \(E\) supplies \((-1)^{a_i}\).
+At \(s=m\) the desired kernel is the sum of
+\(K_m(F_h([d]),F_h([d]))\) over equal spectator labels.
+
+
+
+\paragraph{The accessible module.}
+Use on the right a generator \(T'=F_{h'}(A')\) with its last
+queried slot active. Its post-call rows are \([T']_{(I,u)}(Y)\)
+for \(|I|=s-1\). Its pre-call rows are
+\([\partial_b T']_I(Y)\), where the right contraction \(\partial_b\)
+deletes \(b\) at wedge position \(i\) with sign \((-1)^{s-i}\).
+In particular \(\partial_{a_i}F_h(A)=(-1)^{s+1-i}F_h(A_{\widehat i})\)
+for distinct lists. On the left take available pre-call rows
+\([V_b]_I(X)\). Pair and sum over \(I\). The same minor expansion
+as in Section 4 gives a transition
+\[
+ \sum_b K_{s-1}(V_b,\partial_b T')\quad\longmapsto\quad
+ K_s(Q,T'),\qquad Q=\sum_b V_b\wedge e_b,
+\]
+appending to the wedge factor only.
+Let \(M_s\) be the module generated by \(Q\) from the following
+two choices. In both, the \(V_b\) are combinations of generators
+of degree \(s-1\).
+
+First, continuing in a single group with
+\(V_b=\partial_b F_h(A)\) gives \(sF_h(A)\) by deleting and
+appending each wedge entry once.
+Second, use \(s-1\) slots in group \(h\) and then the first
+slot in group \(t\ne h\). Denote by \(F_h(A;k)\) the filling with
+\(e_k\) in group \(t\), interchanging the roles for \(F_t(A;k)\).
+For \(|L|=s\), the active antisymmetric pair gives
+\(V_b=\mathbf1_{b=p}F_h(L;k)-\mathbf1_{b=k}F_h(L;p)\).
+This is a choice of the fixed complement of \(p,k\) in group \(t\)
+when distinct, and zero when equal. Separating the last summand
+of \(F_h\) yields
+\[
+ \begin{aligned}
+ Z_{ht}(L;p,k)
+  &=F_h((L,p);k)-F_h((L,k);p)\\
+  &\quad-(-1)^s e_L\otimes
+       (e_p^{(h)} e_k^{(t)}-e_k^{(h)} e_p^{(t)}) \ \in M_s.
+ \end{aligned}
+\]
+Juxtaposed external basis vectors are in distinct tensor factors.
+
+\paragraph{Alternation in the quotient.}
+Work modulo \(M_s\). For \(s=1,2\) all generators are zero since
+\(s\) is a unit. Suppose \(s\ge3\).
+Adding \(Z_{ht}\) and \(Z_{th}\) makes \(F_h+F_t\) symmetric in
+the last two arguments, and it is alternating in the first \(s+1\).
+The two adjacent transpositions on the last three places have opposite
+signs. Applying their braid relation gives \(2(F_h+F_t)=0\).
+Hence \(F_t=-F_h\).
+
+For \(A=(a_1,\ldots,a_{s+1})\) distinct set \(\epsilon_i=(-1)^{s+1-i}\).
+Sum \(\epsilon_i Z_{ht}(A_{\widehat i};a_i,k)\).
+The first terms contribute \((s+1)F_h(A;k)\) and the last line
+contributes \(-F_h(A;k)+F_t(A;k)\).
+Using \(sF_h=0\) and \(F_t=-F_h\) gives
+\[
+ F_h(A;k)+\sum_i\epsilon_i F_h((A_{\widehat i},k);a_i)=0 .
+\]
+
+
+If \(k=a_j\), the only surviving summand in the sum is the \(j\)th,
+equal to the first term. Thus the class vanishes.
+For \(s+2\) distinct indices list them as \(T=(x_1,\ldots,x_{s+2})\)
+and set \(v_i=(-1)^{s+2-i}F_h(T_{\widehat i};x_i)\).
+Taking \(k=x_{s+2}\) gives \(v_{s+2}=\sum_{i\ne s+2}v_i\).
+Reordering \(T\) multiplies all \(v_i\) indexed by the same values
+by a common sign. Consequently \(2v_i=\sum_j v_j\) for every \(i\),
+so all the \(v_i\) coincide. This is alternation in the \(s+2\)
+arguments, including the label in group \(t\).
+
+Every other group \(t\) was available. Transpositions of positions
+of \(A\) with each other external label generate all permutations.
+Thus \(F_h\) is alternating in \(s+a\) indices. Since \(s+a>d\),
+two must be equal, so \(F_h=0\) in the quotient. We have proved
+that every desired generator belongs to \(M_s\). Keeping the right
+generator fixed gives the backward step to the preceding kernel span.
+Iterating from \(m\) leaves a constant kernel equal to identity,
+as seen at \(X=Y=I\).
+
+\paragraph{Matching two halves.}
+Split the \(r\) groups into sets of sizes
+\(\lfloor r/2\rfloor,\lceil r/2\rceil\).
+For each set construct a signed solution from the start that
+completes precisely its groups one by one. The number still
+available before each step is at least \(\lfloor r/2\rfloor+1\ge d-2\).
+A completed group supplies all signed coordinate rows of \(C(X)\)
+from \(EC(X)\), so tensor its existing kernel onto each new step.
+All the required progress sets occur in the global lists.
+Reverse the second solution by the complement substitution
+of Section 4, using the present \(\Phi=C^{\otimes r}\).
+At the common cut, \(C(X^{-1})C(X)=I\) cancels precisely the
+groups in the second set. The two kernels therefore agree.
+The signed solution is complete, and Section 3 proves the upper bound.
+The lower bound was proved in Section 2.
+
+
+
+\section{A dimension-independent bound on the number of targets}
+
+\lead{Theorem 4}
+For all \(d=2^h\) and every \(r\ge3\), the minimum clean cost
+of \(\overline U^{\otimes r}\) is \(r(d-1)\).
+This strengthens the sufficient condition in Theorem 3.
+In this section \(d\ge4\), as the qubit case is immediate.
+
+\subsection{Four or more targets}
+
+We improve the one-block signed construction in Section 6 to
+require only three untouched groups. For three lists of lengths
+\(p+1,q+1,w+1\), define
+\[
+       G_{p,q,w}(A,B,C)=F_1^p(A)\wedge F_2^q(B)\wedge F_3^w(C),
+                    \qquad p+q+w=s .
+\]
+The superscript of \(F\) is its wedge degree in Section 6,
+so that a degree-zero group just specifies its external label.
+Wedge only the column factors, leaving the external labels in
+their respective groups. The substitution \([G]_I\) is a signed
+sum of available rows. Partition \(I\) into three ordered sublists
+of the required sizes, each internally increasing. Apply the
+corresponding row choices in each group and sum with shuffle sign.
+This is precisely Laplace expansion in three column blocks.
+
+Keep the right generator in the transition of Section 6 concentrated
+in one group. On the left allow permutations of the patterns
+\[
+                     (s,0,0),\quad(s-1,1,0),\quad(s-2,1,1)
+\]
+when their displayed positive entries are at least one.
+For either mixed pattern, use a degree-one group as the active call.
+After removing this group from the wedge, perform the signed shuffle
+on the remaining \(s-1\) slots. The active group with list \((a,c)\)
+has pre-call vector \(\mathbf1_{b=c}e_a-\mathbf1_{b=a}e_c\) at
+port \(b\). Appending \(b\) and summing recovers the desired wedge,
+up to a common sign from moving the active group back into place.
+The pre-call pattern is concentrated or has just one additional
+degree-one group. For a concentrated pattern the ordinary call
+produces \(s\) times the generator. For \(s\le2\) this suffices.
+For \(s\ge3\), let \(M\) be the module generated by all these
+mixed patterns and by \(s\) times the concentrated ones.
+
+\paragraph{An identity using two disjoint pairs.}
+Work first with \(s+3\) distinct formal labels \(T\), in the quotient
+by \(M\). Write
+\[
+ y_{ijk}=\operatorname{sgn}(R,i,j,k)e_R\otimes
+              e_i^{(1)} e_j^{(2)} e_k^{(3)},\qquad
+ R=T\setminus\{i,j,k\}
+\]
+with \(R\) increasing. For a partition \(T=A\sqcup B\sqcup C\),
+the associated generator, up to common sign, is
+\(\sum_{i\in A,j\in B,k\in C}y_{ijk}\).
+Indeed moving the selected label to the start of each list contributes
+the three alternating signs. Moving those selected labels to the end
+in group order then has sign depending only on the lengths.
+
+
+With \(k\) fixed write \(C_j=\sum_i y_{ijk}\) and
+\(R_i=\sum_j y_{ijk}\), omitting repeated indices.
+Then \(sC_i=sR_i=0\). Taking either of the first two lists to be
+a pair \(\{u,v\}\) and the third the singleton \(\{k\}\) gives
+\[
+                  C_u+C_v=y_{uvk}+y_{vuk}=R_u+R_v .
+\]
+Using three distinct indices and invertibility of two yields
+\(C_i=R_i\). Summing over \(v\ne u,k\) gives
+\(2C_u=sC_u+\sum_{j\ne k}C_j=\sum_{j\ne k}C_j\).
+Thus all column sums coincide at fixed \(k\).
+Interchange the last two positions and repeat at fixed \(j\).
+All sums \(\sum_i y_{ijk}\) therefore have a common value \(c\).
+
+Take disjoint pairs \(B,C\). Summing over \(j\in B,k\in C\)
+and all allowed \(i\) gives \(4c\). The part with \(i\in B\)
+is \(4c\) by the pair relation, and so is the part with \(i\in C\).
+These parts are disjoint. The remainder is a mixed pattern
+of degrees \((s-2,1,1)\), hence zero. It follows that
+\(0=4c-4c-4c=-4c\). Every concentrated generator lies in \(M\).
+The identity survives every relabeling of the formal indices,
+including collisions, by applying the same linear substitution
+on the wedge and all external factors. This covers \(s+3>d\).
+
+We can now descend at every layer. The mixed patterns generate only
+allowed earlier patterns. The initial constant is determined at \(X=Y=I\).
+The two-half construction of Section 6 needs
+\(\lfloor r/2\rfloor+1\ge3\) untouched groups at each new block,
+proving the claim for \(r\ge4\).
+
+
+\subsection{Three targets}
+
+Let \(S\) exchange the first two inputs, and \(P_\pm=(I\pm S)/2\),
+tensored with identity on the third. Both are dyadic and commute
+with \(\Phi(X)=C(X)^{\otimes3}\). We use separate lists for the
+two summands at each layer, with no weights between them.
+The projectors are used only to specify polynomial rows.
+They need not be applied as physical operations.
+
+\paragraph{The symmetric summand.}
+Use the three ordinary encodings of Section 6 restricted on the
+right by \(P_+\). First complete group three by the three-group
+argument, restricting all resulting kernels on both sides by \(P_+\).
+Then complete group one using the untouched pair.
+In Section 6 the sum \(F_1(A;k)+F_2(A;k)\) was shown to vanish
+in the quotient by the accessible module, without a bound on
+the number of groups beyond two. Each generator projected on the
+right by \(P_+\) is half this sum. All earlier rows can be
+projected as well, so the backward step iterates.
+From the other end complete group two by reversing a one-block
+solution with all three groups available.
+The complement identity applies since \(P_+\) commutes with \(\Phi\).
+The two kernels coincide at the cut with groups one and three
+completed. The strictly positive real solution restricts from
+the uniform-order solution. The endpoint modules are generated
+by \(P_+\) and \(P_+\Phi\).
+
+\paragraph{The alternating summand.}
+Let \(L\) on the first two inputs have rows \(e_{ij}^\top-e_{ji}^\top\)
+for \(i<j\). Compose with the signed complementary-index permutation
+on exterior powers, denoting the result by \(J\).
+Thus \(J^\top J=2P_-\) on these two factors.
+The complementary minor identity gives
+\[
+  J(C(X)\otimes C(X))
+       =\delta(X)\big(\textstyle\bigwedge^{d-2}X\big)J .
+\]
+Indeed \(C(X)=\delta(X)X^{-\top}\), and the pairing of a two-vector
+and a \((d-2)\)-vector by exterior multiplication transforms by
+\(\delta(X)\). Applying this pairing to basis wedges gives the
+identity on invertible \(X\), hence everywhere.
+
+Use three tensors of lengths \(d,d-2,d-1\), with product encoding
+\(w\otimes E_{d-2}\otimes E\) following \(J\otimes I\).
+Here \(E_t e_A=w_A\) on the basis of size-\(t\) subsets.
+The logical output before the encoding is acted on by
+\(\Phi'(X)=\delta(X)(\bigwedge^{d-2}X)\otimes C(X)\).
+Its product with \(J\otimes I\) equals \((J\otimes I)\Phi(X)\).
+
+
+First work before restricting by \(J\otimes I\).
+Complete the length-\((d-2)\) group in \(d-2\) layers.
+Its desired kernel has entries \(\Gamma_{d-2}(A,B)\)
+times identity on the third input.
+Use the backward step of Section 4 on the other two tensors
+of lengths \(d,d-1\). The length-\((d-2)\) tensor can remain
+unqueried in those row choices, supplying any required external
+basis row separately on each side. Evaluation at identity fixes
+the resulting constant. Next complete the length-\((d-1)\)
+group by the first part of the local lemma, with completed rows
+of the preceding group as spectators.
+Finally reverse a \(d\)-layer descent from
+\(\delta(X)\delta(Y)I\) using the same two tensors as in Section 4.
+The complement formula uses \(\Phi'\) and leaves exactly the
+kernel of the completed \(d-2,d-1\) groups at the join.
+The total length is \(3(d-1)\).
+
+Apply \(J\otimes I\) on the input and scale these signed weights
+by \(1/2\). The positive real solution for all orders is obtained
+by the same restriction with squared normalization
+\(1/(2d!(d-2)!(d-1)!)\).
+Its endpoints are \(P_-\) and \(\Phi(X)^\top P_-\Phi(Y)\).
+The row modules are generated by \(P_-\) and \(P_-\Phi\), since
+\(J=JP_-\) on the pair and \(P_-=J^\top J/2\).
+Together the two summands have endpoint modules generated by
+\(I\) and \(\Phi\), using \(P_++P_-=I\).
+Internal modules match separately by enumerating the same subsets
+on both sides. The direct sum of the two positive weight systems
+is strictly positive, and the signed system is dyadic.
+Section 3 completes the construction. This proves Theorem 4.
+
+\section{An application to clean inversion}
+
+We adapt the conjugation-based amplification idea of
+\href{https://arxiv.org/pdf/2403.04704}{Chen et al.}
+to the fixed library. This section concerns precise gate restrictions.
+With unrestricted known gates the
+\href{https://arxiv.org/abs/2612.44117}{preprint of R. Chen et al.}
+gives the clean optimum \(d^2+d-1\).
+We prove an upper bound without assuming arbitrary known gates.
+
+Let \(n=d^2\), \(A=U^\dagger\), \(B=\overline U\).
+For \(i=(x,z)\in\mathbb F_2^h\times\mathbb F_2^h\), set
+\[
+ P_i=X^x Z^z,\quad \tau_i=(-1)^{x\cdot z},\quad
+ M_i=P_i M P_i^\top,\quad J_{ij}=\tau_{i+j}/d .
+\]
+Here \(P_i\) are tensor products of real Pauli matrices.
+The character \(\chi_k(i)=(-1)^{x\cdot z'+z\cdot x'}\) for
+\(k=(x',z')\) has eigenvalue \(\tau_k\) under \(J\), by summing
+one bit at a time. Thus \(J\) is dyadic orthogonal and
+\(Je_0=\tau/d,\ J\tau=d e_0\).
+Since \((P_k)_i=\chi_k(i)P_k\) and \(P_k^\top=\tau_k P_k\),
+expansion in this basis gives
+\[
+                       J(M_i)_i=((M^\top)_i)_i.
+\]
+A direct sum of the \(M_i\) uses one call to \(M\) between controlled
+known signed permutations. Prepare \(n\) uniform labels and apply
+the direct sum for \(B\), then \(J\). This gives the blocks \(A_i/d\).
+Call type \(A_0\) the target.
+
+In one group use a block \(aA_j\) at position zero for any known
+source label \(j\), and \(bA_0\) at each other position.
+Apply \(U_j\) at zero and \(U_i\) at \(i\ne0\) in one call.
+The result is \(b(U_i A_0)_i+(a-b)e_0 I\).
+Now apply \(J\), the direct sum for \(B\), the diagonal \(\tau\)
+and \(J\), in that order. The first term yields \(db e_0 A_0\)
+because \(B_i U_i^\top=I\), and the second gives
+\((a-b)(A_i)_i/d\). Thus, with \(a,b\) stacked over groups,
+the next coefficient vectors are
+\[
+             x_0=(a+(n-1)b)/d,\qquad x_i=(a-b)/d\quad (i\ne0).
+\]
+All groups share one \(U\) and one \(B\) call.
+
+
+Maintain a target vector whose coordinates generate \(D\), with
+squared norm \(S\). Initially \(S=1/n\). Stack all non-target
+coefficients in \(c\), with \(\|c\|^2=1-S\).
+A target vector may be reshaped by (2) into any vector of equal norm
+whose entries also generate \(D\), using blank coordinates as needed.
+The action is restricted to the target type, since the corresponding
+known orthogonal operation may be extended by the identity elsewhere.
+
+If \(S<1-1/n\), take a positive dyadic \(\lambda\) strictly below
+and arbitrarily close to \(\sqrt{S/((n-1)(1-S))}\).
+Let \(a=(c,t), b=(\lambda c,0)\), where
+\(\|t\|^2=S-(n-1)\lambda^2(1-S)>0\).
+Clearing a power of four represents this remainder as a sum of
+squares of powers of two. Reshape the old target vector into \(t\)
+and \(n-1\) copies of \(b\). Entries of \(t\) at position zero have
+source \(j=0\). Both this reshaped vector and the next target
+vector generate \(D\) because the latter includes \(t/d\).
+
+Write \(\theta=\arcsin\sqrt S\) and \(\Delta=\arcsin(1/d)\).
+As \(\lambda\) approaches its limit the new squared target norm tends to
+\[
+       \frac{(\sqrt{1-S}+\sqrt{(n-1)S})^2}{n}
+                    =\sin^2(\theta+\Delta).
+\]
+Set \(L=\lfloor\pi/(2\Delta)\rfloor\).
+Since \((L+1)\Delta>\pi/2\), choose \(0<\eta<\Delta\) so that
+\(L\Delta-(L-1)\eta>\pi/2-\Delta\). Each growth step can advance
+the angle by more than \(\Delta-\eta\).
+Starting from \(\Delta\), at most \(L-1\) steps suffice to reach
+\(S\ge1-1/n\).
+For the final step put \(a=b=(c,t)\) with
+\(\|t\|^2=S-(1-1/n)\), allowing an empty \(t\).
+Then \(\|a\|^2=1/n\), a unit in \(D\), so its entries generate \(D\).
+Reshape the target into \(t\) and \(n-1\) copies of \(b\).
+All non-target coefficients vanish in this step.
+The remaining vector \(da\) has norm one and can be reset by (2).
+
+For \(l\le L\) rounds the circuit uses \(b=l\) forward calls
+and \(r=l+1\) conjugates. Theorem 2 gives the clean inversion bound
+\[
+                 d(l+2)-1\le d(L+2)-1<\tfrac\pi2 d^2+2d .
+\]
+In dimensions \(4,8,16\) the resulting bounds are \(31,111,431\).
+Only finitely many exact dyadic coefficients enter the circuit.
+The auxiliary angles prove existence and need not be implemented.
+
+\paragraph{Verification and limitations.}
+The accompanying integer tests cover the local minor transitions
+in dimensions two and four, the label identities and exact residuals
+at selected dimensions, and the embedding of local steps in 497 main
+orders. The strengthened bound in Section 7 also has finite
+checks of its signed identities and the three-group encodings. They do not enumerate the physical circuit in general dimension.
+The proof is a finite synthesis procedure with no claim of efficient
+classical compilation, minimal workspace or optimal inversion in
+higher dimensions.
+\end{document}

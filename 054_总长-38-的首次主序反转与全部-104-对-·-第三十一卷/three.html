@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>三次查询够不够？ · 第三十卷</title>
+<style>
+:root{
+  --ink:#172f49;--text:#435b72;--rule:#d1dce4;--paper:#fff;--quiet:#eef3f7;
+  --blue:#2b5483;--deep:#142f4b;--teal:#00695c;--mint:#dcf5ed;
+  --rust:#8d4228;--peach:#fce9df;--digits:"SFMono-Regular",Consolas,"Liberation Mono",monospace
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#f5f7f8;font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1080px,92%);margin:auto}
+header,nav,.brand,footer,.row,.choices,.tag,.compare,.line{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,footer,.row,.compare{justify-content:space-between}
+header{border-bottom:1px solid var(--rule);padding:18px 0}
+.brand{font-weight:780;letter-spacing:.025em}
+.mark{display:flex;gap:3px}.mark i{background:var(--teal);width:6px;height:21px;border-radius:2px}.mark i:nth-child(even){background:var(--deep)}
+a{font-weight:680;text-underline-offset:4px;color:var(--text)}a:hover{color:var(--teal)}
+nav{gap:21px}nav a{text-decoration:none;font-size:.9rem}nav a:hover{text-decoration:underline}
+h1,h2,h3,p,figcaption,figure,dl,dd{margin:0}
+h1,h2,h3{line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,3.8vw,2.9rem);letter-spacing:-.025em}
+h2{font-size:clamp(1.28rem,2.2vw,1.67rem)}
+h3{font-size:1.04rem}
+p,dt,figcaption,small,footer,.small{color:var(--text)}
+.small,dt,footer,figcaption{font-size:.87rem}
+.intro{padding:23px 0 8px}.intro p{max-width:56em;margin-top:9px;font-size:1.02rem}
+section,details{scroll-margin-top:15px}
+button,input,select,textarea{font:inherit;font-weight:660;border:1px solid #a5b9ca;border-radius:8px;min-height:43px;color:var(--ink);background:var(--paper)}
+button,select,summary{cursor:pointer}
+button{padding:6px 12px;line-height:1.4}
+button:disabled{opacity:.42;cursor:default}
+button:hover:not(:disabled),select:hover{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:white}
+:focus-visible{outline:3px solid #3980d9;outline-offset:3px}
+code{font-family:var(--digits);font-size:.91em;overflow-wrap:anywhere}
+.section-title{padding:15px 0 12px}
+.tag{color:var(--teal);font-weight:740;font-size:.93rem;background:var(--mint);border-radius:5px;padding:3px 10px}
+
+.intro p{max-width:58em}
+.bench,.calculator,.profile,.prefix,details{border:1px solid var(--rule);background:white;border-radius:16px;overflow:hidden}
+.bench,.calculator{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);box-shadow:0 6px 26px #192d4b06}
+.controls,.hero,.entry,.score,.profile,.prefix,details{padding:21px 24px}
+.section-title{padding-top:19px}
+.controls,.hero{display:flex;flex-direction:column;gap:15px}
+label,.label{font-size:.93rem;font-weight:750}
+select{padding:6px 12px;width:100%;display:block;margin-top:5px}
+#tiles{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-top:10px}
+#tiles span{display:block;border-radius:6px;text-align:center;background:#e4ecf6;color:var(--blue);font:720 1.09rem var(--digits);padding:6px 0 8px;box-shadow:inset 0 -3px 0 #9bb2cf}
+#tiles span[data-q=four]{background:#dbf2ea;color:var(--teal);box-shadow:inset 0 -3px 0 #4b9d89}
+#tiles span[data-q=five]{background:#ffead0;color:#844b24;box-shadow:inset 0 -3px 0 #be8450}
+#tiles span[data-q=big]{background:#dcecef;color:#22566b;box-shadow:inset 0 -3px 0 #518c9b}
+.controls .choices{margin:0;gap:6px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) 40px 142px 40px;align-items:center;gap:6px}
+.step button{padding:3px;font:780 1.15rem var(--digits)}
+input[type=text]{text-align:center;font:700 1.25rem var(--digits);padding:5px;width:100%}
+input[type=range]{display:block;width:100%;margin:8px 0 0;accent-color:var(--teal);cursor:pointer;padding:0;min-height:22px}
+#labels{font:580 .83rem var(--digits);color:var(--text)}
+[aria-invalid=true]{border-color:var(--rust);box-shadow:0 0 0 1px var(--rust)}
+.error{color:var(--rust);font-size:.9rem;font-weight:680;margin-top:5px}
+.hero{background:var(--deep);color:white;justify-content:center}
+.hero h3{font-weight:730}
+.hero p,.hero .small{color:#d8e4ef}
+.hero output{font-size:1.12rem;font-weight:740;line-height:1.1}
+.hero output b{font:750 clamp(3rem,5.4vw,4rem)/1 var(--digits);color:#99eed8}
+.hero[data-mode=four] output b{color:#ffc39d}
+.hero[data-mode=error] output b{color:#fff}
+.hero .row{border-top:1px solid #ffffff38;padding-top:12px}
+.hero strong{color:#fff;font:bold 1.32rem var(--digits)}
+.hero .steps{display:flex;flex-wrap:wrap;gap:7px}
+.hero button{min-height:39px;font-size:.9rem;flex:auto;background:#e6f2fc;color:var(--deep);border-color:transparent;padding:6px 9px}
+.hero button:first-child{background:#bdf4e5}
+.hero button:hover{box-shadow:0 0 0 1px white}
+.profile{margin-top:12px}
+#thresholds{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;margin:14px 0}
+#thresholds button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px;border:1px solid var(--rule);font-size:.86rem}
+#thresholds b{font:710 1.08rem var(--digits)}
+#thresholds span{font-size:.8rem;font-weight:510}
+#thresholds i{width:76%;display:flex;align-items:end;height:32px}
+#thresholds i em{width:100%;display:block;background:#6a8db5}
+#thresholds [aria-pressed=true] i em{background:#93e9ce}
+#thresholds button:last-child:not([aria-pressed=true]){background:#ecfaf4;color:var(--teal)}
+#thresholds button:last-child i em{background:#33977c}
+#thresholds span,#thresholds em{pointer-events:none}
+.entry>label{display:block;font-weight:720;font-size:.95rem;margin-bottom:6px}
+textarea{display:block;width:100%;resize:vertical;min-height:71px;padding:9px 12px;font:680 1.2rem/1.45 var(--digits);margin-bottom:8px;word-break:break-all}
+textarea[aria-invalid=true]{border-color:var(--rust);box-shadow:0 0 0 1px var(--rust)}
+#error{color:var(--rust);font-weight:650;font-size:.92rem;margin-bottom:8px}
+.choices{gap:7px;margin:12px 0}
+.choices button{min-height:36px;font-size:.88rem;border-radius:20px;padding:5px 11px}
+dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--rule);padding-top:12px}
+dd{font:700 1.16rem/1.5 var(--digits);overflow-wrap:anywhere}
+.score{border-left:1px solid var(--rule);background:#edf8f4}
+.score[data-mode=lower]{background:#fdf2e9}.score[data-mode=error]{background:var(--quiet)}
+.score h3{font-size:.95rem;letter-spacing:.03em}
+.score output{display:block;font:800 clamp(1.8rem,3vw,2.25rem)/1.4 var(--digits);color:var(--teal);margin:5px 0}
+.score[data-mode=lower] output{color:var(--rust)}.score[data-mode=error] output{color:var(--text)}
+.score p,.score .small{font-size:.93rem;color:#304862}
+.score .small{margin-top:8px;color:var(--text);font-size:.86rem}
+#order{overflow-wrap:anywhere}
+#scope{margin-top:9px}
+
+#s3{border:1px solid transparent;border-radius:4px;padding:2px 7px;font-size:.88rem;font-weight:750}
+#s3[data-enough=yes]{background:var(--mint);color:var(--teal)}
+#s3[data-enough=no]{background:var(--peach);color:var(--rust)}
+.prefix{margin:15px 0}
+.prefix .choices{margin-bottom:9px}
+#leadRows{display:grid;gap:7px;margin-top:12px}
+#leadRows button{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px;text-align:left}
+#leadRows b{font:680 1rem var(--digits)}
+#leadRows span{font-size:.88rem;font-weight:510}
+#leadRows button[data-hit=yes]{background:#e6f7ef;color:#005d52;border-color:#72af9e}
+details{margin-top:10px}summary{font-weight:720}
+details p{margin-top:9px;font-size:.92rem}
+footer{border-top:1px solid var(--rule);padding:17px 0 25px;margin-top:23px}
+noscript{display:block;padding:14px;color:var(--rust);background:#fff}
+@media(max-width:960px){
+  .controls,.hero,.entry,.score,.profile,.prefix,details{padding:17px}
+  .bench,.calculator{grid-template-columns:1.35fr 1fr}
+  #thresholds{grid-template-columns:repeat(7,minmax(0,1fr))}
+  #thresholds i{height:21px}
+}
+@media(max-width:760px){
+  .bench,.calculator{grid-template-columns:1fr}
+  .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px 12px}
+  .hero output{grid-column:1;grid-row:2}
+  .hero .row{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;align-items:start;gap:5px;padding:0 0 0 13px;border-top:none;border-left:1px solid #ffffff38}
+  .hero strong{font-size:1.5rem}
+  .hero p,.hero .steps{grid-column:1/-1}
+  .score{border-top:1px solid var(--rule);border-left:none}
+  .score output{font-size:1.7rem;line-height:1.3}
+  .section-title{gap:7px}
+  .choices button{flex:auto}
+  #thresholds{grid-template-columns:repeat(5,minmax(0,1fr))}
+  header{padding:13px 0}.intro{padding-top:19px}
+}
+@media(max-width:490px){
+  .controls,.hero,.entry,.score,.profile,.prefix,details{padding:13px}
+  .step{grid-template-columns:40px minmax(0,1fr) 40px}
+  .step label{grid-column:1/-1}
+  #tiles{gap:2px}
+  #tiles span{font-size:.94rem;border-radius:4px}
+  .hero output b{font-size:2.8rem}
+  #thresholds{gap:4px}
+  #thresholds span{font-size:.77rem}
+  #thresholds b{font-size:1rem}
+  dd{font-size:1rem}dt{font-size:.82rem}
+  textarea{font-size:1rem}
+}
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>量子查询研究 · 第三十卷</div>
+  <nav aria-label="章节"><a href="#special">余长 14</a><a href="#calculator">任意分拆</a><a href="#prefix">前缀和</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>报出标记所在块，三次量子查询够不够？</h1>
+    <p>数据库恰有一个标记。每轮允许一次单槽标准位查询，可叠加查询全部地址。任务是保证报出正确的块。这里计算最坏情况下的最少查询次数。</p>
+  </div>
+  <noscript>请启用 JavaScript 操作离线计算器。总长不超过 33 或余长不超过 25 时可给出精确值。</noscript>
+  <section id="special" aria-labelledby="specialTitle">
+    <div class="row section-title">
+      <h2 id="specialTitle">去掉最长块，剩下 14 个地址怎么分？</h2>
+      <span class="tag">135 种分拆 · 12 个有限阈值</span>
+    </div>
+    <div class="bench">
+      <div class="controls">
+        <div>
+          <label for="tail">剩余地址的块长</label>
+          <select id="tail" aria-describedby="tailNote"></select>
+          <div id="tiles" aria-hidden="true"></div>
+          <p class="small" id="tailNote" style="margin-top:5px">数字是块长。选一组分拆，再改变最长块的长度。</p>
+        </div>
+        <div class="choices">
+          <button type="button" id="ex1">七块 · 分法一</button>
+          <button type="button" id="ex2">七块 · 分法二</button>
+          <button type="button" id="ex3">合并单点前</button>
+          <button type="button" id="ex4">合并单点后</button>
+        </div>
+        <div>
+          <div class="step">
+            <label for="largest">最长块长度 A ≥ 15</label>
+            <button type="button" id="minus" aria-label="最长块减一">−</button>
+            <input type="text" id="largest" inputmode="numeric" autocomplete="off" value="147" aria-describedby="largeError">
+            <button type="button" id="plus" aria-label="最长块加一">＋</button>
+          </div>
+          <p class="error" role="alert" hidden id="largeError"></p>
+          <input type="range" id="slider" min="15" max="647" step="1" value="147" aria-label="把最长块长度调整到 15 至 647">
+          <div class="row" id="labels"><span>15</span><span>647</span></div>
+          <p class="small">滑杆覆盖所有有限分界，也可以在输入框填入更大的整数。</p>
+        </div>
+      </div>
+      <div class="hero" id="hero" data-mode="four" aria-live="polite" aria-atomic="true">
+        <h3>精确最优次数</h3>
+        <output for="largest tail"><b id="heroQ">4</b> 次查询</output>
+        <div class="row"><span class="small">三次可行的最大 A</span><strong id="limit">146</strong></div>
+        <p id="verdict"></p>
+        <div class="steps">
+          <button type="button" id="last">最后可行</button>
+          <button type="button" id="over">刚好超出</button>
+        </div>
+        <p class="small" id="reason14"></p>
+      </div>
+    </div>
+    <div class="profile">
+      <div class="row"><h3>135 种分拆的阈值分布</h3><span class="small">点击一列查看代表分拆</span></div>
+      <div id="thresholds" aria-label="各阈值及对应分拆数"></div>
+      <p class="small">柱高表示分拆数。70 种有有限阈值。另 65 种至少包含一个长度达到 6 的块，对任意 A ≥ 15 都只需三次。两种七块分法在 147 ≤ A ≤ 149 时恰好相差一次。</p>
+    </div>
+  </section>
+  <section id="calculator" aria-labelledby="calcTitle">
+    <div class="row section-title"><h2 id="calcTitle">任意正整数分拆</h2><span class="tag">任意规模均可判定三次是否足够</span></div>
+    <div class="calculator">
+      <div class="entry">
+        <label for="part">全部块长，包括最长块</label>
+        <textarea id="part" rows="2" spellcheck="false" autocomplete="off" aria-describedby="syntax error">147, 4, 2, 2, 2, 2, 1, 1</textarea>
+        <p id="syntax" class="small">用逗号、空格或加号分隔，不加千位分隔符。3×4 表示 4 个长度为 3 的块。上方的变化会同步到这里。</p>
+        <p id="error" class="error" role="alert" hidden></p>
+        <div class="choices">
+          <button type="button" id="p23">23 地址</button>
+          <button type="button" id="p29">29 地址</button>
+          <button type="button" id="p33">33 个单点</button>
+          <button type="button" id="p25">余长 25</button>
+          <button type="button" id="p26">余长 26</button>
+        </div>
+        <dl>
+          <div><dt>总地址数 N</dt><dd id="total"></dd></div>
+          <div><dt>最长块 A</dt><dd id="longest"></dd></div>
+          <div><dt>余长 S</dt><dd id="rest"></dd></div>
+        </dl>
+      </div>
+      <div id="score" class="score" data-mode="exact" aria-live="polite" aria-atomic="true">
+        <div class="row"><h3 id="kind">精确最优次数</h3><span id="s3"></span></div>
+        <output id="answer" for="part"></output>
+        <p id="why"></p>
+        <p id="order" class="small"></p>
+      </div>
+    </div>
+    <p id="scope" class="small">总长 N ≤ 33 或余长 S ≤ 25 时给出精确值。其他输入一律至少需要四次，本页不进一步判断四次能否达到。</p>
+  </section>
+  <section id="prefix" class="prefix">
+    <div class="row"><h2>总长 23 到 29 的前缀和判据</h2><span class="small">适用于最长块 A ≤ 14</span></div>
+    <div class="choices" id="chooseN" aria-label="选择总地址数"></div>
+    <p class="small">把块长从大到小排列，求前一块、前两块、前三块等的累计总长。只要有一行的每个门槛都达到，三次就够。缺失的块长补 0。行尾连续的单点条件可省略。</p>
+    <div id="leadRows"></div>
+    <p class="small" id="leadHint" style="margin-top:10px">点选一行，将对应分拆载入上面的计算器。</p>
+  </section>
+  <details>
+    <summary>计算依据和适用范围</summary>
+    <p>设 A 是一个最长块的长度，S = N − A。先按前卷的零次、一次和两次判据检查。再按本卷三次判据处理。A ≥ 15 时，S ≤ 13 全部至多三次，S ≥ 15 全部至少四次。S = 14 使用页面顶部的阈值。A ≤ 14 且 N ≥ 30 时，三次不够。</p>
+    <p>对余长 14，通常按五点块和四点块的数量确定阈值。例外分拆 (4,4,4,2)、(5,4,3,2)、(5,5,3,1) 的阈值分别为 157、237、619。最长块与其余块的角色不能对调。</p>
+    <p>四次查询足以精确定位至多 33 个地址中的唯一标记。也可以只查询最长块以外的地址，区分空输入和各个单点。前卷判空定位结果保证余长至多 25 时这个方法至多四次。空输入代表标记在最长块内。</p>
+    <p>本页按已核验的分类规则计算。相应程序为 <code>verify_continuum_example.py</code>、<code>verify_three_small.py</code>、<code>verify_three_large.py</code>。整数边界和页面交互可用 <code>verify_three_html.py</code> 复算。</p>
+  </details>
+</main>
+<footer>
+ <span>RuoyuLiu · 限于理想查询模型，未测量硬件耗时。</span>
+  <a href="#top">返回顶部 ↑</a>
+</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const make=tag=>document.createElement(tag);
+const attr=(id,key,value)=>$(id).setAttribute(key,String(value));
+const show=(id,v)=>{$(id).textContent=String(v);};
+const click=(id,fn)=>$(id).addEventListener("click",fn);
+const fmt=value=>String(value).replace(/\B(?=(\d{3})+(?!\d))/g,",");
+function readShape(source){
+  const raw=source.trim().replace(/[０-９＋＊，]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-65248));
+  if(!raw)throw Error("请至少填一个正整数块长。");
+  const terms=raw.replace(/\s*[×xX*]\s*/g,"×").replace(/\s*[,、+]\s*/g,",").replace(/\s+/g,",").split(",");
+  const counts=new Map();
+  for(const item of terms){
+    if(!/^[0-9]+(?:×[0-9]+)?$/.test(item))throw Error("每项须为正整数或“块长 × 个数”，请检查数字与分隔符。");
+    const [n,m=1n]=item.split("×").map(s=>BigInt(s));
+    if(n===0n||m===0n)throw Error("块长和个数都必须大于 0。");
+    counts.set(n,(counts.get(n)||0n)+m);
+  }
+  const ordered=[...counts].sort(([a],[b])=>a>b?-1:a<b?1:0);
+  const first=[],label=[];
+  let N=0n,K=0n;
+  for(const [n,m] of ordered){
+    N+=n*m;K+=m;
+    // At most 15 leading lengths are needed. Never expand a large multiplicity.
+    for(let i=0n;i<m&&first.length<15;i++)first.push(n);
+    label.push(m===1n?String(n):n+"×"+m);
+  }
+  while(first.length<5)first.push(0n);
+  return {N,K,S:N-first[0],first,label:label.join(" + ")};
+}
+function classify(part){
+  const {N,K,S,first}=part;
+  const [a,b,c,,e]=first;
+  if(K===1n)return [0,"只有一个块，直接报出它就能保证正确。"];
+  if(N<=4n)return [1,"共有多个块，且总地址数不超过 4。"];
+  if(K===2n&&b<=2n)return [1,"恰有两块，较短块的长度不超过 2。"];
+  if(N<=10n)return [2,"一次不够，总长不超过 10，最多两次就能精确定位。"];
+  if(N===11n&&(a>=4n||c>=3n))return [2,a>=4n?"总长为 11，最长块至少为 4。":"总长为 11，至少有三个块的长度达到 3。"];
+  if(N===12n&&(a>=5n||c===4n))return [2,a>=5n?"总长为 12，最长块至少为 5。":"总长为 12，恰好等分成三个长度为 4 的块。"];
+  if(N===13n&&(a>=7n||(a===6n&&((b===5n&&c===2n)||(b===6n&&c===1n)))))return [2,a>=7n?"总长为 13，最长块至少为 7。":"这正是总长 13 时可用两次查询的特殊三块分法。"];
+  if(N>=14n){
+    if(S<=5n)return [2,"除去一个最长块后，至多剩 5 个地址。"];
+    if(S===6n&&(a<=27n||b>=4n))return [2,a<=27n?"剩余 6 个地址，最长块不超过 27。":"剩余 6 个地址，第二长块至少为 4。"];
+  }
+  if(a>=15n){
+    if(S<=13n)return [3,"余长不超过 13，两次不够，三次可以保证正确。"];
+    if(S===14n){
+      const p=first.slice(1).filter(x=>x>0n).map(Number);
+      const t=threshold(p);
+      if(t===Infinity)return [3,"余长为 14，其中至少一块长达 6。三次可行对最长块没有上限。"];
+      return a<=BigInt(t)?[3,"余长为 14，最长块未超过阈值 "+t+"。三次足够。"]:
+        [4,"余长为 14，最长块超过阈值 "+t+"。三次不够，四次可行。"];
+    }
+    return afterThree(part,"最长块和其余地址的总长都至少为 15。");
+  }
+  if(N>=30n)return afterThree(part,"最长块不超过 14，总长已达到 30。");
+  if(N>=23n){
+    const row=profiles[Number(N)].find(t=>meets(first,t));
+    if(row)return [3,"前缀和达到 "+prefixSums(row).join("、")+" 这一整行门槛，两次不够，三次可行。"];
+    return [4,"没有一行前缀和门槛全部达到。三次不够，四次可行。"];
+  }
+  if(N<=20n)return [3,"不满足两次查询条件。总长不超过 20，三次足以定位具体地址。"];
+  if(N===21n){
+    if(a>=5n||(a===4n&&b>=3n))return [3,a>=5n?"总长为 21，最长块至少为 5，两次不够。":"总长为 21，最长块为 4，第二长块至少为 3。"];
+    return [4,"总长为 21，两个最长块未达到三次查询条件。四次足以定位。"];
+  }
+  if(a>=6n)return [3,"总长为 22，最长块至少为 6，两次不够。"];
+  if(b>=5n)return [3,"总长为 22，至少有两个长度达到 5 的块。"];
+  if(a===5n&&c>=4n)return [3,"总长为 22，最长块为 5，第三长块达到 4。两次不够，三次可行。"];
+  if(e>=4n)return [3,"总长为 22，第五长块达到 4，两次不够。"];
+  return [4,"总长为 22，四条三次查询条件均不满足。四次足以定位。"];
+}
+function afterThree({N,S},reason){
+  if(N<=33n)return [4,reason+"三次不够。总长不超过 33，四次足以定位。"];
+  if(S<=25n)return [4,reason+"三次不够。余长不超过 25，四次足以区分其余地址和最长块。"];
+  return [null,reason+"三次不够。本页未判定这个输入的精确最优次数。"];
+}
+const profiles={
+  23:[[5,5,5,4,4],[5,5,5,5],[6,5,5],[7,4,4],[7,5],[8]],
+  24:[[6,6,6,5],[7,6,6],[8,5,5],[8,6],[9]],
+  25:[[8,7,7],[9,7,5],[9,8],[10]],
+  26:[[9,8,8],[10,7,7,2],[10,8,6],[10,10],[11]],
+  27:[[11,10,6],[11,11],[12]],
+  28:[[13]],
+  29:[[14,9,6],[14,12]]
+};
+function prefixSums(t){
+  let sum=0;
+  return t.map(n=>sum+=n);
+}
+function meets(first,t){
+  let diff=0n;
+  for(let j=0;j<t.length;j++){
+    diff+=first[j]-BigInt(t[j]);
+    if(diff<0n)return false;
+  }
+  return true;
+}
+const exceptions={"4,4,4,2":157,"5,4,3,2":237,"5,5,3,1":619};
+const base=[[143,146,149,152],[230,235,259],[617,646]];
+function tally(t,v){return t.filter(x=>x===v).length;}
+function threshold(t){
+  if(t[0]>=6)return Infinity;
+  return exceptions[t.join(",")]??base[tally(t,5)][tally(t,4)];
+}
+function updateCalculator(){
+  let p;
+  try{p=readShape($("part").value);}
+  catch(err){
+    attr("part","aria-invalid",true);$("error").hidden=false;show("error",err.message);
+    for(const id of ["total","longest","rest","answer"])show(id,"—");
+    show("kind","等待有效输入");show("why","填写块长后会自动更新。");show("order","");
+    attr("score","data-mode","error");$("s3").hidden=true;
+    currentShape=null;renderPrefixes();return;
+  }
+  attr("part","aria-invalid",false);$("error").hidden=true;show("error","");
+  show("total",fmt(p.N));show("longest",fmt(p.first[0]));show("rest",fmt(p.S));
+  const [q,why]=classify(p),known=q!==null,enough=known&&q<=3;
+  attr("score","data-mode",known?"exact":"lower");
+  show("kind",known?"精确最优次数":"已证下界");
+  show("answer",known?q+" 次":"至少 4 次");show("why",why);
+  $("s3").hidden=false;attr("s3","data-enough",enough?"yes":"no");
+  show("s3",enough?"三次足够":"三次不够");
+  show("order","按块长降序合并同类项为 "+p.label+"。");
+  currentShape=(p.N>=23n&&p.N<=29n&&p.first[0]<=14n)?p:null;
+  if(currentShape)focusN=Number(p.N);
+  renderPrefixes();
+}
+function loadInput(value){
+  $("part").value=value;
+  updateCalculator();
+}
+let currentShape=null,focusN=23;
+for(let n=23;n<=29;n++){
+  const button=make("button");
+  button.type="button";button.textContent="N = "+n;
+  button.addEventListener("click",()=>{focusN=n;renderPrefixes();});
+  $("chooseN").appendChild(button);
+}
+function renderPrefixes(){
+  for(const [i,item] of [...$("chooseN").children].entries()){
+    item.setAttribute("aria-pressed",String(i+23===focusN));
+  }
+  const compare=currentShape&&Number(currentShape.N)===focusN;
+  let hit=0;
+  $("leadRows").replaceChildren();
+  for(const row of profiles[focusN]){
+    const button=make("button"),left=make("b"),right=make("span");
+    button.type="button";
+    const ones=focusN-row.reduce((a,b)=>a+b,0);
+    const sample=row.join(" + ")+(ones?" + 1×"+ones:"");
+    const ok=compare&&meets(currentShape.first,row);
+    button.setAttribute("data-hit",ok?"yes":"no");
+    left.textContent="门槛 "+prefixSums(row).join(" · ");
+    right.textContent=(ok?"已达到 · ":"示例 ")+sample;
+    button.appendChild(left);button.appendChild(right);
+    button.addEventListener("click",()=>{loadInput(sample);$("part").focus();});
+    $("leadRows").appendChild(button);if(ok)hit++;
+  }
+  if(compare){
+    const len=Math.max(...profiles[focusN].map(row=>row.length));
+    const sums=prefixSums(currentShape.first.slice(0,len).map(Number)).join("、");
+    show("leadHint","当前输入的前缀和为 "+sums+"，达到 "+hit+" 行。点选一行可载入对应示例。");
+  }else show("leadHint","点选一行可将对应分拆载入上面的计算器。");
+}
+$("part").addEventListener("input",updateCalculator);
+for(const [id,s] of Object.entries({p23:"7 + 4 + 4 + 1×8",p29:"14 + 9 + 6",p33:"1×33",p25:"100 + 1×25",p26:"100 + 1×26"})){
+  click(id,()=>loadInput(s));
+}
+const tails=[];
+function listTails(left,max,parts){
+  if(!left){tails.push(parts);return;}
+  for(let k=Math.min(max,left);k>=1;k--)listTails(left-k,k,parts.concat(k));
+}
+listTails(14,14,[]);
+const bins=new Map();
+for(const [i,row] of tails.entries()){
+  const t=threshold(row);
+  if(!bins.has(t))bins.set(t,[]);
+  bins.get(t).push(i);
+  const opt=make("option");opt.value=String(i);
+  opt.textContent=row.join(" + ")+"　·　"+(t===Infinity?"无上限":"阈值 "+t);
+  $("tail").appendChild(opt);
+}
+const cutoffs=[...bins.keys()].sort((a,b)=>a-b);
+for(const t of cutoffs){
+  const group=bins.get(t);
+  const button=make("button"),limit=make("b"),bar=make("i"),fill=make("em"),qty=make("span");
+  limit.textContent=t===Infinity?"∞":String(t);
+  fill.style.height=100*group.length/65+"%";
+  bar.appendChild(fill);qty.textContent=group.length+" 种";
+  button.type="button";button.setAttribute("aria-label",(t===Infinity?"无上限":"阈值 "+t)+"，"+qty.textContent);
+  button.appendChild(limit);button.appendChild(bar);button.appendChild(qty);
+  button.addEventListener("click",()=>pickTail(group[0],t===Infinity?647:t));
+  $("thresholds").appendChild(button);
+}
+const presets={
+  ex1:[[4,2,2,2,2,1,1],147],
+  ex2:[[4,4,2,1,1,1,1],147],
+  ex3:[[4,4,4,1,1],153],
+  ex4:[[4,4,4,2],153]
+};
+function pickTail(index,A){
+  $("tail").value=String(index);
+  $("largest").value=String(A);
+  showThreshold();
+}
+function setLarge(A){
+  $("largest").value=String(A);showThreshold();
+}
+function readLarge(){
+  const raw=$("largest").value.trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+  if(!/^[0-9]+$/.test(raw))return null;
+  const A=BigInt(raw);
+  return A>=15n?A:null;
+}
+let activeCutoff=146;
+function showThreshold(){
+  const row=tails[Number($("tail").value)],t=threshold(row),A=readLarge();
+  activeCutoff=t;
+  for(const [id,[tail]] of Object.entries(presets))attr(id,"aria-pressed",row.join()===tail.join());
+  for(const [j,b] of [...$("thresholds").children].entries())b.setAttribute("aria-pressed",String(cutoffs[j]===t));
+  $("tiles").replaceChildren();
+  for(const n of row){
+    const tile=make("span");
+    tile.textContent=String(n);
+    tile.style.gridColumn="span "+n;
+    tile.setAttribute("data-q",n>=6?"big":n===5?"five":n===4?"four":"ordinary");
+    $("tiles").appendChild(tile);
+  }
+  show("tailNote",row.length+" 个剩余块，合计 14 个地址。每段数字表示块长。");
+  const infinite=t===Infinity;
+  show("limit",infinite?"无上限":t);
+  $("last").disabled=infinite;$("over").disabled=infinite;
+  show("last",infinite?"无有限分界":"A = "+t);
+  show("over",infinite?"":"A = "+(t+1));
+  $("over").hidden=infinite;
+  const j=tally(row,5),k=tally(row,4);
+  const note=infinite?"至少有一个剩余块的长度达到 6。":exceptions[row.join()]?
+    "这是三种例外之一，阈值从 "+base[j][k]+" 调整到 "+t+"。":
+    "有 "+j+" 个五点块、"+k+" 个四点块，且未命中例外。";
+  show("reason14",note);
+  $("minus").disabled=A===null||A===15n;
+  $("plus").disabled=A===null;
+  attr("largest","aria-invalid",A===null);$("largeError").hidden=A!==null;
+  show("largeError",A===null?"请填入至少为 15 的整数，不加分隔符。":"");
+  if(A===null){
+    attr("hero","data-mode","error");show("heroQ","—");show("verdict","检查最长块长度，或拖动滑杆重新选择。");
+    attr("slider","aria-valuetext","拖动以重新选择长度");
+    loadInput("");return;
+  }
+  $("slider").value=String(A>647n?647n:A);
+  attr("slider","aria-valuetext",A>647n?"输入超过滑杆范围":String(A));
+  const yes=infinite||A<=BigInt(t);
+  show("heroQ",yes?3:4);attr("hero","data-mode",yes?"three":"four");
+  show("verdict",infinite?"无论最长块再增加多少，三次都足够。":
+    yes?"A 不超过 "+t+"，三次足够，两次不够。":"A 超过 "+t+"，三次不够，四次可行。");
+  loadInput([A,...row].join(", "));
+}
+for(const [id,[tail,A]] of Object.entries(presets)){
+  const index=tails.findIndex(row=>row.join()===tail.join());
+  click(id,()=>pickTail(index,A));
+}
+$("tail").addEventListener("change",showThreshold);
+$("largest").addEventListener("input",showThreshold);
+$("slider").addEventListener("input",()=>setLarge($("slider").value));
+click("minus",()=>setLarge(readLarge()-1n));click("plus",()=>setLarge(readLarge()+1n));
+click("last",()=>setLarge(activeCutoff));click("over",()=>setLarge(activeCutoff+1));
+$("ex1").click();
+</script>
+</body>
+</html>

@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>只报所在块，能省一次查询吗？ · 第二十五卷</title>
+<style>
+:root{
+  --ink:#182a42;--text:#435770;--rule:#d2dce5;--deep:#182e4b;--paper:#fff;
+  --teal:#006957;--mint:#dff5ed;--blue:#294e91;--sky:#e2ecfe;
+  --rust:#983e26;--peach:#ffe6da;--quiet:#eff3f7;--digits:"SFMono-Regular",Consolas,"Liberation Mono",monospace
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#f4f6f7;font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1120px,92%);margin:auto}
+header,nav,.brand,footer,.line,.choice,.legend,.suggestions,.picks,.chartHead{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.line,footer,.chartHead{justify-content:space-between}
+header{border-bottom:1px solid var(--rule);padding:18px 0}
+.brand{font-weight:780;letter-spacing:.025em}
+.mark{display:flex;gap:3px}.mark i{background:var(--teal);width:6px;height:21px;border-radius:2px}.mark i:nth-child(even){background:var(--deep)}
+a{font-weight:690;text-underline-offset:4px;color:var(--text)}a:hover{color:var(--teal)}
+nav{gap:21px}nav a{text-decoration:none;font-size:.9rem}nav a:hover{text-decoration:underline}
+h1,h2,h3,p,figure,dl,dd,ul{margin:0}
+h1,h2,h3{line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,3.8vw,2.9rem);letter-spacing:-.025em}
+h2{font-size:clamp(1.36rem,2.5vw,1.85rem)}
+h3{font-size:1.06rem}
+p,dt,figcaption,small,footer{color:var(--text)}
+.small,dt,footer,figcaption{font-size:.88rem}
+.intro{padding:24px 0 16px}.intro p{font-size:1.03rem;margin-top:8px;max-width:55em}
+section{scroll-margin-top:14px}
+button,input,select{font:inherit;font-weight:660;border:1px solid #a7b8c8;border-radius:8px;min-height:42px;color:var(--ink);background:var(--paper)}
+button,summary,input[type=range],select{cursor:pointer}
+button{padding:6px 12px;line-height:1.38}
+button:disabled{opacity:.4;cursor:default}
+button:hover:not(:disabled){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:white}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #377cdd;outline-offset:3px}
+code{font-family:var(--digits);font-size:.91em;overflow-wrap:anywhere}
+.suggestions{gap:7px;margin-bottom:15px}
+.suggestions span{color:var(--text);font-size:.88rem;font-weight:680;margin-right:3px}
+.suggestions button{font-size:.9rem;border-radius:20px;min-height:36px}
+.bench,.catalog,.trend{border:1px solid var(--rule);background:var(--paper);border-radius:16px;overflow:hidden}
+.bench{display:grid;grid-template-columns:316px 1fr;box-shadow:0 8px 28px #192d4b08}
+.controls{padding:21px 23px;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:15px}
+label,.label{display:block;font-size:.9rem;font-weight:720}
+.choice{gap:6px;margin-top:6px}.choice button{flex:1}
+.stepper{display:grid;grid-template-columns:43px 1fr 43px;gap:6px;margin-top:6px}
+.stepper button{font-size:1.2rem;padding:0}
+.stepper input{font:700 1.35rem var(--digits);text-align:center;width:100%;padding:8px}
+.stepper input[aria-invalid=true]{box-shadow:0 0 0 1px var(--rust);border-color:var(--rust)}
+input[type=range]{display:block;min-height:26px;margin:9px 0 0;width:100%;accent-color:var(--teal);padding:0}
+.scale{font:550 .85rem var(--digits);color:var(--text)}
+.error{color:var(--rust);font-size:.89rem}
+.total{padding-top:14px;border-top:1px solid var(--rule);margin-top:auto}
+.total strong{font-size:1.12rem;color:var(--ink)}
+.total .line{gap:4px;flex-wrap:nowrap;margin-top:5px}
+.total i{display:block;flex:1;height:12px;background:#87cbb9;border-radius:3px}
+.hero{background:var(--deep);color:white;padding:17px 24px}
+.hero p{color:#e1edf7}
+.hero .line{gap:16px;justify-content:start}
+.hero output{display:block;font-size:clamp(2rem,3.8vw,2.7rem);font-weight:790;color:#8ce8d3;line-height:1.2;min-width:112px}
+.hero[data-kind=extra] output{color:#ffbaa4}
+.hero[data-kind=invalid] output{font-size:1.4rem;color:white}
+.hero .label{color:#c7d9eb;line-height:1.4;margin-bottom:4px}
+#reason{font-size:1.02rem;font-weight:680}
+#aside{font-size:.9rem;color:#c6d7eb;margin-top:3px}
+.compare{padding:16px 24px}
+.lane{display:grid;grid-template-columns:128px minmax(110px,1fr) 74px;align-items:center;gap:12px;font-size:.92rem}
+.lane+.lane{margin-top:8px}
+.path{display:grid;grid-template-columns:1fr 49px;align-items:center;gap:5px;font-size:.8rem;text-align:center}
+.path span,.path i{font-style:normal;font-weight:710;line-height:1.3;display:block;border-radius:4px;padding:4px 0}
+.path span{background:#e4ebf2;color:var(--text)}
+.path i{color:#65778d;border:1px dashed #bfccda;padding:3px 0}
+.lane.focus .path span{color:var(--teal);background:var(--mint)}
+.path i[data-more=true]{background:var(--peach);border-color:var(--peach);color:var(--rust)}
+.lane output{text-align:right;font-weight:720}
+.compare figcaption{margin-top:8px;font-size:.82rem}
+.proof{padding:14px 24px 18px;background:#f9fbfc;border-top:1px solid var(--rule)}
+.proof strong{font-size:.91rem;border-radius:5px;padding:3px 9px;display:inline-block}
+.proof p{font-size:.92rem;margin-top:6px}
+[data-kind=plain].badge,.plain{background:var(--quiet);color:var(--text)}
+[data-kind=split].badge,.split{background:var(--mint);color:var(--teal)}
+[data-kind=turn].badge,.turn{background:var(--sky);color:var(--blue)}
+[data-kind=extra].badge,.extra{background:var(--peach);color:var(--rust)}
+details{grid-column:1/-1;padding:11px 23px;border-top:1px solid var(--rule)}
+summary{color:var(--text);font-weight:690;font-size:.9rem}
+details p{font-size:.9rem;margin:7px 0 4px}
+.section{margin-top:34px;padding-top:24px;border-top:1px solid #c5d1dc}
+.section h2+p{max-width:60em;margin-top:8px}
+.catalog,.trend{margin-top:16px}
+.counts,.entry{display:grid;gap:14px;grid-template-columns:110px minmax(0,2.8fr) minmax(0,1fr) minmax(0,1.85fr);padding:17px 21px}
+.counts{background:#fbfcfe}
+.counts span{display:block;color:var(--text);font-size:.86rem;font-weight:670}
+.counts strong{font:750 1.44rem/1.5 var(--digits)}
+.entry{border-top:1px solid var(--rule)}
+.entry .name{align-self:start;padding-top:4px}
+.name b{display:block;font-size:1.08rem}
+.name small{font-size:.84rem}
+.picks{align-content:flex-start;gap:5px}
+.picks button{font:650 .87rem var(--digits);padding:6px;min-width:41px;min-height:33px;border-color:transparent}
+.picks button[aria-pressed=true]{border-color:var(--deep)}
+.mini{display:none}
+.legend{justify-content:space-between;padding:14px 21px;border-top:1px solid var(--rule);font-size:.86rem;color:var(--text)}
+.legend button,.chartHead button{min-height:36px;font-size:.88rem}
+.trend{display:grid;grid-template-columns:1.15fr 1fr;gap:25px;align-items:center;padding:22px}
+.chartHead{margin-bottom:8px;gap:12px}
+svg{display:block;width:100%;height:auto}
+.axis{stroke:#8093a9;stroke-width:1}
+.grid{stroke:#dbe4eb;stroke-width:1}
+svg text{fill:var(--text);font:14px var(--digits)}
+.key{gap:15px;font-size:.86rem;justify-content:center;display:flex;flex-wrap:wrap;margin-top:4px}
+.key span:before{content:"";display:inline-block;background:var(--teal);width:17px;height:3px;margin:0 6px 4px 0}
+.key span+span:before{background:var(--rust);width:9px;height:9px;margin:0 6px 1px 0;border-radius:50%}
+.values{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.values div{border-top:1px solid var(--rule);padding:8px 0}
+.values dd{font:700 1.2rem var(--digits)}
+.values dt{margin-bottom:5px}
+#trendText{margin-top:9px;color:var(--ink)}
+#trendText+.small{margin-top:8px}
+#large .bench{margin-top:16px}
+#large .controls{justify-content:center}
+#large select{width:100%;padding:6px;text-align:center;font-family:var(--digits)}
+#large .hero .line{gap:14px}
+#largeRank{margin-top:3px}
+#largeReason{font-weight:700}
+#largeCounts{font-size:.9rem;color:#c6d7eb}
+.threshold{padding:17px 24px}
+.edgePair{margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.edgePair button{padding:9px 12px;border:2px solid transparent;text-align:left}
+.edgePair button:hover:not(:disabled),.edgePair button[aria-pressed=true]{border-color:currentColor;box-shadow:none}
+.edgePair strong,.edgePair span{display:block}
+.edgePair strong{font-size:1.04rem;line-height:1.7}
+.edgePair span{font-size:.86rem}
+.edgePair .split[aria-pressed=true]{background:var(--mint);color:var(--teal)}
+.edgePair .extra[aria-pressed=true]{background:var(--peach);color:var(--rust)}
+footer{border-top:1px solid var(--rule);margin:34px auto 0;padding:18px 0 30px}
+@media(max-width:985px){
+ .bench{grid-template-columns:267px 1fr}
+ .controls,.hero,.compare,.proof,.trend{padding:16px}
+ .hero .line{gap:8px}.hero .label{display:inline-block;vertical-align:middle;margin-right:12px}
+ .hero output{display:inline-block;vertical-align:middle;min-width:0}
+ .lane{grid-template-columns:108px 1fr 64px;gap:8px}
+ .counts,.entry{padding:15px;grid-template-columns:90px 2.5fr 1fr 1.7fr;gap:10px}
+ .trend{gap:15px;grid-template-columns:1fr 1fr}
+}
+@media(max-width:740px){
+ header{padding:13px 0;gap:8px}nav{gap:16px}
+ .intro{padding:18px 0 14px}.intro p{font-size:.96rem}
+ .bench,.trend{grid-template-columns:1fr}
+ .controls{display:grid;gap:12px;grid-template-columns:1fr 1fr;border:0}
+ .total{grid-column:1/-1;border-top:0;padding:0;display:flex;align-items:center;gap:14px}
+ .total .line{flex:1;margin:0}
+ .controls h3,.scale,.slider{display:none}
+ .choice button{padding:5px 3px}
+ .counts{grid-template-columns:repeat(2,1fr);gap:10px;padding:13px}
+ .counts div{border-bottom:2px solid var(--rule)}
+ .entry{grid-template-columns:1fr;gap:9px;padding:13px}
+ .entry .name{display:flex;align-items:center;gap:14px;padding:0}
+ .mini{display:block;width:100%;font-size:.83rem;color:var(--text);font-weight:690}
+ .picks button{min-height:37px;min-width:46px}
+ .section{margin-top:24px;padding-top:18px}.legend,details{padding:12px 15px}
+ .suggestions{gap:5px}.suggestions button{font-size:.83rem;padding:6px 9px}
+ .suggestions span{width:100%}
+ .trend{gap:9px}
+ #large .controls{display:flex;gap:8px}
+ #large .stepper{margin:0}
+ .threshold{padding:14px 16px}
+}
+@media(max-width:480px){
+ .controls{grid-template-columns:1fr;gap:8px}
+ .choice button,.stepper button{min-height:37px}
+ .lane{grid-template-columns:91px 1fr 54px;gap:6px;font-size:.83rem}
+ .path{grid-template-columns:1fr 32px;gap:3px;font-size:.78rem}
+ .hero{padding:12px 15px}
+ .values dd{font-size:1.03rem}
+ .edgePair{grid-template-columns:1fr;gap:6px}
+ .edgePair button{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+ .edgePair strong{font-size:.96rem}
+}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>分块量子搜索 · 第二十五卷</div>
+  <nav aria-label="页内导航"><a href="#demo">查询次数</a><a href="#rare">117 组特例</a><a href="#trend">渐近趋势</a><a href="#large">359 种等分</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>只报所在块，能省一次查询吗？</h1>
+    <p>数据库里可能没有标记，也可能恰好有一个。全空时必须报空，有标记时只需报出所在块。每次用一个标准位查询，比较保证答对所需的最少次数。</p>
+  </div>
+  <noscript>请用启用 JavaScript 的浏览器打开这份离线页面。</noscript>
+  <section id="demo" aria-label="精确查询次数">
+    <div class="suggestions" role="group" aria-label="同一规模的三种分组">
+      <span>同样 40 个地址，试试三种分法</span>
+      <button id="two">2 块 × 20</button><button id="four">4 块 × 10</button><button id="eight">8 块 × 5</button>
+    </div>
+    <div class="bench">
+      <div class="controls">
+        <h3>选择等长分块</h3>
+        <div>
+          <div class="label" id="kLabel">块数 K</div>
+          <div class="choice" id="choices" role="group" aria-labelledby="kLabel"></div>
+        </div>
+        <div>
+          <label for="n">每块地址数 n · 2 至 5000</label>
+          <div class="stepper">
+            <button id="minus" aria-label="块长减一">−</button>
+            <input type="text" id="n" value="10" inputmode="numeric" autocomplete="off" aria-describedby="error">
+            <button id="plus" aria-label="块长加一">+</button>
+          </div>
+          <p class="error" id="error" role="alert" hidden>请输入 2 至 5000 之间的整数。</p>
+          <div class="slider">
+            <input id="range" type="range" min="2" max="5000" step="1" value="10" aria-label="滑动选择块长">
+            <div class="line scale" aria-hidden="true"><span>2</span><span>5000</span></div>
+          </div>
+        </div>
+        <div class="total">
+          <p>共 <strong id="size"></strong> 个地址</p>
+          <div class="line" id="blocks" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div>
+        <div class="hero" id="hero" aria-live="polite" aria-atomic="true">
+          <div class="line">
+            <div><span class="label" id="required">报空或报块最少</span><output id="answer" aria-labelledby="required"></output></div>
+            <div><p id="reason"></p><p id="aside"></p></div>
+          </div>
+        </div>
+        <figure class="compare" aria-label="三种输出要求的最少查询次数">
+          <div class="lane">
+            <span>只判有无</span><div class="path" aria-hidden="true"><span id="base0"></span><i id="more0">—</i></div><output id="decision"></output>
+          </div>
+          <div class="lane focus">
+            <strong>报空或所在块</strong><div class="path" aria-hidden="true"><span id="base1"></span><i id="more1"></i></div><output id="report"></output>
+          </div>
+          <div class="lane">
+            <span>报空或具体地址</span><div class="path" aria-hidden="true"><span id="base2"></span><i id="more2"></i></div><output id="locate"></output>
+          </div>
+          <figcaption>每行先列出判空所需的 T 次，再标明该任务是否必须多查一次。</figcaption>
+        </figure>
+        <div class="proof">
+          <strong class="badge" id="badge"></strong>
+          <p id="explain"></p>
+          <p id="params" class="small" hidden></p>
+        </div>
+      </div>
+      <details>
+        <summary>为什么最少次数只有 T 和 T + 1 两种可能？</summary>
+        <p>记总地址数 S = Kn，β = 2 arcsin(1/√S)。判空的最少次数为 T = ⌈π/(2β)⌉。能报块就能判空，所以至少需要 T 次。按恰有一个标记的承诺先找候选地址，再查询一次核验，至多需要 T + 1 次。</p>
+        <p>表中先检查 T 次能否报具体地址，再检查末两步调整、平面构造和严格下界。分类按证书的核验顺序给出，同一组可能有多种证明。页面内嵌核验后的整数档位与特例，查询次数由查表得出。</p>
+        <p>证明见 <code>capacity-groups-ranges.md</code>。核验程序为 <code>verify_groups_ranges.py</code> 和 <code>verify_groups_bounds.py</code>。22 组额外查询的下界系数保存在 <code>groups-bounds.csv</code>。</p>
+      </details>
+    </div>
+  </section>
+  <section class="section" id="rare">
+    <h2>19,996 组中，117 组需要单独看报块</h2>
+    <p>每种块数各有 4999 个块长。绝大部分在 T 次内就能定位具体地址。其余 117 组里，95 组只报块可以省一次，22 组仍须多查一次。下面的数字按钮是块长 n，点一下可查看对应结果。</p>
+    <div class="catalog">
+      <div class="counts">
+        <div><span>直接定位</span><strong>19,879</strong></div>
+        <div><span>末两步调整 · 省一次</span><strong style="color:var(--teal)">89</strong></div>
+        <div><span>平面构造 · 省一次</span><strong style="color:var(--blue)">6</strong></div>
+        <div><span>严格下界 · 须多一次</span><strong style="color:var(--rust)">22</strong></div>
+      </div>
+      <div id="entries"></div>
+      <div class="legend">
+        <span>以上仅统计表内等长分组。选定后可用加减键比较相邻块长。</span>
+        <button id="ordinary">看直接定位的例子 · 4 块 × 11</button>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="trend">
+    <h2>从角度余量看增长趋势</h2>
+    <p>判空用 T 次，角度余量为 δ = Tβ − π/2。把余量放大 S 倍，与随 κ = (K − 1)/√S 变化的渐近曲线 F 比较。有限规模的查询次数以严格证书为准。</p>
+    <div class="trend">
+      <figure>
+        <div class="chartHead"><h3 id="chartTitle"></h3><button id="small">看有限反例 · 2 块 × 3</button></div>
+        <svg viewBox="0 0 468 258" role="img" aria-labelledby="chartTitle chartDesc">
+          <desc id="chartDesc">横轴为 κ，纵轴表示 F 与放大后的角度余量。实心圆点标出所选参数。</desc>
+          <path class="grid" fill="none" d="M48 20H444M48 70H444M48 120H444M48 170H444M147 20V220M246 20V220M345 20V220M444 20V220"></path>
+          <path class="axis" fill="none" d="M48 20V220H444"></path>
+          <g text-anchor="end">
+            <text x="40" y="25">1</text><text x="40" y="75">0.75</text><text x="40" y="125">0.5</text>
+            <text x="40" y="175">0.25</text><text x="40" y="225">0</text>
+          </g>
+          <g text-anchor="middle">
+            <text x="48" y="242">0</text><text x="147" y="242">0.5</text><text x="246" y="242">1</text>
+            <text x="345" y="242">1.5</text><text x="444" y="242">2</text><text x="459" y="227">κ</text>
+          </g>
+          <path id="curve" stroke="#006957" stroke-width="3" fill="none"></path>
+          <g id="markers">
+            <path id="guide" stroke="#65778d" stroke-width="1.3" stroke-dasharray="4 4" fill="none"></path>
+            <circle id="onCurve" r="5" fill="#006957" stroke="white" stroke-width="1.5"></circle>
+            <path id="arrow" fill="#983e26" d="M0 0L-6 10H-2V17H2V10H6Z"></path>
+            <circle id="point" r="5.5" fill="#983e26" stroke="white" stroke-width="1.5"></circle>
+          </g>
+        </svg>
+        <figcaption class="key"><span>渐近曲线 F(κ)</span><span>本组 Sδ，超过 1 时用箭头表示</span></figcaption>
+      </figure>
+      <div>
+        <dl class="values">
+          <div><dt>块数尺度 κ</dt><dd id="kappa"></dd></div>
+          <div><dt>取最小值的 a</dt><dd id="alpha"></dd></div>
+          <div><dt>曲线值 F(κ)</dt><dd id="limit"></dd></div>
+          <div><dt>当前余量 Sδ</dt><dd id="surplus"></dd></div>
+        </dl>
+        <p id="trendText"></p>
+        <p class="small">当 K = 2、n = 3，Sδ 已经大于 F(κ)，严格下界仍排除了 T 次。这说明只看曲线无法替代有限判定。</p>
+      </div>
+      <details>
+        <summary>曲线如何计算？</summary>
+        <p>在 0 ≤ a ≤ 1 取 πa²/4 + κ(5/2 − 4a + 3a²/2) 的最小值，记为 F(κ)。取最小值的 a = min{1, 4κ/(π/2 + 3κ)}。参数 a 描述标记输入最终平均态的长度相对 1/√S 的比例。</p>
+        <p>当规模增长，若 T 次可行，则 Sδ ≥ F(κ)(1 − O(S<sup>−1/4</sup>))。图中展示首项，未计误差。详见 <code>capacity-groups-lower.md</code>。</p>
+      </details>
+    </div>
+  </section>
+  <section class="section" id="large" data-total="98301600" data-base="7787" data-cutoff="1312">
+    <h2>98,301,600 个地址，分成多少块会多查一次？</h2>
+    <p>固定地址总数 S，块数 K 只取能整除 S 的整数，且 K ≥ 2。同一块数下的地址置换只计一次。359 种等分全部有精确结论，判空都需要 7787 次。</p>
+    <div class="bench">
+      <div class="controls">
+        <label for="largeK">选择等分块数 K</label>
+        <div class="stepper">
+          <button id="largePrev" aria-label="上一个可用块数">←</button>
+          <select id="largeK"></select>
+          <button id="largeNext" aria-label="下一个可用块数">→</button>
+        </div>
+        <div>
+          <div class="line"><label for="largeRank">按块数从小到大</label><span class="small" id="largeIndex"></span></div>
+          <input id="largeRank" type="range" min="1" max="359" value="104" step="1">
+        </div>
+        <p>每块 <strong id="largeN"></strong> 个地址</p>
+      </div>
+      <div>
+        <div class="hero" id="largeHero" aria-live="polite" aria-atomic="true">
+          <div class="line">
+            <div><span class="label" id="largeLabel">报空或报块最少</span><output id="largeAnswer" aria-labelledby="largeLabel"></output></div>
+            <div><p id="largeReason"></p><p id="largeCounts"></p></div>
+          </div>
+        </div>
+        <div class="threshold">
+          <h3>比较分界两侧相邻的可用块数</h3>
+          <div class="edgePair" role="group" aria-label="切换分界两端">
+            <button class="split" id="largeLeft"><span>判空次数足够 · 104 种</span><strong>1312 块 × 74925</strong><span>7787 次</span></button>
+            <button class="extra" id="largeRight"><span>必须多查一次 · 255 种</span><strong>1332 块 × 73800</strong><span>7788 次</span></button>
+          </div>
+          <p class="small">1312 与 1332 之间没有其他约数。点选两端，或用箭头逐个查看相邻等分。这里的分界只针对这个地址总数。</p>
+        </div>
+      </div>
+      <details>
+        <summary>如何确认全部 359 种等分？</summary>
+        <p>对 K ≤ 1312 的 104 个约数，逐一核验了零错误构造。对 K ≥ 1332 的 255 个约数，同一个有限下界排除了 7787 次方案，7788 次则可核验候选地址。两段合在一起覆盖全部约数，无需假定查询次数一般会随块数单调变化。</p>
+        <p>证明见 <code>capacity-groups-refine.md</code> 第三节。核验程序为 <code>verify_groups_large_upper.py</code> 和 <code>verify_groups_large_lower.py</code>。</p>
+      </details>
+    </div>
+  </section>
+</main>
+<footer><div>RuoyuLiu，<br>本地理论研究稿，待独立复核。仅适用于上述理想查询模型。</div><a href="#top">回到顶部 ↑</a></footer>
+<script id="data" type="application/json">
+[{"K":2,"start":2,"ends":[3,7,13,20,29,39,52,65,81,98,116,137,159,182,207,234,262,292,324,357,392,428,467,506,548,591,635,681,729,779,830,882,937,993,1050,1109,1170,1233,1297,1362,1430,1498,1569,1641,1715,1790,1867,1946,2026,2108,2191,2277,2363,2452,2542,2633,2726,2821,2918,3016,3115,3217,3320,3424,3531,3638,3748,3859,3971,4086,4202,4319,4438,4559,4682,4806,4931,5000],"split":[20,29,81,98,137,234,324,392,467,548,591,779,830,937,993,1233,1297,1569,1715,1946,2108,2277,2452,2542,2918,3016,3217,3320,3748,3859,4086,4202,4806],"turn":[[7,56928,30098]],"extra":[3,13,52,159,1430,3531,4682],"counts":[4958,33,1,7]},
+{"K":3,"start":2,"ends":[2,4,8,13,19,26,34,43,54,65,77,91,106,121,138,156,175,195,216,238,261,285,311,337,365,394,423,454,486,519,553,588,624,662,700,739,780,822,864,908,953,999,1046,1094,1143,1193,1245,1297,1351,1405,1461,1518,1575,1634,1694,1755,1817,1881,1945,2010,2077,2144,2213,2283,2354,2425,2498,2572,2647,2724,2801,2879,2959,3039,3121,3204,3287,3372,3458,3545,3633,3722,3813,3904,3996,4090,4184,4280,4377,4474,4573,4673,4774,4877,4980,5000],"split":[156,175,195,216,662,999,1046,1245,1351,1461,1518,1881,2077,2283,2724,2959,3204,3813,4090,4377,4877,4980],"turn":[[54,24548,50136]],"extra":[2,106,394,822,2354],"counts":[4971,22,1,5]},
+{"K":4,"start":3,"ends":[3,6,10,14,19,26,32,40,49,58,68,79,91,103,117,131,146,162,178,196,214,233,253,274,295,317,340,364,389,415,441,468,496,525,554,585,616,648,681,715,749,784,820,857,895,933,973,1013,1054,1095,1138,1181,1226,1271,1316,1363,1410,1459,1508,1557,1608,1660,1712,1765,1819,1874,1929,1985,2043,2101,2159,2219,2279,2341,2403,2465,2529,2593,2659,2725,2792,2859,2928,2997,3067,3138,3210,3282,3356,3430,3505,3581,3657,3735,3813,3892,3972,4052,4134,4216,4299,4383,4468,4553,4640,4727,4815,4904,4993,5000],"split":[117,162,196,415,973,1054,1226,1271,1459,1508,1660,1874,2043,2101,2659,2725,2792,3356,3581,3735,4640,4904],"turn":[[10,65162,74475],[49,38199,57700]],"extra":[26,274,715,2341,2403],"counts":[4970,22,2,5]},
+{"K":8,"start":4,"ends":[3,5,7,9,13,16,20,24,29,34,39,45,51,58,65,73,81,89,98,107,116,126,137,147,158,170,182,194,207,220,234,248,262,277,292,308,324,340,357,374,392,410,428,447,466,486,506,527,547,569,590,613,635,658,681,705,729,754,778,804,830,856,882,909,937,964,992,1021,1050,1079,1109,1139,1170,1201,1232,1264,1296,1329,1362,1396,1429,1464,1498,1533,1569,1605,1641,1678,1715,1752,1790,1828,1867,1906,1946,1986,2026,2067,2108,2149,2191,2234,2276,2320,2363,2407,2452,2496,2541,2587,2633,2679,2726,2774,2821,2869,2918,2966,3016,3065,3115,3166,3217,3268,3320,3372,3424,3477,3530,3584,3638,3693,3748,3803,3859,3915,3971,4028,4086,4143,4202,4260,4319,4378,4438,4498,4559,4620,4681,4743,4805,4868,4931,4994,5000],"split":[98,527,754,830,937,1396,1678,2320,2918,3748,4086,4202],"turn":[[81,0,77154],[613,12605,45075]],"extra":[5,13,137,2452,2774],"counts":[4980,12,2,5]}]
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const show=(id,value)=>{$(id).textContent=String(value);};
+const make=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e;};
+const click=(id,fn)=>$(id).addEventListener("click",fn);
+const attr=(id,key,value)=>$(id).setAttribute(key,String(value));
+const active=(el,yes)=>el.setAttribute("aria-pressed",String(yes));
+const groups=JSON.parse($("data").textContent);
+const names={plain:"直接定位",split:"末两步调整",turn:"平面构造",extra:"严格下界"};
+const entries=[];
+const examples=[["two",2,20],["four",4,10],["eight",8,5]];
+let current=groups[2],lengthNow=10;
+function count(r,n){
+  const T=r.start+r.ends.findIndex(end=>end>=n);
+  const trial=r.turn.find(e=>e[0]===n);
+  const kind=r.extra.includes(n)?"extra":trial?"turn":r.split.includes(n)?"split":"plain";
+  return {T,kind,trial,block:T+(kind==="extra"?1:0),address:T+(kind==="plain"?0:1)};
+}
+function readLength(){
+  const raw=$("n").value.trim().replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-65248));
+  const value=/^[0-9]+$/.test(raw)?+raw:NaN;
+  return value>=2&&value<=5000?value:null;
+}
+function curve(k){
+  const a=Math.min(1,4*k/(Math.PI/2+3*k));
+  return {a,f:Math.PI*a*a/4+k*(2.5-4*a+1.5*a*a)};
+}
+const X=k=>48+198*k, Y=v=>220-200*v;
+attr("curve","d",Array.from({length:401},(_,i)=>(i?"L":"M")+X(i/200).toFixed(2)+" "+Y(curve(i/200).f).toFixed(3)).join(""));
+function graph(K,n,outcome){
+  attr("markers","display",outcome?"inline":"none");
+  if(!outcome){
+    for(const id of ["kappa","alpha","limit","surplus"])show(id,"—");
+    show("chartTitle","请选择有效块长");show("trendText","先在上方设定正确参数。");return;
+  }
+  const S=K*n,k=(K-1)/Math.sqrt(S),{a,f}=curve(k),{T,block}=outcome;
+  const sd=S*(2*T*Math.asin(1/Math.sqrt(S))-Math.PI/2);
+  const x=X(k), y=Y(f);
+  show("chartTitle",K+" 块 × "+n+" 个地址");
+  attr("guide","d","M"+x+" 20V220");
+  attr("onCurve","cx",x);attr("onCurve","cy",y);
+  attr("point","cx",x);attr("point","cy",Y(Math.min(1,sd)));
+  attr("arrow","transform","translate("+x+" 8)");
+  attr("arrow","visibility",sd>1?"visible":"hidden");
+  attr("point","visibility",sd<=1?"visible":"hidden");
+  for(const [id,val] of [["kappa",k],["alpha",a],["limit",f],["surplus",sd]])show(id,val.toFixed(5));
+  show("trendText","本组 Sδ "+(sd>f?"高于":"低于")+"曲线值。判空需 "+T+" 次，报空或报块的精确答案为 "+block+" 次。");
+}
+function proof(outcome){
+  const {kind,trial,T,block,address}=outcome;
+  const texts={
+    plain:"已存在 "+T+" 次完成判空和精确地址定位的算法。得到地址后直接换算成块号，判空下界同时给出最优性。",
+    split:"保留搜索前缀，调整最后两步，使不同块的标记终态互相正交，也与空输入终态正交。无需再核验具体地址。",
+    turn:"按本组专用参数选择各次查询的方向，在倒数第二次调整块间分量。通过相干混合精确满足终态的正交条件。",
+    extra:"逐步矩阵不等式排除了所有 "+T+" 次方案。多查一次就能核验候选地址，保证报空或报对所在块。"
+  };
+  show("badge",names[kind]);
+  attr("badge","data-kind",kind);
+  show("explain",texts[kind]);
+  $("params").hidden=!trial;
+  show("params",trial?"正文第三节参数 u = "+trial[1]+"，v = "+trial[2]+"。"+(trial[1]===0?"本组只需固定方向。":"第 i 步的方向角为 (2i − 1)u/(100000 S)。"):"");
+  show("reason",block<address?"只报所在块，比报具体地址省一次。":
+    block===T?"判空、报块和报地址的次数相同。":"即使只报块，也必须比判空多查一次。");
+  show("aside","K = "+current.K+"，n = "+lengthNow+"。"+(block===T?"判空所需的 "+T+" 次就够了。":"最少需要 "+T+" + 1 次查询。"));
+}
+function render(){
+  const K=current.K,n=readLength();
+  lengthNow=n;
+  const valid=n!==null, outcome=valid?count(current,n):null;
+  $("error").hidden=valid;attr("n","aria-invalid",!valid);
+  $("minus").disabled=!valid||n===2;$("plus").disabled=!valid||n===5000;
+  if(valid)$("range").value=String(n);
+  $("blocks").replaceChildren();
+  if(valid)for(let i=0;i<K;i++)$("blocks").appendChild(make("i",""));
+  show("size",valid?K*n:"—");
+  for(const [i,r] of groups.entries())active($("choices").children[i],K===r.K);
+  for(const [id,k,v] of examples)active($(id),K===k&&n===v);
+  for(const [item,k,v] of entries)active(item,K===k&&n===v);
+  attr("hero","data-kind",valid?outcome.kind:"invalid");
+  for(const [i,id] of ["decision","report","locate"].entries()){
+    const cost=valid?[outcome.T,outcome.block,outcome.address][i]:null;
+    show(id,valid?cost+" 次":"—");
+    show("base"+i,valid?"T = "+outcome.T:"—");
+    const more=valid&&cost>outcome.T;
+    show("more"+i,more?"+1":"—");attr("more"+i,"data-more",more);
+  }
+  graph(K,n,outcome);
+  if(valid){
+    show("answer",outcome.block+" 次");
+    proof(outcome);
+  }else{
+    show("answer","待输入");show("reason","块长应在 2 至 5000 之间。");
+    show("aside","可点选样例或重新输入。");show("badge","范围外");
+    attr("badge","data-kind","plain");show("explain","页面仅提供已核验范围内的查询次数。");
+    $("params").hidden=true;show("params","");
+  }
+}
+function choose(K,n,go=false){
+  current=groups.find(r=>r.K===K);
+  $("n").value=String(n);
+  render();
+  if(go){
+    $("n").focus({preventScroll:true});
+    $("demo").scrollIntoView({block:"start"});
+  }
+}
+for(const r of groups){
+  const k=r.K;
+  const selector=make("button",String(k));
+  selector.addEventListener("click",()=>choose(k,lengthNow===null?10:lengthNow));
+  $("choices").appendChild(selector);
+  const entry=make("div","");entry.className="entry";
+  const head=make("div","");head.className="name";
+  head.appendChild(make("b",k+" 块"));
+  head.appendChild(make("small",r.counts[0]+" 组直接定位"));entry.appendChild(head);
+  for(const key of ["split","turn","extra"]){
+    const picks=make("div","");picks.className="picks";
+    picks.setAttribute("role","group");picks.setAttribute("aria-label",k+" 块 · "+names[key]);
+    const heading=make("span",names[key]);heading.className="mini";picks.appendChild(heading);
+    for(const item of r[key]){
+      const n=key==="turn"?item[0]:item;
+      const btn=make("button",String(n));
+      btn.className=key;
+      btn.setAttribute("aria-label",k+" 块，每块 "+n+" 个地址，"+names[key]);
+      btn.addEventListener("click",()=>choose(k,n,true));
+      picks.appendChild(btn);entries.push([btn,k,n]);
+    }
+    entry.appendChild(picks);
+  }
+  $("entries").appendChild(entry);
+}
+for(const [id,K,n] of examples)click(id,()=>choose(K,n));
+click("minus",()=>choose(current.K,lengthNow-1));click("plus",()=>choose(current.K,lengthNow+1));
+click("ordinary",()=>choose(4,11,true));click("small",()=>choose(2,3));
+$("n").addEventListener("input",render);
+$("range").addEventListener("input",()=>choose(current.K,+$("range").value));
+render();
+
+// Fixed total. Iterate over divisor pairs and order the actual admissible K.
+function largeExperiment(){
+  const root=$("large");
+  const total=+root.getAttribute("data-total"), base=+root.getAttribute("data-base");
+  const cutoff=+root.getAttribute("data-cutoff"), ks=[];
+  for(let d=1;d*d<=total;d++){
+    if(total%d!==0)continue;
+    if(d>=2)ks.push(d);
+    if(total/d!==d)ks.push(total/d);
+  }
+  ks.sort((a,b)=>a-b);
+  const left=ks.indexOf(cutoff),right=left+1;
+  if(ks.length!==359||left!==103||ks[right]!==1332)throw Error("分界参数不一致");
+  for(const k of ks){
+    const option=make("option",String(k));
+    option.value=String(k);
+    $("largeK").appendChild(option);
+  }
+  let index=left;
+  function select(i){
+    if(!Number.isInteger(i)||i<0||i>=ks.length)return;
+    index=i;
+    const k=ks[i],n=total/k,more=k>cutoff;
+    $("largeK").value=String(k);
+    $("largeRank").value=String(i+1);
+    attr("largeRank","aria-valuetext","第 "+(i+1)+" 种，"+k+" 块");
+    $("largePrev").disabled=i===0;
+    $("largeNext").disabled=i===ks.length-1;
+    active($("largeLeft"),i===left);
+    active($("largeRight"),i===right);
+    show("largeIndex","第 "+(i+1)+" / "+ks.length+" 种");
+    show("largeN",n);
+    attr("largeHero","data-kind",more?"extra":"split");
+    show("largeAnswer",(base+Number(more))+" 次");
+    show("largeReason",k+" 块 × "+n+" 个地址");
+    show("largeCounts",more?"报块比判空多查一次，严格下界已排除 "+base+" 次。":
+      "判空所需的 "+base+" 次已足够，零错误构造已逐组核验。");
+  }
+  $("largeK").addEventListener("change",()=>select(ks.indexOf(+$("largeK").value)));
+  $("largeRank").addEventListener("input",()=>select(+$("largeRank").value-1));
+  click("largePrev",()=>select(index-1));
+  click("largeNext",()=>select(index+1));
+  click("largeLeft",()=>select(left));
+  click("largeRight",()=>select(right));
+  select(left);
+}
+largeExperiment();
+</script>
+</body>
+</html>

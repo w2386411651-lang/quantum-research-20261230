@@ -1,0 +1,1136 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=21mm,right=21mm,top=21mm,bottom=20mm,headheight=15pt]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,xcolor,fancyhdr,hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\definecolor{ink}{HTML}{163148}
+\definecolor{accent}{HTML}{006961}
+\definecolor{graytext}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={Exact quantum partial search with unequal block sizes},pdfsubject={Local research draft}}
+\font\cn="[localcn.ttc]" at 10.3pt
+\font\cnsmall="[localcn.ttc]" at 8.8pt
+\font\ctiny="[localcn.ttc]" at 8pt
+\font\cb="[localbd.ttc]" at 10.3pt
+\font\cc="[localbd.ttc]" at 13pt
+\font\ct="[localbd.ttc]" at 18pt
+\font\cf="[localbd.ttc]" at 23pt
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 0.45pt minus 0.08pt
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\currentchapter}{研究摘要}
+\fancyhead[L]{\cnsmall\color{accent} 量子查询复杂度 \quad / \quad 不等长分块的精确搜索}
+\fancyhead[R]{\cnsmall\color{graytext}\currentchapter}
+\fancyfoot[L]{\cnsmall\color{graytext} 2026 年 12 月 30 日 \qquad 本地研究稿 \enspace / \enspace 未经独立同行复核}
+\fancyfoot[R]{\cb\color{accent}\thepage}
+\setlength{\parskip}{3.5pt plus 1.2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.2}
+\raggedbottom
+\newcommand{\sect}[1]{\par\addvspace{7pt}\penalty-200{\color{accent}\cc #1\par}\nobreak\smallskip\nobreak}
+\newcommand{\page}[3]{\clearpage\renewcommand{\currentchapter}{#1\quad #2}\pdfbookmark[1]{#1 #2}{ch#1}{\cb\color{accent} #1\quad #2\par}\medskip{\ct #3}\par\bigskip}
+\newcommand{\badge}[1]{{\cb\color{accent}#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\A}{\mathrm A}
+\newcommand{\B}{\mathrm B}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\qcc}[1]{\text{\cn #1}}
+\allowdisplaybreaks[2]
+\clubpenalty=7000
+\widowpenalty=7000
+\hypersetup{unicode=true}\newcommand{\rank}{\operatorname{rank}}\newcommand{\minor}[1]{\par\addvspace{4pt}{\cb\color{accent}#1\par}\nobreak}
+\begin{document}
+\color{ink}\cn\baselineskip=16pt
+\abovedisplayskip=6pt plus 2pt minus 2pt\belowdisplayskip=6pt plus 2pt minus 2pt
+\abovedisplayshortskip=3pt plus 1pt\belowdisplayshortskip=4pt plus 1pt
+
+
+\vspace*{1mm}
+{\cb\color{accent} 量子查询复杂度 \quad / \quad 不等长分块 \quad / \quad 第二十四卷}\par
+\vspace{6mm}
+{\cf 只挪一个地址，为什么能少查一次？}\par
+\medskip
+{\cc\color{accent} 同为 34 个地址、三个块，最少查询次数可以不同}\par
+\bigskip
+恰有一个地址带标记，只需报出它所在的块。允许查询任意地址、使用叠加与辅助系统。每次用一个标准位查询，要求保证报对。\par
+\sect{两种分法的精确代价}
+\[
+ \begin{array}{lcc}
+       \qcc{各块的地址数} &\qcc{最少查询}&\qcc{两次能否保证答对}\\[2mm]
+       28,\quad 3,\quad 3 &{\color{accent}3}&\qcc{不能}\\[1mm]
+       28,\quad 4,\quad 2 &{\color{accent}2}&\qcc{能}
+ \end{array}
+\]
+\hyperlink{part1}{第 1 章}用整数矩阵给出这两个结论，并覆盖最大块以外共有 1 至 12 个地址时的全部 271 种分拆，要求最大块至少占一半。\par
+\sect{什么时候值得查最大块}
+小侧为六个单点。若从不查大块，必须查三次。允许查询大块，长度从 6 到 27 时两次就够。从 28 起又需要三次。\hyperlink{part2}{第 2 章}给出并行查询的临界公式，\hyperlink{part3}{第 3 章}以分数证明这个小例子，并核验 200 组精确分界。\par
+\sect{把大块留空的代价}
+\hyperlink{part4}{第 4 章}处理任意小块的有限判据，\hyperlink{part5}{第 5、6 章}给出允许全空输入时精确定位的单槽和并行最优判据。\hyperlink{part7}{第 7 章}区分已有文献、直接推论与本卷研究范围。\par
+\vfill
+{\cnsmall\color{graytext} RuoyuLiu。\\
+理想查询模型。本地研究稿，未经独立同行评审或硬件验证，未对外发布。}\par
+\page{01}{小规模分类}{小侧不超过十二个地址时的全部整数分拆}\hypertarget{part1}{}
+\sect{1. 一张表覆盖 271 种分拆}
+一个大块有 \(A\) 个地址，其余 \(S\) 个地址按整数分拆 \(\mathcal P\) 分块，\(A\ge S\ge1\)。记小侧最大块大小为 \(b=\max\mathcal P\)。全局恰有一个标记，必须准确报出所在块。每次一个标准位查询，允许查询任一侧、相干控制、辅助空间、中途测量及闲置。用 \(Q(A,\mathcal P)\) 表示最小最坏查询次数。\par
+\badge{定理。} 以下覆盖 \(1\le S\le12\) 的每种分拆和每个整数 \(A\ge S\)。分拆只计块大小，不计块号或地址排列。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}\toprule
+小侧总数 \(S\) & 小侧条件 & 分拆数 & \(Q(A,\mathcal P)\)\\ \midrule
+1 & 全部 & 1 & 1\\ 
+2 & 一个双点块 & 1 & 1\\ 
+2 & 两个单点 & 1 & \(A=2\) 时为 1，\(A\ge3\) 时为 2\\ 
+3 至 5 & 全部 & 15 & 2\\ 
+6 & \(b\ge4\) & 4 & 2\\ 
+6 & \(b\le3\) & 7 & \(A\le27\) 时为 2，\(A\ge28\) 时为 3\\ 
+7 至 12 & 全部 & 242 & 3\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+特别是 \badge{六个地址分成两个三点块，与分成六个单点的分界完全相同}。在 \(A=28\) 时，把两个三点块改为一个四点块和一个双点块，最少查询从三次降为两次。这里小侧总数和块数均未变化。\par
+\sect{2. 为什么只剩下六个地址需要分类}
+有两条单调性。合并小块只需改写输出，代价不增。删除大块中的地址也不增加代价，因为被删地址可作为已知零的地址模拟。在查询寄存器叠加这些地址时，相干地把其响应位与一个 \(|+\rangle\) 交换，地址改指任何合法位置，查询后撤销已知操作即可。小侧补已知零地址时同理。\par
+由\hyperlink{part4}{有限深度下界}第 2、3 节，把所有小侧输出合并，\(S\ge2\) 时至少需要\par
+\[
+     T(S)=\left\lceil\frac{\pi}{4\arcsin(1/\sqrt S)}\right\rceil .
+\]
+同一文献第 5 节给出至多 \(T(S)+1\) 次的算法。小侧一个地址时直接查询。小侧两个地址若合为一个块，可用一次查询区分有无。若有两个单点且 \(A=2\)，在四个地址上均匀查询相位，四种标记态相互正交。若 \(A\ge3\)，设首次查询在各地址的负号响应概率为 \(p_i\)。不同输出要求 \(p_i+p_j=1/2\)，三个输出使每个 \(p_i=1/4\)，与 \(A+2>4\) 矛盾。逐个查小侧两处即可。\par
+在 \(3\le S\le5\) 时取 \(T=2\)，在 \(7\le S\le12\) 时取 \(T=3\)。下界分别由 \(S=3,7\) 即得。上界只需在 \(S=5,12\) 两个端点按\hyperlink{part5}{空输入定位}精确区分全空和每个标记，较小的同档规模补零即可。这里给出无需三角区间运算的复核。\par
+令 \(C_j\) 为第一类切比雪夫多项式，\(x=\sin d_*\) 为定位判据的根，即 \((S-1)x=(-1)^T C_{2T}(x)\)。按 \((S,T)=(5,2),(12,3)\) 分别取\par
+\[
+    [l,u]=[1/6,1/5],\qquad [3/40,1/12].
+\]
+两端代入异号，\(0<l<u<1/(2T)\le\sin(\pi/(4T))\)。写 \(y(x)=2(1-1/S)(1-x^2)-1\)。相应区间上 \(y(x)>1/2\)，所以 \(C_T\) 在这里递增。精确有理数计算给出\par
+\[
+ C_T(y(x))\le C_T(y(l))<0,\qquad
+ S C_T(y(l))^2-1+(S-1)^2l^2>0 .
+\]
+这就满足该文第 3 节的充分条件。现在只需处理 \(S=6\)。此时 \(T=2\)，故只有两次或三次两种答案。\par
+\sect{3. 两次查询的矩阵判据}
+行列按标记位置编号。若只在小侧查询并承认小侧全空，则加一个不受任何查询影响的空输入标签。用 \(D_k\) 表示只在标签 \(k\) 上变号的对角矩阵，闲置用 \(D_*=I\)，并置 \(d_k=D_k\mathbf{1}\)。标准位查询的正负响应基使每次查询分成这些正交扇区。中途测量可纯化，提前停止的路径可补闲置。\par
+若首次查询各扇区平方权重为 \(p_k\)，则第一次查询后的输入态 Gram 矩阵为\par
+\[
+                 G_1=\sum_k p_k d_kd_k^\top .
+\]
+第二次查询前，各扇区上的 Gram 矩阵记作 \(M_k\succeq0\)，则\par
+\[
+             \sum_k M_k=G_1,\qquad
+             G_2=\sum_k D_kM_kD_k .                                 \tag{1}
+\]
+零错误读出要求 \(G_2\) 中属于不同输出的元素全部为零。\par
+这些条件也充分。先按 \(p_k\) 叠加各扇区，执行第一次查询。将每个 \(M_k\) 单独分解为向量组的 Gram 矩阵，正交直和后的 Gram 仍为 \(G_1\)，故两组输入态由同一个等距映射相连。扩充辅助空间后可用固定酉实现它。第二次查询按扇区变号后，不同输出对应的向量张成相互正交的空间，可以准确测量。\par
+\sect{4. 两个可行证书}
+以下每个证书使用一个共同分母 \(D\)。表内整数除以 \(D\) 后给出 \(p_k,M_k\)。同类地址的首次权重按\badge{每个地址}计。将输入标签按次序列成若干组。矩阵模板的对角元表示该组每个标签的对角元，组间元素按模板逐项复制，同组不同标签的元素单独给出。用 \(E-k\) 记从组 \(E\) 去掉 \(k\)。\par
+\badge{不查询大块，解决 \((4,1,1)\)。} 用 \(0\) 表示小侧全空，\(B=\{1,2,3,4\}\) 是四点块，\(C=\{5,6\}\) 是两个分别读出的单点。取 \(D=5152\)，首次权重依闲置、\(B,C\) 的次序为 \(88,529,1474\)。第二次闲置矩阵取 \(\operatorname{diag}(2,1,1,1,1,1,1)\)。其余两类模板为\par
+\[
+ \begin{array}{c|c|c}
+ k & \qcc{组次序} & \qcc{组内非对角元，跳过单标签组}\\ \hline
+ k\in B & k,0,B-k,C & 305,-93\\
+ k\in C & k,0,B,C-k & 113
+ \end{array}
+\]
+\[
+ \begin{pmatrix}
+ 4005&2047&1100&424\\2047&1049&565&220\\1100&565&306&120\\424&220&120&191
+ \end{pmatrix},
+ \qquad
+ \begin{pmatrix}
+ 3926&1102&149&-186\\1102&477&176&222\\149&176&114&213\\-186&222&213&461
+ \end{pmatrix}.
+\]
+式 (1) 全部成立。因此 \((4,1,1)\) 以及合并所得的 \((4,2),(5,1),(6)\) 都能用两次查询完成，且与 \(A\) 无关。\par
+\badge{大块允许查询，解决 \(A=27\) 和六个单点。} \hyperlink{part3}{大块分界}已通过旋转给出该端点。这里补充同一矩阵形式的独立整数证书。用 \(B\) 表示 27 个大块标签，\(C\) 表示六个单点标签。取 \(D=1260472\)，首次闲置、\(B,C\) 各项为 \(1,2381,199364\)，第二次闲置矩阵为单位阵。模板依次为\par
+\[
+ \begin{array}{c|c|c}
+ k & \qcc{组次序} & \qcc{同组非对角元}\\ \hline
+ k\in B & k,B-k,C & 8330,6620\\
+ k\in C & k,B,C-k & 168044,13192
+ \end{array}
+\]
+\[
+ \begin{pmatrix}
+ 35595&17217&15348\\17217&8331&7426\\15348&7426&6621
+ \end{pmatrix},
+ \qquad
+ \begin{pmatrix}
+ 1015739&413143&115754\\413143&168045&47083\\115754&47083&13193
+ \end{pmatrix}.
+\]
+再用式 (1) 验证。这就覆盖 \(6\le A\le27\) 的全部分拆。\par
+\sect{5. 为什么 \(A=28\) 时两个三点块或三个双点块都需要第三次查询}
+只需排除 \((3,3)\) 和 \((2,2,2)\)。令 \(Y,Z\) 为实对称矩阵。要求同一输出内 \(Z\) 的全部元素为零，并对每个扇区 \(k\) 检查\par
+\[
+         Y+D_k Z D_k\succ0,\qquad d_k^\top Yd_k<0.                   \tag{2}
+\]
+若有两次查询的算法，式 (1) 推出\par
+\[
+ 0<\sum_k\operatorname{tr}[(Y+D_k Z D_k)M_k]
+   =\operatorname{tr}(Y G_1)+\operatorname{tr}(Z G_2)
+   =\sum_k p_k d_k^\top Yd_k<0 .
+\]
+这里首个严格号来自 \(\operatorname{tr}G_1>0\)，而 \(\operatorname{tr}(Z G_2)=0\) 来自零错误。矛盾。该证书允许算法对大块内地址作任意查询。\par
+矩阵按 34 个标记位置编号。用下表各列依次给出 \(Y\) 的大块对角、小块对角、大块内非对角、跨大小侧、同一小块内非对角、不同小块之间的元素，以及 \(Z\) 的跨大小侧、不同小块之间的元素。其余 \(Z\) 元素全为零。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllllllll@{}}\toprule
+小侧分拆 & \(Y_{\qcc{大}}\) 对角 & \(Y_{\qcc{小}}\) 对角 & \(Y_{\qcc{大}}\) 内 & \(Y\) 跨侧 & \(Y\) 同小块 & \(Y\) 异小块 & \(Z\) 跨侧 & \(Z\) 异小块\\ \midrule
+\((3,3)\) & 404 & 1912 & 13 & −185 & 1236 & 647 & 40 & −455\\ 
+\((2,2,2)\) & 469 & 2356 & 17 & −228 & 1538 & 984 & 49 & −418\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+逐一检验式 (2)。按闲置、查询大块、查询小侧的次序，\(d_k^\top Yd_k\) 在两行依次为\par
+\[
+             (-3070,-34,-2),\qquad (-3644,-8,-4).
+\]
+若小侧最大块至多为三，有三点块时将其余块合在一起便得到 \((3,3)\)。没有三点块时，单点数为偶数，将单点两两合并便得到 \((2,2,2)\)。这排除了七种分拆，且下界对所有 \(A\ge28\) 保持。第 1 节定理得证。\par
+\badge{只访问小侧的推论。} 在六个地址上，输入承诺为全空或恰有一个标记，需报告全空或标记所属块。最少查询次数在 \(b\ge4\) 时为二，在 \(b\le3\) 时为三。后一种情况下若两次可行，取 \(A=28\) 且从不查询大块，就能违反本节下界。因此 \((3,3)\) 也展示了查询大块的作用。对 \(6\le A\le27\) 允许查询大块可省一次，即便两个小块都不要求输出内部地址。\par
+\sect{6. 复算}
+核验程序仅使用 Python 标准库，全部判定使用整数或分数。保留断言运行。\par
+{\small
+\begin{verbatim}
+python -B verify_unequal_small.py
+\end{verbatim}
+}
+程序展开所有矩阵，逐项验证式 (1) 的两项求和及输出正交性，并对式 (2) 的闲置和 34 个实际查询分别检查。正定性通过无分数消元检验所有顺序主子式严格为正。最后枚举 \(1\) 至 \(12\) 的 271 个分拆，逐一检查六地址情形的合并关系。程序无需调用优化器。\par
+证书搜索时先按大块、小块和查询位置分组。在候选矩阵的负特征值方向加入线性不等式，迭代寻找满足正定性的系数。最后对可行证书保留式 (1) 的线性等式，调整其余系数使分母统一。排除证书只需整数近似后直接验证式 (2)。浮点搜索结果未用于判断不可行。\par
+\page{02}{临界系数}{一个大块与许多单点之间的精确报块门槛}\hypertarget{part2}{}
+\sect{1. 最后一次查询取决于最大块有多大}
+数据库有 \(A+S\) 个地址，恰有一个标记。前 \(A\) 个地址组成一块，其余 \(S\) 个地址各自成块。目标为零错误地报告所在块。因此标记落在小侧时，必须指出具体地址。每轮最多并行使用 \(m\) 次标准位查询。允许任意辅助系统、闲置、重复、轮间酉和相干控制。测量可推迟，提前停止可补闲置。记最少轮数为 \(J_*(A,S,m)\)。以下设\par
+\[
+ \begin{aligned}
+ & A\ge S\ge 2m,\quad m\ge1,\quad p=\pi/2,\qquad
+ \beta=2\arcsin\sqrt{m/S},\quad \lambda=\frac{\arcsin\sqrt{m/A}}{\arcsin\sqrt{m/S}},\\
+ & T=\lceil p/\beta\rceil,\qquad d=T\beta-p,\qquad h=1/\sqrt S .
+ \end{aligned}
+\]
+\(T\) 是只要求分清两侧时的精确轮数。现定义\par
+\[
+ \boxed{\quad
+ E(\lambda)=\frac{\pi(1-\lambda^2)}8+
+               \frac{1+\lambda^2}{8\lambda}\sin(\pi\lambda).
+ \quad}                                                             \tag{1}
+\]
+连续延拓给出 \(E(0)=\pi/4,\ E(1)=0\)。其中 \(\lambda=0\) 也可解释为完全不查询大块，额外允许小侧全空并要求认出。\par
+\badge{定理一，有限下界与相邻整数。} 总有 \(T\le J_*\le T+1\)。若 \(T\) 轮可行，必有\par
+\[
+                    \boxed{\quad d+E(\lambda)d^2\ge E(\lambda)/S .\quad}    \tag{2}
+\]
+故违反式 (2) 就能确定最少轮数为 \(T+1\)。该必要条件包含把同一轮的地址同时分配到两侧的算法。\par
+\badge{定理二，临界系数。} 存在绝对常数 \(C>0,\ \delta>0\)，使 \(m/S\le\delta\) 时\par
+\[
+ \begin{aligned}
+ Sd<E(\lambda)-C/S &\quad\Longrightarrow\quad J_*=T+1,\\
+ Sd>E(\lambda)+Cm/S &\quad\Longrightarrow\quad J_*=T .
+ \end{aligned}                                                       \tag{3}
+\]
+常数与最大块长度无关。两行之间的窄区间需要进一步判断。第二行算法只在每个分支中查询一侧，允许两种选择相干叠加。近似分析用于证明存在满足严格不等式的参数，最后的正交条件精确成立。\par
+\badge{例子。} \(S=26,\ m=1\) 时，所有 \(26\le A\le35\) 都恰需四次，所有 \(A\ge36\) 都恰需五次。另一条分界出现在 \(S=104\)，从 \(A=113\) 增到 114 时最小次数从八变九。有限例子另由区间程序复核。第 6 节还证明，在无穷多组整数参数上，查询大块本身确实能省下一轮。\par
+\sect{2. 从任意算法到两条连续曲线}
+在完全没有标记时随算法一起移动坐标系。这样各步之间的输入无关操作在坐标中为恒等，初始单位向量为 \(e\)。取不同标记位置的算法态在大、小两侧分别作算术平均，得 \(a,b\)。复空间用实内积 \(\Re\langle\cdot,\cdot\rangle\)，下文用点乘表示。将每轮延展成长度 \(\beta\) 的时间段。以下连续曲线只用于证明下界。\par
+把响应位改到加、减基底，按重复变号的奇偶性合并。每个正交扇区中查询在大侧的 \(l\) 处、小侧的 \(j\) 处变号，\(l+j\le m\)。以小侧为例，把各标记位置当作正交标签，对应算法态按 \(1/\sqrt S\) 缩放并排成一族，总平方范数为 1。标签的均匀分量对应 \(b\)，其余部分平方和为 \(1-\|b\|^2\)。在固定扇区，均匀方向与变号后方向的夹角为 \(\beta_j=2\arcsin\sqrt{j/S}\)。因此该扇区的均值分量从 \(b_\alpha\) 变为\par
+\[
+       b_\alpha\cos\beta_j+z_\alpha\sin\beta_j ,
+\]
+其中 \(z_\alpha\) 是零和部分在相应单位方向上的系数。角为零时取 \(z_\alpha=0\)。把角度从零匀速增至 \(\beta_j\)，就得到连续插值。该平面中的另一分量与均值分量的平方和保持不变。对大侧独立作同一操作。\par
+每轮内部几乎处处，各扇区存在向量 \(v_\alpha,u_\alpha\) 使\par
+\[
+ \begin{aligned}
+ b'_\alpha&=\sigma_\alpha v_\alpha,\qquad
+ a'_\alpha=\lambda\tau_\alpha u_\alpha,\qquad
+ \sigma_\alpha^2+\tau_\alpha^2\le1,\\
+ \sum_\alpha\|v_\alpha\|^2&\le1-\|b\|^2,\qquad
+ \sum_\alpha\|u_\alpha\|^2\le1-\|a\|^2 .
+ \end{aligned}
+\]
+这里 \(\sigma_\alpha=\beta_j/\beta\)，大侧的 \(\tau_\alpha\) 同理。因 \(\arcsin(x)/x\) 递增，两个平方分别至多为 \(j/m,l/m\)。扇区基底可随步改变，不影响以下不等式。令\par
+\[
+ R_b=1-\|b\|^2-\|b'\|^2,\quad
+ R_a=1-\|a\|^2-\|a'\|^2/\lambda^2 .
+\]
+两者非负，且\par
+\[
+             |a'\cdot b'|\le\lambda\sqrt{R_a R_b}.                  \tag{4}
+\]
+确实，\(\sigma\tau\le\sqrt{(1-\sigma^2)(1-\tau^2)}\)，逐项相乘并作柯西估计即可。单槽时同一扇区只能命中一侧，点乘为零。多槽时保留式 (4) 至关重要。若不查询大侧则直接取 \(a=e\)，不使用含 \(1/\lambda\) 的式子。\par
+起点 \(a(0)=b(0)=e\)。完美读出要求终点\par
+\[
+                      a\cdot b=0,\qquad \|b\|^2=1/S,                \tag{5}
+\]
+因为小侧各个输入的输出态两两正交，也与大侧每个输入正交。\par
+\sect{3. 在时间 \(\pi/2\) 的精确不等式}
+\badge{引理。} 任何具有上述初值、速度和式 (4) 的绝对连续曲线都满足\par
+\[
+                 a(p)\cdot b(p)\ge E(\lambda)\|b(p)\|^2 .            \tag{6}
+\]
+本节给出配方证明。令 \(D=a-e,\ B=b-e\cos t\)，并定义\par
+\[
+ f=-B'/\sin t,\quad Y(t)=\int_0^t f(s)\sin s\,ds=-B(t),\quad
+ g=Y(p)=-b(p) .
+\]
+各端点用单侧极限或几乎处处的值。由速度界，\(\arccos\|b(t)\|\le t\)，所以 \(\|b'\|\le\sin t\)，大侧同理。这可先将范数乘以小于 1 的常数后求反余弦的导数，再取极限。因此 \(f\) 有界，\(B,D=O(t^2)\)。代入 \(R_b\) 的定义，得到\par
+\[
+ \left(\frac{e\cdot B}{\sin t}\right)'=
+      \frac12\left(\|f\|^2+\frac{\|Y\|^2+R_b}{\sin^2 t}\right).
+\]
+用 \(\mathcal H\) 表示作用在向量值函数上的积分算子\par
+\[
+ (\mathcal H f)(t)=f(t)+
+       \int_0^p\sin(\min(t,s))\cos(\max(t,s)) f(s)\,ds .
+\]
+由交换积分，\(\langle f,\mathcal H f\rangle=\int_0^p(\|f\|^2+\|Y\|^2/\sin^2 t)\,dt\)，这里函数内积包括时间积分。因而\par
+\[
+     a(p)\cdot b(p)
+       =\tfrac12\langle f,\mathcal H f\rangle-D(p)\cdot g
+                   +\tfrac12\int_0^p R_b/\sin^2 t\,dt .             \tag{7}
+\]
+下设 \(r=\lambda>0\)。引入只依赖时间的量\par
+\[
+ \begin{aligned}
+ k&=\sin(rp)/r,\qquad u=r(p-t),\\
+ F(t)&=k-(1-r^2)\sin u/r,\qquad
+ V(t)=r\int_0^t\sin(r(t-s))F(s)\,ds,\\
+ W(t)&=V'(t)/r
+   =\tfrac12\left((1+r^2)k\sin(rt)-(1-r^2)t\sin u\right),\\
+ Q(t)&=\sin u/W(t),\qquad q(t)=-Q'(t).
+ \end{aligned}
+\]
+对 \(0<t\le p\)，有 \(W(t)>0\)。例如 \(W=r\int_0^t\cos(r(t-s))F(s)\,ds\)，且 \(F(s)\ge r^2 k>0\)。直接微分得\par
+\[
+ Q(p)=0,\qquad
+ q-r^2Q^2=\frac{(1+r^2)(\sin^2(rp)-\sin^2u)}{2W^2}\ge0.               \tag{8}
+\]
+固定 \(r>0\) 时 \(W\sim r^3kt,\ Q\sim 1/(r^2t),\ q\sim 1/(r^2t^2)\)。因 \(R_a,R_b=O(t^2),\ D'=O(t)\)，后面带权项可积，各式均可先从正时间积分再取极限。\par
+由 \(b'=-\sin t(e+f)\)，大侧速度恒等式可写为\par
+\[
+ \frac{\|D'\|^2}{r^2}+\|D\|^2-2\int_0^t f\cdot D'\,ds
+       =-R_a+2\int_0^t (a'\cdot b')/\sin s\,ds .
+\]
+乘 \(q/2\) 积分，右端至多为式 (7) 最后一项。事实上，交换次序后使用式 (4)、(8)，逐点有\par
+\[
+        -qR_a/2+Q(a'\cdot b')/\sin t\le R_b/(2\sin^2 t).
+\]
+从而式 (7) 至少为\par
+\[
+ \mathcal J(f,D)=
+  \tfrac12\langle f,\mathcal H f\rangle-D(p)\cdot g
+   +\tfrac12\int_0^p q(\|D'\|^2/r^2+\|D\|^2)\,dt
+   -\int_0^p Q f\cdot D'\,dt .                                      \tag{9}
+\]
+保持 \(g\) 固定，约束 \(\int_0^p f\sin t\,dt=g,\ D(0)=0\)。这是凸二次式。把 \(\|f\|^2-2Qf\cdot D'+q\|D'\|^2/r^2\) 配方即可，余下的二次项均非负。\par
+最小值在 \(f=Fg,\ D=Vg\) 处达到。所需的标量恒等式为\par
+\[
+ \begin{aligned}
+ \int_0^p F(t)\sin t\,dt&=1,\qquad
+       \mathcal H F=r\sin u+k\sin t=QV'+k\sin t,\\
+ qV'/r^2-QF+\int_t^p q(s)V(s)\,ds&=1 .
+ \end{aligned}                                                       \tag{10}
+\]
+第一式可直接积分。第二式可将积分核在 \(s=t\) 两边分开，或注意 \((\mathcal H-I)F\) 是方程 \(-y''-y=F,\ y(0)=y(p)=0\) 的解，代入 \(r\sin u+k\sin t-F\) 即可。末式的前两项由 \(W'=r(F-V)\) 化为 \(\cos u-QV\)。最后一项分部积分得到 \(QV+\int_t^p QV'=QV+1-\cos u\)。式 (10) 使关于 \(f,D'\) 的一次变分均为零，故由凸性即得全局最小值。\par
+最后，\(V'^2/r^2+V^2=2\int_0^t FV'\)，所以式 (9) 后两项在此处相消。最小值为\par
+\[
+ \tfrac12(k-V(p))\|g\|^2=E(r)\|g\|^2 .
+\]
+其中 \(V(p)=k(1-\cos(rp))-(1-r^2)(p/2-\sin(2rp)/(4r))\)。当 \(r=0\) 时，直接在式 (7) 取 \(D=0\)，用 \(\mathcal H(t)=p\sin t\)（左侧指算子作用于函数 \(t\mapsto t\)）和 \(\int_0^p t\sin t\,dt=1\)，即得最小值 \(p\|g\|^2/2\)。引理得证。\par
+\sect{4. 从连续不等式回到整数轮数}
+\badge{两侧不能过早正交。} 若时刻 \(t<p\) 已有 \(a\cdot b=0\)，两向量范数仍分别至少为 \(\cos(\lambda t),\cos t>0\)。冻结 \(a\)，令 \(n\) 为两单位方向之和除以 \(\sqrt2\)。在剩余时间把 \(b\) 延展为\par
+\[
+                  b(t+s)=b(t)+(\cos s-1)(n\cdot b(t))n .
+\]
+延展保持速度界和式 (4)，在 \(p\) 处点乘严格为负，违反式 (6)。因此至少需 \(T\) 轮。这里只构造检验曲线，无须把延展实现为查询。\par
+\badge{终点还要有足够的长度。} 记 \(E=E(\lambda),\ Z=a\cdot b-E\|b\|^2\)。由速度界和柯西不等式，\par
+\[
+ \begin{aligned}
+ |Z'|&\le\|a-2Eb\|\sqrt{1-\|b\|^2}+\sqrt{1-\|a\|^2}\,\|b\|\\
+     &\le \sqrt{1-4EZ}.
+ \end{aligned}
+\]
+在 \(p\) 时 \(Z\ge0\)，终点 \(p+d\) 时 \(Z=-E/S\)。若 \(E>0\)，从最后一个零点开始积分，得 \(\sqrt{1+4E^2/S}\le1+2Ed\)。这就是式 (2)。\(E=0\) 时结论显然。由于 \(E\) 有统一上界，式 (3) 第一行随即成立。\par
+\badge{实现两平面的旋转。} 在同一个实二维平面中放置均值 \(b,a\)。在与此平面及彼此正交的两处空间中，各用一组正则单纯形的单位向量。对小侧第 \(i\) 个输入，算法态为 \(b+z u_i\)，其中 \(u_i\cdot u_j=-1/(S-1)\) 对 \(i\ne j\) 成立，\(\|b\|^2+z^2=1\)。大侧同样为 \(a+w v_i\)，\(\|a\|^2+w^2=1\)。初始 \(a=b=e=(1,0),\ z=w=0\)。每轮可任取正交单位方向 \(n,l\)，做以下两个二维旋转，其余均值坐标保持不动。\par
+\[
+ \binom{n\cdot b}{z}\longmapsto R_\beta\binom{n\cdot b}{z},\qquad
+ \binom{l\cdot a}{w}\longmapsto R_{\lambda\beta}\binom{l\cdot a}{w},
+ \qquad
+ R_\theta=\begin{pmatrix}\cos\theta&-\sin\theta\\
+                            \sin\theta& \cos\theta\end{pmatrix}.      \tag{11}
+\]
+具体实现时，把 \(n\) 映到小侧所有 \(m\) 元子集的均匀态 \(N\)，把 \(l\) 映到大侧的相应均匀态。两种查询扇区正交。设小侧输入为 \(i\)，标记反射为 \(D_i\)，把 \(u_i\) 映到 \((\cos\beta\,N-D_iN)/\sin\beta\)。这些新向量均为单位向量，和为零，置换对称保证它们构成所需单纯形。反射后翻转整个单纯形子空间的符号，就得到式 (11)。对大侧作同样操作。各次换基只需匹配向量族的 Gram 矩阵，均可扩展为输入无关的酉操作。若 \(\lambda=0\)，大侧方向改用闲置。这样的实对称构造只要达到式 (5)，就能精确读出。\par
+只查小侧并沿固定方向 \(e\) 转动，可以让 \(\|b\|\) 达到 \(\cos\theta\)，其中 \(0\le\theta\le p,\ \theta\le T\beta\)。取若干满角，再补一个不足整角的步骤。具体做法是把不足整角的步骤放在最前面，若需补角 \(\phi\)，以平方权重 \(\sin^2\phi/\sin^2\beta\) 使用满查询，其余闲置。此时小侧均值长度为 \(\cos\phi\)，零和分量仍是单纯形，可重新对准再走满角。取 \(\theta=\arccos h\) 就能在承诺小侧有标记时定位，再用一次查询核验该地址。这证明 \(T+1\) 的上界。\par
+取 \(\theta=p\) 则小侧均值为零。为同时保证和大侧正交，应让空输入方向与单纯形正交。上述首步分支具有这一性质，具体地，记查询平方权重为 \(c\)，闲置方向为 \(I\)。首步小侧均值与空输入分别为 \(\sqrt c\cos\beta\,N+\sqrt{1-c}\,I\) 和 \(\sqrt c\,N+\sqrt{1-c}\,I\)，两者都与单纯形正交。若均值已为零，判别已完成。否则把小侧均值对准满查询方向，并将空输入的其余正交分量放到闲置扇区。由此得到精确的两侧判别，以及后文需要的终点数据 \((\|b\|^2,a\cdot b)=(0,0)\)。\par
+\sect{5. 达到同一临界系数的离散查询}
+取 \(L=p+d\)，\(r=\lambda\)，把第 3 节的 \(F\) 用同一公式延伸至 \(L\)。当 \(r=0\) 时取 \(F(t)=t\)。各轮都按式 (11) 执行。第 \(i\) 轮取\par
+\[
+ \theta_i=\varepsilon F((i-1/2)\beta),\qquad
+ n=(\cos\theta_i,\sin\theta_i),\quad
+ l=(-\sin\theta_i,\cos\theta_i) .                                    \tag{12}
+\]
+这里只需要小的实数 \(\varepsilon\)。将最终 \(b,a\) 的坐标分别记为 \(b_x,b_y,a_x,a_y\)。一致有\par
+\[
+ \begin{aligned}
+ b_y&=-\varepsilon+O(\varepsilon(d+\beta^2+\varepsilon^2)),\\
+ a\cdot b&=-\sin d+\varepsilon^2\big[E(r)+O(d+\beta^2+\varepsilon^2)\big].
+ \end{aligned}                                                       \tag{13}
+\]
+\badge{系数的计算。} 先看平滑的时间方程。令 \(n,l\) 的方向角由 \(\varepsilon F(t)\) 给出，则\par
+\[
+ b'=-zn,\quad z'=n\cdot b,\qquad
+ a'=-rwl,\quad w'=r l\cdot a .
+\]
+取零阶解 \(b=e\cos t,\ z=\sin t,\ a=e,\ w=0\)。对 \(\varepsilon\) 求一阶导数，在零点得到 \(b_y\) 的系数 \(-Y_F(t)=-\int_0^t F(s)\sin s\,ds\)，以及 \(a_y\) 的系数 \(V(t)\)，后者满足 \(V''+r^2 V=r^2 F\)，初值和初导数均为零。再以 \(X,Z_2\) 记 \(b_x,z\) 的二次项系数，均为零初值，有\par
+\[
+ X'=-Z_2+\sin(t) F^2/2,\qquad
+ Z_2'=X-Y_F F-\cos(t) F^2/2 .
+\]
+因此\par
+\[
+ X(p)=\int_0^p [F^2/2+\cos(t) Y_F F]\,dt
+     =\tfrac12\langle F,\mathcal H F\rangle .
+\]
+因 \(Y_F(p)=1\)，点乘在 \(p\) 的二次项为 \(X(p)-V(p)=E(r)\)。移到 \(L\) 时各系数改变 \(O(d)\)，零阶点乘恰为 \(-\sin d\)。\par
+\badge{为什么离散误差足够小。} 式 (11)、(12) 在每步把方向冻结为中点值并精确旋转。对状态及其关于 \(\varepsilon\) 的前四阶导数组成的联合线性方程，其系数矩阵 \(M(t)\) 和前两阶时间导数一致有界。这里 \(0\le r\le1,\ L\le\pi,\ |\varepsilon|\le1\)，函数中的 \(\sin(rx)/r\) 在零点连续延拓。各导数有一致界。精确一步的转移矩阵展开为\par
+\[
+ I+\beta M(t)+\tfrac12\beta^2[M'(t)+M(t)^2]+O(\beta^3),
+\]
+与用中点值的指数展开到二阶相同。各步的矩阵范数至多为 \(\exp(C_1\beta)\)，故全程误差为 \(O(\beta^2)\)。在零参数处离散与连续状态完全相同。将参数反号时 \(b_y,a_y,w\) 反号，\(b_x,a_x,z\) 不变。对离散终点用 Taylor 展开，便得式 (13)，特别是点乘的离散误差只出现在二阶或更高阶系数里。\par
+\badge{精确补齐。} 当 \(0\le d\le 2h^2\)，选 \(\varepsilon=h(1+C_2\beta^2)\)，先限制 \(C_2\beta^2\le1\)，于是 \(\varepsilon^2\le4h^2\le\beta^2\)。式 (13) 中相对误差的上界常数可选得与 \(C_2\) 无关。选充分大的固定 \(C_2\) 后再减小 \(\delta\)。由 \(h^2\le\beta^2/4\) 和式 (13)，充分小的 \(\beta\) 下有 \(|b_y|\ge h\)。又有\par
+\[
+       a\cdot b\le -d+h^2(E(r)+C_3\beta^2).
+\]
+所以在式 (3) 第二行条件下，取充分大的绝对常数 \(C\) 就有 \(a\cdot b<0\)。此处用到 \(\beta^2=O(m/S)\)。\par
+对任意两个算法作相干直和时，终点数据 \((\|b\|^2,a\cdot b)\) 按平方权重凸组合。各算法都在两侧分别置换对称，单纯形分量彼此正交且与均值正交。先与第 4 节的 \((0,0)\) 方案混合，将第一坐标改为 \(h^2\)，点乘仍负。另一方面，把 \((0,0)\) 与全闲置的 \((1,1)\) 混合可得 \((h^2,h^2)\)。最后混合这两个第一坐标相同的方案，精确达到 \((h^2,0)\)。这些权重在理想模型中允许取实数。\par
+若 \(d>2h^2\)，只查小侧，走满 \(T\) 步，终点数据为 \((s^2,-s)\)，\(s=\sin d>0\)。若 \(s\ge h\)，同样方法适用。若 \(s<h\)，与全闲置混合使点乘为零，得到 \((s,0)\)。由 \(0<d<\pi/2,\ s\ge2d/\pi>h^2\)，再与 \((0,0)\) 混合即可。定理二得证。\par
+\sect{6. 哪些整数规模会多一轮}
+固定 \(m\)，令 \(S\) 跑过不小于 \(2m\) 的整数，最大块满足 \(A(S)/S\to c\in[1,\infty]\)。记 \(r_0=1/\sqrt c\)，当 \(c=\infty\) 时取零。置\par
+\[
+             U_j=m\csc^2(\pi/(4j)),\qquad
+             \rho(r)=4E(r)/\pi .
+\]
+\badge{定理三。} 截至 \(X\) 的小侧长度中，恰须 \(T+1\) 轮的个数为\par
+\[
+          \boxed{\quad \rho(r_0)\,\frac{\pi}{4}\sqrt{X/m}
+                              +o(\sqrt X) .\quad}                    \tag{14}
+\]
+若禁止查询大块，相同结论取 \(\rho(0)=1\)。因此在 \(c<\infty\) 时，允许查询大块能省一轮的长度个数为 \((1-\rho(r_0))(\pi/4)\sqrt{X/m}+o(\sqrt X)\)。当 \(1<c<\infty\) 时，省一轮和无法省一轮的临界例子分别有无穷多组。\par
+\badge{证明。} 在 \(T=j\) 这一档，\(U_{j-1}<S\le U_j\)（从 \(j\ge2\) 起）。若 \(0\le U_j-S\le B\)，对 \(2j\arcsin\sqrt{m/S}\) 在 \(U_j\) 处展开得\par
+\[
+                  Sd=\tfrac\pi4(U_j-S)+O_{m,B}(1/S).
+\]
+若 \(U_j-S\) 无界并趋于无穷，由同一档 \(S/U_j\to1\) 和中值定理，有 \(Sd\to\infty\)。所以只需考虑 \(U_j-S\) 有界的最后几个整数。由\par
+\[
+         \rho(r)=\tfrac12[1-r^2+(1+r^2)\sin(\pi r)/(\pi r)]
+\]
+可知其在 \([0,1]\) 上从 1 严格降至 0。因为 \(\sin x/x\) 在 \([0,\pi]\) 上严格下降，且不超过 1。\par
+记 \(u_j=\{U_j\}\)。在 \(u_j\) 离 \(0,1,\rho(r_0)\) 都至少固定正距离时，由式 (3) 和 \(\lambda\to r_0\)，对一切充分大的 \(j\)，本档只可能在 \(S=\lfloor U_j\rfloor\) 多用一轮，且恰在 \(u_j<\rho(r_0)\) 时发生。即使在被排除的邻域中，每档也至多有常数个候选。\par
+最后，\par
+\[
+           U_j=(16m/\pi^2)j^2+m/3+O_m(j^{-2}).
+\]
+由\hyperlink{part5}{空输入定位}第 6 节的初等证明，\(\pi^2\) 无理，因此二次项系数无理，故这些小数部分均匀分布。简述证明，对任意非零整数频率，对二次多项式相位的复指数取均值。把均值替换为前 \(H\) 个平移均值的平均，固定 \(H\) 时边界误差趋零。按柯西不等式，均值模平方的上极限至多为 \(1/H\)，因为展开后异位项均为无理一次相位的几何平均，极限为零。令 \(H\to\infty\)。趋零扰动不改变结果，以三角多项式一致逼近连续周期函数，再从上下逼近区间示性函数，即得均匀分布。令三个排除邻域的宽度趋零，并使用截至 \(X\) 的档数为 \((\pi/4)\sqrt{X/m}+O_m(1)\)，即得式 (14)。\par
+例如 \(A=4S\) 时 \(r_0=1/2\)，在每档最大的那个整数上，仍须多查一轮的长期比例是 \(3/8+5/(4\pi)\)，约为 0.773。其余约 0.227 的档位可因查询大块而省一轮。分母是轮数档位的个数。若以所有 \(S\le X\) 作分母，额外一轮的比例趋于零。\par
+\badge{范围。} 本稿确定的是一个大块和许多单点的二阶门槛。任意细分小侧时，本文所有上界仍可用，因为可以把查到的地址转换成对应块号。若小侧中只有 \(R\) 个单点，则其余块内的向量和可能抵消，式 (5) 中的平方长度只能直接保证至少为 \(R/S^2\)。故式 (2) 右端可换成 \(E(\lambda)R/S^2\) 作为必要条件。本文没有给出一般分块的完整答案。\par
+\sect{7. 哪些有限分界已经能完全判定}
+在给定 \(m,S\) 下，若大块为 \(A\) 时可行，则缩短大块后仍可行。可以把删掉的地址当作已知无标记输入，在这些位置用响应位加基实现闲置。因此需报告两个端点 \(A_-, A_+\)。到 \(A_-\) 为止恰需 \(T\) 轮，从 \(A_+\) 起恰需 \(T+1\) 轮。若 \(A_+=A_-+1\) 就得到完整分界。下表给出单槽开发算例，端点仅用本章判据。\hyperlink{part3}{离散下界}随后把这二百组分界全部确定。部分下界还可以用\hyperlink{part4}{保留首轮的有限判据}提高。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}\toprule
+\(T\) & \(S\) & \(A_-\) & \(A_+\) & 未定长度数\\ \midrule
+2 & 6 & 27 & 61 & 33\\ 
+3 & 14 & 143 & 430 & 286\\ 
+4 & 26 & 35 & 36 & 0\\ 
+5 & 40 & 250 & 281 & 30\\ 
+6 & 58 & 175 & 180 & 4\\ 
+7 & 79 & 309 & 318 & 8\\ 
+8 & 104 & 113 & 114 & 0\\ 
+9 & 131 & 346 & 350 & 3\\ 
+10 & 162 & 285 & 286 & 0\\ 
+11 & 196 & 372 & 373 & 0\\ 
+12 & 233 & 947 & 957 & 9\\ 
+13 & 274 & 389 & 391 & 1\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+固定复核范围取 \(m=1,2,3,8\)，各取 \(j=14,\ldots,60\)，取 \(S=\lfloor U_j\rfloor\)。这些是预定的临界参数，没有把全部地址规模作随机抽样。各组的未定长度数为 \(A_+-A_--1\)，完整分界表示这个数为零。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}\toprule
+每轮槽数 & 组数 & 完整分界 & 未定数的中位数 & 最大未定数\\ \midrule
+1 & 47 & 24 & 0 & 540\\ 
+2 & 47 & 18 & 1 & 205\\ 
+3 & 47 & 17 & 1 & 12587\\ 
+8 & 47 & 15 & 2 & 8966\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+第一阶段共有 74 组分界完全确定，余下 114 组保留区间。最宽的区间在 \(m=3,\ j=46,\ S=10291\)，可行端 853424，不可能端 866012。这些宽度只描述本章的证书强度。\par
+参数表最后一列为 \(10^{11}\varepsilon/h\)，是准确整数。先用浮点数试选参数，再由区间程序按 224 位二进制精度检查每一行。对 \(A_-\) 逐步代入式 (11)、(12)，直接证得 \(\|b\|^2>1/S,\ a\cdot b<0\)。对 \(A_+\) 直接证得违反式 (2)。程序无需计算定理二中的隐含常数。首行 \(S=6\) 的有限界与其他章节的更强下界并不矛盾。\par
+{\small
+\begin{verbatim}
+python -B verify_unequal_threshold.py
+\end{verbatim}
+}
+\page{03}{精确分界}{离散下界把二百个大块分界全部确定}\hypertarget{part3}{}
+\sect{1. 精确的相邻整数}
+沿用\hyperlink{part2}{临界系数}的模型。一个大块有 \(A\) 个地址，另有 \(S\) 个单点，承诺恰有一个标记，保证报对所在块。每轮可用至多 \(m\) 个标准并行位查询，\(A\ge S\ge2m\)。定义\par
+\[
+ T=\left\lceil\frac{\pi}{4\arcsin\sqrt{m/S}}\right\rceil,\qquad
+ U_T=m\csc^2(\pi/(4T)).
+\]
+最小轮数只有 \(T,T+1\) 两种可能。以下只研究每档最上端的整数 \(S=\lfloor U_T\rfloor\)。\par
+\badge{定理。} 对下列二百组 \((m,T)\)，在第一阶段参数表中取第四列为 \(A_0\)。对所有 \(S\le A\le A_0\)，最小轮数恰为 \(T\)。对所有 \(A>A_0\)，恰为 \(T+1\)。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}\toprule
+每轮槽数 \(m\) & \(T\) 的范围 & 组数\\ \midrule
+1 & 2 至 60 & 59\\ 
+2 & 14 至 60 & 47\\ 
+3 & 14 至 60 & 47\\ 
+8 & 14 至 60 & 47\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+\hyperlink{part2}{临界系数第 7 节}中，12 个开发例和 188 个固定范围例分别还有 8、114 个分界未定。本章对这些参数再作研究，全部可行端点都恰是最后可行值。原第五列只是第一阶段能排除的端点。本次利用已知区间设计和选取离散证书，这二百组作为开发资料使用。每一行均有针对本行的严格证明，表外参数不据此推断。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}\toprule
+\(m\) & \(T\) & \(S\) & 最后可行 \(A_0\) & 首个不可能 \(A_0+1\)\\ \midrule
+1 & 2 & 6 & 27 & 28\\ 
+1 & 3 & 14 & 143 & 144\\ 
+1 & 4 & 26 & 35 & 36\\ 
+1 & 5 & 40 & 250 & 251\\ 
+1 & 6 & 58 & 175 & 176\\ 
+1 & 7 & 79 & 309 & 310\\ 
+1 & 8 & 104 & 113 & 114\\ 
+3 & 46 & 10291 & 853424 & 853425\\ 
+8 & 60 & 46691 & 85167 & 85168\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+最少轮数随 \(A\) 单调不减，因为删除大块内的若干地址相当于已知这些地址无标记，其查询可由闲置模拟。故只需分别在相邻的两个端点证明可行与不可能。\par
+\sect{2. 针对全部算法的二次式}
+设算法的两侧均值为 \(a,b\)，按大、小侧顺序。每一侧把所有标记算法态按该侧大小的平方根统一除后排成标签态，均匀投影是该侧均值，零和层的平方范数分别为 \(1-\|a\|^2,1-\|b\|^2\)。第 \(i\) 轮后取系数 \((p_i,u_i,v_i,h_i,g_i)\)，定义\par
+\[
+ F_i=p_i\,\Re\langle b,a\rangle-u_i\|b\|^2-v_i\|a\|^2
+                 -h_i(1-\|b\|^2)-g_i(1-\|a\|^2).
+\]
+输入无关操作保持 \(F_i\) 的值。在终点取 \((1,k,0,0,0)\)，完美读出要求 \(F_T=-k/S\)。\par
+在一个查询扇区内，小侧变号 \(j\) 个地址，大侧变号 \(l\) 个地址，\(j+l\le m\)。记\par
+\[
+ c=1-2j/S,\quad s=\sqrt{1-c^2},\qquad C=1-2l/A,\quad t=\sqrt{1-C^2}.
+\]
+选择零和轴的符号，把小侧均值和这一轴的分量写为 \(b,z\)，大侧写为 \(a,w\)。此处符号指该扇区的分量。反射后可将两条零和轴反号，变换即为\par
+\[
+        (b,z)\mapsto(cb-sz,sb+cz),\qquad
+        (a,w)\mapsto(Ca-tw,ta+Cw) .                                 \tag{1}
+\]
+其余零和方向只在正交补内变换，长度守恒。某侧没有变号时对应式取恒等。这是对任意算法的分解，各扇区可带任意工作空间。\par
+固定系数时，取标量二次式\par
+\[
+ Q_i(b,z,a,w)=p_i ba-u_i b^2-h_i z^2-v_i a^2-g_i w^2.
+\]
+检验每个 \(i=2,\ldots,T\) 都有 \(h_{i-1}\ge h_i,\ g_{i-1}\ge g_i\)，而且对每个允许的 \((j,l)\) 都有\par
+\[
+         Q_i(cb-sz,sb+cz,Ca-tw,ta+Cw)-Q_{i-1}(b,z,a,w)\ge0 .         \tag{2}
+\]
+将不等式用于工作基底上的每个实部与虚部，再加上其余零和层，就得到 \(F_i\ge F_{i-1}\)。\par
+首轮所有输入态相同，初始零和长度为零。故 \(F_1\) 是下列量按初始扇区权重的平均\par
+\[
+                 p_1 c C-u_1c^2-v_1C^2-h_1s^2-g_1t^2.
+\]
+只要每一个值都严格大于 \(-k/S\)，就与 \(F_T=-k/S\) 矛盾。\par
+\sect{3. 六个单点的分界可以只用分数核验}
+\badge{二十七处仍可行。} 取 \(m=1,S=6,A=27\)，初值 \(b=a=(1,0),\ z=w=0\)。在\hyperlink{part2}{临界系数}式 (11) 的两步构造中，转轴分别取\par
+\[
+ n=\frac{(1-r^2,2r)}{1+r^2},\qquad l=(-n_y,n_x),\qquad
+                 r_1=6/53,\quad r_2=7/29 .
+\]
+小侧和大侧的余弦为 \(2/3,25/27\)。对每侧把零和长度变量除以相应正弦，计算中就只剩有理数。例如小侧设 \(\zeta=z/s\)，更新为\par
+\[
+ b'=b+[(c-1)n\cdot b-(1-c^2)\zeta]n,\qquad
+ \zeta'=n\cdot b+c\zeta .
+\]
+两步后\par
+\[
+ \begin{aligned}
+ b\cdot a&=-468916274194093138/9457506168021382640625<0,\\
+ \|b\|^2-1/6&=156385380712027/420333607467617006250>0 .
+ \end{aligned}
+\]
+按临界系数第 5 节与零均值方案、闲置方案相干混合，得到 \((\|b\|^2,b\cdot a)=(1/6,0)\)。所有小侧态彼此正交，也与所有大侧态正交。\par
+\badge{二十八处不可能。} 令 \(A=28\)。把两个二次式同时乘以 100，直接取\par
+\[
+        (461,293,157,58,84),\qquad (100,73,0,0,0).
+\]
+首轮三个扇区的值加上 \(73/6\) 后均为正。在检验式 (2) 时，若只小侧变号，置 \(z=sZ\) 并省略独立的 \(84w^2\)。若只大侧变号，置 \(w=tW\) 并省略独立的 \(58z^2\)。变量依次取 \(b,a\)，再取存在的第三个变量 \(Z\) 或 \(W\)。下表列出首轮余量和式 (2) 的顺序主子式。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}\toprule
+\((j,l)\) & 首轮余量 & 一阶 & 二阶 & 三阶\\ \midrule
+\((0,0)\) & \(139/6\) & 220 & \(7839/4\) & 无\\ 
+\((1,0)\) & \(1/18\) & \(2345/9\) & \(73171/36\) & \(13115/324\)\\ 
+\((0,1)\) & \(173/588\) & 220 & \(128911/196\) & \(389853/2401\)\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+故二次式均正定，两次查询无法保证报对。本例的所有数值和正交条件都能用有理数复核直接检查。\par
+\sect{4. 二百组证书怎样复核}
+逐轮表的每行给出组别 \(m,T,S,A_0\)，正向轮次 \(i\)，可行端转轴的弧度角以及不可能端的五个二次式系数。角度与五个系数这六列均除以 \(10^{30}\) 后使用。注意两份证书对应相邻的两个大块长度。\par
+\badge{上界。} 取 \(A=A_0\)。从 \(a=b=(1,0),z=w=0\) 出发，按表中角度 \(\theta\) 置 \(n=(\cos\theta,\sin\theta)\)，按第 3 节的方式逐步计算。各组均严格满足 \(a\cdot b<0,\ \|b\|^2>1/S\)，再作同一精确混合。此部分使用 320 位二进制精度的 Arb 向外区间，两个严格余量分别大于 \(10^{-13}\) 与 \(2\times10^{-16}\)。\par
+\badge{下界。} 取 \(A=A_0+1\)。对第 2 节的式 (2) 作可逆对角换元。小侧置 \(b=S^2 B,\ z=S^2 sZ\)，当 \(s=0\) 时改取 \(z=S^2 Z\)。大侧类似。于是变换后的均值分量关于 \(B,Z\) 的系数为 \(S(S-2j),-4j(S-j)\)。零和分量只需平方，因此所有根号消去。再将整个二次式乘以 \(2\times10^{30}\)，对称矩阵的每项都是整数。\par
+程序按前后各两个变量分块。先以左上角的两个顺序主子式验证它正定，再以正行列式乘右下角的 Schur 补，同样检查两个顺序主子式均为正。首轮也是整数交叉相乘。二百组共覆盖 7046 轮，检查 108522 个四阶矩阵。所有首轮的严格余量按原系数尺度均大于 \(4\times10^{-13}\)。独立复核入口不需要求解任何优化问题。\par
+{\small
+\begin{verbatim}
+python -B verify_unequal_six.py
+python -B verify_unequal_dual.py
+\end{verbatim}
+}
+\sect{5. 如何找到这些有理数}
+搜索以临界系数第 5 节的方向为初值。在两个平面的算法中令终端函数为 \(a\cdot b-k(\|b\|^2-1/S)\)。求解它对逐步转角和 \(k\) 的驻点方程，再以高精度残差校正候选。\par
+为了选取二次式系数，把终端函数对末态的梯度沿各旋转的转置倒推。记在某一边界对 \(b,a,z,w\) 的梯度为 \(P_b,P_a,P_z,P_w\)。用下面的关系选择该边界的五个系数\par
+\[
+        P_b=pa-2ub,\quad P_a=pb-2va,\quad P_z=-2hz,\quad P_w=-2gw.
+\]
+这是选择系数的启发式办法。对于退化边界无需假定这些方程能唯一解出。最后把角度和系数有理化，给较早轮的 \(u,v,h,g\) 同时增加微小余量，使每一步的矩阵不等式成为严格不等式。可行端则微调最后一角使小侧均值长度严格超过目标。证明仅用第 2 至 4 节可复算的不等式，不依赖驻点的全局性质。\par
+\page{04}{有限下界}{不等长报块的有限下界和三个精确分界}\hypertarget{part4}{}
+\sect{1. 结论}
+唯一标记，必须正确报告其所在块。指定一个大小为 \(A\) 的大块，另外 \(S\) 个地址任意分块，其中有 \(R\) 个单点块。每轮至多 \(m\) 个标准并行位查询，可查询任意一侧或两侧，允许辅助空间、相干控制、测量和闲置。以最坏轮数计费。以下假设\par
+\[
+ A\ge S\ge 2m,\quad m\ge1,\qquad
+ \theta_n=2\arcsin\sqrt{m/n},\quad
+ \beta=\theta_S,\quad T=\left\lceil\frac{\pi}{2\beta}\right\rceil,\quad
+ L=T\beta\in[\pi/2,\pi).
+\]
+\href{https://zenodo.org/records/25481936/files/Moenius_partial_search.pdf\#page=28}{Moenius，第 28 页问题 5}提出了不等长分块问题。其\href{https://zenodo.org/records/25481936/files/Moenius_partial_search.pdf\#page=13}{定理 4.1，第 13 至 15 页}的双块深度在 \(A=S\)、\(m=1\) 时正是这里的 \(T\)。有关双块基准和核验一次的已有工作见\hyperlink{part7}{文献对照}。下文独立证明适用的深度界，允许大小和并行度变化。\par
+\badge{深度只有 \(T,T+1\) 两种可能。} 若小侧只有一个块，或 \(T\theta_A\ge\pi/2\)，深度为 \(T\)。若 \(S=2m\) 且 \(A>S\)，一轮可行当且仅当小侧每个块的大小都是偶数。\par
+\badge{有限分界。} 对表中参数，取任意 \(A\ge S\)。只要小侧的单点块数至少为 \(R_{\min}\)，深度在 \(A<A_*\) 时为 \(T\)，在 \(A\ge A_*\) 时为 \(T+1\)。在 \(A<A_*\) 一侧，结论还对所有小侧分拆成立。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}\toprule
+每轮槽数 \(m\) & 小侧总数 \(S\) & \(R_{\min}\) & 分界 \(A_*\) & 轮数变化\\ \midrule
+5 & 34 & 34 & 40 & 2 到 3\\ 
+7 & 286 & 286 & 300 & 5 到 6\\ 
+11 & 289 & 274 & 294 & 4 到 5\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+例如第三行可取 274 个单点和一个 15 地址的块。在这个分拆下，大块从 293 增至 294 就必须多一轮。单槽时也能得到必须多一轮的一整侧范围。例如 \(S=6,R=6,A\ge40\) 时恰需三轮，\(S=104,R\ge20,A\ge208\) 时恰需九轮。第 6 节列出已证范围，本节只报告文中两项检验直接覆盖的范围。\par
+\sect{2. 任意查询算法的两个均值}
+将测量纯化，提前停止后用恒等响应补齐。把已知的轮间酉移入后续查询的共轭，所有工作态便处于同一参考系，每个查询仍是若干正交扇区上的变号。具体地，在响应位的正负基下，扇区指定一个地址集合，标记在集合内才变号。集合大小至多为 \(m\)，重复查询按奇偶性消去。扇区投影可随轮变化。\par
+对各个可能标记的单位工作态，在大侧和小侧分别取算术平均 \(a,b\)。它们初始都是同一个单位向量 \(e\)。零错误要求不同输出的工作态相互正交。因此末态满足\par
+\[
+          a\perp b,\qquad
+          \|b\|^2=\frac1{S^2}\sum_{\qcc{小侧块 }D}
+            \left\|\sum_{x\in D}\psi_x\right\|^2\ge\frac R{S^2}.       \tag{1}
+\]
+这里 \(\psi_x\) 是标记在 \(x\) 时的末态。若有多个非单点块，未假定这些块内部的态相同。\par
+\badge{每轮精确插值。} 每轮占用参数时间 \(\beta\)。引入大小为 \(n\) 的一侧的标记标签，取单位向量\par
+\[
+n^{-1/2}\sum_{x=1}^n |x\rangle\psi_x .
+\]
+其标签均匀方向 \(g\) 上的工作向量就是该侧均值。在一个扇区里，若这一侧有 \(q>0\) 个变号地址，则标签反射将 \(g\) 送到\par
+\[
+       g\cos\gamma+f\sin\gamma,\qquad
+       \gamma=2\arcsin\sqrt{q/n},\quad f\perp g,\quad \|f\|=1.
+\]
+把该扇区中沿 \(g,f\) 的工作向量记为 \(u,v\)。对轮内时间 \(0\le x\le\beta\)，以 \(u\cos(\gamma x/\beta)+v\sin(\gamma x/\beta)\) 插值均值。两端精确，旋转后的另一分量与均值的平方范数之和恒为 \(\|u\|^2+\|v\|^2\)。若 \(q=0\)，均值恒定。故插值后，每侧在各扇区的导数都是该扇区的角速率乘一个向量，各向量平方范数之和至多为一减该侧均值的平方范数。这里只插值均值，不要求非均匀分量在两轮之间沿旋转连续延拓。\par
+写 \(\lambda=\theta_A/\beta\le1\)，\(\mu=\lambda^{-2}-1\)，点和撇号表示对总时间 \(t\) 求导。在同一扇区中两侧分别变号 \(q,r\) 处。相应角速率 \(\gamma_A/\beta,\gamma_S/\beta\) 满足\par
+\[
+  \lambda^{-2}(\gamma_A/\beta)^2+(\gamma_S/\beta)^2
+  \le q/m+r/m\le1.
+\]
+这是因为 \(\arcsin x/x\) 单调递增。因而对任何 \(|c|\le1\)，逐扇区用柯西不等式再相加，\par
+\[
+ (1+\mu)\|\dot a\|^2+\|\dot b\|^2+
+ 2c\operatorname{Re}\langle\dot a,\dot b\rangle
+ \le 2-\|a\|^2-\|b\|^2 .                                             \tag{2}
+\]
+确实，左边每一项合起来至多是该扇区中 \((\|\dot a\|/\lambda+\|\dot b\|)^2\)，再应用上面的角速率界。并行时两个导数无需正交。另有 \(\|\dot a\|\le\lambda\sqrt{1-\|a\|^2}\)，故 \(\|a(L)\|\ge d:=[\cos(\lambda L)]_+\)。 在 \(\lambda L<\pi/2\) 时可先对 \(\arccos((1-\varepsilon)\|a(t)\|)\) 积分，再令 \(\varepsilon\downarrow0\)。\par
+\sect{3. 均值相关量的严格余量}
+以下记 \(s=\sin t,\ c=\cos t,\ \Psi=\operatorname{Re}\langle a,b\rangle\)。对 \(0<t<\pi\) 置\par
+\[
+ \begin{aligned}
+ U&=(a+b)'+\tan(t/2)(a+b),\\
+ V&=(a-b)'-\cot(t/2)(a-b),\\
+ \mathcal E&=\frac{(1+c)\|U\|^2+(1-c)\|V\|^2+2\mu\|\dot a\|^2}{4s^2}.
+ \end{aligned}
+\]
+展开两项平方，交叉项给出 \(\dot\Psi/s\)。用式 (2) 得\par
+\[
+ \mathcal E=
+ \frac{(1+\mu)\|\dot a\|^2+\|\dot b\|^2+
+  2c\operatorname{Re}\langle\dot a,\dot b\rangle+\|a\|^2+\|b\|^2}{2s^2}
+       +\left(\frac{\Psi}{s}\right)'
+ \ \le\ \left(\frac{\Psi-c}{s}\right)'.             \tag{3}
+\]
+首轮各扇区的初始工作态与标记无关，插值的均值均为余弦乘初始分量，故 \(\Psi=1+O(t^2)\)。式 (3) 在零点的积分常数为零。任意不足 \(T\) 轮的非空算法在末端仍有 \(\Psi\ge\cos t>0\)，违反式 (1)。零轮显然也不够。\par
+若 \(T\) 轮成功，令 \(D(t)=(\Psi-\cos t)/\sin t\)。则\par
+\[
+         D(\beta)+\int_\beta^L\mathcal E(t)\,dt\le-\cot L.           \tag{4}
+\]
+当 \(S=2m,\ A>S\) 时 \(L=\beta=\pi/2\)。首轮任一扇区的均值系数为 \(1-2q/A>0,\ 1-2r/S\ge0\)。末端相关量为零，故每个正权扇区都必须有 \(r=m\)，进而 \(b=0\)。由式 (1)，每个小块的态之和都为零。投影到一个正权扇区，每个标记只改变同一向量的符号，因而块大小必为偶数。反过来，在每个小块内独立且均匀地选一半地址，作全部选择的相干叠加。每个小侧地址的符号均值为零，跨块的符号相关也为零，满足精确读出所需的正交性。\par
+\sect{4. 从角度余量到单点数的有限限制}
+本节假设 \(A>S>2m\)。写 \(s_\beta=\sin\beta,\ c_\beta=\cos\beta,\ \rho=S/A\)。 把第一轮单独算出。置 \(W=b-ca\)，有\par
+\[
+ \|W(\beta)\|^2\le H D(\beta),\qquad
+ H=s_\beta(1-c_\beta)\frac{(1+\rho c_\beta)^2}{1-\rho}.                \tag{5}
+\]
+事实上，首轮每个扇区中两侧均值的系数为 \(1-v,c_\beta+u\)，其中 \(0\le v=2q/A\le\rho u,\ u=2(m-r)/S\le1-c_\beta\)。若 \(u=0\)，两边均贡献零。否则\par
+\[
+ \frac{(u+c_\beta v)^2}{u-(c_\beta+u)v}
+ \le\frac{u(1+\rho c_\beta)^2}{1-\rho(c_\beta+u)}
+ \le H/s_\beta .
+\]
+对各扇区乘以初始平方权重再相加即可。\par
+在 \([\beta,L]\) 上任选连续可微实函数 \(f\)，使 \(f(L)=\sin L\)。记 \(w=f/s\)，则\par
+\[
+ (wW)'
+   =\frac{s\dot w+(1+c)w}{2}U+
+     \frac{s\dot w-(1-c)w}{2}V-(s\dot w+2cw)\dot a .
+\]
+对积分和初值同时应用带权柯西不等式，用式 (4)、(5) 得\par
+\[
+ \begin{aligned}
+ C_f&= H w(\beta)^2+
+       2\int_\beta^L s^2\left(\dot w^2+w^2+\frac{(s\dot w+2cw)^2}{\mu}\right)\,dt,\\
+ \|W(L)\|^2&\le (-\cot L) C_f.
+ \end{aligned}                                                       \tag{6}
+\]
+其中 \(U,V\) 的两项系数分别平方后乘 \(4s^2/(1\pm c)\)，相加恰是 \(2s^2(\dot w^2+w^2)\)。由式 (1) 和 \(\|a(L)\|\ge d\)，得到任意 \(T\) 轮算法的必要条件\par
+\[
+ \boxed{\quad R\le X_f:=S^2[(-\cot L)C_f-d^2\cos^2 L].\quad}         \tag{7}
+\]
+它对所有允许查询大块的算法成立。固定 \(m,S,f\)，随 \(A\) 增大，\(H\) 和 \(1/\mu\) 下降，\(d\) 不减，故一旦严格违反式 (7)，更大的大块也同样被排除。\par
+\badge{计算式。} 代入 \(w=f/s\) 并分部积分，\par
+\[
+ C_f=H w(\beta)^2+
+ 2\int_\beta^L\left[\dot f^2+\frac{((sf)')^2}{\mu}\right]dt
+ -2[f^2\cot t]_\beta^L .
+\]
+下表只用直线 \(f(t)=a_1t+a_0=\sin L[1-z(L-t)/(L-\beta)]\)。为复算积分，可用\par
+\[
+ \begin{array}{ll}
+ \int(s+tc)^2dt &=t s^2+t^3/6+t^2\sin(2t)/4+t\cos(2t)/4-\sin(2t)/8,\\
+ \int(s+tc)c\,dt &=s^2/2+t^2/4+t\sin(2t)/4+\cos(2t)/8,\\
+ \int c^2dt &=t/2+\sin(2t)/4 .
+ \end{array}
+\]
+\sect{5. 两个可行深度的显式构造}
+\badge{所有分拆的 \(T+1\) 轮。} 在小侧全部 \(m\) 元子集上作均匀叠加，混入正交的闲置分支。把活跃分支平方权重取为 \((S/m)\sin^2(\pi/(4T+2))\le1\)。若标记在小侧，则含标记的活跃子集总平方权重为 \(\sin^2(\pi/(4T+2))\)。并行查询的响应位都取负号态，即可只将这些子集变号。反射回初始向量的直线，每次迭代转角为 \(2\pi/(4T+2)\)，共 \(T\) 次后必落入含标记的子集。再用一轮并行位查询核实所测子集的全部地址。若无标记或测到闲置分支就报大块。该算法无需 \(m\mid S\)。\par
+\badge{一侧的正则单纯形。} 考虑只查询大小为 \(n\) 的一侧。令 \(u\) 为此侧全部 \(m\) 元子集的均匀向量，\(D_x\) 为标记在 \(x\) 时的相位反射。写\par
+\[
+       D_xu=u\cos\theta_n+r_x\sin\theta_n .
+\]
+由置换对称和 \(\sum_xD_xu=n(\cos\theta_n)u\)，单位向量 \(r_x\) 均垂直 \(u\)，和为零，两两内积为 \(-1/(n-1)\)。\par
+任选 \(0\le\phi\le\theta_n\) 且 \(\cos\phi>0\)。首轮把 \(u\) 与一个正交闲置向量 \(v\) 按平方权重 \(p=\sin^2\phi/\sin^2\theta_n,\ 1-p\) 叠加。查询后所有标记态的共同部分 \(\sqrt p(\cos\theta_n)u+\sqrt{1-p}\,v\) 长度为 \(\cos\phi\)，剩余部分为 \(\sin\phi\, r_x\)。在 \(u,v\) 平面将共同部分转到 \(\cos\phi\,u\)，同时把所有 \(r_x\) 反号。其后每轮查询再施加在 \(u,v\) 平面恒等、在 \(r_x\) 的张成空间反号的酉。由 \(D_x^2=I\)，共 \(T\) 轮后标记态为\par
+\[
+    u\cos\gamma-r_x\sin\gamma,\qquad \gamma=\phi+(T-1)\theta_n.
+\]
+若此侧无标记，其态在 \(u,v\) 平面内，与 \(u\) 的内积为 \(g=(1-p+p\cos\theta_n)/\cos\phi\)。因而每个标记态与无标记态的内积为 \(g\cos\gamma\)。满角 \(\phi=\theta_n\) 时可取 \(g=1\)，包括 \(\phi=\theta_n=\pi/2\) 时直接使用满查询的情形。\par
+取 \(n=S,\ \phi=\pi/2-(T-1)\beta\)，即可使小侧各标记态都与无标记态正交。这证明双块深度恰为 \(T\)。\par
+\badge{任意分拆的 \(T\) 轮充分条件。} 令 \(c_0=-\cos L\ge0\)。只要\par
+\[
+            (S-1)c_0\ge d(1-S c_0^2),                                 \tag{8}
+\]
+就可进一步精确区分小侧每个地址。先在另一个正交分支只查询大块，按刚才的方法将其标记态与无标记态的内积取为 \(d\)。若 \(T\theta_A<\pi/2\)，用满角即可。否则调到 \(\gamma=\pi/2\)，因为 \((T-1)\theta_A<\pi/2\)。\par
+查询小侧的分支从上述双块检测角开始，把 \(\phi\) 连续增大到 \(\beta\)。于是 \(x=-\cos\gamma\) 从零增至 \(c_0\)。只用 \(x\le1/\sqrt S\) 的部分，给大块分支平方权重\par
+\[
+       p_A=\frac{1/S-x^2}{1-x^2}.
+\]
+小侧不同标记在小侧分支内的内积为 \((Sx^2-1)/(S-1)\)，在大块分支内为一。故相干直和后它们的内积为零。跨侧内积则为\par
+\[
+                   p_A d-(1-p_A)g x .
+\]
+起点非负。若先达到 \(x=1/\sqrt S\)，该式非正。否则到达满角时 \(g=1\)，由式 (8) 仍非正。因此可取一点使它为零，随后联合测量即可。若 \(L=\pi/2\)，式 (8) 要求 \(d=0\)，直接用起点。特别地，\(T\theta_A\ge\pi/2\) 时所有分拆均可达。固定 \(m,S\) 时，式 (8) 若对一个 \(A\) 成立，对更小的 \(A\ge S\) 也成立。\par
+\badge{每个深度最多剩两个小侧总数。} 令 \(Y_T=m\csc^2(\pi/(4T))\)，故 \(S\le Y_T\)。若 \(Y_T-S\ge2\)，必有 \(S\ge3\)，且\par
+\[
+ L-\pi/2\ \ge\ (\pi/4)\log(Y_T/S)
+ \ \ge\ \frac{\pi}{2(S+1)}\ >\ \arcsin(1/S).
+\]
+第一步来自 \(-x(T\theta_x)'=T\tan(\theta_x/2)\ge\pi/4\) 在 \([S,Y_T]\) 成立，第二步用 \(\log(1+z)\ge 2z/(2+z)\)，末步用 \(\arcsin(1/S)\le1/\sqrt{S^2-1}\)。所以 \(c_0\ge1/S\)，即便 \(d=1\) 也满足式 (8)。可能多一轮的整数 \(S\) 只剩 \((Y_T-2,Y_T]\) 中的至多两个。\par
+\sect{6. 有限核验}
+表中 \(A_-\) 是式 (8) 逐行核验的可行端点，\(A_+\) 是式 (7) 逐行核验的排除端点。小侧全为单点时，\(S\le A\le A_-\) 恰需 \(T\) 轮，\(A\ge A_+\) 恰需 \(T+1\) 轮。排除端点的 \(X_f\) 向下截到三位小数，故 \(R\ge\lfloor X_f\rfloor+1\) 也能排除。若 \(S-R=1\)，这种单点数本身不能组成分拆。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllllll@{}}\toprule
+\(m\) & \(S\) & \(T\) & \(A_-\) & \(A_+\) & \(z\) & \(X_f\) 向下截断\\ \midrule
+1 & 6 & 2 & 18 & 40 & 0.47 & 5.973\\ 
+1 & 14 & 3 & 59 & 243 & 0.66 & 13.998\\ 
+1 & 26 & 4 & 34 & 37 & 0.64 & 25.639\\ 
+1 & 104 & 8 & 113 & 115 & 0.69 & 102.761\\ 
+2 & 13 & 2 & 30 & 40 & 0.45 & 12.955\\ 
+3 & 20 & 2 & 35 & 40 & 0.42 & 19.861\\ 
+5 & 34 & 2 & 39 & 40 & 0.35 & 32.869\\ 
+7 & 286 & 5 & 299 & 300 & 0.53 & 285.552\\ 
+11 & 289 & 4 & 293 & 294 & 0.45 & 273.822\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+最后三行有 \(A_+=A_-+1\)，给出第 1 节的精确分界。前六行在两端之间留下的整数未由本证书分类。另对 \(m=1\)，取 \((S,A,z)=(26,52,0.69),(104,208,0.84)\) 时，\(X_f\) 分别向下截为 \(15.138,19.420\)。所以前者有至少 16 个单点块便需五轮，后者有至少 20 个单点块便需九轮。\par
+核验程序用 256 位二进制精度的 Arb 作向外包围，无需最优化软件。使用 Python 3.11 及以上版本、python-flint 0.9.0，保持断言开启。\par
+{\small
+\begin{verbatim}
+python -B verify_unequal_stability.py
+\end{verbatim}
+}
+\sect{7. 固定并行度下的无穷族}
+固定整数 \(m\ge1\) 和常数 \(\eta>0,\ 0<r\le1\)。存在无穷多个 \(T\)，取\par
+\[
+  S=\lfloor Y_T\rfloor,\quad A\ge(1+\eta)S,\quad R\ge rS ,
+\]
+对所有这些大块和小侧分拆，均恰需 \(T+1\) 轮。这里 \(R\) 为实际单点块数。给出一个显式的充分范围。\par
+令 \(u=\{Y_T\}\)。由\par
+\[
+   Y_T=16mT^2/\pi^2+m/3+O_m(T^{-2})
+\]
+知充分大时 \(S>Y_{T-1}\)，且 \(S(L-\pi/2)=(\pi/4)u+o(1)\)，这是将 \(T\theta_x\) 在 \(Y_T\) 附近作一阶展开所得。取 \(f(t)=t\sin L/L\)，则 \(H=O_\eta(\beta^3)\)，而 \(\mu\ge A/S-1\ge\eta\)。将式 (6) 的积分下端推至零作上界，得到\par
+\[
+ C_f\le\frac4\pi+\frac{3/\pi+\pi/6}{\eta}+o(1).
+\]
+其中 \(\int_0^{\pi/2}(\sin t+t\cos t)^2dt=3\pi/8+\pi^3/48\)。因此式 (7) 必须满足\par
+\[
+           r\le u\left(1+\frac{3/4+\pi^2/24}{\eta}\right)+o(1).
+\]
+取 \(u\) 落入 \((0,r/[1+(3/4+\pi^2/24)/\eta])\) 内任意固定正长度闭区间，充分大时上式不成立。二次项系数 \(16m/\pi^2\) 无理，由\hyperlink{part2}{整数序列的平移平均论证}第 6 节，这样的 \(T\) 有正下频率。本节只给出足够排除 \(T\) 轮的范围，未要求这一常数最优。\par
+\page{05}{空输入定位}{全空或恰有一个标记时，精确定位需要多少次查询}\hypertarget{part5}{}
+\sect{1. 精确判据}
+在 \(S\) 个地址上，输入可以全空，或仅有某个地址为一。要求每种输入都给出正确答案，包括全空。每次用一个标准位查询，允许辅助系统、闲置与轮间控制，以最坏查询次数计费。若有中途测量，可相干保留结果并给提前停止的分支补闲置。记最少次数为 \(Q_0(S)\)。\par
+对于 \(L\ge S\) 的大块和 \(S\) 个小侧单点、承诺全局恰有一个标记的问题，这里求出的是\badge{从不查询大块}时的精确代价。空输入对应标记在大块内。构造也适用于小侧合并成任意几个块。若允许查询大块，本稿的不可行性证明只对上述受限模型有效。\par
+记\par
+\[
+ h=S^{-1/2},\qquad \beta=2\arcsin h,\qquad
+ T=\left\lceil\frac{\pi}{2\beta}\right\rceil,\qquad
+ t_1=\left\lceil\frac{\pi/2-\arcsin h}{\beta}\right\rceil .
+\]
+仅判断是否全空需要 \(T\) 次，已知恰有一个时定位需要 \(t_1\) 次。显然可先按后一承诺定位，再查一次所报地址。因此\par
+\[
+                     T\le Q_0(S)\le t_1+1\le T+1.
+\]
+\badge{定理一。} \(Q_0(1)=1,\ Q_0(2)=2\)。对于 \(S\ge3\)，唯一取\par
+\[
+ 0<d_*<\frac{\pi}{4T},\qquad
+ (S-1)\sin d_*=\cos(2Td_*),\qquad
+ \gamma(d)=2\arccos\!\big(\sqrt{1-h^2}\cos d\big).
+\]
+则\par
+\[
+ \boxed{\qquad Q_0(S)=
+ \begin{cases}
+ T,&\Phi=\cos(T\gamma(d_*))+h\sin(2Td_*)\le0,\\
+ T+1,&\Phi>0 .
+ \end{cases}\qquad}                                                 \tag{1}
+\]
+参数方程左侧递增、右侧递减。等号也有显式零错误构造。\par
+\badge{定理二。} 令 \(U_T=\csc^2(\pi/(4T))\)。每个 \(T\ge2\) 都有唯一实数门槛 \(H_T\)。对于 \(S\ge3,\ U_{T-1}<S\le U_T\)，式 (1) 取 \(T\) 当且仅当 \(S\le H_T\)，且\par
+\[
+ \boxed{\quad U_T-1-\frac{1}{8T^2}<H_T<U_T-1-\frac{1}{10T^2} .\quad}  \tag{2}
+\]
+精细到下一项有\par
+\[
+ H_T=U_T-1-\frac{\pi^2(12-\pi^2)}{192T^2}+O(T^{-4}).                   \tag{3}
+\]
+这里实数 \(S\) 只用来延拓判据。算法仍在整数个地址上工作。\par
+因此，每档最大的整数 \(S=\lfloor U_T\rfloor\) 必须多查一次。比它小至少二的同档整数都只需 \(T\) 次。第二大的整数可以用式 (1) 判定。每个 \(T\ge2\) 的档内确有至少三个整数，因为 \(16T^2/\pi^2\le U_T<16T^2/\pi^2+1\)。这同时给出两类无穷族。第 6 节进一步计算例外数的首项。\par
+\sect{2. 任意算法的均值和一族方向界}
+在随空输入演化的参考系中，空输入的单位向量始终记为 \(N\)。有标记 \(x\) 时，第 \(i+1\) 次查询对应 \(I-2P_x\)，其中 \(P_x\) 是在该时刻查询地址 \(x\) 且答案位处于负相位方向的投影，已用空输入的已知控制共轭。不同 \(x\) 的投影两两正交，可随 \(i\) 改变。把复空间实化，以下内积取实部。记各标记态为 \(\psi_x\)，平均为 \(u=S^{-1}\sum_x\psi_x\)，写 \(\psi_x=u+\chi_x\)。故\par
+\[
+ \sum_x\chi_x=0,\qquad \sum_x\|\chi_x\|^2=S(1-\|u\|^2).
+\]
+设 \(P=\sum_xP_x,\ A=\cos\beta=1-2/S,\ B=\sin\beta=2\sqrt{S-1}/S\)，先取 \(S\ge2\)。一步更新满足\par
+\[
+ u'=(I-(1-A)P)u+Bv,\qquad Pv=v,\qquad
+                      \|u\|^2+\|v\|^2\le1.                         \tag{4}
+\]
+事实上 \(Bv=-2\sum_xP_x\chi_x/S\)。与任一单位向量 \(z\) 作内积时，可将各 \(P_xz\) 换成 \(P_xz-Pz/S\)，后者平方长度之和为 \((1-1/S)\|Pz\|^2\)，柯西不等式即给 (4)。\par
+对任意与 \(N\) 正交的单位向量 \(Y\)，定义\par
+\[
+ w_i=N\cos(2id)+Y\sin(2id),\qquad x_i=\langle w_i,u_i\rangle,\qquad
+        0\le d\le\pi/(4T).
+\]
+因 \(\langle w_i,Pw_{i+1}\rangle\le\|w_i+w_{i+1}\|^2/4=\cos^2d\)，由 (4) 对任意正数 \(a,b\) 都有\par
+\[
+\begin{aligned}
+ a x_i-b x_{i+1}
+ &\le\sqrt{\|a w_i-b(I-(1-A)P)w_{i+1}\|^2+b^2 B^2\|Pw_{i+1}\|^2}\\
+ &\le\sqrt{a^2+b^2-2ab\cos\gamma(d)} .
+\end{aligned}                                                       \tag{5}
+\]
+这里用到 \(\cos(2d)-(1-A)\cos^2d=\cos\gamma(d)\)。第一步 \(u_0=N,\ v_0=0\)，直接得 \(x_1\ge\cos\gamma\)。当 \(j\gamma<\pi\) 时，对 \(1\le i<j\) 取 \(a=1/\sin(i\gamma),\ b=1/\sin((i+1)\gamma)\)，右侧等于 \(\cot(i\gamma)-\cot((i+1)\gamma)\)。相加得到\par
+\[
+                          x_j\ge\cos(j\gamma).                      \tag{6}
+\]
+取 \(d=0\)。正确区分空与非空要求 \(\langle N,u_j\rangle=0\)，而定位唯一标记要求 \(\|u_j\|=h\)，因为此时所有 \(\psi_x\) 两两正交。式 (6) 分别给出 \(T,t_1\) 的下界。后一上界可用初态中每个地址的振幅 \(\sin(\pi/(4t_1+2))\le h\)，其余振幅放入闲置方向。每次相位查询后关于初态反射，标记方向的振幅在 \(t_1\) 步后为 \(\sin((2t_1+1)\pi/(4t_1+2))=1\)。无标记时再查一次候选就能判空。\par
+对于 \(S\ge3\) 及上述全部 \(d\)，有 \(T\gamma(d)<\pi\)。当 \(T=2\)，\(\sqrt{1-h^2}\cos d\ge\sqrt{2/3}\cos(\pi/8)>1/\sqrt2\)。当 \(T\ge3\)，\par
+\[
+ T\gamma(d)\le\sqrt{(T\beta)^2+(2Td)^2}\le\sqrt{(3\pi/4)^2+(\pi/2)^2}<\pi.
+\]
+第一步可由 \(\cos x\cos y\ge\cos\sqrt{x^2+y^2}\) 得到，在此范围内对 \(-\log\cos\sqrt u\) 求导并用其导数递增即可。第二步使用 \((T-1)\beta\le\pi/2\)。\par
+若 \(T\) 步完成含空输入的精确定位，则 \(u_T\perp N,\ \|u_T\|=h\)。选 \(Y=-u_T/h\) 代入 (6) 得到\par
+\[
+                 \cos(T\gamma(d))+h\sin(2Td)\le0                 \tag{7}
+\]
+对每个 \(d\) 都必要，特别包括式 (1) 的 \(d_*\)。\par
+两个端点另行处理。\(S=1\) 直接查一次。\(S=2\) 用一次均匀相位查询可判空。若要求同时定位，\(u_1=(I-P)N\) 与 \(N\) 正交迫使 \(u_1=0\)，违反 \(\|u_1\|=1/\sqrt2\)。逐个查询两次即可。\par
+\sect{3. 转动查询方向的显式构造}
+下面用两个均匀方向和一份地址差异空间同时达到式 (6)。令均匀平面中 \(N=(1,0)\)，\(Y=(0,1)\)。对每个地址 \(x\) 记\par
+\[
+  |q\rangle=S^{-1/2}\sum_x |x\rangle,\qquad
+  |s_x\rangle=(|x\rangle-h|q\rangle)/\sqrt{1-h^2}.
+\]
+有 \(\langle s_x,s_y\rangle=-1/(S-1)\) 对 \(x\ne y\) 成立。空态取 \(N\)，标记态取 \(u_i+r_i |s_x\rangle\)，其中 \(u_i\) 在均匀平面内，差异空间与平面正交。起点 \(u_0=N,\ r_0=0\)。\par
+第 \(i+1\) 步在均匀平面中选方向 \(e_i=(\cos((2i+1)d),\sin((2i+1)d))\)。把它映射到 \(|q\rangle|-\rangle\)，垂直方向映射到 \(|q\rangle|+\rangle\)，差异空间映射到 \(|s_x\rangle|-\rangle\)。查询、把负相位分支的差异空间反号、再撤销已知映射。空态不动。若 \(a_i=\langle e_i,u_i\rangle\)，则\par
+\[
+             u_{i+1}=u_i+[(A-1)a_i-Br_i]e_i,\qquad
+             r_{i+1}=B a_i+A r_i.                                  \tag{8}
+\]
+这正是 \(e_i\) 和差异空间之间的旋转，所有控制都独立于 \(x\)。\par
+在平面内用复数记坐标。令\par
+\[
+ \mu=\gamma/2,\qquad z=\sqrt{1-h^2}\sin d/\sin\mu,\qquad
+ s=h/\sin\mu,\qquad z^2+s^2=1 .
+\]
+由式 (8) 直接归纳，或在每步旋转 \(2d\) 的坐标系中作同一个三维旋转，得到\par
+\[
+     u_i=e^{2\mathrm i i d}\big(\cos(i\gamma)-\mathrm i z\sin(i\gamma)\big),
+                  \qquad r_i=s\sin(i\gamma).                        \tag{9}
+\]
+其中 \(\mathrm i\) 为虚数单位。验证时可把随动坐标中的三分量写成 \((\cos(i\gamma),-z\sin(i\gamma),s\sin(i\gamma))\)。一步先把前两个分量旋转 \(-d\)，接着按式 (8) 在第一和第三分量间旋转 \(\beta\)，最后再把前两个分量旋转 \(-d\)，即得到下一项。\par
+先取 \(d=0\)，使 \(u_i=N\cos(i\beta)\)。最后一步前 \(u_{T-1}=N\cos((T-1)\beta)\)，可把差异分量按比例 \(\lambda\) 映入负相位分支，其余按 \(\sqrt{1-\lambda^2}\) 映入正相位分支。最后均值沿 \(N\) 的系数为\par
+\[
+         A\cos((T-1)\beta)-\lambda B\sin((T-1)\beta).
+\]
+当 \(\lambda\) 从 0 变到 1 时，该系数从非负变为非正，故可精确取 \(u_T=0\)。差异部分仍是 \(|s_x\rangle\) 与固定辅助向量的张量积。这就给出 \(T\) 步精确判空的构造，其不同标记终态的内积均为 \(-1/(S-1)\)。\par
+再设式 (1) 的 \(\Phi\le0\)。写 \(\tau=2Td,\ \theta=T\gamma(d)\)，由式 (9) 得\par
+\[
+         p(d)=\langle N,u_T\rangle=\cos\tau\cos\theta+z\sin\tau\sin\theta .
+\]
+在 \(d_*\) 处，\(z=\cos\tau/\sqrt{S-\sin^2\tau}\)。因为 \(\pi/2<\theta<\pi\)，\par
+\[
+ p(d_*)\le0\ \Longleftrightarrow\
+ -\cos\theta\ge\frac{\sin\tau\sin\theta}{\sqrt{S-\sin^2\tau}}
+ \ \Longleftrightarrow\ \Phi\le0 .
+\]
+在 \(d=\pi/(4T)\) 处，\(p(d)=z\sin\theta>0\)。由连续性可选 \(d_1\in[d_*,\pi/(4T))\) 使 \(p(d_1)=0\)。此时取相应的 \(\tau,\theta\)，\par
+\[
+           \frac{\|u_T\|}{r_T}
+           =\frac{z}{s\cos\tau}=\frac{\sqrt{S-1}\sin d_1}{\cos(2Td_1)}
+           \ge\frac1{\sqrt{S-1}} .
+\]
+所以 \(\|u_T\|^2\ge1/S\)。这一构造能精确判空，不同标记终态内积为 \((S\|u_T\|^2-1)/(S-1)\)。\par
+给两种判空算法加正交分支标签，给 \(d_1\) 构造平方权重 \(1/(S\|u_T\|^2)\)，剩余权重给 \(u_T=0\) 构造。每步在相同的查询寄存器上相干控制已知映射，只用一个查询。这样任意两个不同标记终态的内积恰为零，且均与空态正交。因此一次末端测量可给出全部 \(S+1\) 种答案。若 \(\Phi=0\)，直接取 \(d_1=d_*\)，不必混合。这证明定理一。\par
+\badge{精确判定等号。} 令 \(C_j\) 为第一类切比雪夫多项式，\(X=\sin d_*\)。则 \(X\) 是\par
+\[
+           (S-1)X=(-1)^T C_{2T}(X)
+\]
+在 \((0,\sin(\pi/(4T)))\) 内的唯一根，且 \(\cos\gamma=2(1-1/S)(1-X^2)-1\)。因 \(\cos(T\gamma)<0\)，\(\Phi\le0\) 等价于\par
+\[
+     S\,C_T(2(1-1/S)(1-X^2)-1)^2-1+(S-1)^2X^2\ge0.
+\]
+故可用有理多项式的最大公因式与实根隔离判定等号，再对非零情形逐步收窄根区间。判据不依赖假设任何两个临界量都不相等。\par
+\sect{4. 连续门槛的唯一性}
+固定 \(T\ge2\)，令 \(a=\pi/(4T)\)，并在闭区间\par
+\[
+      \sin a\le h\le\min\{1/\sqrt3,\sin(\pi/(4(T-1)))\}
+\]
+延拓判据。式 (7) 等价于\par
+\[
+ G(d,h)=\arccos(\sqrt{1-h^2}\cos d)-a-\frac{\arcsin(h\sin(2Td))}{2T}\ \ge0 .
+\]
+在 \(0\le d\le a\) 上，\(G_d\) 为\par
+\[
+ \frac{\sqrt{1-h^2}\sin d}{\sin\mu}-
+                  \frac{h\cos(2Td)}{\sqrt{1-h^2\sin^2(2Td)}} .
+\]
+两项均非负，比较平方后其差的符号与 \((1-h^2)\sin d-h^2\cos(2Td)\) 相同。因此 \(d_*\) 是唯一极小点，且依赖 \(h\) 光滑。在极小点利用 \(\sin\mu=h\sqrt{1-h^2\sin^2(2Td_*)}/\sqrt{1-h^2}\)，得到\par
+\[
+ \frac{d}{dh}G(d_*(h),h)=
+ \frac{\cos d_*-\sin(2Td_*)/(2T)}{\sqrt{1-h^2\sin^2(2Td_*)}}>0 .
+\]
+下端点 \(G(0,h)=0\)，故极小值严格负。上端点有 \(G\ge(1-1/(2T))\arcsin h-a>0\)，其中 \(T=2\) 时用 \(\arcsin(1/\sqrt3)>\pi/6\)。因此唯一零点给出实数门槛 \(H_T=1/h^2\)。式 (1) 取 \(T\) 的方向为 \(S\le H_T\)。\par
+\sect{5. 将实数门槛夹在两条显式曲线之间}
+在\par
+\[
+        S=U_T-1-\frac c{T^2},\qquad 1/10\le c\le1/8
+\]
+上估计 \(\Phi\)。第 4 节的单调性说明，式 (2) 只需在 \(c=1/10\) 验证 \(\Phi>0\)，在 \(c=1/8\) 验证 \(\Phi<0\)。\(2\le T<2500\) 时，由区间程序逐一验证。程序用 192 位 Arb 区间，二分 \(d_*\) 的每个分支都检查严格符号，再将最后保留的整个闭区间代入 \(\Phi\)。\par
+对于 \(T\ge2500\)，取 \(x=a^2<10^{-7}\)，\(d_*=x W\)。置 \(\operatorname{sinc}(v)=\sin v/v\)，在零点取 1。写\par
+\[
+ H=\frac{\operatorname{sinc}^2(\sqrt x)}
+          {1-(1+16cx/\pi^2)x\operatorname{sinc}^2(\sqrt x)},\qquad
+ h^2=xH,
+\]
+\[
+ M=H+(1-xH)xW^2\operatorname{sinc}^2(xW),\qquad
+ \sin^2\mu=xM .
+\]
+这里 \(H\) 为辅助量，与门槛 \(H_T\) 分开。实轴上 \(1\le H\le1+2x\)，下界可由 \(h\ge\tan\sqrt x\) 得到。又\par
+\[
+ \sin d_*=\frac{xH}{1-xH}\cos\left(\frac{\pi d_*}{2\sqrt x}\right).
+\]
+所以 \(d_*\le\arcsin(x(1+2x)/(1-x(1+2x)))\le x(1+5x)\)，这里可用 \(\arcsin y\le y/\sqrt{1-y^2}\)。将此界代回余弦并用 \(\cos v\ge1-v^2/2\)，得 \(d_*\ge x(1-2x)\)。故能写 \(W=1+ex,\ |e|\le6\)。\par
+固定这样的实数 \(e,c\)，将 \(W=1+ex\) 代入下式并视为 \(x\) 的函数。无需把隐式根 \(d_*\) 作复延拓。\par
+\[
+ F(x)=\cos\left(\frac\pi2\sqrt M\,
+               \frac{\arcsin\sqrt{xM}}{\sqrt{xM}}\right)
+        +\frac{\pi}{2}x\sqrt H\,W\,\operatorname{sinc}\left(\frac{\pi}2\sqrt x W\right).
+                                                                    \tag{10}
+\]
+在对应的实数 \(x\) 处 \(F(x)=\Phi\)。由幂级数，\par
+\[
+\begin{aligned}
+ H&=1+\tfrac23 x+(17/45+16c/\pi^2)x^2+O(x^3),\\
+ M&=1+\tfrac53 x+(-28/45+2e+16c/\pi^2)x^2+O(x^3),\\
+ \sqrt M\,\frac{\arcsin\sqrt{xM}}{\sqrt{xM}}
+ &=1+x+(e+8c/\pi^2-1/6)x^2+O(x^3).
+\end{aligned}
+\]
+两项中的 \(e\) 在二阶相消，留下\par
+\[
+         F(x)=\left(\frac{\pi(12-\pi^2)}{48}-\frac{4c}{\pi}\right)x^2
+                         +O(x^3).                                    \tag{11}
+\]
+给出统一的余项界。对复数 \(|x|\le1/16\)，有 \(|W|\le11/8\)，在 \(|v|\le1/4\) 上 \(|\operatorname{sinc}(v)-1|\le4\sinh(1/4)-1<0.02\)。由定义得\par
+\[
+       |H|<1.12,\qquad |H-1|<0.116,\qquad |M-1|<0.26 .
+\]
+在式 (10) 中，取 \(\sqrt H,\sqrt M\) 在原点为 1 的解析支。其余看似含有 \(\sqrt x\) 的比值均为偶幂级数，且\par
+\[
+ \left|\arcsin\sqrt{xM}/\sqrt{xM}\right|\le1/(1-|xM|).
+\]
+故 \(F\) 在闭盘内及其邻域解析。用 \(|\cos z|,|\operatorname{sinc} z|\le\exp(|z|)\)，可得 \(|F|<10\)。这些数值放缩也由区间程序单独复算。柯西系数界给出式 (11) 的余项除以 \(x^2\) 的绝对值至多\par
+\[
+                         \frac{10\cdot16^3 x}{1-16x}<0.0041.
+\]
+这小于 \(c=1/10,\ 1/8\) 时二阶系数的绝对值，两端符号分别为正和负。式 (2) 得证。再在夹出的精确门槛处用 (11)，令 \(F(x)=0\)，得 \(c=\pi^2(12-\pi^2)/192+O(x)\)，从而得到式 (3)。\par
+\sect{6. 多查一次的整数有多少}
+记 \(E(X)\) 为 \(1\le S\le X\) 中 \(Q_0(S)=T(S)+1\) 的个数。则\par
+\[
+                    E(X)=\frac{\pi}{4}\sqrt X+o(\sqrt X).
+\]
+每档最大整数贡献一次，最后一档可能未满，无关主项。由式 (2)，每档若有第二次，必满足\par
+\[
+          0\le\{U_T\}<\frac1{8T^2},\qquad
+          U_T=\frac{16}{\pi^2}T^2+\frac13+O(T^{-2}).
+\]
+这种 \(T\) 在正整数中密度为零。以下给出短证。\par
+首先 \(\pi^2\) 无理。若 \(\pi^2=A/B\) 为正有理数，置 \(f_m(v)=(v(\pi-v))^m/m!\)。反复分部积分可将 \(\int_0^\pi f_m(v)\sin v\,dv\) 写成端点偶阶导数的交错和。由二项式展开和端点对称性，这些导数都是 \(\pi^2\) 的整系数多项式，次数至多 \(m\)。乘以 \(B^m\) 后得到正整数，但积分乘 \(B^m\) 至多为 \(2(B\pi^2/4)^m/m!\)，趋于零，矛盾。\par
+对任意非零整数 \(q\)，序列 \(\exp(2\pi\mathrm i q U_T)\) 的平均趋于零。舍去 \(O(T^{-2})\) 不影响极限。将序列换成相邻 \(H\) 个平移的平均，固定 \(H\) 时总平均仅变动边界项。由柯西不等式，总平均的模平方至多为平移平均的模平方的均值加 \(o(1)\)。展开后对角项为 \(1/H\)，异位项为无理一次相位的几何平均，趋于零。令 \(H\to\infty\) 即得结论。\par
+对固定 \(m\)，\(\cos^{2m}(\pi U_T)\) 的均值因此趋于常数项 \(4^{-m}\binom{2m}{m}\)。在可能有第二次的各档，该函数最终至少为 \(1/2\)。而常数项等于 \(\prod_{j=1}^m(1-1/(2j))\)，随 \(m\to\infty\) 趋于零。故第二次出现的档数占比趋于零。因 \(T(X)=\pi\sqrt X/4+O(1)\)，所述计数成立。\par
+若与先按唯一标记定位、再查一次候选相比，\(Q_0(S)\) 更少的整数共有 \(X/2+O(\sqrt X)\) 个。这是因为同一档中 \(t_1=T\) 等价于 \(S>\csc^2(\pi/(4T-2))\)，该段长度为 \(16T/\pi^2+O(1)\)。每档至多扣去两次例外，未满的末档影响 \(O(\sqrt X)\)。\par
+\sect{7. 有限复算}
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}\toprule
+地址数 \(S\) & 仅判断有无 \(T\) & 已知恰有一个 \(t_1\) & 再查候选 \(t_1+1\) & 含空输入定位 \(Q_0\)\\ \midrule
+1 & 1 & 0 & 1 & 1\\ 
+2 & 1 & 1 & 2 & 2\\ 
+3 至 4 & 2 & 1 & 2 & 2\\ 
+5 & 2 & 2 & 3 & 2\\ 
+6 & 2 & 2 & 3 & 3\\ 
+7 至 10 & 3 & 2 & 3 & 3\\ 
+11 至 12 & 3 & 3 & 4 & 3\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+配套程序先检查上表，再逐一代入 \(S=1,\dots,10000\)。其中 \badge{9922} 个在判空次数内即可完成定位，\badge{78} 个需要额外一次，后者恰为每档的最大整数。比先定位再核验节省一次的共有 \badge{4895} 个。这一有限范围内没有第二大整数也多查一次的情况。式 (2) 未把这一观察推广到任意大的整数。程序还核验式 (2) 的有限部分与长尾证明所用放缩常数。理论证明与区间复算均针对理想查询模型。\par
+\page{06}{并行定位}{空输入或单标记的并行定位判据}\hypertarget{part6}{}
+\sect{1. 全部正整数参数}
+\(S\) 个地址上可能全空，也可能恰有一个标记。要求精确报告空，或报出标记的具体地址。每轮至多 \(m\) 个并行标准位查询。记最小轮数为 \(Q_m(S)\)，允许任意工作空间和轮间控制。若以一个禁止查询的大块表示空输入，这恰是\hyperlink{part2}{临界系数}模型的受限情形。\par
+\badge{定理。} 当 \(S<2m\) 时 \(Q_m(S)=1\)，当 \(S=2m\) 时 \(Q_m(S)=2\)。其余情形令\par
+\[
+   h=S^{-1/2},\qquad H=\sqrt{m/S},\qquad
+   \beta=2\arcsin H,\qquad T=\lceil\pi/(2\beta)\rceil .
+\]
+若 \(2m<S\le3m\)，则 \(Q_m(S)=T=2\)。若 \(S>3m\)，在 \(0<d_*<\pi/(4T)\) 内唯一求解\par
+\[
+      \sqrt{\frac{(S-m)(S-1)}m}\,\sin d_*=\cos(2Td_*).
+\]
+定义 \(\gamma(d)=2\arccos(\sqrt{1-H^2}\cos d)\)。则\par
+\[
+ \boxed{\quad Q_m(S)=
+ \begin{cases}
+ T,&\cos(T\gamma(d_*))+h\sin(2Td_*)\le0,\\
+ T+1,&\cos(T\gamma(d_*))+h\sin(2Td_*)>0 .
+ \end{cases}\quad}                                                  \tag{1}
+\]
+这里的两种比例不能互换。每步最高转速取决于 \(H\)，最终态的正交性要求均值长度恰为 \(h\)。\par
+\sect{2. 一轮和高并行比例的端点}
+一轮时按查询扇区的初始平方权重取随机变号集合，记其大小为 \(D\le m\)。每个地址在该集合中的符号为正负一。要让空输入和各个单标记输入的态两两正交，等价于各符号均值为零且不同符号的乘积均值为零。必要条件为\par
+\[
+             \mathbb{E} D=S/2,\qquad \mathbb{E} D^2=S(S+1)/4 .
+\]
+反过来，只需先选 \(D\)，再在该大小的所有子集上均匀叠加，由对称性即可达到要求。这里的分布用相干权重实现。\par
+由 \(D^2\le mD\) 必须 \(m\ge(S+1)/2\)。若 \(S=2k+1\)，以概率 \(S/(S+1)\) 取 \(D=k+1\)，否则取零。若 \(S=2k\)，以概率 \(1/2\) 取 \(k\)，以概率 \(k/(2(k+1))\) 取 \(k+1\)，其余取零。两者均满足矩条件。当 \(S=2m\) 时两轮查完即可。\par
+若 \(S>2m\)，\hyperlink{part2}{均值角度界}已证明至少需 \(T\) 轮，且 \(T+1\) 轮足够。在 \(2m<S\le3m\) 时，\(T=2\)，并且\par
+\[
+             -\cos(2\beta)=1-2(1-2m/S)^2\ge7/9>h .
+\]
+按临界系数第 5 节的混合方法，满角查询、零均值方案和全闲置就能达到所需正交性。\par
+\sect{3. 允许所有并行策略的下界}
+以下 \(S>3m\)。沿用\hyperlink{part5}{单槽判据}的均值 \(u_i\)、空输入方向 \(N\)、垂直方向 \(Y\) 和 \(w_i=N\cos(2id)+Y\sin(2id)\)。在当前的扇区中若有 \(j\le m\) 个地址变号，令自伴算子 \(C\) 在该扇区取值 \(1-2j/S\)。于是\par
+\[
+          u_{i+1}=C u_i+\sqrt{I-C^2}\,v,\qquad \|u_i\|^2+\|v\|^2\le1 .
+\]
+这是临界系数第 2 节的均值分解。由于 \(0\le I-C\le 2H^2 I\)，用和向量与差向量极化得到\par
+\[
+       w_i\cdot Cw_{i+1}\ge \cos(2d)-2H^2\cos^2d=\cos\gamma(d).
+\]
+因此任意正数 \(a,b\) 均满足\par
+\[
+ a w_i\cdot u_i-b w_{i+1}\cdot u_{i+1}\le
+                  \sqrt{a^2+b^2-2ab\cos\gamma(d)} .
+\]
+直接将均值分解代入，对 \(u_i,v\) 作一次柯西估计即可。首步 \(u_0=N\)，故 \(w_1\cdot u_1\ge\cos\gamma\)。与单槽判据式 (5)、(6) 相同的权重 \(1/\sin(i\gamma)\) 给出 \(w_T\cdot u_T\ge\cos(T\gamma)\)。\par
+在 \(0\le d\le\pi/(4T)\) 内，\(T\gamma<\pi\) 由单槽判据第 2 节的估计得出，那里只需把角度定义中的 \(h\) 替为 \(H<1/\sqrt3\)。若定位成功，必有 \(N\perp u_T,\ \|u_T\|=h\)。取 \(Y=-u_T/h\)，即得式 (1) 取第一行的必要性。\par
+\sect{4. 构造与等号}
+在 \(S\) 个地址上均匀叠加全部 \(m\) 元子集，查询该分支。用\hyperlink{part2}{两平面实现}式 (11) 的小侧旋转，另一个方向闲置。每个查询方向仍取角 \((2i+1)d\)，其中 \(i=0,\ldots,T-1\)。从而单槽公式 (8)、(9) 继续成立，其中\par
+\[
+   \mu=\gamma/2,\qquad z=\sqrt{1-H^2}\sin d/\sin\mu,\qquad
+   s=H/\sin\mu,\qquad \tau=2Td,\qquad \theta=T\gamma(d).
+\]
+均值沿空输入的分量为 \(p(d)=\cos\tau\cos\theta+z\sin\tau\sin\theta\)。 由定义 \(z/s=\cos\tau/\sqrt{S-1}\) 在 \(d_*\) 处成立，故 \(z=\cos\tau/\sqrt{S-\sin^2\tau}\)。因此 \(p(d_*)\le0\) 与式 (1) 第一行等价。\par
+又 \(p(\pi/(4T))>0\)。取 \(d_1\ge d_*\) 使 \(p(d_1)=0\)，此时\par
+\[
+ \frac{\|u_T\|}{s\sin\theta}
+   =\frac{z}{s\cos\tau}
+   =\sqrt{\frac{S-m}{m}}\frac{\sin d_1}{\cos(2Td_1)}
+   \ge\frac1{\sqrt{S-1}} .
+\]
+分母 \(s\sin\theta\) 是单纯形分量的长度。因此 \(\|u_T\|^2\ge 1/S\)。与 \(T\) 轮零均值判空构造相干混合，即得精确定位。上述推导允许等号。判定时可令 \(X=\sin d_*\)，将 \(\cos(2Td_*)\) 写为切比雪夫多项式，平方后保留指定区间与正号约束。又 \(\cos\gamma=2(1-H^2)(1-X^2)-1\)，故等号可由实代数数的符号判定处理。\par
+\sect{5. 有限交叉复核}
+核验程序逐一覆盖 \(1\le S\le10000\)。下表中额外一轮指相对仅判空的最小轮数，含 \(S=2m\)。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}\toprule
+\(m\) & 地址规模个数 & 须额外一轮\\ \midrule
+1 & 10000 & 78\\ 
+2 & 10000 & 55\\ 
+3 & 10000 & 45\\ 
+8 & 10000 & 27\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+在这个范围内，每个例外都恰在其轮数档最大的整数上。另把\hyperlink{part3}{离散下界}的二百组 \((m,S)\) 全部代入式 (1)，每组都需要 \(T+1\) 轮。故对每个 \(S\le A\le A_0\)，即使小侧必须精确定位，允许查询大块也可严格省一轮。若 \(A>A_0\)，这二百组的对应问题则都无法省去最后一轮。\par
+{\small
+\begin{verbatim}
+python -B verify_unequal_nullparallel.py
+\end{verbatim}
+}
+\page{07}{文献对照}{不等长部分搜索、空输入和精确定位的文献对照}\hypertarget{part7}{}
+\badge{主要判断。} 已知结果合起来就能解决最大块占至少一半时的双块问题，并把任意细分的最少查询数压到相邻两个整数以内。文献中有精确区分空输入与单标记的公式，也有找到候选后再核验一次的定位算法。这里最值得分清的是三个输出要求及其对终态正交性的影响。本文把已有定理、直接推论和仍需独立证明的部分分列。\par
+\sect{1. 对象与已有的分组结果}
+在 \(N=L+S\) 个地址中恰有一个标记。最大块有 \(L\) 个地址，其余 \(S\ge1\) 个地址按 \(\mathcal P\) 分块。用标准位查询 \(|j,b\rangle\mapsto|j,b\oplus x_j\rangle\)，每次一个槽，要求在每个输入上必然报对标记所在块。记最小最坏查询数为 \(Q(L,\mathcal P)\)。允许辅助空间、相干闲置与中途测量。以下不把期望代价与最坏查询数混用。\par
+{\color{accent}\(\bullet\)} Grover 与 Radhakrishnan 在\href{https://arxiv.org/pdf/quant-ph/0407122\#page=5}{第 5 页 §2.2}把地址写成块号与块内编号，每块都是 \(N/K\) 个地址。Zhang 与 Korepin 的 \href{https://arxiv.org/pdf/1709.08230\#page=1}{“uneven distribution” 论文第 1 页}也明定 \(N=bK\) 且各块等长，变化的是不同块内的标记个数。Senge \href{https://hexagonmath.org/pdf/2612.04929v1\#page=1}{第 1 版第 1 页}的节省常数同样针对等长块。\par
+{\color{accent}\(\bullet\)} Moenius 的 \href{https://zenodo.org/records/25481936/files/Moenius_partial_search.pdf\#page=28}{Optimal query complexity of partial search with a fixed number of blocks 第 28 页 §8 第 5 问}明确列出不等长分块，指出其命题 2.2 的约化使用等长假设。\href{https://zenodo.org/records/25481936/files/Moenius_partial_search.pdf\#page=21}{第 21 页推论 6.3(a)}已适用于任意分块。令错误率为零得到\par
+\[
+  Q(L,\mathcal P)\ \ge\
+  \frac{\arccos\sqrt{L/N}}{2\arcsin(1/\sqrt N)} .
+\]
+原问题未指定 \(L\ge S\)，也没有提出本计划中空输入定位判据。\par
+{\color{accent}\(\bullet\)} Ito 与 Mori 的\href{https://arxiv.org/pdf/2107.03948\#page=3}{第 3 页定义 6 至 8}允许输出任意包含真实信道编号的集合，集合可不等长、可交叠。从\href{https://arxiv.org/pdf/2107.03948\#page=5}{第 5 页定理 3}也能推出上式。取均匀先验、参考信道为恒等、\(m=0\)。对任意探测态，令 \(p_j\) 为地址 \(j\) 且响应位在 \(|-\rangle\) 的概率。平均保真度为 \(\sum_j|1-2p_j|/N\ge1-2/N\)，故一步角至多 \(2\arcsin(1/\sqrt N)\)。零查询错误率为 \(1-L/N\)。若查询数严格小于上式右端，定理中的总角严格小于 \(\pi/2\)，错误率下界为正。这是对原定理的代入。\par
+{\color{accent}\(\bullet\)} Moenius 的\href{https://zenodo.org/records/25482016/files/Moenius_symmetric_promise.pdf\#page=5}{对称承诺论文第 5 至 6 页式 (1) 至 (3) 和定理 A}已给出有限规模的精确半正定规划。对不等长分块，可只取各块内部独立置换组成的群。单标记输入按块分轨道，读出时不同块之间的 Gram 元必须全为零，这也足以逐块正交测量。对 \(K\) 块，群不变 Gram 矩阵在各块常数向量张成的空间上保留一个 \(K\times K\) 矩阵，每个非单点块再保留一个块内零和空间的标量。这从每个对角块只有对角、非对角两种元素，且每个非对角块为常数直接得到。该规划给出精确的可行性判据，进一步求出整数闭式或临界系数仍需推导。\par
+\sect{2. 较小一侧上的三种任务}
+令 \(a_S=\arcsin(1/\sqrt S)\)，\(x_S=\pi/(4a_S)\)。只访问 \(S\) 个地址时，区分下表三种最坏精确查询数。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}\toprule
+记号 & 输入承诺 & 必须输出 & 文献与直接界\\ \midrule
+\(D(S)\) & 空或单标记 & 有无标记 & \(\lceil x_S\rceil\)\\ 
+\(G(S)\) & 恰有一个标记 & 标记地址 & \(\lceil x_S-1/2\rceil\)\\ 
+\(H(S)\) & 空或单标记 & 空或标记地址 & \(D(S)\le H(S)\le G(S)+1\)\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+\badge{区分有无。} He、Sun、Yang、Yuan 的\href{https://arxiv.org/pdf/1801.05717\#page=3}{第 3 页式 (1) 与定理 1}给出精确重量判别上界。取其 \(\gamma=0\)，得到边界点 \((0,\sin^2(\pi/(4d)))\)。只要 \(1/S\ge\sin^2(\pi/(4d))\)，点 \((0,1/S)\) 就在该点的上左区域，故 \(d=\lceil x_S\rceil\) 足够。Moenius \href{https://zenodo.org/records/25482016/files/Moenius_symmetric_promise.pdf\#page=23}{第 23 页 §8.2}和\href{https://zenodo.org/records/25482016/files/Moenius_symmetric_promise.pdf\#page=34}{第 34 页命题 B.2}明确给出区分重量 \(0,b\) 的最优取整式，假设规模至少 \(2b+2\)。取 \(b=1\) 即覆盖 \(S\ge4\)，作者也说明主要思路已有先例。\par
+为补齐小规模，给出统一下界。纯化算法，用闲置补齐固定查询数。用正交标签 \(|j\rangle\) 将各单标记分支等幅叠加为一个向量，另一个向量在每个标签上都放同一个空输入态。前者的查询在各标签上施加相应单标记预言机，后者不变。若把同一受控查询也施加于后者，它与原向量内积为 \(1-2\sum_jp_j/S\ge 1-2/S\)。由单位球实夹角的三角不等式，两向量每步最多分开 \(2a_S\)，共用的控制不改变夹角。初态相同，精确判别要求终态正交，故至少要 \(\lceil x_S\rceil\) 次。\par
+\badge{已知存在时定位。} Montanaro 的\href{https://arxiv.org/pdf/0908.3066\#page=6}{第 6 页定理 2.2}列出全地址搜索的紧界，令成功率为一即得 \(G(S)\)。非整数时可调低初始成功幅度，使最后一次迭代恰好到达目标，见 Brassard、Høyer、Mosca、Tapp \href{https://arxiv.org/pdf/quant-ph/0005055\#page=10}{第 10 至 11 页定理 4 前}。\(S=1\) 时地址预先已知，\(G(1)=0\)。\par
+\badge{允许为空时定位。} Brassard 等人的\href{https://arxiv.org/pdf/quant-ph/0005055\#page=23}{第 23 页定理 16}表明，重量为 \(0\) 或给定正数 \(t_0\) 时，以 \(\Theta(\sqrt{S/t_0})\) 次查询精确判别，有解时还返回一个解。Montanaro \href{https://arxiv.org/pdf/0908.3066\#page=4}{第 4 页定理 1.1}明确说可再用一次查询找到地址或报告空。其\href{https://arxiv.org/pdf/0908.3066\#page=5}{第 5 页算法 1}逐个搜索不同大小的子集以优化给定先验的平均定位成本。Xu、Xue、Zhang、Wu 的\href{https://arxiv.org/pdf/2612.09507\#page=18}{第 18 页引理 3.5 证明首段}直接写出精确迭代数与一次核验，取其 \(j=1,n=S\) 即为 \(G(S)+1\)。这些构造只说明一次核验足够。Kothari 的\href{https://drops.dagstuhl.de/storage/00lipics/lipics-vol025-stacs2014/LIPIcs.STACS.2014.482/LIPIcs.STACS.2014.482.pdf\#page=1}{预言机识别论文第 1 页}的候选集合模型可取 \(\{0,e_1,\ldots,e_S\}\)，其查询复杂度定义允许有界错误。\par
+\badge{与普通 OR 的差别。} Beals 等\href{https://arxiv.org/pdf/quant-ph/9802049\#page=9}{第 9 页命题 6.1}给出无承诺 OR 的零错误查询数为输入长度。证明用到每个非零串上报零的振幅都消失。本题只约束重量零和一，不能套用该下界。\par
+\sect{3. 直接可得的界与需要填补的差距}
+若 \(L\ge S\)，则\par
+\[
+ D(S)\ \le\ Q(L,\mathcal P)\ \le\ H(S)\ \le\ G(S)+1.
+\]
+在最大块中保留任意 \(S\) 个可能的标记位置，其余位置固定为零，可用一次位查询相干模拟每次原查询，已知零位置接入 \(|+\rangle\) 响应位即可。将所有较小块的输出合并，得到等长双块任务。Moenius \href{https://zenodo.org/records/25481936/files/Moenius_partial_search.pdf\#page=13}{第 13 页定理 4.1}给出 \(S\ge2\) 的下界 \(D(S)\)，\(S=1\) 时零查询无法区分两个输出。反向只访问较小一侧，用 \(H(S)\) 定位，若为空就报最大块，否则按地址报块。若只有两个块，直接用 \(D(S)\) 即达下界。若 \(x_S\) 的小数部分属于 \((0,1/2]\)，则 \(G(S)+1=D(S)\)，任意细分均已确定。\par
+下面的计算说明为什么双块算法尚不足以覆盖所有细分。令 \(T=D(S)\)，\(p=\sin^2(\pi/(4T))\le1/S\)。取初态\par
+\[
+ |s\rangle=\sqrt p\sum_{j=1}^S|j,-\rangle+\sqrt{1-Sp}\,|\mathrm{idle}\rangle
+\]
+且闲置分量取响应位 \(|+\rangle\)。迭代 \((2|s\rangle\langle s|-I)O_x\) 共 \(T\) 次，空输入保持 \(|s\rangle\)。若标记为 \(j\)，在 \(|s\rangle\) 与 \(|j,-\rangle\) 张成的平面内每次旋转 \(2\arcsin\sqrt p\)，终态为\par
+\[
+ |u_j\rangle=\frac{|j,-\rangle-\sqrt p\,|s\rangle}{\sqrt{1-p}} .
+\]
+它与空态正交，但 \(j\ne k\) 时 \(\langle u_j|u_k\rangle=-p/(1-p)\)。这只排除了直接用该终态区分不同小块的方案，不能证明所有算法都要多查一次。\par
+\sect{4. 并行时哪些步骤可以直接沿用}
+对并行计划的基准，若每轮可并行查询 \(1\le m\le S\) 个槽，只在较小一侧判别有无标记，最少轮数为\par
+\[
+ D_m(S)=\left\lceil\frac{\pi}{4\arcsin\sqrt{m/S}}\right\rceil .
+\]
+这是上述角度法的直接延伸。把响应位写到正负本征基，每个基串只有至多 \(m\) 个地址使整串变号，第 2 节下界中的内积至少为 \(1-2m/S\)。上界取大小为 \(m\) 的地址子集的均匀叠加，全部响应位取 \(|-\rangle\)。在该分量上，每个固定标记使占比 \(m/S\) 的子集变号。令 \(T=D_m(S)\)，把此分量的平方范数调为 \(\sin^2(\pi/(4T))/(m/S)\)，其余相干闲置，第 3 节同一旋转就能让有标记的终态与空态正交。单个固定变号集合产生的转角也可参照 Moenius \href{https://zenodo.org/records/25482016/files/Moenius_symmetric_promise.pdf\#page=34}{第 33 至 34 页 (G4)}。\par
+已知有一个时的并行定位加上一次核验，给出了允许空输入时的上界。\hyperlink{part6}{并行定位判据}进一步判定哪些规模可以省掉这次核验。允许同时访问大块和较小一侧时，\(D_m(S)\) 的上述证明只约束了受限算法。要将其作为一般问题的下界，必须再控制大块上的查询，或给出并行等长双块下界。\par
+\badge{检索边界。} 在上述核到的原文里，没有找到覆盖全部 \(S\) 的 \(H(S)\) 显式最优取整判据，或允许访问最大块后对任意细分给出相应取整分类的定理。这个判断限于本次核对的文献。即使较小一侧全为单点，能访问大块时仍只能从上述归约推出 \(Q\le H\)。\hyperlink{part2}{临界系数}和\hyperlink{part3}{精确分界}分别给出二阶项与严格差距的证明。\par
+\end{document}

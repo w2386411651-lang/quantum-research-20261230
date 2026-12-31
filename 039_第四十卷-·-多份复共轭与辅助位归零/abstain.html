@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>拒答与误答 · 等分量子搜索</title>
+<style>
+:root{
+  --ink:#113939;--deep:#103737;--text:#3a5a5b;--muted:#4a6665;
+  --line:#d0dfda;--paper:#f4f6f3;--teal:#006b5c;--aqua:#00a88c;
+  --sea:#dbf3e9;--rust:#a53d16;--orange:#f69354;--blue:#38638b;
+  --digits:"SFMono-Regular",Consolas,"Liberation Mono",monospace
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.58 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1120px,93%);margin-inline:auto}
+header,footer,.spread,.links,.group,.brand{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,footer,.spread{justify-content:space-between}
+header,footer{padding:17px 0}
+header{border-bottom:1px solid var(--line)}
+footer{margin-top:24px;border-top:1px solid var(--line)}
+.brand{font-weight:760;font-size:.96rem}
+.mark{display:flex;gap:4px;align-items:center;height:24px}
+.mark i{width:6px;height:23px;background:var(--teal);border-radius:2px}
+.mark i:nth-child(2){height:16px;background:#78bba9}
+.mark i:nth-child(3){height:9px;background:#d67941}
+nav{gap:19px}
+a{color:var(--teal);text-underline-offset:4px;font-weight:680}
+a:hover{text-decoration-thickness:2px}
+.links a{text-decoration:none;font-size:.9rem}
+.links a:hover{text-decoration:underline}
+h1,h2,h3,p,figure,dl,dd,ul{margin:0}
+h1,h2,h3{line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,3.55vw,2.8rem);letter-spacing:-.025em}
+h2{font-size:1.24rem} h3{font-size:1.02rem}
+p{color:var(--text)}
+.small,footer,dt,figcaption{font-size:.87rem;color:var(--muted)}
+.mono,output,dd{font-family:var(--digits);font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{appearance:none;text-align:left;color:var(--ink);background:#fff;border:1px solid #bbcfc8;border-radius:9px;padding:7px 11px;min-height:38px;font-weight:690;line-height:1.4;cursor:pointer}
+button:disabled{cursor:default;opacity:.43}
+button:hover:enabled{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+button[aria-pressed="true"]{background:var(--deep);color:white;border-color:var(--deep)}
+:focus-visible{outline:3px solid #387bc4;outline-offset:3px}
+input[type=range]{margin:0;width:100%;min-height:32px;accent-color:var(--teal);cursor:pointer}
+section,details{scroll-margin-top:12px}
+.intro{padding:20px 0 14px}
+.intro p{margin-top:8px}
+#scenarios{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#scenarios button{display:flex;flex-direction:column;gap:4px;justify-content:center;padding:10px 13px;border-radius:10px}
+#scenarios span{font-size:.89rem}
+#scenarios b{font:720 1rem var(--digits)}
+#scenarios button[aria-pressed=true] b{color:#aaf0d0}
+#model{padding:11px 0 10px;font-size:.94rem;font-weight:610}
+.workspace{display:grid;grid-template-columns:minmax(0,1.94fr) minmax(300px,1fr);border:1px solid var(--line);border-radius:17px;overflow:hidden;background:#fff;box-shadow:0 10px 30px #19433006}
+figure,aside,.strategy,details{padding:21px 23px}
+.toggle{background:#eef4f2;border-color:#dbe8e3;font-size:.81rem;min-height:33px;padding:5px 9px}
+.plot{position:relative;margin:25px 17px 25px 45px;height:clamp(172px,18vw,215px);cursor:crosshair;isolation:isolate}
+.grid,.plot svg,#dots,#plateau{position:absolute;inset:0}
+.grid{background-image:linear-gradient(to bottom,#dce7e4 1px,transparent 1px),linear-gradient(to right,#e8efed 1px,transparent 1px);background-size:100% 25%,25% 100%;border-left:1px solid #a7bcb7;border-bottom:1px solid #a7bcb7;border-right:1px solid #e8efed}
+#plateau{background:#e2f6ee;z-index:-1}
+.plot svg{width:100%;height:100%;overflow:visible}
+#curve{stroke:#c95b2f;stroke-width:1.7;fill:none;vector-effect:non-scaling-stroke}
+#under{fill:#f7a47026}
+#guide,#limit{position:absolute;top:0;bottom:0;width:0;border-left:1px solid var(--rust)}
+#guide{border-left:1px solid #973612c4}
+#limit{border-left:2px dashed #1e836b}
+#dots i,.marker{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+#dots i{background:#b65229;width:3.5px;height:3.5px}
+#dots i.ok{background:var(--teal)}
+.marker{width:15px;height:15px;background:var(--rust);border:3px solid white;box-shadow:0 0 0 1px var(--rust),0 2px 8px #41332125}
+.marker.ok{background:var(--teal);box-shadow:0 0 0 1px var(--teal),0 2px 8px #304e4425}
+#xlabels span,#ylabels span{font:610 .77rem var(--digits);color:var(--muted);position:absolute;white-space:nowrap}
+#xlabels span{top:calc(100% + 8px);transform:translateX(-50%)}
+#ylabels span{right:calc(100% + 8px);transform:translateY(-50%)}
+.axes,.selector,.cutnote{margin-top:10px}
+.axes{gap:8px;align-items:baseline;font-size:.82rem;color:var(--muted)}
+.axes b{color:var(--teal)}
+.axes b:before{content:"";display:inline-block;vertical-align:middle;border-left:2px dashed #1e836b;height:13px;margin-right:6px}
+.selector{display:grid;grid-template-columns:auto auto 1fr auto auto;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.selector label{font-weight:720}
+.selector button{text-align:center;width:35px;height:34px;min-height:34px;padding:0;font-size:1.2rem}
+.selector output{font-size:1.3rem;font-weight:740;text-align:right;width:4.4ch}
+.jumps{margin-top:10px;gap:7px}
+.jumps button{font-size:.83rem;min-height:32px;padding:5px 9px;border-radius:20px}
+figcaption{margin-top:11px}
+aside{background:var(--deep);color:white;display:flex;flex-direction:column;justify-content:center;gap:14px}
+aside h2{font-size:1rem;font-weight:670}
+aside p,aside .small,aside dt{color:#c4deda}
+aside output{font-size:clamp(2.1rem,3.7vw,3.3rem);font-weight:720;letter-spacing:-.05em;color:#ffbc88;display:block;line-height:1.25}
+aside[data-zero=yes] output{color:#90eacc}
+.badge{background:#ffffff19;color:#d6eee5;font-size:.81rem;border-radius:6px;padding:4px 8px;font-weight:700}
+#bar{display:flex;width:100%;overflow:hidden;height:15px;border-radius:4px}
+#bar span{display:block}
+.correct{background:#78dfb9}
+.refusal{background:#8eb8ec}
+.error{background:#ffad71}
+aside dl{display:grid;gap:8px;margin-top:9px}
+aside dl div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+aside dt{color:#ebf7f2;display:flex;align-items:center;gap:8px}
+aside dt i{width:10px;height:10px;border-radius:2px}
+aside dd{font-weight:700}
+.conditional{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;font-size:.89rem;border-top:1px solid #ffffff42;padding-top:11px}
+.conditional b{font:720 1rem var(--digits);color:white}
+.strategy,details{margin-top:14px;border-radius:16px;border:1px solid var(--line);background:white}
+#routeText{font-size:.91rem;font-weight:660;color:var(--teal)}
+#tracks{display:flex;align-items:stretch;gap:6px;margin:13px 0}
+#tracks span{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:5px;flex:1;padding:10px 7px;background:#e3f4eb;color:#09594d;font-size:.94rem;font-weight:740;border-radius:7px}
+#tracks span[data-step=bridge]{background:#ffe3cc;color:#8b390d}
+#tracks span[data-step=local]{background:#e2edf9;color:#214e7e}
+#tracks span[data-step=empty]{background:#edf2f0;color:var(--text)}
+#tracks b{font:700 .82rem var(--digits);opacity:.8}
+#explanation{font-size:.93rem}
+#switches{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:7px;margin-top:10px}
+#switches button{display:flex;flex-direction:column;gap:2px;font-size:.84rem;padding:7px 9px}
+#switches button span{font-size:.78rem;font-weight:570}
+.strategy h3{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.strategy .small{margin-top:7px}
+summary{font-weight:720;cursor:pointer}
+details .numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.numbers div{padding:10px 12px;border-radius:7px;background:#f3f6f4}
+.numbers dd{font-size:.91rem;overflow-wrap:anywhere;font-weight:650}
+details p{font-size:.91rem;margin-top:9px}
+@media(max-width:970px){
+#scenarios{grid-template-columns:repeat(3,1fr)}
+#scenarios button{align-items:center;flex-direction:row;justify-content:space-between;flex-wrap:wrap}
+figure,aside,.strategy,details{padding:17px}
+.workspace{grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr)}
+}
+@media(max-width:755px){
+.workspace{grid-template-columns:1fr}
+aside{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px}
+aside .conditional,aside .small{grid-column:1/-1}
+aside output{font-size:clamp(1.65rem,7.5vw,3rem)}
+#scenarios button{flex-direction:column;gap:3px;justify-content:center;align-items:start}
+#scenarios b{font-size:.9rem}
+#scenarios span{font-size:.81rem}
+#tracks span{flex-direction:column;padding:8px 4px}
+}
+@media(max-width:515px){
+header,footer{padding:12px 0}
+.links{gap:12px}
+.intro{padding:14px 0}
+.intro p{font-size:.92rem}
+#scenarios{gap:5px}
+#scenarios button{padding:8px 5px;align-items:center}
+#scenarios b{font-size:.79rem}
+figure,aside,.strategy,details{padding:14px}
+figure h2{font-size:1.05rem}
+.plot{margin:23px 15px 29px 39px}
+#ylabels span,#xlabels span{font-size:.68rem}
+.selector{gap:6px}
+.selector label{font-size:.87rem}
+.selector output{font-size:1.05rem}
+.selector button{width:32px}
+.jumps{gap:5px}
+.jumps button{font-size:.77rem;padding:4px 8px}
+aside{display:flex;align-items:stretch}
+aside output{font-size:2.4rem}
+aside dl{gap:5px}
+#tracks{gap:4px}#tracks span{font-size:.86rem}
+details .numbers{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>量子查询研究 · 等分搜索</div>
+  <nav class="links" aria-label="页面导航"><a href="#panel">误答曲线</a><a href="#schedule">查询策略</a><a id="toBounds" href="#bounds">数值区间</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>允许暂不作答，能少答错多少？</h1>
+    <p>数据库中恰有一个标记。目标是报出标记所在的块，也可以拒答。选一个查询预算，看看固定拒答率时，所有试验里的误答比例最低能到多少。</p>
+  </div>
+  <noscript>这是一份离线交互研究稿。请启用 JavaScript 选择已核验的样点。</noscript>
+  <div id="scenarios" role="group" aria-label="选择场景，每项依次为块数、块长、查询次数"></div>
+  <p id="model"></p>
+  <section id="panel" class="workspace" aria-labelledby="chartTitle">
+    <figure>
+      <div class="spread">
+        <h2 id="chartTitle">最小无条件误答率</h2>
+        <button id="zoom" type="button" class="toggle" aria-pressed="false">放大下降段</button>
+      </div>
+      <div id="plot" class="plot" aria-hidden="true">
+        <div id="plateau"></div>
+        <div class="grid"></div>
+        <div id="limit"></div>
+        <svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+          <path id="under"></path>
+          <path id="curve"></path>
+        </svg>
+        <div id="dots"></div>
+        <div id="guide"></div><div id="marker" class="marker"></div>
+        <div id="xlabels"></div><div id="ylabels"></div>
+      </div>
+      <div class="spread axes"><b id="cutlabel"></b><span>拒答率 R →</span></div>
+      <div class="selector">
+        <label for="rate">选择拒答率</label>
+        <button type="button" id="prev" aria-label="拒答率减少一个百分点">−</button>
+        <input type="range" id="rate" min="0" max="100" step="1" value="20">
+        <button type="button" id="next" aria-label="拒答率增加一个百分点">＋</button>
+        <output for="rate" id="rvalue">20%</output>
+      </div>
+      <div class="group jumps">
+        <button type="button" id="all">必须作答</button><button type="button" id="half">拒答一半</button>
+        <button type="button" id="firstZero">首个零误答样点</button>
+      </div>
+      <figcaption>图中每隔 1 个百分点取一个样点。点击图表或拖动滑杆选点。连线只辅助读图，绿色区域表示可做到零误答。</figcaption>
+    </figure>
+    <aside id="reading" aria-live="polite" aria-atomic="true">
+      <div>
+        <div class="spread"><h2>最小误答率</h2><span class="badge" id="rflag"></span></div>
+        <output id="evalue" for="rate"></output>
+      </div>
+      <div>
+        <div id="bar" aria-hidden="true"><span id="bc" class="correct"></span><span id="br" class="refusal"></span><span id="be" class="error"></span></div>
+        <dl>
+          <div><dt><i class="correct"></i>答对</dt><dd id="right"></dd></div>
+          <div><dt><i class="refusal"></i>拒答</dt><dd id="reject"></dd></div>
+          <div><dt><i class="error"></i>答错</dt><dd id="wrong"></dd></div>
+        </dl>
+      </div>
+      <div class="conditional"><span>只看已作答的试验，误答率为</span><b id="cond"></b></div>
+      <p class="small" id="delta"></p>
+    </aside>
+  </section>
+  <section class="strategy" id="schedule" aria-labelledby="routeTitle">
+    <div class="spread">
+      <h2 id="routeTitle">这一个样点怎样查询</h2>
+      <span id="routeText"></span>
+    </div>
+    <div id="tracks" aria-label="逐轮查询顺序"></div>
+    <p id="explanation"></p>
+    <h3>换一个策略样点</h3>
+    <div id="switches" role="group" aria-label="按相邻样点的轮次安排合并"></div>
+    <p class="small">按钮合并了轮次安排相同的相邻整数百分比样点。切换位置只精确到这组采样，过渡系数还会随样点变化。零误答时可有多种安排，按钮列出本页采用的方案。</p>
+  </section>
+  <details id="bounds">
+    <summary>查看当前样点的数值区间和模型说明</summary>
+    <dl class="numbers">
+      <div><dt>最小无条件误答概率 E</dt><dd id="eBound"></dd></div>
+      <div><dt>零误答所需的最小拒答概率 R₀</dt><dd id="rBound"></dd></div>
+      <div><dt>可行方案使用的权重 λ</dt><dd id="lam"></dd></div>
+      <div><dt>过渡系数 κ</dt><dd id="kappa"></dd></div>
+    </dl>
+    <p>E 和 R₀ 使用 0 到 1 的概率单位。κ 是有符号的实数系数。上方区间的端点均向外取整。主图按百分比显示近似值，分项相加可能有舍入差。</p>
+    <p>地址分成 K 个等长块，每块有 b 个地址。每条分支至多使用 T 次单槽标准位查询。标记位置均匀随机。随机重排各块和块内地址，再还原输出的块号，就能让每个位置都达到同样的表现。答对、答错和拒答互斥。无条件误答概率为 E，拒答概率为 R。只在 R 小于 1 时，作答后的条件误答率 E / (1 − R) 才有定义。</p>
+    <p>全局查询同时处理所有块。块内查询可以对各块相干地并行执行，仍只使用一个查询槽。过渡查询用系数 κ 调整全局与块内阶段的连接。λ 是筛选方案用的权重。表中方案达到误答区间的上界或更好，未主张方案唯一。</p>
+    <p>每个场景有 101 个预先计算的样点。数值来自同卷的 abstain.py 和 exact.py，可用 verify_abstain_html.py 复算。页面完全离线，无需上传数据。</p>
+  </details>
+</main>
+<footer>
+ <span>RuoyuLiu · 限于理想量子查询模型，未测量硬件表现。</span>
+  <a href="#top">返回顶部 ↑</a>
+</footer>
+<script type="application/json" id="values">[{"args":[3,40,5],"cut":[313173340055,313173340056],"points":[[68993590737,68993590738,1,3,[-348037303057,-348037303056],"1"],[65745878235,65745878236,1,3,[-296111806519,-296111806518],"66324893/67108864"],[62537150611,62537150612,1,3,[-243435832725,-243435832724],"65529683/67108864"],[59368872619,59368872620,1,3,[-189994143824,-189994143823],"64722751/67108864"],[56242606358,56242606359,1,3,[-135771649862,-135771649861],"63903579/67108864"],[53160020758,53160020759,1,3,[-80753312291,-80753312290],"63071607/67108864"],[50122902293,50122902294,1,3,[-24924837902,-24924837901],"62226237/67108864"],[47133167137,47133167138,1,3,[31727742688,31727742689],"61366819/67108864"],[44192875002,44192875003,1,3,[89217348299,89217348300],"60492653/67108864"],[41304244957,41304244958,1,3,[147555803831,147555803832],"59602979/67108864"],[38469673589,38469673590,1,3,[206753399330,206753399331],"58696971/67108864"],[35691755944,35691755945,1,3,[266818418355,266818418356],"57773729/67108864"],[32973309795,32973309796,1,3,[327756597158,327756597159],"56832269/67108864"],[30317403902,30317403903,1,3,[389570722204,389570722205],"55871507/67108864"],[27727391125,27727391126,1,3,[452258889993,452258889994],"54890259/67108864"],[25206947420,25206947421,1,3,[515814568099,515814568100],"53887207/67108864"],[22760118101,22760118102,1,3,[580223989779,580223989780],"52860899/67108864"],[20391373068,20391373069,1,3,[645465348929,645465348930],"51809711/67108864"],[18105673261,18105673262,1,3,[711505924837,711505924838],"50731829/67108864"],[15908551273,15908551274,1,3,[778299547139,778299547140],"49625209/67108864"],[13806210011,13806210012,1,3,[845782334239,845782334240],"48487543/67108864"],[11805644664,11805644665,1,3,[913867860763,913867860764],"47316205/67108864"],[9914795098,9914795099,1,3,[982440839352,982440839353],"46108181/67108864"],[8143879312,8143879313,2,3,null,"44905643/67108864"],[6505943450,6505943451,2,3,null,"43685041/67108864"],[5012613784,5012613785,2,3,null,"42429337/67108864"],[3677132602,3677132603,2,3,null,"41135321/67108864"],[2514895840,2514895841,2,3,null,"39799255/67108864"],[1543977880,1543977881,2,3,null,"38416749/67108864"],[785833187,785833188,2,3,null,"36982599/67108864"],[266253596,266253597,2,3,null,"35490541/67108864"],[16378256,16378257,2,2,[-809733432385,-809733432384],"33698405/67108864"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"],[0,0,1,3,[-348037303057,-348037303056],"1"]]},{"args":[4,50,5],"cut":[562003755883,562003755884],"points":[[248505153212,248505153213,1,4,null,"1"],[243033408720,243033408721,1,4,null,"66566031/67108864"],[237578340803,237578340804,1,4,null,"66018735/67108864"],[232140322301,232140322302,1,3,[-987562229719,-987562229718],"65466671/67108864"],[226718935807,226718935808,1,3,[-941928434280,-941928434279],"64909083/67108864"],[221314283311,221314283312,1,3,[-895807280937,-895807280936],"64346161/67108864"],[215926799508,215926799509,1,3,[-849191082489,-849191082488],"63777751/67108864"],[210556938803,210556938804,1,3,[-802072238187,-802072238186],"63203693/67108864"],[205205176611,205205176612,1,3,[-754442965809,-754442965808],"62623817/67108864"],[199872010758,199872010759,1,3,[-706295368414,-706295368413],"62037943/67108864"],[194557963020,194557963021,1,3,[-657622002777,-657622002776],"61445887/67108864"],[189263580792,189263580793,1,3,[-608415306196,-608415306195],"60847453/67108864"],[183989438914,183989438915,1,3,[-558667525938,-558667525937],"60242431/67108864"],[178736141670,178736141671,1,3,[-508371318491,-508371318490],"59630603/67108864"],[173504324984,173504324985,1,3,[-457519703910,-457519703909],"59011741/67108864"],[168294658820,168294658821,1,3,[-406105542276,-406105542275],"58385599/67108864"],[163107849842,163107849843,1,3,[-354122178277,-354122178276],"57751919/67108864"],[157944644337,157944644338,1,3,[-301563447483,-301563447482],"57110429/67108864"],[152805831448,152805831449,1,3,[-248423378442,-248423378441],"56460837/67108864"],[147692246767,147692246768,1,3,[-194696904107,-194696904106],"55802837/67108864"],[142604776318,142604776319,1,3,[-140379131820,-140379131819],"55136097/67108864"],[137544361002,137544361003,1,3,[-85466446258,-85466446257],"54460269/67108864"],[132512001557,132512001558,1,3,[-29956182449,-29956182448],"53774981/67108864"],[127508764125,127508764126,1,3,[26153483677,26153483678],"53079831/67108864"],[122535786497,122535786498,1,3,[82862617454,82862617455],"52374393/67108864"],[117594285171,117594285172,1,3,[140169835318,140169835319],"51658207/67108864"],[112685563319,112685563320,1,3,[198071726002,198071726003],"50930779/67108864"],[107811019847,107811019848,1,3,[256562658890,256562658891],"50191575/67108864"],[102972159719,102972159720,1,3,[315634003501,315634003502],"49440021/67108864"],[98170605765,98170605766,1,3,[375274006268,375274006269],"48675493/67108864"],[93408112261,93408112262,1,3,[435466871515,435466871516],"47897315/67108864"],[88686580608,88686580609,1,3,[496192271474,496192271475],"47104749/67108864"],[84008077511,84008077512,1,3,[557424150587,557424150588],"46296991/67108864"],[79374856202,79374856203,1,3,[619129554993,619129554994],"45473163/67108864"],[74789381312,74789381313,1,3,[681267992997,681267992998],"44632293/67108864"],[70254358235,70254358236,1,3,[743788846453,743788846454],"43773315/67108864"],[65772767988,65772767989,1,3,[806630015019,806630015020],"42895045/67108864"],[61347908914,61347908915,1,3,[869714962831,869714962832],"41996169/67108864"],[56983446934,56983446935,1,3,[932949608840,932949608841],"41075221/67108864"],[52683476615,52683476616,1,3,[996219012622,996219012623],"40130547/67108864"],[48455047130,48455047131,2,3,null,"39193315/67108864"],[44306609240,44306609241,2,3,null,"38235177/67108864"],[40244345481,40244345482,2,3,null,"37252405/67108864"],[36275265805,36275265806,2,3,null,"36242995/67108864"],[32407385458,32407385459,2,3,null,"35204653/67108864"],[28649939209,28649939210,2,3,null,"34134739/67108864"],[25013658089,25013658090,2,3,null,"33030189/67108864"],[21511132544,21511132545,2,3,null,"31887399/67108864"],[18157297421,18157297422,2,3,null,"30702103/67108864"],[14961871468,14961871469,2,2,[-790308502457,-790308502456],"29321753/67108864"],[11934339154,11934339155,2,2,[-545631678076,-545631678075],"27835681/67108864"],[9102103537,9102103538,2,2,[-288669711327,-288669711326],"26240547/67108864"],[6502087029,6502087030,2,2,[-18704856409,-18704856408],"24510503/67108864"],[4186130455,4186130456,2,2,[264576464010,264576464011],"22608035/67108864"],[2231630912,2231630913,2,2,[560376572669,560376572670],"20475165/67108864"],[764866463,764866464,2,2,[864851890346,864851890347],"18013749/67108864"],[24790059,24790060,3,2,null,"15458223/67108864"],[0,0,2,3,null,"1/2"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"],[0,0,1,4,null,"1"]]},{"args":[2,4,1],"cut":[499999999999,500000000000],"points":[[125000000000,125000000000,0,1,null,"1"],[121674140658,121674140659,0,1,null,"66509665/67108864"],[118363501716,118363501717,0,1,null,"65905019/67108864"],[115068506008,115068506009,0,1,null,"65294775/67108864"],[111789596314,111789596315,0,1,null,"64678773/67108864"],[108527236709,108527236710,0,1,null,"64056847/67108864"],[105281914015,105281914016,0,1,null,"63428823/67108864"],[102054139404,102054139405,0,1,null,"62794519/67108864"],[98844450131,98844450132,0,1,null,"62153743/67108864"],[95653411439,95653411440,0,1,null,"61506289/67108864"],[92481618640,92481618641,0,1,null,"60851949/67108864"],[89329699411,89329699412,0,1,null,"60190495/67108864"],[86198316304,86198316305,0,1,null,"59521691/67108864"],[83088169525,83088169526,0,1,null,"58845287/67108864"],[79999999999,80000000001,0,1,null,"58161015/67108864"],[76934592766,76934592767,0,1,null,"57468597/67108864"],[73892780744,73892780745,0,1,null,"56767735/67108864"],[70875448923,70875448924,0,1,null,"56058111/67108864"],[67883539039,67883539040,0,1,null,"55339387/67108864"],[64918054803,64918054804,0,1,null,"54611205/67108864"],[61980067765,61980067766,0,1,null,"53873183/67108864"],[59070723912,59070723913,0,1,null,"53124907/67108864"],[56191251116,56191251117,0,1,null,"52365941/67108864"],[53342967566,53342967567,0,1,null,"51595811/67108864"],[50527291354,50527291355,0,1,null,"50814011/67108864"],[47745751406,47745751407,0,1,null,"50019993/67108864"],[44999999999,45000000001,0,1,null,"49213167/67108864"],[42291827170,42291827171,0,1,null,"48392891/67108864"],[39623177340,39623177341,0,1,null,"47558467/67108864"],[36996168638,36996168639,0,1,null,"46709141/67108864"],[34413115425,34413115426,0,1,null,"45844081/67108864"],[31876554735,31876554736,0,1,null,"44962383/67108864"],[29389277477,29389277478,0,1,null,"44063043/67108864"],[26954365487,26954365488,0,1,null,"43144963/67108864"],[24575235849,24575235850,0,1,null,"42206917/67108864"],[22255694283,22255694284,0,1,null,"41247543/67108864"],[19999999999,20000000001,0,1,null,"40265319/67108864"],[17812945157,17812945158,0,1,null,"39258527/67108864"],[15699953183,15699953184,0,1,null,"38225225/67108864"],[13667201713,13667201714,0,1,null,"37163207/67108864"],[11721778146,11721778147,0,1,null,"36069931/67108864"],[9871879051,9871879052,0,1,null,"34942465/67108864"],[8127069559,8127069560,0,1,null,"33777387/67108864"],[6498626383,6498626384,0,1,null,"32570661/67108864"],[4999999999,5000000001,0,1,null,"31317469/67108864"],[3647450843,3647450844,0,1,null,"30011997/67108864"],[2460947032,2460947033,0,1,null,"28647093/67108864"],[1465468371,1465468372,0,1,null,"27213819/67108864"],[692966918,692966919,0,1,null,"25700739/67108864"],[185439910,185439911,0,1,null,"24092819/67108864"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"],[0,0,0,1,null,"1"]]},{"args":[20,1,2],"cut":[351999999999,352000000000],"points":[[183920000000,183920000001,2,0,null,"1"],[177196239162,177196239163,2,0,null,"66230207/67108864"],[170509808428,170509808429,2,0,null,"65339737/67108864"],[163862255415,163862255416,2,0,null,"64436961/67108864"],[157255237724,157255237725,2,0,null,"63521357/67108864"],[150690534207,150690534208,2,0,null,"62592361/67108864"],[144170057754,144170057755,2,0,null,"61649367/67108864"],[137695869881,137695869882,2,0,null,"60691723/67108864"],[131270197413,131270197414,2,0,null,"59718725/67108864"],[124895451661,124895451662,2,0,null,"58729607/67108864"],[118574250556,118574250557,2,0,null,"57723545/67108864"],[112309444321,112309444322,2,0,null,"56699633/67108864"],[106104145391,106104145392,2,0,null,"55656889/67108864"],[99961763487,99961763488,2,0,null,"54594231/67108864"],[93886046949,93886046950,2,0,null,"53510475/67108864"],[87881131783,87881131784,2,0,null,"52404309/67108864"],[81951600217,81951600218,2,0,null,"51274287/67108864"],[76102551169,76102551170,2,0,null,"50118791/67108864"],[70339685681,70339685682,2,0,null,"48936019/67108864"],[64669411434,64669411435,2,0,null,"47723945/67108864"],[59098971813,59098971814,2,0,null,"46480271/67108864"],[53636606958,53636606959,2,0,null,"45202395/67108864"],[48291757060,48291757061,2,0,null,"43887325/67108864"],[43075322301,43075322302,2,0,null,"42531613/67108864"],[37999999999,38000000001,2,0,null,"41131239/67108864"],[33080728986,33080728987,2,0,null,"39681477/67108864"],[28335286114,28335286115,2,0,null,"38176701/67108864"],[23785103847,23785103848,2,0,null,"36610125/67108864"],[19456418157,19456418158,2,0,null,"34973447/67108864"],[15381926169,15381926170,2,0,null,"33256321/67108864"],[11603260923,11603260924,2,0,null,"31445567/67108864"],[8174837192,8174837193,2,0,null,"29523963/67108864"],[5170129623,5170129624,2,0,null,"27468259/67108864"],[2692578078,2692578079,2,0,null,"25245713/67108864"],[896128330,896128331,2,0,null,"22807605/67108864"],[28449490,28449491,2,0,null,"20075549/67108864"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"],[0,0,2,0,null,"1"]]},{"args":[3,40,0],"cut":[1000000000000,1000000000000],"points":[[666666666666,666666666667,0,0,null,"1"],[660000000000,660000000000,0,0,null,"1"],[653333333333,653333333334,0,0,null,"1"],[646666666666,646666666667,0,0,null,"1"],[640000000000,640000000000,0,0,null,"1"],[633333333333,633333333334,0,0,null,"1"],[626666666666,626666666667,0,0,null,"1"],[620000000000,620000000000,0,0,null,"1"],[613333333333,613333333334,0,0,null,"1"],[606666666666,606666666667,0,0,null,"1"],[600000000000,600000000000,0,0,null,"1"],[593333333333,593333333334,0,0,null,"1"],[586666666666,586666666667,0,0,null,"1"],[580000000000,580000000000,0,0,null,"1"],[573333333333,573333333334,0,0,null,"1"],[566666666666,566666666667,0,0,null,"1"],[560000000000,560000000000,0,0,null,"1"],[553333333333,553333333334,0,0,null,"1"],[546666666666,546666666667,0,0,null,"1"],[540000000000,540000000000,0,0,null,"1"],[533333333333,533333333334,0,0,null,"1"],[526666666666,526666666667,0,0,null,"1"],[520000000000,520000000000,0,0,null,"1"],[513333333333,513333333334,0,0,null,"1"],[506666666666,506666666667,0,0,null,"1"],[500000000000,500000000000,0,0,null,"1"],[493333333333,493333333334,0,0,null,"1"],[486666666666,486666666667,0,0,null,"1"],[480000000000,480000000000,0,0,null,"1"],[473333333333,473333333334,0,0,null,"1"],[466666666666,466666666667,0,0,null,"1"],[460000000000,460000000000,0,0,null,"1"],[453333333333,453333333334,0,0,null,"1"],[446666666666,446666666667,0,0,null,"1"],[440000000000,440000000000,0,0,null,"1"],[433333333333,433333333334,0,0,null,"1"],[426666666666,426666666667,0,0,null,"1"],[420000000000,420000000000,0,0,null,"1"],[413333333333,413333333334,0,0,null,"1"],[406666666666,406666666667,0,0,null,"1"],[400000000000,400000000000,0,0,null,"1"],[393333333333,393333333334,0,0,null,"1"],[386666666666,386666666667,0,0,null,"1"],[380000000000,380000000000,0,0,null,"1"],[373333333333,373333333334,0,0,null,"1"],[366666666666,366666666667,0,0,null,"1"],[360000000000,360000000000,0,0,null,"1"],[353333333333,353333333334,0,0,null,"1"],[346666666666,346666666667,0,0,null,"1"],[340000000000,340000000000,0,0,null,"1"],[333333333333,333333333334,0,0,null,"1"],[326666666666,326666666667,0,0,null,"1"],[320000000000,320000000000,0,0,null,"1"],[313333333333,313333333334,0,0,null,"1"],[306666666666,306666666667,0,0,null,"1"],[300000000000,300000000000,0,0,null,"1"],[293333333333,293333333334,0,0,null,"1"],[286666666666,286666666667,0,0,null,"1"],[280000000000,280000000000,0,0,null,"1"],[273333333333,273333333334,0,0,null,"1"],[266666666666,266666666667,0,0,null,"1"],[260000000000,260000000000,0,0,null,"1"],[253333333333,253333333334,0,0,null,"1"],[246666666666,246666666667,0,0,null,"1"],[240000000000,240000000000,0,0,null,"1"],[233333333333,233333333334,0,0,null,"1"],[226666666666,226666666667,0,0,null,"1"],[220000000000,220000000000,0,0,null,"1"],[213333333333,213333333334,0,0,null,"1"],[206666666666,206666666667,0,0,null,"1"],[200000000000,200000000000,0,0,null,"1"],[193333333333,193333333334,0,0,null,"1"],[186666666666,186666666667,0,0,null,"1"],[180000000000,180000000000,0,0,null,"1"],[173333333333,173333333334,0,0,null,"1"],[166666666666,166666666667,0,0,null,"1"],[160000000000,160000000000,0,0,null,"1"],[153333333333,153333333334,0,0,null,"1"],[146666666666,146666666667,0,0,null,"1"],[140000000000,140000000000,0,0,null,"1"],[133333333333,133333333334,0,0,null,"1"],[126666666666,126666666667,0,0,null,"1"],[120000000000,120000000000,0,0,null,"1"],[113333333333,113333333334,0,0,null,"1"],[106666666666,106666666667,0,0,null,"1"],[100000000000,100000000000,0,0,null,"1"],[93333333333,93333333334,0,0,null,"1"],[86666666666,86666666667,0,0,null,"1"],[80000000000,80000000000,0,0,null,"1"],[73333333333,73333333334,0,0,null,"1"],[66666666666,66666666667,0,0,null,"1"],[60000000000,60000000000,0,0,null,"1"],[53333333333,53333333334,0,0,null,"1"],[46666666666,46666666667,0,0,null,"1"],[40000000000,40000000000,0,0,null,"1"],[33333333333,33333333334,0,0,null,"1"],[26666666666,26666666667,0,0,null,"1"],[20000000000,20000000000,0,0,null,"1"],[13333333333,13333333334,0,0,null,"1"],[6666666666,6666666667,0,0,null,"1"],[0,0,0,0,null,"1"]]},{"args":[4,1,1],"cut":[0,0],"points":[[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null],[0,0,1,0,null,null]]}]</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const show=(id,s)=>{$(id).textContent=String(s);};
+const bind=(id,f)=>$(id).addEventListener("click",f);
+const append=(parent,tag,txt)=>{
+  const e=document.createElement(tag);
+  if(txt!==undefined)e.textContent=String(txt);
+  parent.appendChild(e);
+  return e;
+};
+const DATA=JSON.parse($("values").textContent);
+const names=["三块 · 五次","四块 · 五次","二等分","单点定位","不查询","一次精确定位"];
+const mid=p=>(p[0]+p[1])/2e12;
+const percent=v=>v===0?"0%":v===1?"100%":(v*100).toFixed(v<0.00001?7:4)+"%";
+const decimal=v=>(v<0?"-":"")+Math.floor(Math.abs(v)/1e12)+"."+String(Math.abs(v)%1e12).padStart(12,"0");
+const interval=p=>p[0]===p[1]?decimal(p[0]):"["+decimal(p[0])+", "+decimal(p[1])+"]";
+function pattern(row){
+  const steps=[];
+  if(row[2])steps.push("全局 × "+row[2]);
+  if(row[4])steps.push("过渡 × 1");
+  if(row[3])steps.push("块内 × "+row[3]);
+  return steps.join(" → ")||"不使用查询";
+}
+function groups(points){
+  const result=[];
+  points.forEach((p,i)=>{
+    const name=pattern(p),last=result[result.length-1];
+    if(last&&last.name===name)last.hi=i;
+    else result.push({lo:i,hi:i,name});
+  });
+  return result;
+}
+let scenario=0,rate=20,zoom=false,maxX=100,maxY=1,zero=0,segments=[];
+function draw(){
+  const {points,cut}=DATA[scenario],start=mid(points[0]);
+  maxX=zoom?Math.min(100,4*(Math.ceil(zero/4)+1)):100;
+  maxY=Math.max(0.04,Math.ceil(start*25)/25);
+  $("zoom").hidden=zero===0||zero>92;
+  $("zoom").setAttribute("aria-pressed",String(zoom));
+  show("zoom",zoom?"看完整范围":"放大下降段");
+  $("xlabels").replaceChildren();
+  $("ylabels").replaceChildren();
+  for(let i=0;i<=4;i++){
+    const x=append($("xlabels"),"span",i*maxX/4+"%");
+    const y=append($("ylabels"),"span",Math.round(maxY*25*(4-i))+"%");
+    x.style.left=i*25+"%";
+    y.style.top=i*25+"%";
+  }
+  let d="";
+  $("dots").replaceChildren();
+  for(let i=0;i<=maxX;i++){
+    const x=i/maxX,y=1-mid(points[i])/maxY;
+    const dot=append($("dots"),"i");
+    dot.style.left=(100*x)+"%";
+    dot.style.top=(100*y)+"%";
+    if(points[i][1]===0)dot.className="ok";
+    d+=(i?" L":"M")+(1000*x).toFixed(3)+" "+(400*y).toFixed(5);
+  }
+  $("curve").setAttribute("d",d);
+  $("under").setAttribute("d",d+" L1000 400 L0 400 Z");
+  const cutoff=(mid(cut)*10000/maxX)+"%";
+  $("limit").style.left=cutoff;
+  $("plateau").style.left=cutoff;
+  show("cutlabel","零误答最低拒答率 R₀ "+(cut[0]===cut[1]?"= ":"≈ ")+percent(mid(cut)));
+}
+function routeAt(row){
+  const [a,c,g,n,k,lam]=row;
+  show("routeText",pattern(row));
+  $("tracks").replaceChildren();
+  let j=0;
+  const step=(key,title)=>{
+    const block=append($("tracks"),"span");
+    block.setAttribute("data-step",key);
+    if(key!=="empty")append(block,"b",String(++j).padStart(2,"0"));
+    append(block,"strong",title);
+  };
+  for(let i=0;i<g;i++)step("global","全局");
+  if(k)step("bridge","过渡");
+  for(let i=0;i<n;i++)step("local","块内");
+  if(!j)step("empty","直接选择拒答或猜一个块");
+  let note;
+  if(scenario===4)note="没有查询信息。以给定概率拒答，余下的试验均匀猜一个块。因此 E = (1 − R) × 2/3。";
+  else if(scenario===5)note="四个地址各自成块。一次查询就能精确定位，再按指定概率拒答。";
+  else if(scenario===2)note="两块各有四个地址。一次块内查询即可把必须作答时的误答率降到 1/8。若要零误答，至少拒答一半。";
+  else if(scenario===3)note="每个地址单独成块。两次全局查询后，按指定拒答率进行读出。";
+  else if(k)note="过渡系数 κ ≈ "+mid(k).toFixed(6)+"。一次过渡查询衔接全局与块内阶段。";
+  else note="这条方案直接从全局查询切换到块内查询，不需要单独的过渡轮。";
+  if(c===0&&scenario<4)note+=" 当前拒答率下，已作答的结果可以全部正确。";
+  if(rate===100)note="全部拒答时可以省去所有查询。上方仅列出预算内的一种备选安排。";
+  show("explanation",note);
+  show("lam",lam??"直接精确定位");
+  show("kappa",k?interval(k):"无过渡轮");
+  show("eBound",interval(row));
+  show("rBound",interval(DATA[scenario].cut));
+  segments.forEach(({lo,hi},i)=>{
+    $("switches").children[i].setAttribute("aria-pressed",String(rate>=lo&&rate<=hi));
+  });
+}
+function choose(i){
+  rate=Math.max(0,Math.min(100,Math.round(i)));
+  if(rate>maxX){zoom=false;draw();}
+  const points=DATA[scenario].points,row=points[rate];
+  const E=mid(row),R=rate/100,C=Math.max(0,1-R-E),start=mid(points[0]);
+  $("rate").value=String(rate);
+  $("rate").setAttribute("aria-valuetext",rate+"%");
+  $("prev").disabled=rate===0;
+  $("next").disabled=rate===100;
+  show("rvalue",rate+"%");
+  show("rflag","拒答 "+rate+"%");
+  $("reading").setAttribute("data-zero",row[1]===0?"yes":"no");
+  show("evalue",percent(E));
+  show("wrong",percent(E));
+  show("reject",rate+"%");
+  show("right",percent(C));
+  show("cond",rate===100?"无作答":percent(E/(1-R)));
+  for(const [id,p] of [["bc",C],["br",R],["be",E]])$(id).style.width=100*p+"%";
+  let delta="必须作答时，所有试验都有答案，两个误答率相同。";
+  if(start===0)delta="这个查询预算已足够。即使必须作答，仍能做到零误答。";
+  else if(rate>0)delta="与必须作答时的 "+percent(start)+" 相比，误答率降低约 "+((start-E)*100).toFixed(4)+" 个百分点。";
+  if(rate===100)delta="没有一次作答，条件误答率没有定义。";
+  show("delta",delta);
+  const left=rate/maxX*100+"%";
+  $("guide").style.left=left;
+  $("marker").style.left=left;
+  $("marker").style.top=100*(1-E/maxY)+"%";
+  $("marker").className=E===0?"marker ok":"marker";
+  routeAt(row);
+}
+function change(i){
+  scenario=i;
+  const {args,points}=DATA[scenario],[K,b,T]=args;
+  zero=points.findIndex(p=>p[1]===0);
+  segments=groups(points);
+  for(const [j,btn] of [...$("scenarios").children].entries())btn.setAttribute("aria-pressed",String(i===j));
+  show("model","K = "+K+" 块，每块 b = "+b+" 个地址，共 "+(K*b)+" 个地址。最多查询 T = "+T+" 次。切换场景保留当前拒答率。");
+  show("firstZero","首个零误答样点 "+zero+"%");
+  $("switches").replaceChildren();
+  for(const {lo,hi,name} of segments){
+    const b=append($("switches"),"button");
+    b.type="button";
+    append(b,"b",lo===hi?lo+"%":lo+"%–"+hi+"%");
+    append(b,"span",name.replaceAll(" × ","").replaceAll(" → "," · "));
+    b.addEventListener("click",()=>choose(lo));
+  }
+  zoom=false;
+  draw();
+  choose(rate);
+}
+DATA.forEach(({args},i)=>{
+  const button=append($("scenarios"),"button");
+  button.type="button";
+  append(button,"span",names[i]);
+  append(button,"b",args[0]+"×"+args[1]+" · "+args[2]+" 次");
+  button.addEventListener("click",()=>change(i));
+});
+bind("toBounds",()=>{$("bounds").open=true;});
+bind("zoom",()=>{
+  zoom=!zoom;
+  draw();
+  choose(rate>maxX?zero:rate);
+});
+bind("plot",evt=>{
+  const rect=$("plot").getBoundingClientRect();
+  choose(Math.max(0,Math.min(1,(evt.clientX-rect.left)/rect.width))*maxX);
+});
+bind("prev",()=>choose(rate-1));
+bind("next",()=>choose(rate+1));
+bind("all",()=>choose(0));
+bind("half",()=>choose(50));
+bind("firstZero",()=>choose(zero));
+$("rate").addEventListener("input",()=>choose(Number($("rate").value)));
+change(0);
+</script>
+</body>
+</html>

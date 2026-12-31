@@ -1,0 +1,142 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=21mm,right=21mm,top=21mm,bottom=20mm,headheight=15pt]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,xcolor,fancyhdr,hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\definecolor{ink}{HTML}{163148}
+\definecolor{accent}{HTML}{006961}
+\definecolor{graytext}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={The remaining two-target case},pdfsubject={Local research draft}}
+\font\cn="[localcn.ttc]" at 10.3pt
+\font\cnsmall="[localcn.ttc]" at 8.8pt
+\font\ctiny="[localcn.ttc]" at 8pt
+\font\cb="[localbd.ttc]" at 10.3pt
+\font\cc="[localbd.ttc]" at 13pt
+\font\ct="[localbd.ttc]" at 18pt
+\font\cf="[localbd.ttc]" at 23pt
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 0.45pt minus 0.08pt
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\currentchapter}{研究摘要}
+\fancyhead[L]{\cnsmall\color{accent} 量子查询复杂度 \quad / \quad 两份复共轭的充分条件}
+\fancyhead[R]{\cnsmall\color{graytext}\currentchapter}
+\fancyfoot[L]{\cnsmall\color{graytext} 2026 年 12 月 30 日 \qquad 本地研究稿 \enspace / \enspace 未经独立同行复核}
+\fancyfoot[R]{\cb\color{accent}\thepage}
+\setlength{\parskip}{3.5pt plus 1.2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.2}
+\raggedbottom
+\newcommand{\sect}[1]{\par\addvspace{7pt}\penalty-200{\color{accent}\cc #1\par}\nobreak\smallskip\nobreak}
+\newcommand{\page}[3]{\renewcommand{\currentchapter}{#1\quad #2}\pdfbookmark[1]{#1 #2}{ch#1}{\cb\color{accent} #1\quad #2\par}\medskip{\ct #3}\par\bigskip}
+\newcommand{\badge}[1]{{\cb\color{accent}#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\A}{\mathrm A}
+\newcommand{\B}{\mathrm B}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\qcc}[1]{\text{\cn #1}}
+\allowdisplaybreaks[2]
+\clubpenalty=7000
+\widowpenalty=7000
+\hypersetup{unicode=true}\newcommand{\rank}{\operatorname{rank}}\newcommand{\minor}[1]{\par\addvspace{4pt}{\cb\color{accent}#1\par}\nobreak}
+\DeclareFontShape{OML}{cmm}{m}{it}{<->cmmi10}{}
+\DeclareFontShape{OMS}{cmsy}{m}{n}{<->cmsy10}{}
+\setcounter{MaxMatrixCols}{16}\begin{document}
+\color{ink}\cn\baselineskip=16pt
+\abovedisplayskip=6pt plus 2pt minus 2pt\belowdisplayskip=6pt plus 2pt minus 2pt
+\abovedisplayshortskip=3pt plus 1pt\belowdisplayshortskip=4pt plus 1pt
+
+
+
+\page{01}{分母三的作用}{两份复共轭在分母三可用时达到下界}\hypertarget{part1}{}
+\sect{1. 一种足够的辅助能力}
+已知操作包含 \(X,\mathrm{CX},\mathrm{CCX},H\otimes H\) 并可以有有限个额外固定酉门。未知 \(U\) 是 \(d=2^h\) 维任意酉门，仅给普通正向调用。所有辅助位初末全零。一次给出两份输入，在数据上实现 \(\overline U\otimes\overline U\) 到共同相位。令 \(D=\mathbb Z[1/2]\)。\par
+\badge{定理。} 若已知辅助库从全零输入能精确制备一个概率为 \(1/3\) 的计算基事件，则任意维数下两份目标都恰需 \(2(d-1)\) 次。对于 \(d\ge8\)，这比单份最少次数中需要的全部小奇素数倒数条件更弱。例如辅助库只加入一个制备九个 \(1/3\) 振幅的有理反射门，八维门单份需十五次，合做两份只需十四次。这个假设是充分条件，四维时已有无需该假设的两份方案。\par
+\badge{对称输入。} 即使只用基础四门，也可以在承诺输入位于对称子空间时达到 \(2(d-1)\) 次。这一部分只需依照下文的对称分量拼接。下界由考察 \(|i,i\rangle\) 上的对角未知门得到。这些输入都在对称子空间内。\par
+\sect{2. 有理环上的实现}
+记 \(R=D[1/3]\)。按有理综合和正向反演，在定理假设下，任一 \(R\) 上已知实正交门都可以实现到整体相位，且清零工作位。若要同时处理两个子空间，直接合成一个已知操作在全空间的矩阵，不分别让两个相位进入叠加。\par
+系数对齐及指定行模分解在 \(R\) 上仍成立。\(R\) 是整数环的局部化，为主理想整环。有限生成子模的基可以清去公共分母后从整数行基取得。任一 \(R\) 上半正定矩阵 \(M\)，乘 \(3^{2k}\) 后可使各项属于 \(D\)，取二进有理 Gram 因子再除以 \(3^k\) 即可。若 \(M\) 正定，可先预留一块足够小的 \(2^{-a}I\) 作为因子行，保证左逆。态族对齐证明中的两个延拓方程、先在正交补上逼近再精确保留规定列的收缩论证照用，因为 \(R\) 在实数中稠密。补齐等距后需要完整正交操作时，矩形等距 \(V\) 可用\par
+\[
+                 \begin{pmatrix}0&V^\top\\V&I-VV^\top\end{pmatrix}
+\]
+实现。故在三份稿的核拼接框架里严格正定实解加上任意 \(R\) 解，再加切口行模相同，仍足以构造物理电路。\par
+\sect{3. 对称和反对称两部分}
+令 \(P_\pm=(I\pm S)/2\)，\(S\) 交换两个输入。目标多项式为 \(\Phi(X)=C(X)\otimes C(X)\)，其中 \(C(X)=\operatorname{adj}(X)^\top\)。取 \(d\ge4\)，二阶直接调用已知一次构造。\par
+\badge{对称部分。} 只须三份稿第 3 节的两组交换式。用两个长度 \(m=d-1\) 的未归一化交错编码 \(E\) 后接在 \(P_+\) 左边。单组生成元 \(F_1(A;k)\) 右乘 \(P_+\) 后就是 \(F_1(A;k)+F_2(A;k)\) 的一半，由跨组操作逐层回推。因此从起点可用 \(m\) 步完成第一个组的核。另从起点完成第二组，用 \(\Phi\) 变换到补集倒序，交界两个核相同，均为\par
+\[
+              P_+\big(C(X)^\top C(Y)\otimes I\big)P_+.
+\]
+该部分只用了 \(D\)。若有对称输入承诺，端点直接用列为 \(P_+\) 的规定态族，电路在其正交补上的作用不限。这就给出对称承诺的上界。\par
+\badge{交错部分。} 取三份稿第 4 节的 \(L_0,E_2,D_2\)，去掉第三组。\(L_0\) 按 \(i<j\) 取行 \(e_{ij}^\top-e_{ji}^\top\)，而 \(E_2\) 将每一对 \(j,k\) 送至按补集符号取向的 \(d-2\) 阶交错张量。令 \(D_2(X)\) 为对应的补子式矩阵。由补子式恒等式，\par
+\[
+   L_0\Phi(X)=(\det X)D_2(X)L_0,\qquad L_0^\top L_0=2P_-.
+\]
+因此可取一个长度 \(d\) 的全交错组及一个 \(d-2\) 的交错组。先做 \(d-2\) 步完成 \(D_2(X)\) 的核。另按 \(d\) 步做行列式的核，以 \((\det X)D_2(X)\) 倒序拼接。与三份构造的差别是，此处没有第三组可借来担当查询端口。下一节补上所需的任意子式核回推。\par
+\sect{4. 三点和的消元}
+完整沿用两组张量第 4 节的 \(\Gamma_s(A,B)\) 和外积配对。右边总取全交错组的第 \(s\) 个位置，另一组可取任意外部指标行。左边若也在全交错组取第 \(s\) 个位置，可得到任意 \(s\) 倍的目标，查询前核在前一层生成模中。因此只需处理 \(s\ge3\)。\par
+左边的前 \(s-1\) 个位置在全交错组，列取列表 \(L\)。当前调用放在缺两个指标组的首位置。固定余下 \(d-3\) 个位置为三元组 \(i,j,k\) 的补集。令 \(e_{jk}\) 为按取向的外部二元坐标，\(e_{kj}=-e_{jk}\)，重合时为零。校正一次共同符号后，追加列得到\par
+\[
+ e_{(L,i)}\otimes e_{jk}
+        -e_{(L,j)}\otimes e_{ik}
+        +e_{(L,k)}\otimes e_{ij}.                                  \tag{1}
+\]
+这里第一因子表示列外积。式 (1) 源于缺失两指标与当前端口合成的三阶交错性。沿最后一列展开后，把每一项的第一因子替换为对应的 \(\Gamma_s\) 即是实际查询后核。查询前左右两侧只配对 \(s-1\) 阶子式，故自动落在前一层。\par
+取 \(s+2\) 个不同的形式指标。对任意一对 \(i,j\)，令 \(A\) 为升序补集，置\par
+\[
+             y_{ij}=\operatorname{sgn}(A,i,j)e_A\otimes e_{ij}.
+\]
+有 \(y_{ij}=y_{ji}\)。取 \(L\) 为三元组的补集，式 (1) 至多差共同符号就是 \(y_{ij}+y_{ik}+y_{jk}\)。在这些三点和生成的子模之商中，固定 \(a,b\)，对其他任意两点 \(i,j\)，相减得到\par
+\[
+                     (y_{ia}-y_{ib})+(y_{ja}-y_{jb})=0 .
+\]
+因为 \(s+2\ge5\)，除 \(a,b\) 外至少有三点，于是二可逆给出所有 \(y_{ia}=y_{ib}\)。因此所有边都等于一个元素 \(c\)，且 \(3c=0\)。在 \(R\) 上 \(c=0\)。所以任一目标都能表示成式 (1) 的线性组合。把形式指标逐个送到所需的实际指标，可允许重复而保持恒等式。即使 \(s+2>d\) 也成立。\par
+\sect{5. 合并与未决处}
+第 4 节给出了任意子式核带任意两个外部指标的回推。\(D_2(X)^\top D_2(Y)\) 的每一项就是带符号的 \(d-2\) 阶核。行列式乘积是 \(d\) 阶核。在单位矩阵处各步保核，故回推常数正确。第 3 节的两个分段都能拼接。用 \(L_0\) 把输入恢复到两个原数据位组，权乘 \(1/2\)，交错分量端点就为 \(P_-\) 与 \(\Phi(X)^\top P_-\Phi(Y)\)。\par
+对称分量与交错分量的行组并列，权矩阵分块直和。对全查询顺序平均、分别除以各自未归一化编码的平方范数因子 \(((d-1)!)^2\) 与 \(2d!(d-2)!\)，给出严格正定实解。相邻切口的行模仍由同一批已查询位置子集给出，首尾由 \(P_++P_-=I\) 及 \(P_-=L_0^\top L_0/2\) 匹配。按第 2 节同时编译，故所有数据的相对相位均保留。总数恰为 \(2(d-1)\)。\par
+若只用 \(D\)，在互异形式指标上，把每个 \(y_{ij}\) 送到模三的一，所有三点和都为零。在 \(s\) 是三的倍数时，\(s y_{ij}\) 也为零，单条边却不为零。因此这套局部生成元确有障碍。它没有排除其他转移、其他参考支撑或跨层选择。特别地，不能由此断言八维两份需要 22 次。\par
+有理数核验逐条构造每一条边的三点和表示，并核对符号和模三限制。\par
+\page{02}{保留一份记录}{保留一份记录时，两份目标只差一次}\hypertarget{part2}{}
+\sect{1. 只剩一个二选一}
+沿用基础门 \(X,\mathrm{CX},\mathrm{CCX},H\otimes H\)。设未知酉门 \(U\) 的阶数 \(d=2^h\ge4\)。考虑 \(\overline U^{\otimes2}\) 在所有双输入上的精确实现。清洁情形要求固定酉电路辅助位全部回到零，带记录情形允许留下与输入无关的未知门记录，也允许有限测量与经典控制，计最坏次数。\par
+\badge{定理。} 两种最少次数构成的有序对只能是\par
+\[
+        (Q_{\rm clean},Q_{\rm record})\in
+              \{(2d-2,2d-2),\ (3d-2,2d-1)\}.
+\]
+例如八维只有 \((14,14)\) 或 \((22,15)\)。四维由平行构造知为 \((6,6)\)。尚未判定一般八维及以上是哪一对。\par
+由最低次数的环境可清空及清洁次数同余，只需给出 \(2d-1\) 次的带记录上界。实际电路留下记录\par
+\[
+          |g(U)\rangle=\frac1d\sum_{\ell=1}^d\sum_{a,b=1}^d
+                                      U_{ab}|\ell,a,b\rangle .
+\]
+它范数为一，分解为一个与门无关的均匀寄存器与一份归一化 Choi 态。整体振幅因子 \(1/d\) 是二进有理单位。\par
+\sect{2. 反对称部分的一个可用位置}
+取\hyperlink{part1}{两份分解}中的 \(P_\pm,L_0,E_2,D_2,C(X)\) 和 \(\Phi(X)=C(X)^{\otimes2}\)。对交错分量，去掉输入映射 \(L_0\) 后，主目标为\par
+\[
+                    (\det X)D_2(X).
+\]
+正定参考有三组可查询位置。完整反对称组 \(w\) 长 \(d\)，缺两个指标的编码 \(E_2\) 长 \(d-2\)，另有一份 \(B=\sum_b|b,b\rangle\) 的第一个位置。记录的 \(\ell\) 可直接取 \(d\) 份相同坐标行。取全部位置的所有查询次序，依带记录的拼接法构造未归一化行与严格正定实参考。下面只构造带符号的二进有理核转移。\par
+\badge{前 \(d-2\) 步。} 我们只用完整组和 \(B\) 的位置做查询前后配对。缺两个指标的组在这些行里尚未查询，可以任取一个带符号的外部单位行。对任意 \(1\le s\le d\)，任取大小 \(s\) 的列集 \(A,C\)，写 \(A=(L,b)\)，有\par
+\[
+   \sum_{|I|=s-1}\sum_a X_{ab}\Delta_{I,L}(X)\Delta_{(I,a),C}(Y)
+                 =\sum_{|J|=s}\Delta_{J,A}(X)\Delta_{J,C}(Y).
+\]
+对每个 \(I\)，左侧已查完整组的 \(s-1\) 个位置，当前查 \(B\)，固定其列记录为 \(b\)，故查询前的自由行是 \(\mathrm{1}_{u=b}\Delta_{I,L}(X)\)。右侧也已查完整组 \(s-1\) 个位置，当前仍查完整组，输出为 \(\Delta_{(I,a),C}(Y)\)。因此末核为任意 \(s\) 阶子式配对乘任意外部矩阵单位。查询前在 \(u=b\) 处配对，若 \(b\notin C\) 为零，否则恰为带符号的 \(s-1\) 阶配对。对 \(D_2(X)^\top D_2(Y)\) 逐项回推，便得初末核为恒等及该核的 \(d-2\) 层解。\par
+\badge{接下来的 \(d\) 步。} 直接把缺两个指标的组视为已查完的旁观寄存器。它的坐标行是 \(E_2D_2(X)\)，可逐行取出 \(D_2(X)\) 的符号单位副本。两侧选择同一输出并求和，就附加了此前的核。完整组与 \(B\) 再依上一段的配对回推 \(s=d\) 的行列式乘积。这里所选的全部行均在正确层数上。前一段的末核只要求与下一段的初核相等，无须每个非零权都来自同一条次序。这是一个线性方程的带符号解，此时没有让真实量子态反复使用已经消耗的调用。\par
+\badge{最后一次。} 其余组全部完成。对 \(B\) 的列记录等权求和，取权 \(1/d\)。前后核分别附加一及 \(\sum_{ab}X_{ab}Y_{ab}/d\)，正好是记录所需的核。若 \(\ell\) 也枚举，可以只在带符号解选其一个值，实参考仍保留全部 \(d\) 个重复坐标。\par
+\sect{3. 拼成同一条电路}
+交错部分所有行右乘 \(L_0\)，权乘 \(1/2\)，初核为 \(P_-\)。对称部分用\hyperlink{part1}{两份稿第 3 节}的基础四门解，末端加同一份记录。把两个参考族的行组并列。已知 \(P_++P_-=I\)，且两者与 \(\Phi\) 交换。因此初核为恒等，末核为\par
+\[
+              \Phi(X)^\top\Phi(Y)\frac{\sum_{ab}X_{ab}Y_{ab}}d .
+\]
+严格正定实解在两个参考族各自取所有次序的正权平均。对称族归一化分母为 \(((d-1)!)^2d^2\)，交错族为 \(2d!(d-2)!d^2\)。其中 \(d^2\) 来自 \(B\) 的平方范数及 \(\ell\) 的重复数。中间切口均枚举相同的查询子集。起始行生成 \(P_\pm\) 的行模，并列后得到整个输入行模。末端行是上述单位行依次右乘 \(\Phi(X)\) 再乘所有 \(X_{ab}\)。目标的共同系数 \(1/d\) 不改行模。\par
+故由正定扰动与行模对齐可编译为四门电路。两部分直接对齐到同一个 \(g(U)\) 与同一个 \((\det U)^2\overline U^{\otimes2}\)，没有输出可区别两个子空间的标签。总数是 \((d-2)+d+1=2d-1\)。\par
+核验程序直接检查小维数下的两个子式核、查询前的收缩及记录因子。全维数结论依据上面的代数证明。\par
+
+\sect{复算范围与来源}
+两章均承接第四十一卷第 2 章和第四十卷第 1 章。配套程序 verify\_mixed\_pair.py 核验 1320 个三点和证书，verify\_pair\_record.py 核验 1267 组子式核转移。未展开完整局域门序列。\par
+\medskip
+{\cnsmall\color{graytext} RuoyuLiu。仅供本地审阅。}\par
+\end{document}

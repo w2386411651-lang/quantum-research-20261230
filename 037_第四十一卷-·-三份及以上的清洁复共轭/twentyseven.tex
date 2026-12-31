@@ -1,0 +1,272 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=24mm,top=24mm,bottom=23mm,headheight=14pt]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{deep}{HTML}{163148}
+\definecolor{accent}{HTML}{00695F}
+\definecolor{quiet}{HTML}{425F74}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,pdftitle={Rational and nonradical error probabilities in three-query quantum search}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}QUANTUM QUERY COMPLEXITY}
+\fancyhead[R]{\small\color{quiet}Fixed abstention \enspace / \enspace Research draft}
+\fancyfoot[L]{\small\color{quiet}30 December 2026 \qquad Local draft for verification}
+\fancyfoot[R]{\small\bfseries\color{accent}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 0.8pt minus 0.8pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\topic}[1]{\par\medskip{\large\bfseries\color{accent}#1}\par\nobreak}
+\newcommand{\lead}[1]{\textbf{\color{deep}#1.}\ }
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\step}[2]{\clearpage\pdfbookmark[1]{#2}{p#1}{\Large\bfseries\color{deep}#1\quad #2}\par\medskip}
+\linespread{1.035}
+\renewcommand{\arraystretch}{1.12}
+\raggedbottom
+\IfFileExists{times.ttf}{
+\DeclareFontFamily{TU}{review}{}
+\DeclareFontShape{TU}{review}{m}{n}{<->"[times.ttf]"}{}
+\DeclareFontShape{TU}{review}{b}{n}{<->"[timesbd.ttf]"}{}
+\DeclareFontShape{TU}{review}{bx}{n}{<->"[timesbd.ttf]"}{}
+\DeclareFontShape{TU}{review}{m}{it}{<->"[timesi.ttf]"}{}
+\renewcommand{\rmdefault}{review}
+\renewcommand{\ttdefault}{review}
+}{}
+\begin{document}
+\color{deep}
+
+\pdfbookmark[1]{Main result}{p1}
+{\fontsize{22}{26}\selectfont\bfseries Rational and nonradical error probabilities\\in three-query quantum search\par}
+\medskip
+{\color{quiet}RuoyuLiu \qquad 30 December 2026}\par
+\topic{Abstract}
+One of 27 addresses is marked. A quantum algorithm may make three bit queries before naming one of three equal blocks or abstaining. We determine the entire minimum error curve. At a rational abstention probability of one percent, the optimal error is an algebraic number of degree eight whose normal closure has Galois group \(S_8\). Thus even arbitrary integer roots and complex intermediate values do not suffice to express it from rational numbers. Within every open interval of the positive-error regime, rational abstention rates giving rational optima and rational rates giving degree-eight nonsolvable optima are both dense. In any such interval the rational optima number only on the order of \(B^{1/4}\) for rates of reduced denominator at most \(B\), while a proportion tending to one have Galois group \(S_8\). A direct three-step certificate proves optimality for unrestricted workspace.
+
+\topic{1\quad Model and theorem}
+A marked address \(x\) is chosen uniformly. The oracle maps \(|y,a\rangle\) to \(|y,a\oplus [x=y]\rangle\). The three blocks have nine addresses each. The query limit applies to every branch. All input-independent operations are free. Write \(R\) for the probability of abstention and \(E(R)\) for the least probability of naming the wrong block, counted over all trials. The correct-answer probability is \(1-R-E(R)\). Uniform relabeling of blocks and addresses converts any average guarantee into the same guarantee at each input.
+
+\lead{Theorem} Put \(I=[19/20,1]\) and define
+\[
+ \begin{aligned}
+ D&=3686+2944t+5819t^2, &w&=\sqrt{3686/D},\\
+ p&=\frac{4232-(1843+736t)w}{6075},&
+ s&=\frac{1472+(1472+5819t)w}{12150}.
+ \end{aligned}
+\]
+There is exactly one \(t_0\in I\) with \(t_0p=s\). For \(t_0\le t\le1\) the entire positive-error branch and its endpoints are given by
+\[
+ \boxed{\quad R=(1-t^2)p^2,\qquad E(R)=\tfrac23(tp-s)^2 .\quad} \tag{1}
+\]
+Above \(R_*=R(t_0)\simeq 0.01633784082\), zero error is feasible. For rational \(0<R<R_*\) whose denominator is coprime to \(19499\) and with \(100R\equiv1\bmod 19499\), the optimum has degree eight and Galois group \(S_8\). In particular,
+\[
+ 0.00003320991714439648<E(1/100)<0.00003320991714439649 .
+\]
+
+The restriction concerns exact expressions. Rational interval arithmetic can compute this probability to any desired precision. We prove the result directly for this instance. No general formula for larger databases is assumed.
+
+\step{2}{Three lengths and the cost of answering}
+We use the layer method of Moenius and Senge \cite{M,S}. Purify all operations and pad early stopping by queries on the answer qubit \(|+\rangle\). In an analysis register form
+\[
+ \Psi=27^{-1/2}\sum_x |x\rangle\psi_x ,
+\]
+where \(\psi_x\) is the working state at input \(x\). On the analysis register let \(\Pi_1,\Pi_2,\Pi_3\) project onto constants, block constants orthogonal to constants, and vectors summing to zero in each block. Their diagonals are \(m_i/27\), where \(m=(1,2,24)\). Set \(a_i=\norm{(\Pi_i\otimes I)\Psi}/\sqrt{m_i}\). Thus \(\sum m_i a_i^2=1\), initially \(a=(1,0,0)\). Input-independent unitaries preserve these lengths.
+
+\topic{One query}
+Let \(H\) project onto equality of the analysis and query addresses with answer qubit \(|-\rangle\). Write \(\omega=\norm{H\Psi}\). The oracle acts by \(I-2H\), and \(H(\Pi_i\otimes I)H=(m_i/27)H\) by orthogonality of the query addresses. Hence if the new lengths are \(a'_i\),
+\[
+ |a_i-a'_i|\le 2\omega/\sqrt{27}\le a_i+a'_i .
+\]
+Writing \(g=2\omega/\sqrt{27}\) and \(f_i=(a_i^2+g^2-{a'_i}^2)/(2g)\) for \(g>0\), we have \(|f_i|\le a_i\) and \(2\sum m_i f_i/27=g\). If \(g=0\), take \(f=0\). Every step therefore has the form
+\[
+  a_i^2=f_i^2+l_i^2,\qquad {a'_i}^2=(Jf)_i^2+l_i^2,\qquad
+  Jf=f-\tfrac{2}{27}\one\textstyle\sum_i m_i f_i .                \tag{2}
+\]
+Conversely, on the actual address register use \(\sqrt{27}\sum_i a_i\Pi_i|x\rangle\). In layer \(i\), split the coefficient \(a_i\) into \(f_i,l_i\) on \(|-\rangle,|+\rangle\). The oracle changes \(f\) to \(Jf\). Rotating the answer qubit within each layer restores the canonical form with lengths \(a'_i\). This realizes (2) from the initial uniform state.
+
+\topic{Readout}
+Retain only the answered components in an orthogonal output register and call the first two scaled lengths \(P',S'\). If the original ones were \(P,S\), then \({P'}^2\ge P^2-R\) and \(S'\le S\). The correct components have equal scaled lengths \(u,u\) because distinct correct blocks are orthogonal and within any block the entries of \(\Pi_2\) are twice those of \(\Pi_1\). The reverse triangle inequality gives
+\[
+ E\ge(P'-u)^2+2(S'-u)^2\ge\tfrac23(P'-S')^2.                    \tag{3}
+\]
+For the canonical state one can send only a fraction of the constant layer to the abstention flag. If its surviving coefficient is \(P'\), measuring the block gives amplitude \((P'-S)/\sqrt3\) on the uniform direction in each wrong block, with no other wrong components. This attains (3) at every input.
+
+\step{3}{A three-query strategy}
+For a parameter \(t\in I\), use \(D,w,p,s\) from page 1. The following schedule has only one adjustable query. The sign of an active coefficient is a choice of the input-independent operation in (2).
+
+\topic{First query}
+Activate the initial state completely. Its scaled lengths become \((a,b,b)\), where \(a=25/27\) and \(b=2/27\). Any first query would have squared lengths on the line segment joining the initial squared lengths to these, by (2).
+
+\topic{Second query}
+Use \(f=(a,\kappa b,b)\), putting the unused part of the middle layer on \(|+\rangle\). Set
+\[
+ \kappa=\frac{27(73+46t)w-1679}{200},\qquad
+ g=\frac{2(a+2\kappa b+24b)}{27}=\frac{73+(73+46t)w}{675}.
+\]
+The scaled lengths after this query are
+\[
+ P=a-g,\qquad Y=\sqrt{b^2+g^2-2\kappa b g}=\frac{(23t-4)w}{54},
+ \qquad Z=g-b .                                                   \tag{4}
+\]
+Squaring the formula for \(Y\) and using \(Dw^2=3686\) verifies the identity. We will use \(P-24Z=-(73+46t)w/27\).
+
+\topic{Third query and filter}
+Use \(f=(P,-Y,Z)\). Then \(Jf=(p,-s,-z)\) with
+\[
+       j=2(P-2Y+24Z)/27,\qquad p=P-j,\quad s=Y+j,\quad z=j-Z .
+\]
+Substitution gives the expressions on page 1. Send a fraction \(1-t^2\) of the constant layer's squared norm to the abstention flag. The readout of page 2 gives (1).
+
+\topic{Bounds and parameter range}
+All sign choices follow from the following strict rational bounds on \(I\). They follow by bounding \(D\) at the endpoints, squaring to bound \(w\) and substituting outwards.
+\[
+\begin{array}{c|cccccccc}
+ &w&\kappa&g&P&Y&Z&j&p\\ \hline
+ \text{lower}&.544&.17&.202&.717&.179&.127&.24&.44\\
+ \text{upper}&.561&.63&.208&.725&.198&.134&.27&.49
+\end{array}
+\]
+Also \(.42<s<.47\). Differentiation gives
+\[
+ 0<s'=\frac{19282050w}{12150D}<.08,\qquad p'=ts'.
+\]
+Thus \(tp-s\) is strictly increasing, and \((1-t^2)p^2\) strictly decreasing. At \(19/20\) and 1 the former has opposite signs, negative first. This proves existence and uniqueness of \(t_0\). At \(R_*\) the filter gives zero error. Randomly suppressing answers then attains every larger abstention rate.
+
+\step{4}{A lower bound for all three-query algorithms}
+Use the inner product \(\langle u,v\rangle_m=\sum_i m_i u_i v_i\), in which \(J\) is the orthogonal reflection normal to \(\one\). For a diagonal weight \(L\) track \(\langle a,La\rangle_m\). In a single step with weights \(L,L'\), it suffices that
+\[
+ L'\ge L\quad\text{entrywise on the diagonal},\qquad
+ (JL'J-L)f=0,\qquad \langle f,\one\rangle_m\ne0 .                \tag{5}
+\]
+Indeed, \(JL'J-L\) agrees as a quadratic form with \(L'-L\) on \(\one^\perp\), and \(f\) spans a complementary direction in its kernel. Thus the active part of (2) cannot decrease the weight for any algorithm, and the idle part obeys the diagonal inequality. The chosen step has equality if its idle part uses only entries with unchanged weights.
+
+Set \(h=2(1+t)/27\) and \(d=-1/w\). The three diagonal weights after successive queries are
+\[
+\begin{aligned}
+ L_3&=\diag(1/p,-t/(2s),0),\\
+ L_2&=\diag((1-h)/P,d,-h/Z),\\
+ L_1&=\diag\big(d+(P/a)(L_{2,1}-d),\ d,\ d-(Z/b)(L_{2,3}-d)\big),
+\end{aligned}
+\]
+where \(L_{i,k}\) denotes diagonal entry \(k\) of \(L_i\).
+
+\lead{Third step} For \(f=(P,-Y,Z)\), the vector \(JL_3Jf\) is \((1-h,t/2-h,-h)=L_2f\), by (4). The first and third weights increase. For the second, \(d=(h-t/2)/Y\), and \(tj>2hs\) follows from the bounds on page 3. Thus \(-t/(2s)>d\).
+
+\lead{Second step} We have \(L_{2,3}>d\) since \(1/w>h/Z\). Equation (4) gives
+\[
+ P(L_{2,1}-d)=24Z(L_{2,3}-d).
+\]
+Consequently, for \(f=(a,\kappa b,b)\), the equal vectors \((L_1-dI)f=(L_2-dI)Jf\) are orthogonal to \(\one\). This proves (5), as \(0<P<a\) and the middle weight is unchanged. In both steps the active mean is positive.
+
+\lead{First step and readout} The first diagonal entry of \(L_1\) exceeds the other two. Hence full activation minimizes its value by the first-step segment. The chosen trajectory has equality throughout. Every competitor with final lengths \(U,V,Z'\) obeys
+\[
+ U^2-\mu V^2\ge p^2-\mu s^2,\qquad \mu=tp/s .
+\]
+For \(t\ge t_0\), \(\mu\ge1\). Combining (3) with \((x-y)^2\ge(1-1/\mu)(x^2-\mu y^2)\) gives
+\[
+ E\ge\tfrac23(1-1/\mu)(p^2-\mu s^2-R)=\tfrac23(tp-s)^2 .
+\]
+The last equality uses (1). At \(t_0\), equality of the answered lengths for zero error also forces \(R\ge p^2-s^2\). This proves the entire curve.
+
+\step{5}{An explicit family with Galois group S8}
+Let \(0<R<R_*\) be rational, with denominator coprime to \(M=17\cdot31\cdot37=19499\) and \(100R\equiv1\pmod M\). Put \(a=4232\), \(b=1843+736t\), \(q=6075\), and form
+\[
+\begin{aligned}
+ A&=(1-t^2)(a^2D+3686b^2)-Rq^2D,\\
+ B&=2(1-t^2)abD,\qquad F=A^2-3686B^2/D .
+\end{aligned}
+\]
+The denominator \(D\) divides \(B\), so \(F\) is a polynomial. The chosen root satisfies \(A=Bw\) and \(B>0\). Hence \(F(t)=0\). Eliminating \(w\) gives
+\[
+ E=\frac{\big[(2at-1472)B-(2tb+1472+5819t)A\big]^2}{6q^2B^2}.
+ \tag{6}
+\]
+
+\topic{Three factorizations}
+By the congruence on \(R\), at each prime below the polynomial reduces to the same polynomial as for \(R=1/100\). All leading coefficients are units at these primes. Here are the irreducible factors of the monic reductions, each given in ascending order of coefficients.
+\[
+\begin{array}{c|l|c}
+  \text{Prime}&\text{Factors}&\text{Degrees}\\ \hline
+ 37&(11,4,9,29,32,17,1,32,1)&8\\
+ 17&(4,1),\ (15,13,3,4,16,0,6,1)&1+7\\
+ 31&(2,1),\ (9,12,1),\ (9,5,8,1,16,1)&1+2+5
+\end{array}
+\]
+For each factor of degree \(d\) modulo \(\ell\), take its gcd with \(X^{\ell^i}-X\) for \(1\le i\le\lfloor d/2\rfloor\). All are one, excluding every possible proper factor of degree at most \(d/2\).
+
+The first row proves irreducibility over \(\mathbb Q\). By Dedekind's theorem \cite{D} the transitive group contains a 7-cycle and an element of cycle type \((1,2,5)\). To use the monic integral version, clear denominators and scale the roots by the leading coefficient, a unit at the three primes. The 7-cycle makes a point stabilizer transitive on the other seven points. The fifth power of the last element is a transposition. Double transitivity then gives every transposition by conjugation. The group is \(S_8\).
+
+\topic{The error generates the same field}
+Modulo 37 and the monic reduction of \(F\), the denominator in (6) is invertible. The residue of (6) has coefficients
+\[
+                       (14,13,34,29,3,32,12,34).
+\]
+A rational constant could not have this residue. Indeed, reducing numerator and denominator by the monic polynomial over the rationals gives coefficient vectors integral at 37. A nonzero denominator coefficient modulo 37 would force any rational ratio to be integral there. Therefore \(E\notin\mathbb Q\). The point stabilizer \(S_7\) is maximal in \(S_8\), so \(\mathbb Q(E)=\mathbb Q(t)\). Its normal closure has nonsolvable group \(S_8\), precluding an expression by radicals \cite{G}.
+
+\step{6}{Density and exact implementation}
+The rates on page 5 are dense in \((0,R_*)\). Indeed, \(R=1/100+19499 k/n\) satisfies the congruence whenever \(k\) is integral and \(n\) is a positive integer coprime to 19499. As such \(n\) tend to infinity the grid spacing tends to zero. At \(R=1/100\), substituting \(t=.976,.977\) brackets the root of (1). Rational bisection and outward square root bounds give the interval on page 1.
+
+\topic{A dense family with rational optima}
+Set \(y=1/w\). The conic \(3686y^2=D(t)\) passes through \((0,1)\). The line \(y=1+mt\) has second intersection
+\[
+     t=\frac{7372m-2944}{5819-3686m^2}.
+\]
+Each point on the open arc \(t_0<t<1,\ y>0\) arises this way, with \(m=(y-1)/t\). The denominator cannot vanish there, since the numerator and denominator have no common zero. Approximate the slope by rationals. The resulting \(t,w,p,s,\kappa\) are rational and vary continuously, hence their rational pairs \((R,E)\) are dense along the arc. For instance, \(m=5/6\) yields
+\[
+ t=\frac{57588}{58667},\qquad (R,E)=
+ \frac{(6278934802440625,47215892117400)}{799043474391628489}.
+\]
+
+\lead{Circuit consequence} At these rational points the indicated splits, realignments and readout can be chosen with entries obtained by square roots and rational arithmetic. In the degree-eight family no finite circuit built entirely from states, operations and measurements with entries expressible by radicals can attain the optimum exactly. Finite sums and products and complex conjugation preserve such numbers, including for unnormalized branches. Their resulting error probability would also be expressible by radicals. This leaves numerical approximation unrestricted.
+
+
+\topic{Counting the two families}
+For a rational number in lowest terms let \(H(a/b)=\max(|a|,|b|)\). Fix any nonempty open subinterval \(J\subset(0,R_*)\). The number of rational rates \(R\in J\) of height at most \(B\) is asymptotic to \(3|J|B^2/\pi^2\), by counting coprime numerator-denominator pairs. Since \(J\subset(0,1)\), height is just the reduced denominator.
+
+\lead{Theorem} Among these rates, all but \(O(B^{3/2}\log B)\) give degree-eight optima with Galois group \(S_8\). The number giving a rational optimum is \(\Theta_J(B^{1/4})\). The two conclusions quantify different properties. Rational optima occur in every interval, yet their fraction among rates of bounded denominator tends to zero.
+
+\step{7}{Specialization and the rational points}
+Regard \(R\) as an indeterminate. Divide \(F\) by its leading coefficient in \(t\). The resulting polynomial is monic and regular at \(R=1/100\). It is irreducible over \(\mathbb Q(R)\), since a monic factorization would descend at that point by Gauss's lemma over the local ring. The specialization is separable with group \(S_8\), which embeds into the generic group \cite[Sec.~1.1]{Z}. Thus the generic group is also \(S_8\). The quantitative Hilbert irreducibility theorem of Cohen and Serre \cite[Thm.~1.2]{Z}, for one rational parameter over \(\mathbb Q\), bounds specializations with smaller group by \(O(B^{3/2}\log B)\). Poles and inseparable specializations add only finitely many points.
+
+Reduce the numerator and denominator of (6) modulo the monic polynomial in \(t\). The coefficient vectors are linearly independent over \(\mathbb Q(R)\), since they are independent at \(1/100\) by the calculation modulo 37. A nonzero two-row minor remains nonzero outside a finite set of rates. This proves both generically and for each remaining full-group specialization that \(E\) is outside the base field. Maximality of \(S_7\) therefore gives the same field as \(t\), proving the first assertion.
+
+\topic{Why the exponent is one quarter}
+On the conic of page 6 the parameter \(m\) determines \(t,w,R,E\) rationally. Conversely \(w=A/B\) in the notation on page 5, and \(m=(1/w-1)/t\). Consequently
+\[
+      \mathbb Q(m)=\mathbb Q(R,t)=\mathbb Q(R,E),
+      \qquad [\mathbb Q(m):\mathbb Q(R)]=8 .
+\]
+Thus \(R(m)\) has degree eight. Indeed, for a reduced rational map \(U(m)/V(m)\), the polynomial \(U(X)-RV(X)\) is irreducible by linearity in \(R\) and coprimality. The field equality also recovers \(m\) by a rational function of the pair \((R,E)\) except at finitely many points. On our arc the correspondence is one-to-one. Thus, up to finitely many exceptions, a rational pair comes from a rational slope.
+
+For rational \(m\), \(H(R(m))\asymp H(m)^8\). To see this, homogenize the coprime numerator and denominator to degree eight and clear constants. Their maximum absolute value on the real unit square boundary in the sup norm is bounded above and away from zero. At a primitive integer pair their gcd is bounded. In fact, B\'ezout identities in the two affine charts show that it divides fixed nonzero integer multiples of powers of each coordinate. This proves the height comparison.
+
+There are \(O(B^{1/4})\) rational slopes of height \(O(B^{1/8})\). For the lower bound choose a closed slope interval of positive length mapping inside \(J\), and take slopes of height at most \(cB^{1/8}\) for a sufficiently small fixed \(c>0\). Counting primitive pairs gives \(\gg_J B^{1/4}\) distinct rates. Both primitive-pair estimates follow by inclusion-exclusion over the common divisor, with main factor \(1/\zeta(2)\) and error \(O(L\log L)\) for height \(L\).
+
+\step{8}{Verification and scope}
+\topic{Reproducing the explicit certificate}
+The companion file \texttt{verify\_twentyseven.py} uses the Python 3.11 standard library. Run it with assertions enabled. It is self-contained and does not depend on the general partial-search optimizer. Its checks follow the proof in three parts.
+
+\lead{Queries} In \texttt{identities}, the two coefficients of \(1,w\) are kept separately. Products use \(Dw^2=3686\) after clearing the positive denominator. This checks (4), the final coordinates, the middle-step weight equality and both derivatives. In \texttt{enclosure}, intervals with rational endpoints give the signs for every \(t\in I\), including the inequalities for (5).
+
+\lead{Probabilities} In \texttt{probabilities}, each bisection first verifies a definite sign at the midpoint. Bounds on square roots use integer square roots with outward rounding. The script checks the interval for \(E(1/100)\) and the rational example on page 6. It also brackets the critical zero-error rate by bisecting on \(tp-s\).
+
+\lead{Algebra} In \texttt{modular}, the exact specialization at \(1/100\) is used to verify the factorizations on page 5. To check the field argument, the script multiplies the claimed residue by the denominator of (6), subtracts the numerator, and reduces the result modulo \(F\) and 37. It checks the denominator separately. The asymptotic count uses the theorem cited on page 7 and is not inferred from a numerical sample.
+
+\topic{Relation to prior work}
+Partial quantum search was introduced by Grover and Radhakrishnan \cite{GR}. We use existing query-layer and dual methods \cite{M,S} to derive a fixed-abstention result. Fixed-rate inconclusive measurements have a separate literature \cite{B}. We optimize the preceding queries as well. Related algebraic results include degrees of generic semidefinite programs \cite{N} and a Galois obstruction for a different Gaussian-state optimization \cite{K}. We make no claim of priority.
+
+{\small
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{GR} L. K. Grover and J. Radhakrishnan. \href{https://arxiv.org/abs/quant-ph/0407122}{Is partial quantum search of a database any easier?} 2004.
+\bibitem{Z} D. Zywina. \href{https://pi.math.cornell.edu/~zywina/papers/Quantitative-HIT.pdf}{Hilbert's irreducibility theorem and the larger sieve}. 2010.
+\bibitem{M} M. Moenius. \href{https://zenodo.org/records/25481936/files/Moenius_partial_search.pdf}{Optimal query complexity of partial search with a fixed number of blocks}. 2026, pp. 5--6, 20 and 24.
+\bibitem{S} S. Senge. \href{https://hexagonmath.org/pdf/2612.04929v1}{The optimal saving constant of quantum partial search}. 2026, Lemmas A and F.
+\bibitem{D} K. Conrad. \href{https://kconrad.math.uconn.edu/blurbs/gradnumthy/galois-Q-factor-mod-p.pdf}{Galois groups over \(\mathbb Q\) and factorizations mod \(p\)}.
+\bibitem{G} C. McMullen. \href{https://people.math.harvard.edu/~ctm/home/text/class/harvard/123/23/html/home/course/course.pdf}{Algebra II. Rings and Fields}. Theorem 13.1.
+\bibitem{B} E. Bagan et al. \href{https://arxiv.org/abs/1206.4145}{Optimal discrimination of quantum states with a fixed rate of inconclusive outcomes}. 2012.
+\bibitem{N} J. Nie, K. Ranestad and B. Sturmfels. \href{https://arxiv.org/abs/math/0611562}{The algebraic degree of semidefinite programming}. 2006.
+\bibitem{K} K. Kalra and V. V. Kocharovsky. \href{https://arxiv.org/abs/2607.00266}{Quantum-advantage resource of a two-mode Gaussian state}. 2026.
+\end{thebibliography}}
+Author: RuoyuLiu
+\end{document}

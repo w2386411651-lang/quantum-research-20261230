@@ -1,0 +1,391 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=24mm,top=24mm,bottom=23mm,headheight=14pt]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{deep}{HTML}{163148}
+\definecolor{accent}{HTML}{00695F}
+\definecolor{quiet}{HTML}{425F74}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,pdftitle={Two queries detect algebraic gate-set extensions}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}QUANTUM QUERY COMPLEXITY}
+\fancyhead[R]{\small\color{quiet}Algebraic gates \enspace / \enspace Research draft}
+\fancyfoot[L]{\small\color{quiet}30 December 2026 \qquad Local draft for verification}
+\fancyfoot[R]{\small\bfseries\color{accent}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 0.8pt minus 0.8pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\topic}[1]{\par\medskip{\large\bfseries\color{accent}#1}\par\nobreak}
+\newcommand{\lead}[1]{\textbf{\color{deep}#1.}\ }
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\step}[2]{\clearpage\pdfbookmark[1]{#2}{p#1}{\Large\bfseries\color{deep}#1\quad #2}\par\medskip}
+\linespread{1.125}
+\renewcommand{\arraystretch}{1.12}
+\raggedbottom
+\IfFileExists{times.ttf}{
+\DeclareFontFamily{TU}{review}{}
+\DeclareFontShape{TU}{review}{m}{n}{<->"[times.ttf]"}{}
+\DeclareFontShape{TU}{review}{b}{n}{<->"[timesbd.ttf]"}{}
+\DeclareFontShape{TU}{review}{bx}{n}{<->"[timesbd.ttf]"}{}
+\DeclareFontShape{TU}{review}{m}{it}{<->"[timesi.ttf]"}{}
+\renewcommand{\rmdefault}{review}
+\renewcommand{\ttdefault}{review}
+}{}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\DeclareFontShape{OML}{cmm}{m}{it}{<->cmmi10}{}
+\DeclareFontShape{OMS}{cmsy}{m}{n}{<->cmsy10}{}
+\begin{document}
+\color{deep}
+
+
+
+
+\newcommand{\D}{\mathbb Z[1/2]}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\gate}{\mathcal G}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\lin}{\operatorname{span}}
+\newcommand{\alg}{\mathcal A}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tabhead}[1]{\textbf{\color{accent}#1}}
+\newcommand{\refline}[2]{\hangindent=1.15em\noindent\href{#1}{#2}\par}
+\pdfbookmark[1]{Overview}{intro}
+{\fontsize{22}{26}\selectfont\bfseries Two queries detect algebraic gate-set extensions}\par
+{\large\color{accent}Exact relations and rational constraints on output probabilities}\par
+\smallskip
+{\small\color{quiet}RuoyuLiu \quad / \quad AI-assisted research draft}\par
+\bigskip
+\lead{Abstract}Consider the gate library $\gate=\{X,\mathrm{CX},\mathrm{CCX},H\otimes H\}$ with clean ancillas, and a finite extension by algebraic unitaries. We give a finite test for whether the extension preserves the exact quantum query complexity of every finite relation. If the test fails, a relation on a full Boolean cube separates the libraries at budget two. The extended library needs exactly two bit queries and the base library needs at least three. We count queries to the unknown classical input. The added gates are fixed operations that may be used without charge.
+
+The same test characterizes equivalence for finite Boolean combinations of rational affine conditions on output probabilities. In this model the first separating budget has just four possibilities. A ring of real inner products of the gate entries determines the answer.\par
+\medskip
+{\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}\toprule
+\tabhead{First applicable condition} &\tabhead{First separating budget}\\\midrule
+An odd prime is invertible in the ring & 0\\
+A conjugate matrix fails real positivity & 1\\
+An inner product fails integrality over $\D$ & 2\\
+All tests pass & No separation\\\bottomrule
+\end{tabular*}}\par
+\medskip
+For example, adjoining a planar rotation with tangent $1+\sqrt3$ leaves every one-query rational affine task unchanged. Yet a relation on 96 bits with 64 output labels separates the two libraries at budget two. Both algebraic conjugates of the squared cosine lie strictly between zero and one. The obstruction is the leading coefficient 13 of its primitive minimal polynomial.
+
+\topic{Proof strategy}
+For the upper bound, we encode a number field by a positive dyadic form and extend a partially specified isometry using its coordinate row module. For the lower bound, the forbidden outputs force every quadratic amplitude into a rational space of linear functionals on the field. The address of the second query and the reported label act by two projections on the same module. Their compression certifies integrality and bounds every conjugate at once.
+\vfill
+{\small\color{quiet}This manuscript is for independent verification. AI systems contributed mathematical arguments, code, verification and prose. The results have not been peer reviewed.}\par
+\step{1}{Model and classification}
+Write $D=\D$. Inputs form a finite nonempty subset of $\{0,1\}^n$. The oracle maps $|j,b,w\rangle$ to $|j,b\oplus x_j,w\rangle$. We also use the sign notation $X_j=(-1)^{x_j}$. An algorithm starts in a basis state and uses finitely many gates and clean ancillas. The output groups computational basis coordinates by a fixed label map. Finite computational basis measurements and deterministic classical control are allowed. A history is represented by its unnormalized vector. Query cost is the maximum number of oracle calls over histories. There is no external source of randomness or postselection.
+
+Fix a finite list $\mathcal U$ of additional unitaries of qubit dimensions with algebraic entries. They may be applied on any selected wires. A controlled version, if supplied as a primitive, is tested as its own matrix. In particular, changing the overall phase of a primitive preserves each classical history's probability. For any of the individual matrices $U$, flatten its entries into a vector $(u_i)$ and form
+\[
+       B^U_{ij}=\operatorname{Re}(u_i\bar u_j),\qquad
+       \alg=D[B^U_{ij}:U\in\mathcal U,\ i,j].
+\]
+The three tests below use the following conventions.
+\begin{itemize}
+\setlength\itemsep{0pt}
+\item[(D)] $\alg\cap\QQ=D$. Equivalently, no odd prime is a unit in $\alg$.
+\item[(P)] Every embedding of $\QQ(B^U_{ij}:i,j)$ into $\CC$ sends $B^U$ to a real symmetric positive semidefinite matrix, for each $U$.
+\item[(I)] All $B^U_{ij}$ are integral over $D$, meaning that each satisfies a monic polynomial over $D$. This implies (D), since $D$ is integrally closed.
+\end{itemize}
+
+\lead{Theorem 1}The conjunction of (P) and (I) is equivalent to each of the following properties of $\gate$ and $\gate\cup\mathcal U$.
+\begin{enumerate}
+\setlength\itemsep{0pt}
+\item At each finite budget they realize the same joint signs of any finite list of rational affine forms on the output table $(p(a\mid x))_{a,x}$.
+\item They have equal exact query complexity for every finite relation, where the task is to give one of the allowed labels at each input with certainty.
+\item They agree on feasibility at budget two for all relations on full Boolean cubes.
+\end{enumerate}
+If either test fails, the separating relation constructed below has extended complexity two.
+
+\lead{Theorem 2}For the first property the least separating budget is zero if (D) fails, one if (D) holds and (P) fails, two if (D) and (P) hold and (I) fails, and infinite otherwise. These cases are decidable given exact algebraic input data. The least budget here ranges over tasks. A specific task can require many more queries.
+\step{2}{Dyadic state families}
+We give the needed synthesis facts to specify precisely where clean work space enters. Put the states for different inputs in the columns of a matrix. For $A$ over $D$ write $\mathcal M(A)=\row_D A$. Rows are functions of the input.
+
+\lead{Lemma 3}Every positive semidefinite symmetric matrix $C$ over $D$ has a finite factor $C=F^\top F$ over $D$. If $C$ is positive definite of order $r$, one can require $\mathcal M(F)=D^r$.
+
+\lead{Proof}In the definite case choose a small power of four $\delta=4^{-h}$ so that $C-2\delta I$ is positive definite. Approximate a real square factor of this last matrix by a dyadic matrix $G$ so accurately that $C-\delta I-G^\top G$ is strictly diagonally dominant with positive diagonal. A symmetric residual $R$ of this kind is a positive dyadic sum of outer products of $e_i$ and $e_i\pm e_j$. For $i<j$ use weight $|R_{ij}|$ and the sign of $R_{ij}$, then fill the remaining diagonal. A nonnegative dyadic weight is a sum of dyadic squares by clearing a power of four and expanding the resulting integer in base four. Stack these factors, $G$, and $2^{-h}I$. The last rows guarantee the row module.
+
+In the singular case let $P$ be a row basis of the saturated module $\row_{\QQ}C\cap D^r$. It is a direct summand since its quotient is torsion-free over the principal ideal domain $D$. For a dyadic right inverse $J$ of $P$, the matrix $J^\top C J$ is definite and $C=P^\top(J^\top C J)P$. The zero matrix needs only a zero factor. \hfill$\square$
+
+\lead{Lemma 4}Every finite dyadic isometry is realizable by $\gate$ with zero padding and clean ancillas.
+
+\lead{Proof}For a unit column $v=a/2^h$ with $a$ integral and $h>0$, the number of odd entries of $a$ is a multiple of four. Flip signs so all odd entries are one modulo four, then apply $K=H\otimes H$ on groups of four of them. Each resulting numerator is even. Repeat until a signed basis vector remains. Permutations and individual signs are reversible classical gates with ancillas and $Z=K(X\otimes I)K$ on the first wire. To localize $K$ to four coordinates, permute them to a two-bit block and control on the remaining bits. For $C=\diag(1,1,1,-1)$ and the two-wire swap $S$, the identity $K=SCKCKC$ implements this control by controlling only $S,C$.
+
+For column $v_j$ in an output register of coordinates disjoint from input coordinates $a_j$, conjugate a swap of $a_j$ with an output basis vector by the column reduction. This exchanges $a_j$ and $v_j$ and fixes their orthogonal complement. The planes for different $j$ are orthogonal, so the product realizes all columns. Output coordinates can be permuted into a standard register with padding bits zero. \hfill$\square$
+\step{3}{When a common circuit exists}
+\lead{Proposition 5}Let $A,B$ be finite dyadic matrices with the same number of columns. A single $\gate$ circuit maps every column of $A$ to the corresponding column of $B$, with zero padding on both sides, if and only if
+\[
+                   A^\top A=B^\top B,\qquad \mathcal M(A)=\mathcal M(B).
+\]
+The specified columns may be dependent. Orthogonality and the dyadic inverse give necessity.
+
+\lead{Proof of sufficiency}Write $A=XP$ and $B=YP$ in a basis $P$ of the common row module. The zero case is immediate. Both $X,Y$ have dyadic left inverses $E_X,E_Y$ since the rows of $P$ are generated by either family. Put $S=X^\top X=Y^\top Y\succ0$ and
+\[
+ \begin{aligned}
+   T_*&=YS^{-1}X^\top,\\
+   T_0&=YE_X+E_Y^\top X^\top(I-XE_X),\\
+   U&=I-E_Y^\top Y^\top,\qquad V=I-XE_X .
+ \end{aligned}
+\]
+Both $T_*$ and $T_0$ satisfy $TX=Y,\ Y^\top T=X^\top$. The second identity for $T_0$ follows from $S E_X+X^\top(I-XE_X)=X^\top$. These equations are preserved by $T=T_0+UZV$ for arbitrary $Z$, and $U(T_*-T_0)V=T_*-T_0$. Choose dyadic $Z$ sufficiently close to $T_*-T_0$ to have $\norm{T-T_*}_{\rm op}<1$.
+
+The map $T$ is isometric on $\im X$ and takes its orthogonal complement into $(\im Y)^\perp$. On that complement $T_*$ vanishes, so $T$ is a contraction. By Lemma 3 write $I-T^\top T=F^\top F$ over $D$. Then $(FX)^\top(FX)=0$. Stacking $F$ below $T$ produces an isometry sending $A$ to $B$ with zeros, as required by Lemma 4. \hfill$\square$
+
+\topic{Choosing a coordinate module}
+Suppose $P$ is a basis matrix for a desired row module and $G=P^\top C P$ with $C$ dyadic positive definite. Lemma 3 gives a factor $FP$ with Gram matrix $G$ and exactly this module. Conversely any dyadic factor with rows in the module has form $XP$, giving $C=X^\top X$. If the factor has smaller rank, this last coefficient matrix may be singular. We will use both versions.
+
+For example, take seven rows $(1,1)/4$ and one row $(3,-3)/4$. Replacing the last row by nine copies of $(1,-1)/4$ keeps the two-column Gram matrix fixed. Every original row has coordinate difference in $3D$, but the replacements do not. No amount of clean work space permits this simultaneous conversion over $\gate$.
+\step{4}{Sufficiency for every query budget}
+\lead{Removing global phases}Fix a gate $U$ of order $m$. Suppress the superscript on $B^U$ and put $C_{ij}=u_i\bar u_j$. Each entry is integral over $\alg$ since
+\[
+           C_{ij}^2-2B_{ij}C_{ij}+B_{ii}B_{jj}=0 .
+\]
+Under (P), every embedding into $\CC$ of a common number field containing the entries and their conjugates sends the two roots $C_{ij},C_{ji}$ to conjugate numbers, by the two-by-two principal minors of $B$. Thus the image of $C$ is Hermitian of rank one with nonnegative diagonal and trace $m$.
+
+Take $\delta^m=\det U$ and put $V=U/\delta$. We have $v_i^m=u_i^m\overline{\det U}$. Its determinant expansion is an integral polynomial in $C_{ij}$, so the entries of $V$ and their conjugates are integral over $\alg$ even without (P). Under (P), the identity $C_{ij}=v_i\bar v_j$ implies $\sigma(\bar v_j)=\lambda\overline{\sigma(v_j)}$ for one $\lambda>0$, by rank-one positivity. Hence $\lambda\sigma(V)^\dagger\sigma(V)=I$. Since $\det V=1$, $\lambda=1$. Every conjugate remains unitary.
+
+\lead{A dyadic functional}Realify all such $V$ using a common real/imaginary bit. The oracle is a real permutation. Every embedding preserves conjugation on the entries and sends $\mathrm i$ to $\pm\mathrm i$, so the realified entries generate a totally real field $K$ of degree $d$. Under (I) their $D$-algebra $\OO$ is finite free over $D$ by integrality and torsion-freeness. Choose a basis $e_1=1,e_2,\ldots,e_d$, possible since $\OO\cap\QQ=D$ makes $\OO/D$ torsion-free.
+
+Let $\sigma_1$ be the physical embedding. For any $\epsilon>0$ choose a $D$-linear functional $\ell:\OO\to D$ of the form
+\[
+             \ell(x)=\sum_j w_j\sigma_j(x),\quad
+             w_j>0,\quad \sum_j w_j=1,\quad w_1>1-\epsilon .
+\]
+The embedding matrix is invertible, as seen on a power basis. These weights specify a nonempty relatively open set of functionals with $\ell(1)=1$. Dyadic coordinates are dense there.
+
+\lead{Shared encoding}The matrix $H_{ij}=\ell(e_ie_j)$ is positive definite by the embedding formula. Factor $H=P^\top P$ with full row module $D^d$. Encode a scalar $x$ by $P[x]$ in a shared register, with $[x]$ its basis coordinates. The initial $P[1]$ is a dyadic unit vector. Each realified gate of order $r$ acts on coefficients by an invertible dyadic matrix $R$ preserving $I_r\otimes H$. Proposition 5 maps $I_r\otimes P$ to $(I_r\otimes P)R$ on all columns. Thus all logical gates can share the register. The oracle acts untouched.
+\step{5}{Finite probability probes}
+Ignoring the shared register sends each event probability $y$ to $\ell(y)$, since $\norm{P[x]}^2=\ell(x^2)$. Each conjugate event probability lies in $[0,1]$. Thus the error is at most $1-w_1$. The rational-linear extension of $\ell$ preserves all rational affine equalities, and sufficiently small $\epsilon$ keeps every specified strict sign. For finite measurements, first rephase each primitive, then record branches coherently. Controlled realified gates still have entries in the same ring and conjugate to orthogonal gates. Shorter branches idle by using the positive response eigenspace. This proves sufficiency in Theorem 1.
+
+\topic{Extracting a bad transition probability}
+Call an algebraic probability admissible if it is integral over $D$ and all its rational conjugates lie in $[0,1]$. For each gate of order $m=2^r$, put $\eta=1$ for even $r$ and $\eta=2$ otherwise. Consider
+\[
+ q_i=\frac{|u_i|^2}{4m\eta},\qquad
+ q_{ij}=\frac{|u_i+u_j|^2}{4m\eta}\ (i<j),\qquad
+ q_*=\frac{|\sum_i u_i^2|^2}{m^2}.
+\]
+These are probabilities in circuits without input queries. Applying $U$ on half of $|\Phi_m\rangle=m^{-1/2}\sum_j |j,j\rangle$ gives the flattened entries divided by $\sqrt m$. Pair an odd Hadamard count with an extra independent plus bit and use the copy indexed by zero. Select one or two coordinates, pad with zeros to four and take the uniform row of a double Hadamard. This gives $q_i,q_{ij}$. The last probe is $|\langle\Phi_m|(U\otimes U)|\Phi_m\rangle|^2$, using the inverse preparation, including the extra bit.
+
+If the first two groups pass, polarization gives (I) and reality of every image of $B$. Write $u=x+\mathrm i y$ with real $x,y$. The matrix $B=xx^\top+yy^\top$ has rank at most two, trace $m$, and
+\[
+ \frac{m^2-\tr(B^2)}{2}
+   =\norm{x}^2\norm{y}^2-(x^\top y)^2=\frac{m^2}{4}(1-q_*).
+\]
+The outer expressions agree under every embedding. For a real symmetric matrix with this rank bound and positive trace, nonnegativity of the left side implies positive semidefiniteness. Thus all probes passing gives (P). Conversely, under (P) and (I) the preceding rephasing argument shows that every probe is admissible.
+
+If (P) fails, some probe has a conjugate outside the real unit interval, even when (I) also fails. Any inadmissible probe is the transition probability $t=|W_{00}|^2$ for a finite gate circuit after an output permutation, with $0<t<1$. Circuit work wires can be counted in $W$.
+\step{6}{A relation with two queries}
+\lead{Filling a column}We can arrange that the entire first column is nonzero while preserving its first entry. Tensor $W$ with a four-dimensional identity, ordering the distinguished entry first. Outside that entry there is a nonzero coordinate and there are at least six zeros. Repeatedly apply a four-coordinate double Hadamard to $(b,0,0,0)$ for $b\ne0$, stopping when fewer than three zeros remain. Take the nonzero entry of the last step from the four equal outputs of the preceding step. Two disjoint triples of equal nonzero coordinates now remain. Pair each remaining zero with a triple, using
+\[
+                 (0,b,b,b)\ \longmapsto\ (3b/2,-b/2,-b/2,-b/2).
+\]
+Lemma 4 implements these maps cleanly. Denote the resulting unitary by $V$ of order $m$. Thus $|V_{00}|^2=t$ and $V_{a0}\ne0$ for every $a$.
+
+\lead{Encoding a field}Let $R=V/V_{00}$ and $K=\QQ(R_{aj}:a,j)$ of degree $d$. Then $R_{00}=1$ and $(R^{-1})_{00}=t$. List all sequences $i$ of $d$ matrix positions, with $g_i$ the product of the corresponding $d$ entries of $R$. These numbers span $K$ over $\QQ$. Indeed, the span of products of length at most $k$ strictly increases until it is closed under all generators. At stabilization it is a finite dimensional domain, hence the full field. Shorter products can be padded by ones.
+
+For each row $a$ choose an integral set of vectors forming a rational basis of the kernel of
+\[
+       (z_{ji})_{j,i}\ \longmapsto\ \sum_{j,i}R_{aj}g_i z_{ji}\quad\text{in }K .
+\]
+Choose a power of two $L\ge2$ at least twice the largest absolute coordinate used, taking zero for empty bases. Put $M=m^{2d}L$. Write $\chi_h(i,l)$ for the unnormalized Walsh matrix of order $M$, with columns indexed by $i$ and $0\le l<L$.
+
+\lead{The relation}Use $3mM$ independent Boolean signs $X_{j,i,l},Y_{j,h,k}$, with $0\le j<m$, $0\le h<M$ and $k\in\{0,1\}$. Every sign assignment is allowed. Define
+\[
+ \begin{aligned}
+       U_{j,h}&=\sum_{i,l}\chi_h(i,l)g_i X_{j,i,l},&
+       Z_{j,h,w}&=Y_{j,h,0}+(-1)^wY_{j,h,1},\\
+       F_{a,h,w}&=\sum_j R_{aj}Z_{j,h,w}U_{j,h},&w&\in\{0,1\}.
+ \end{aligned}
+\]
+Label $(a,h,w)$ is allowed precisely when $F_{a,h,w}\ne0$. Field arithmetic computes the finite table. The task description requires only Boolean incidence data.
+\step{7}{Why the forbidden outputs suffice}
+\lead{Two-query upper bound}Prepare a uniform superposition over $j,l$ and apply $V$ to half of each of $d$ independent maximally entangled pairs of registers. The sequence register $i$ has amplitudes proportional to $V_{00}^d g_i$. Query $X_{j,i,l}$ in phase, then Walsh transform $i,l$ into $h$. Superpose $k$ uniformly, query $Y_{j,h,k}$ in phase, then Walsh transform $k$ into $w$ and apply $V$ to $j$. Each label has amplitude a common nonzero scalar times $F_{a,h,w}$. Any odd count of Hadamards can be paired with an independent auxiliary plus bit. Addresses are computed reversibly and uncomputed. Thus the relation has an allowed label at every input and the circuit always gives one.
+
+\topic{Rigidity of a single label}
+Fix $a,h,w$, abbreviate $Z_j=Z_{j,h,w}$, $U_j=U_{j,h}$ and let $K^\vee=\operatorname{Hom}_{\QQ}(K,\QQ)$. We claim that every rational multilinear polynomial $H$ of degree at most two vanishing at all sign zeros of $F_{a,h,w}$ has the form
+\[
+                       H=\alpha(F_{a,h,w}),\qquad\alpha\in K^\vee.      \tag{1}
+\]
+Here $\alpha$ acts on coefficients. The reverse inclusion is immediate.
+
+Set all $Z_j=0$, leaving $X$ free. Also set all $U_j=0$ in a separate experiment, leaving $Y$ free. The second assignment is possible by balancing the $L$ copies after absorbing the Walsh signs. Each set of constrained signs is closed under global negation. Averaging the first evaluation with its negated $Y$ and the second with its negated $X$ eliminates the mixed terms. Independence of square-free monomials on the cube now eliminates all pure nonconstant terms and then the constant. Only $XY$ terms survive. This argument holds for arbitrary complex coefficients, excluding one-query algorithms even with unrestricted gates.
+
+The $Y$ signs with all $Z_j=0$ span their common linear kernel by separately flipping each free sign. Hence $H=\sum_j Z_j A_j(X)$ with rational linear forms $A_j$. Take just $Z_j\ne0$ and $U_j=0$. Varying the other $X$ groups proves that $A_j$ depends only on group $j$.
+
+Set every $Z_j=2$ and absorb the Walsh signs into $X$. In each $(j,i)$ group balance all copies. Swapping a plus and a minus shows that their coefficients in $\sum_j A_j$ agree, say $b_{ji}$. For each chosen kernel vector $z$, arrange copy sums $2z_{ji}$, possible by construction. Vanishing gives $\sum b_{ji}z_{ji}=0$. Thus $b$ factors through the displayed kernel map in Section 6, giving $b_{ji}=\alpha(R_{aj}g_i)$ with one common $\alpha$. Restoring the signs proves (1).
+\step{8}{Address and label projections}
+A bit query has response blocks $(I+X_{\rm bit})/2$ and $(I-X_{\rm bit})/2$ with the corresponding input sign multiplying the second block. Thus each query raises multilinear amplitude degree by at most one, reducing squared signs to one. On a full cube the Walsh transform and its inverse have dyadic entries. In a two-query $\gate$ solution, each final coordinate is a dyadic polynomial satisfying (1) for its label.
+
+For each $h,w$ define a rational vector space
+\[
+        E_{h,w}=\left\{\sum_j Z_{j,h,w}\alpha_j(U_{j,h}):\ \alpha_j\in K^\vee\right\}.
+\]
+It is isomorphic to $(K^\vee)^m$ since the $g_i$ span $K$. The sum over $h,w$ is direct by independence of the distinct $Y$ groups and of the sum and difference in each pair. Write $E$ for that sum. Let $b\in K$ act on $\alpha$ by $(b\alpha)(x)=\alpha(bx)$. This makes $K^\vee$ a $K$-vector space. In each block the label spaces from (1) are also a direct sum filling the block, since the change from label to address coefficients is
+\[
+                     \alpha_j^{\rm addr}=\sum_a R_{aj}\alpha_a^{\rm lab}
+\]
+with invertible $R$. Let $P$ retain just $j=0$ in each address decomposition, and $Q$ retain just $a=0$ in the label decomposition.
+
+\lead{A common module}Let $\mathcal M\subset E$ be the $D$-module generated by the final coordinate rows. Then $Q\mathcal M\subseteq\mathcal M$, since $Q$ retains or kills each output row. The row module immediately after the second query is the same, since the remaining circuit is a dyadic isometry with dyadic left inverse. Use direct sums of unnormalized histories, taking an idle step on any shorter branch.
+
+Project those post-query rows into the two response eigenspaces at each address. Both projections are dyadic and they sum to the identity, so the split rows generate the same module. Each row lies in $E$ and hence contains only mixed $XY$ terms. An idle row has degree at most one and vanishes. A row querying an $X$ address last could use only that one $X$ variable in its mixed terms. But at any fixed $Y$ variable in $E$, every nonzero coefficient of an $X$ variable occurs with all $L$ copies, up to Walsh signs. The two values of $w$ only add or subtract the underlying functionals. Thus this row also vanishes. A row querying a $Y$ address last uses only its own $j$ in its mixed terms, so $P$ retains or kills it. Hence $P\mathcal M\subseteq\mathcal M$.
+
+Every nonzero final row has a nonzero first address component since $R_{a0}\ne0$. Normalization ensures $P\mathcal M\ne0$. No order of the two queries was assumed.
+\step{9}{Integrality and positivity on one space}
+On $P E_{h,w}$ the composite $PQP$ acts on the retained coefficient as
+\[
+                 \alpha\longmapsto R_{00}(R^{-1})_{00}\alpha
+                          =t\alpha,\qquad (t\alpha)(x)=\alpha(tx).
+\]
+This is the rational dual of multiplication in $K$. In particular it need not be ordinary scalar multiplication in rational coordinates.
+
+\lead{Integrality}The nonzero module $P\mathcal M$ is finite free over $D$, being a finitely generated submodule of a finite dimensional coordinate module over a principal ideal domain. It is preserved by $PQP$. In a module basis its characteristic polynomial $f$ is monic over $D$. By Cayley--Hamilton, $f(t)$ acts as zero on every retained component. Since at least one component is nonzero, the invertibility of multiplication by every nonzero field element forces $f(t)=0$.
+
+\lead{A common inner product}Algebraic projections alone need not be orthogonal in the coefficient coordinates. Let $S$ be the state matrix just after the second query and $J$ the remaining isometry. Write $\pi(u)=u^\top S$ over the reals. Its image is the real span of $\mathcal M$. Extend the rational maps $P,Q$ by linearity. Let $P_0$ project onto the negative response sectors for $Y$ addresses with $j=0$ at the second query. Put $Q_0=J^\top\Pi_{a=0}J$, the physical output effect. The preceding row identities imply
+\[
+                        P\pi=\pi P_0,\qquad Q\pi=\pi Q_0 .
+\]
+Indeed, the first identity uses the split rows. For the second, write $u^\top S=(Ju)^\top JS$ and retain exactly the output rows with $a=0$.
+
+Both $P_0$ and $Q_0$ preserve $\ker\pi$ and, by self-adjointness, its orthogonal complement. On the intersection of this complement with $\im P_0$, the map $\pi$ is a bijection onto the real span of $P\mathcal M$. It intertwines $P_0 Q_0 P_0$ with $PQP$. The former is a positive contraction. The module basis remains independent over $\RR$ because all its entries are rational. Thus every root of the same characteristic polynomial $f$ lies in $[0,1]$.
+
+Since $f(t)=0$, all rational conjugates of $t$ lie in $[0,1]$. Together with integrality, this contradicts inadmissibility. We have proved that failure of (P) or (I) separates the two libraries on a full-cube relation at budget two. Conversely, joint signs include all forbidden probabilities being zero, so the implications from property 1 to 2 to 3 in Theorem 1 follow directly. This completes the proof of Theorem 1. \hfill$\square$
+\step{10}{Rational denominators at budget zero}
+Let $\alg_0$ be the $D$-algebra generated by all event probabilities of zero-query circuits over the extended library. By the probes and polarization of Section 5 and the integral equations of Section 4,
+\[
+                        \alg\subseteq\alg_0\subseteq R ,
+\]
+where $R$ is the integral extension of $\alg$ generated by the entries of the rephased gates, their complex conjugates and $\mathrm i$. Indeed, measurement histories use unnormalized amplitudes, so all probabilities lie in $R$. If (D) holds, $R\cap\QQ=D$. Otherwise, by clearing factors and using an integer Bezout identity we would have $1/p\in R$ for some odd prime $p$. Multiplying its monic equation of degree $n$ over $\alg$ by $p^{n-1}$ gives $1/p\in\alg$.
+
+\lead{If (D) fails}Express $1/p$ as a polynomial over $D$ in finitely many zero-query probabilities. Products are joint probabilities on independent circuit copies. Keep the full joint label of all these experiments. Each desired marginal is a sum of joint probabilities. Thus a $D$-linear combination of the probabilities and a constant equals $1/p$. Require that single affine equality. No base-library circuit can meet it because all its probabilities are in $D$.
+
+\lead{If (D) holds}A zero-query solution has an input-independent probability vector. Fix all rational affine tests that vanish there as equations, including normalization and zero coordinates. This linear system has an $R$ solution and therefore a $D$ solution. To see this, clear denominators and use integer Smith normal form. At each nonzero diagonal entry the prescribed quotient is rational and belongs to $R$, hence to $D$. Zero rows are already consistent.
+
+All $D$ solutions of a consistent rational affine system with one $D$ point are dense in the real solution space. Translate by that point, take an integral real basis of the kernel by rational elimination and denominator clearing, and approximate the coefficients by dyadics. We can therefore preserve all positive coordinates and all strict signs at once. A sufficiently large power of four provides a uniform sample space for this dyadic distribution, realized by double Hadamards. This proves the zero-query assertion of Theorem 2.
+
+\topic{Why the next step needs more than a denominator check}
+For a single real rotation write $t$ for its squared cosine. If $13t^2-10t+1=0$, both conjugates lie strictly between zero and one. The ring $D[t]$ contains no odd prime reciprocal, yet $t$ is not integral over $D$. The two tests concern different properties. Sections 11 and 12 separate the roles of real positivity and integrality at the next budget.
+\step{11}{One query detects an invalid conjugate}
+Suppose (P) fails. Section 5 supplies a circuit $W$ with $t=|W_{00}|^2\in(0,1)$ having a conjugate outside the real unit interval. Set $K=\QQ(t)$, $d=[K:\QQ]$. Use $d$ Boolean signs $x_0,\ldots,x_{d-1}$. Require that two labels have probabilities $p_1,p_2$ vanishing at the all-positive input. A third label takes the remaining probability.
+
+For either vanishing event, a one-query amplitude vector has form $\sum_i(x_i-1)v_i$ by cancellation of its affine constant. Split real and imaginary parts. Write $p(S)$ for its probability when exactly the signs in $S$ are negative. Read off $H(p)=4(\langle v_i,v_j\rangle)_{ij}$ via
+\[
+ H_{ii}=p(\{i\}),\qquad
+ H_{ij}=\tfrac12\big(p(\{i,j\})-p(\{i\})-p(\{j\})\big)\quad (i\ne j).
+\]
+Set $M=H(p_1)+H(p_2)$ and $N=H(p_1)$. Define a rational-linear functional $L:K\to\RR$ by $L(t^j)=M_{0j}$ for $0\le j<d$. Require
+\[
+             M_{00}>0,\qquad M_{ij}=L(t^{i+j}),\qquad N_{ij}=L(t^{i+j+1}).
+\]
+These are rational affine tests after reducing powers by the minimal polynomial.
+
+\lead{Exclusion}A base-library solution has rational $M,N$ with $0\preceq N\preceq M$. If $M$ were singular, a nonzero rational kernel vector would give $u\ne0$ in $K$ satisfying $L(uv)=0$ for every $v\in K$. Taking $v=u^{-1}$ contradicts $L(1)>0$. Thus $M$ is positive definite. Multiplication by $t$ in the power basis has matrix $T$ with $MT=N$. It is a positive contraction in the $M$ inner product. Its characteristic polynomial is the minimal polynomial of $t$, a contradiction.
+
+\lead{Realization}Put $R=W/W_{00}$ and $e=[\QQ(R_{ij}):\QQ]$. Since $(R^{-1})_{00}=t$, the length-$e$ products $g_k$ of entries span a field containing $K$. Write $Ct^j=\sum_k c_{jk}g_k$ for $j<d$ with a common positive integer $C$ and integral $c_{jk}$. As in Section 6, prepare amplitudes proportional to $g_k$ with sufficiently many uniform copies. Allocate $|c_{jk}|$ copies each to $x_j$ and the idle sector with opposite signs chosen by $c_{jk}$. Query once and read a uniform row over all allocated copies padded to a power of four. The hit amplitude is $F=\gamma\sum_j(x_j-1)t^j$ with common $\gamma\ne0$. On a hit use an independent $W|0\rangle$ to report label 1 for zero and label 2 otherwise. Then $p_1=t|F|^2,\ p_2=(1-t)|F|^2$, giving $L(z)=4|\gamma|^2z$ in the physical embedding.
+\step{12}{One-query simulation without integrality}
+Assume (D) and (P). Rephase and realify as in Section 4. Let $\OO$ be the ring generated over $D$ by the realified entries. All conjugate gates are real orthogonal, and $\OO\cap\QQ=D$ by Section 10. This ring need not be finite over $D$. It is torsion-free and hence flat over the principal ideal domain $D$. In particular extension to $\OO$ preserves kernels and finite intersections of submodules. This also follows by integer diagonalization for the linear systems used below.
+
+Take a one-query solution. Average all its conjugate sector and label Gram matrices with strictly positive weights, concentrating sufficiently near the physical embedding to preserve the signs. The resulting real matrices have compatible Gram sums. The row support of each average is the sum of the conjugate supports by positivity. It has a rational basis, since expanding each row in a number-field basis gives rational rows spanning the same space as all its conjugates, by invertibility of the embedding matrix. Write $U_a$ for the resulting rational label supports.
+
+\lead{Sector ideals}Let $z_i$ be the sign row of address $i$ on the promise, $z_0=\one^\top$. Project the pre-query state onto the response eigenspaces and combine the positive sectors as idle. The sector rows before and after querying are $a_{ir}\one^\top$ and $a_{ir}z_i$ with $a_{ir}\in\OO$. For each $i$ take the smallest ideal $I_i$ of $D$ with all $a_{ir}\in I_i\OO$. A zero sector uses the zero ideal. Otherwise a nonzero coefficient $a$ has $0\ne n\in a\OO\cap\ZZ$ by an integral polynomial relation with nonzero constant term. Any candidate $bD$ contains $n$, since $n/b\in\OO\cap\QQ$. There are finitely many candidates and flatness permits intersection. Normalization implies $\sum_i I_i=D$ since a proper ideal cannot extend to the unit ideal.
+
+\lead{Compatibility}Set
+\[
+        M=\sum_i I_i z_i,\qquad M_a=M\cap U_a,\qquad M'=\sum_a M_a .
+\]
+The rational span of $M$ contains every $U_a$ by the averaged Gram equality, so $M_a$ spans $U_a$. The actual output rows belong to $M\OO$ and obey the rational equations for $U_a$. Clearing denominators and using flatness gives membership in $M_a\OO$. The transpose of the readout isometry and the response projections therefore give $a_{ir}z_i\in M'\OO$. Put $J_i=\{b\in D:bz_i\in M'\}$. It is the kernel of $D\to D^k/M'$ for $k$ promise inputs, so $a_{ir}\in J_i\OO$. Minimality implies $I_i\subseteq J_i$ and consequently $M'=M$.
+\step{13}{From compatible modules to a circuit}
+Take the pre-query modules $I_i\one^\top$ and output modules $M_a$. For each module choose a dyadic row basis $P_v$ where $v$ ranges over sectors and labels. Represent the corresponding Gram matrix as $G_v=P_v^\top C_v P_v$ with unknown symmetric coefficients, or zero for an empty module. Impose
+\[
+             \sum_i G_i=\one\one^\top,\qquad
+             \sum_i \diag(z_i)G_i\diag(z_i)=\sum_a G_a
+\]
+and every prescribed affine form that vanishes, using the label diagonals as probabilities. The actual rows belong to the extended modules, so these linear equations have an $\OO$ solution. Indeed the rows factor as $X_vP_v$ with $X_v$ over $\OO$, and one takes $C_v=X_v^\top X_v$. By the Smith argument of Section 10 the equations have a $D$ solution.
+
+The averaged real Grams have exactly the supports spanned by the chosen bases. With $J_v$ a right inverse to $P_v$, the corresponding $C_v=J_v^\top G_v J_v$ are positive definite on all nonempty blocks. This real point retains all required strict signs. By affine density we can therefore choose a dyadic solution with positive definite coefficients and the same signs. Lemma 3 realizes factors generating precisely the prescribed modules.
+
+For each pre-query factor row $v$ use two pairs of response coordinates
+\[
+                 (v/2,\ \pm v/2),\qquad (v/2,\ \pm v/2)
+\]
+at private work positions. Use the minus sign for an active address and the plus sign at any allowed address for an idle row. The Gram contribution remains $v^\top v$ and the row module is unchanged. One standard query multiplies each row by its sign pattern $z_i$. Before querying the total module equals $D\one^\top$ by normalization of the sector ideals. After querying the total module is $M=M'$, the output module. Proposition 5 aligns both interfaces, producing the required base-library algorithm.
+
+This proves the one-query simulation. The argument uses the single rational direction in each pre-query sector, a feature that can fail at the second query. Together with Theorem 1, the denominator analysis and the moment construction, this proves the four cases of Theorem 2, subject only to the effective test given next. \hfill$\square$
+
+\topic{Scope}
+The simulation preserves every listed rational affine equality exactly and can approximate the remaining probabilities simultaneously. It need not reproduce an irrational probability. Arbitrary polynomial conditions on probabilities are outside the result. For instance, a Hadamard, a $T$ gate and another Hadamard give a zero-outcome probability satisfying $8p^2-8p+1=0$, which has no dyadic root.
+\step{14}{An effective denominator test}
+Let $\beta_1,\ldots,\beta_r$ list the generators of $\alg$ and let $F=\QQ(\beta_1,\ldots,\beta_r)$ have degree $n$. Form the primitive integral polynomial
+\[
+              P(Z)=c\prod_{\sigma:F\hookrightarrow\CC}
+                              \left(1+\sum_i Z_i\sigma(\beta_i)\right)
+\]
+by clearing denominators with $c>0$. The unscaled product is the determinant of $I+\sum_i Z_i T_{\beta_i}$ in a rational multiplication representation. Let $b$ be the odd part of the gcd of the coefficients of total degree strictly less than $n$.
+
+\lead{Proposition 6}We have $\alg\cap\QQ=D[1/b]$.
+\par
+If $b>1$, divide $P$ over $F$ by $1+\sum_i Z_i\beta_i$ to obtain $Q$ of degree at most $n-1$. Comparing homogeneous components in increasing degree gives all coefficients of $Q$ in $b\alg$, since the constant term of the divisor is one. Thus every coefficient of $P$, including the leading ones, belongs to $b\alg$. Primitivity gives $1\in b\alg$. This also yields a polynomial expression for $1/b$.
+
+Conversely, if $1/p\in\alg$ for an odd prime $p$, fix an extension of the $p$-adic absolute value to a splitting field. In every embedding at least one generator must have absolute value greater than one. Divide each linear factor by a coefficient of largest absolute value. Its reduction modulo the maximal ideal is a nonzero homogeneous linear polynomial. The product of the reductions is nonzero and homogeneous of degree $n$. The normalized product and $P$ differ by a unit, as both have maximum coefficient absolute value one. Hence $p\mid b$. Every odd prime dividing a reduced denominator in the ring has its reciprocal in the ring, proving the claim. \hfill$\square$
+
+Standard exact algebraic number operations determine the embeddings, the signs of real minors and integrality over $D$. For the latter test, the leading coefficient of a primitive minimal polynomial must be a power of two in absolute value, by Gauss's lemma. These finite procedures establish decidability of the classification. The relation from Section 6 can be very large. We make no polynomial size claim.
+
+\topic{Single rotation}
+For a real rotation with squared cosine $t$, the real inner product ring lies between $D[t]$ and $D[\sqrt t,\sqrt{1-t}]$. The latter is integral over the former, so their rational parts agree. Test (P) is exactly that every conjugate of $t$ lies in $[0,1]$, and (I) is integrality of $t$. For primitive minimal polynomial $\sum_{j=0}^d a_j X^j$, test (D) is that $\gcd(a_1,\ldots,a_d)$ has no odd factor, by the reciprocal polynomial in the norm test.
+\step{15}{Examples and joint effects}
+For a rotation with positive cosine $c$ and sine $s$, write $r=s/c$ and $t=c^2$. The previous tests give the following least budgets for rational affine tasks.
+\medskip
+
+{\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}\toprule
+\tabhead{Tangent $r$}&\tabhead{Polynomial of $t$}&\tabhead{Budget}&\tabhead{Reason}\\\midrule
+$4/3$ &$25T-9$ &0 & New denominators\\
+$r^3+r=1$ &$T^3+T-1$ &1 & Two nonreal conjugates\\
+$1+\sqrt3$ &$13T^2-10T+1$ &2 & Nonintegral, both roots in $(0,1)$\\
+$1$ &$2T-1$ &$\infty$ & Both gate tests pass\\\bottomrule
+\end{tabular*}}\par
+\medskip
+For the cubic take its real root. The relation $r(1+r^2)=1$ gives $t=r$ and the polynomial is irreducible by the rational root test.
+
+\lead{Smaller two-query witnesses}Let $d=[\QQ(r):\QQ]$, and let $a_j$ be the coefficients of the primitive minimal polynomial of $r$. Replace the sequence state in Section 6 by the tensor power $(c|0\rangle+s|1\rangle)^{\otimes d}$. Set $g_i=r^{|i|}$ for bit strings of length $d$, $L$ the least power of two at least $2\max_j|a_j|$, and $M=2^d L$. Use two address groups, with matrix
+\[
+                  R=\begin{pmatrix}1&-r\\r&1\end{pmatrix}.
+\]
+In Section 7 each group is now indexed by the Hamming weight $j$ and has $\binom dj L$ copies. Balancing them forces equal coefficients within each group. Activate just one $Z$ at a time and use copy sums $2a_j$. The resulting coefficients on that group factor through the field, since the minimal polynomial spans the kernel on degrees zero through $d$. With both $Z$ values equal to two, the first output vanishes on $(U_0,U_1)=(2r^{j+1},2r^j)$ and the second on $(2r^j,-2r^{j+1})$ for $0\le j<d$. These sums are realized by changing one sign per indicated group from a balanced assignment. This identifies the two functionals in each label exactly as in (1). The projections apply unchanged. In each of the first three examples $M=16$, giving 96 input bits and 64 labels.
+
+\lead{Combination}For $t_\pm=(5\pm2\sqrt3)/13$, the corresponding rotations each give budget two. Together they give budget zero. Independent applications to basis zeros yield a joint event of probability $t_-t_+=1/13$.
+\step{16}{How many added gates must work together?}
+The preceding two-gate example has an extension to any prescribed finite size. For each $n\ge2$ there exist $n$ one-qubit rotations such that every nonempty proper subfamily gives first separating budget two, while the whole family gives budget zero.
+
+Choose an odd prime $p\ge n$, put $M=3p+1$, and let $\theta$ be any root of
+\[
+                   f(X)=\prod_{j=0}^{n-1}(X-jM)+2p .
+\]
+Since $M$ is even, Eisenstein at two proves irreducibility. The product has opposite signs at $jM\pm 1$ and absolute value at least $(M-1)^{n-1}>2p$ there, so there is one root in each interval. Modulo $p$ the roots $0,\ldots,n-1$ are distinct and simple.
+
+Choose integral polynomials $E_j$ lifting the Lagrange indicator functions on these residues, defining the last one by subtraction so that $\sum_j E_j=1$ identically. Set $\beta_j=E_j(\theta)/p$. Together they sum to $1/p$. A subfamily omitting $j_0$ cannot generate this reciprocal over $D$. Indeed, lift the simple root $j_0$ to a $p$-adic root. The induced embedding of $\QQ(\theta)$ sends every selected $\beta_j$ to a $p$-adic integer. Equivalently one can lift successively modulo $p^h$ by adding a multiple of $p^{h-1}$ and using $f'(j_0)\ne0\bmod p$. No other odd prime reciprocal can occur, since $\theta$ is integral. Each $\beta_j$ fails integrality over $D$, for otherwise adjoining it to all the others could not introduce a new reciprocal, by Section 10.
+
+Choose a common $s$ large enough that $t_j=1/2+2^{-s}\beta_j$ lies strictly between zero and one at every embedding. Use $t_j$ as the squared cosine of the $j$th rotation. Their cross products are integral over the ring generated by the selected $t_j$, hence preserve its rational part. All conjugates of each rotation remain real orthogonal. Theorem 2 now gives the asserted budgets.
+
+Conversely, among generators in a common field of degree $n$, any new odd prime reciprocal is witnessed by at most $n$ generators. For each embedding at that prime select one generator with absolute value greater than one, as in Section 14. The chosen subset already makes every normalized factor reduce to a homogeneous linear polynomial, so the same primitive norm argument gives the reciprocal. Thus the degree bound on the number of necessary generators is sharp.
+\step{17}{Relation to prior work and verification}
+The following links identify the ingredients and distinctions most pertinent to the claims. The two theorems are proposed results of this draft. We make no claim of priority.
+
+\lead{Exact synthesis and simulation}\href{https://arxiv.org/pdf/1908.06076\#page=10}{Amy, Glaudell and Ross, Corollary 5.6}, characterize exact synthesis of dyadic unitaries over this very gate set. Lemma 4 records the elementary reduction for completeness. In Proposition 5 the ambient transformation is unspecified and must agree on a family of columns.
+
+\href{https://arxiv.org/pdf/2305.07720\#page=18}{Amy et al., Catalytic Embeddings of Quantum Circuits, Theorem 2}, give a decomposition involving Galois images. \href{https://arxiv.org/pdf/2411.02681v2\#page=16}{Rudolph, Lemma 3.16 and the proof of Theorem 3.4}, treats power-of-two cyclotomic representations and perfect completeness. \href{https://arxiv.org/pdf/2610.06231\#page=18}{Tupker, Unitary RQL Equals RQL, Lemma 3.6}, gives a particularly close rational simulation over totally real or CM fields, using the average over embeddings. Section 4 uses a dyadic form with adjustable weights to preserve arbitrary finite sign requirements from a basis-state start. An equal average need not preserve such signs.
+
+\lead{Queries and relations}\href{https://arxiv.org/pdf/quant-ph/9802049\#page=4}{Beals et al., Lemmas 4.1 and 4.2}, give the standard degree bounds. \href{https://arxiv.org/pdf/1504.06943\#page=19}{Belovs, Section 6}, treats relation evaluation. The Gram characterization in \href{https://arxiv.org/pdf/1111.0475\#page=6}{Montanaro, Jozsa and Mitchison, Theorem 4 and Lemma 5}, uses free unitary alignment. The two-query six-variable bound of \href{https://arxiv.org/pdf/2610.34079v2\#page=2}{Li, Theorem 1.1}, concerns total Boolean functions. A relation may allow several labels on one input. Our construction does not furnish the same separation for total Boolean functions.
+
+\lead{Arithmetic}The extension of the absolute value used in Section 14 is discussed in \href{https://people.clas.ufl.edu/rcrew/files/LCFT.pdf\#page=25}{Crew, Corollary 1.2.2.5}. For flatness of torsion-free modules over a principal ideal domain see the \href{https://stacks.math.columbia.edu/tag/0AUW}{Stacks Project, Tag 0AUW}.
+
+\lead{Finite checks}The accompanying scripts check the probability probes, column filling, exact arithmetic of the three examples, one-variable and multivariate denominator tests and sampled label probabilities. In each 96-bit example a 667-column evaluation matrix on forbidden inputs for the active variables has rank at least $666$, $665$ or $664$ respectively by reduction modulo three. In this sentence the order is $4/3$, $1+\sqrt3$, then the cubic root. The matching upper bounds follow from explicit field functionals. These computations supplement the proofs. They neither enumerate all $2^{96}$ inputs nor constitute hardware experiments.
+\end{document}

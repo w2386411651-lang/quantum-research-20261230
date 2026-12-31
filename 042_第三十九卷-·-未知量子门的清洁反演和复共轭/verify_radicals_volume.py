@@ -1,0 +1,49 @@
+"""Run the block search checks offline in a temporary directory."""
+from pathlib import Path
+import os, hashlib, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+root=Path(__file__).resolve().parent
+
+def main():
+    if not __debug__: raise SystemExit("keep Python assertions enabled")
+    for entry in (root/'SHA256SUMS.txt').read_text('utf-8').splitlines():
+        h,n=entry.split('  ',1)
+        assert Path(n).name==n and hashlib.sha256((root/n).read_bytes()).hexdigest()==h,n
+    print('Manifest OK')
+    tasks=['verify_radicals_records.py','verify_radicals_input.py --extended','verify_abstain_average.py --density','verify_radicals_space.py','verify_radicals_real.py']
+    if '--quick' not in sys.argv:
+        tasks+=['verify_radicals_html.py --require-node']
+        tasks+=['verify_abstain_degree.py','verify_abstain_algebra.py','verify_abstain_support.py','verify_abstain_two.py','verify_abstain_one.py']
+        tasks+=['verify_abstain_html.py --require-node']
+        tasks+=['verify_angle_counterexample.py','verify_angle_first.py','verify_angle_38.py','verify_angle_finite.py','verify_angle_address.py','verify_angle_audit.py']
+        tasks+=['verify_angle_html.py --require-node']
+        tasks+=['verify_three_small.py','verify_three_large.py','verify_three_half.py','verify_three_stop.py']
+        tasks+=['verify_three_html.py --require-node']
+        tasks+=['verify_continuum_example.py','verify_continuum_round.py']
+        tasks+=['verify_continuum_html.py --require-node']
+        tasks+=['verify_shape_instance.py','verify_shape_support.py','verify_shape_distinct.py','verify_shape_budget.py','verify_shape_menu.py']
+        tasks+=['verify_shape_html.py --require-node']
+        tasks0=['verify_groups_bounds.py','verify_groups_large_lower.py','verify_groups_large_upper.py']
+        tasks+=['verify_arbitrary_'+k+'.py' for k in ('instance','count','refine','direct')]
+        old=['verify_access_'+k+'.py' for k in ('transfer','count','upper','lower','windows')]
+        tasks+=['verify_arbitrary_html.py --require-node','verify_access_html.py --require-node']+old+tasks0
+        tasks+=['verify_groups_'+k+'.py' for k in ('lower','irregular','ranges')]
+        tasks+=['verify_groups_html.py --require-node']
+        tasks+=['verify_unequal_'+k+'.py' for k in ('six','small','dual','nullparallel','locate','stability','threshold','html')]
+    if '--flint-dir' in sys.argv:
+        dep=Path(sys.argv[sys.argv.index('--flint-dir')+1]).resolve(strict=True)
+        os.environ['PYTHONPATH']=str(dep)
+    with tempfile.TemporaryDirectory() as folder:
+        def run(task):
+            f,*args=task.split()
+            proc=subprocess.run([sys.executable,'-B','-X','utf8',str(root/f),*args],cwd=folder,
+                    capture_output=True,text=True,encoding='utf8')
+            if proc.returncode: raise RuntimeError((task,proc.stdout,proc.stderr))
+            return proc.stdout.strip()
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for item,out in zip(tasks,pool.map(run,tasks)):
+                print(item,out,sep='\n')
+    print('PASS: quick checks only' if '--quick' in sys.argv else 'PASS: radicals, 59 checks including previous dependencies. Theorems also use analytical arguments.')
+
+if __name__=='__main__':main()

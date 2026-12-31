@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>理想一步与精确配对 · Deutsch–Jozsa 查询实验</title>
+<style>
+:root{--bg:#f5f7f3;--paper:#fff;--deep:#113d3c;--ink:#102f2f;--mute:#506964;--line:#d2dfd9;--green:#006956;--soft:#e7f6ee;--mint:#99eed1;--apricot:#ffcea2;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{scroll-padding:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.68 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+button,input{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #c06320;outline-offset:3px}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h2{font-size:19px;line-height:1.45}
+small,.small{font-size:13px;color:var(--mute)}
+strong{font-weight:650}
+.num,code{font-family:var(--mono);letter-spacing:-.015em}
+.wrap{width:min(1100px,92%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.top,.brand,nav,.line,.picker,.chip,.tools,.stages,.detailhead,.people,.guide,.navbuttons,.sumhead,.scale,.identity,footer{display:flex;align-items:center}
+.top,.line,.tools,.detailhead,.people,.sumhead,.scale,footer{justify-content:space-between;gap:10px}
+.top{min-height:65px}
+.brand{gap:11px;font-size:16px;font-weight:700}
+.brand svg{display:block}
+nav{gap:24px;color:var(--mute);font-size:14px}
+
+.hero{padding:26px 0 20px}
+.label{display:flex;align-items:center;gap:11px;font-size:13px;font-weight:700;color:var(--green)}
+.label:before{content:"";width:27px;height:2px;background:currentColor}
+h1{font-size:clamp(27px,3.35vw,41px);letter-spacing:-.035em;line-height:1.36;margin:6px 0}
+h1 em{color:var(--green);font-style:normal}
+.hero p{color:#455f5b}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:21px;min-width:0}
+
+[hidden]{display:none!important}
+select{font:inherit;color:var(--ink);cursor:pointer}
+:focus-visible{outline:3px solid #bd6518;outline-offset:3px}
+.controls,.examples,.actions,.pairlayout,.stepper,.pairbits,.grade,.result,.mathline{display:flex;align-items:center;gap:8px}
+.controls{justify-content:space-between;gap:15px;flex-wrap:wrap;padding:13px 20px;margin-bottom:16px}
+.examples{gap:7px;flex-wrap:wrap}
+.controls label{font-size:14px;font-weight:650}
+.controls select{background:white;border:1px solid #9bbfb2;border-radius:8px;padding:7px 11px;font:600 15px var(--mono)}
+.examples button,.actions button,.jump{padding:8px 12px;background:#eff4f1;color:var(--green);line-height:1.45;border-radius:8px;font-size:14px;font-weight:600}
+.examples button:hover,.actions button:hover,.jump:hover{background:#d5ede0}
+.examples button[aria-pressed=true]{background:#e3f3eb;box-shadow:inset 0 0 0 1px #5f9986}
+.grid{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(0,1fr);gap:16px;align-items:stretch;margin-bottom:16px}
+.lab,.result{display:flex;flex-direction:column}
+.lab .line,.proof .line{flex-wrap:wrap}
+.pill{padding:4px 9px;background:#e3f4eb;color:var(--green);border-radius:8px;font-weight:600;font-size:13px}
+.pill.warn{background:#ffeedf;color:#9b4311}
+#note{font-size:14px;color:var(--mute);margin-top:7px}
+.board{display:grid;grid-template-columns:repeat(var(--cols,9),minmax(0,1fr));gap:9px;margin:17px 0 13px}
+.pair{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 0 8px;border:1px solid #d5e2dd;background:#f6f8f6;border-radius:12px;position:relative;color:#546c66}
+.pair.current{border-color:#447969;box-shadow:0 0 0 1px #447969}
+.pair.equal{background:#e6f4ee;color:#176456;border-color:#b9dcd2}
+.pair.mixed{background:#ffeedf;color:#8c3b0b;border-color:#e6bd99}
+.pair .num{font-size:12px;line-height:1.6}
+.pairbits{position:relative;flex-direction:column;gap:14px}
+.pairbits::before{content:"";height:20px;border-left:2px dotted #9bb3aa;position:absolute;top:calc(50% - 10px);left:50%}
+.equal .pairbits::before,.mixed .pairbits::before{border-left:2px solid currentColor}
+.bit{font:600 17px/1 var(--mono);height:36px;width:36px;border-radius:50%;background:white;border:1px solid #a8beb7;color:var(--deep);position:relative}
+.bit[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:white}
+.bit:hover{box-shadow:0 0 0 3px #80bcaa72}
+.state{font-size:12px;font-weight:650;margin-top:3px}
+.legend{display:flex;gap:12px 18px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin:0 0 16px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;background:#e1ebe5}
+.legend i.hit{background:#e9ae79}.legend i.yes{background:#8eccb9}
+.stepper{margin-top:auto;flex-wrap:wrap;justify-content:space-between;padding-top:14px;border-top:1px solid var(--line)}
+.actions{gap:6px;flex-wrap:wrap}
+.actions .primary{background:var(--green);color:white}
+.actions .primary:hover{background:#005340}
+.actions .clear{background:none}
+.actions button:disabled{cursor:default;background:#eef1ee;color:#728682}
+#progress{font-size:14px;color:var(--mute)}
+.result{background:var(--deep);color:white;align-items:stretch;border-color:var(--deep);gap:14px}
+.result h2{font-size:17px;color:white}
+.result .line{flex-wrap:wrap;align-items:center}
+.result .counter{color:var(--mint);background:#254f4c;padding:3px 9px;border-radius:8px;font-size:13px}
+.result section+section{border-top:1px solid #426462;padding-top:14px;margin-top:auto}
+.out{font-size:clamp(22px,2.4vw,30px);font-weight:bold;letter-spacing:-.035em;line-height:1.35;color:var(--mint);margin:9px 0 6px}
+.out.amber{color:var(--apricot)}
+.result p{font-size:14px;color:#d9eae6;line-height:1.7;overflow-wrap:anywhere}
+.proof>p{color:var(--mute);font-size:14px;margin:7px 0}
+.chips{display:grid;grid-template-columns:repeat(var(--len,10),minmax(0,1fr));gap:7px;margin:15px 0}
+.deg{border:1px solid #e0e8e3;border-radius:9px;background:#f4f7f5;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mute);padding:7px 2px}
+.deg span{font:13px var(--mono)}
+.deg strong{font:700 20px var(--mono);color:var(--green)}
+.deg.edge{background:#fff2e7;border-color:#f8dbc1}
+.deg.edge strong{color:#973f0d}
+.deg[aria-pressed=true],.deg:hover{border-color:var(--deep);box-shadow:0 0 0 1px var(--deep) inset}
+.calc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;border-radius:11px;background:#edf5ef;padding:16px 18px}
+.calc small{color:var(--mute)}
+.mathline{align-items:baseline;flex-wrap:wrap;margin:6px 0 0;gap:6px 10px;overflow-wrap:anywhere}
+.mathline span{font:600 18px/1.5 var(--mono);color:var(--green)}
+#explanation{font-size:14px;margin:auto 0}
+#lowerText{margin:15px 0 0}
+.other{margin-top:16px}
+.other .examples{margin:16px 0 12px;gap:10px;flex-wrap:wrap}
+.other input{font:16px var(--mono);width:116px;padding:7px 9px;border:1px solid #9bbfb2;color:var(--ink);border-radius:8px}
+.other output{font-weight:bold;color:var(--green);line-height:1.8;overflow-wrap:anywhere}
+.other p{font-size:14px;color:var(--mute);margin-top:5px}
+details{border:1px solid var(--line);margin-top:13px;border-radius:13px;background:white}
+summary{font-size:16px;font-weight:650;padding:15px 20px}
+.story{padding:0 20px 19px;overflow-wrap:anywhere}
+.story p{margin-top:8px}
+.story code{color:var(--green)}
+.formula{background:#f0f6f2;padding:12px 16px;border-radius:10px;color:var(--green);font:15px/1.7 var(--mono)}
+footer{padding:17px 0 30px;margin-top:24px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;flex-wrap:wrap}
+
+@media(max-width:970px){
+ .grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px}.panel{padding:16px}
+ .board{grid-template-columns:repeat(var(--mid,5),minmax(0,1fr));gap:8px}.pair{padding:4px 0 6px}
+ .bit{width:33px;height:33px;font-size:16px}.pairbits{flex-direction:row;gap:9px}
+ .pairbits::before,.mixed .pairbits::before,.equal .pairbits::before{border:none;height:0;width:14px;top:50%;left:calc(50% - 7px);border-top:1px solid #8aa79c}
+ .actions button{padding:8px 10px;font-size:13px}.chips{grid-template-columns:repeat(var(--tablet,7),minmax(0,1fr))}
+}
+@media(min-width:736px) and (max-width:855px){
+ .board{grid-template-columns:repeat(var(--narrow,4),minmax(0,1fr))}
+}
+@media(max-width:735px){
+ .grid{grid-template-columns:minmax(0,1fr)}.hero{padding:22px 0 16px}
+ .top{min-height:56px}.brand{font-size:15px;gap:8px}nav{font-size:13px;gap:12px}
+ .hero p{font-size:14px}.panel{padding:16px}.result{padding:19px}
+ .chips{grid-template-columns:repeat(var(--mobile,5),minmax(0,1fr))}
+ .calc{grid-template-columns:1fr;gap:11px;padding:14px}.controls{gap:10px}
+ .pair{gap:3px}.bit{width:34px;height:34px}
+ .mathline span{font-size:16px}.examples button{padding:7px 10px}
+ .board{grid-template-columns:repeat(var(--narrow,4),minmax(0,1fr))}
+}
+@media(max-width:455px){
+ nav a:first-child{display:none}.panel{padding:14px}.view{padding:16px}.brand svg{width:27px}
+ h2{font-size:17px}.board{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .pair{padding:3px 0 6px}.pair .num,.state{font-size:12px}.examples,.actions{gap:5px}
+ .examples button{font-size:13px;padding:7px 8px}.actions button{font-size:13px;padding:8px 10px}
+ .legend{gap:10px}.chips{gap:5px}.deg span{font-size:12px}
+ .story{padding:0 15px 16px}summary{padding:13px 15px;font-size:15px}
+}
+@media(max-width:365px){
+ .brand{font-size:14px}.examples button{padding:6px;font-size:12px}.result .line{gap:6px}
+ .pairbits{gap:6px}.bit{height:32px;width:32px}.formula{font-size:13px;padding:9px}
+}
+</style>
+</head>
+<body>
+<header><div class="top wrap">
+ <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#103c3b"/><path d="M8 8V22 M15 8V22 M22 8V22" stroke="#e6f3ed" stroke-width="1.4"/><g fill="#99eed1"><circle cx="8" cy="8" r="2.8"/><circle cx="15" cy="8" r="2.8"/><circle cx="22" cy="8" r="2.8"/><circle cx="8" cy="22" r="2.8"/><circle cx="15" cy="22" r="2.8"/></g><circle cx="22" cy="22" r="2.8" fill="#ffcea2"/></svg>量子查询实验</div>
+ <nav aria-label="页内导航"><a href="#pairs">配对查询</a><a href="#counting">计数下界</a><a href="#proof">证明</a></nav>
+</div></header>
+<main class="wrap">
+ <div class="hero">
+  <div class="label">Deutsch–Jozsa 问题 · 必须答对 · 不能拒答</div>
+  <h1>同一道题，为什么要查 <em>1 次或 <span id="headline">9</span> 次</em>？</h1>
+  <p>已知所有位都相同，或一半是 1。理想量子算法只查一次就能区分。对下面这些长度，二进有理门或 Clifford+T 最坏要查输入长度的一半。</p>
+ </div>
+ <section class="panel controls" id="pairs" aria-label="选择配对数和输入">
+  <div class="examples">
+   <label for="size">配对数 q</label>
+   <select id="size">
+    <option value="3">3</option><option value="5">5</option><option value="7">7</option>
+    <option value="9" selected>9 = 3²</option><option value="11">11</option>
+    <option value="25">25 = 5²</option><option value="27">27 = 3³</option>
+   </select>
+   <small id="summary"></small>
+  </div>
+  <div class="examples" role="group" aria-label="示例输入">
+   <button id="late" type="button">最后一对才不同</button>
+   <button id="early" type="button">每对都不同</button>
+   <button id="zeros" type="button">全 0</button>
+   <button id="ones" type="button">全 1</button>
+  </div>
+ </section>
+ <div class="grid">
+  <section class="panel lab" aria-labelledby="boardTitle">
+   <div class="line"><h2 id="boardTitle">点选任意一位翻转</h2><span id="promise" class="pill"></span></div>
+   <p id="note"></p>
+   <div id="board" class="board"></div>
+   <div class="legend"><span><i></i>待查</span><span><i class="yes"></i>相同</span><span><i class="hit"></i>不同</span></div>
+   <div class="stepper">
+    <div class="actions">
+     <button class="primary" id="next" type="button">查下一对</button>
+     <button id="run" type="button">查到结论</button>
+     <button id="reset" type="button" class="clear">重新查</button>
+    </div>
+    <span id="progress"></span>
+   </div>
+  </section>
+  <aside class="panel result" aria-label="比较两种精确查询算法">
+   <section>
+    <div class="line"><h2>任意理想量子门</h2><span class="counter">1 次查询</span></div>
+    <div class="out" id="ideal"></div>
+    <p id="idealText"></p>
+   </section>
+   <section>
+    <div class="line"><h2>固定门集配对</h2><span id="max" class="counter"></span></div>
+    <div class="out" id="result" aria-live="polite"></div>
+    <p id="why"></p>
+   </section>
+  </aside>
+ </div>
+ <section id="counting" class="panel proof" aria-labelledby="countTitle">
+  <div class="line"><h2 id="countTitle">少查一次，为什么不够？</h2><span class="pill" id="field"></span></div>
+  <p id="which"></p>
+  <small id="chipLabel"></small>
+  <div id="chips" class="chips" role="group" aria-label="选择振幅单项式次数"></div>
+  <div class="calc">
+   <div>
+    <small id="countDetail"></small>
+    <div class="mathline"><span id="choose"></span><span id="mod"></span></div>
+   </div>
+   <p id="explanation"></p>
+  </div>
+  <p id="lowerText"></p>
+ </section>
+ <section class="panel other" aria-labelledby="otherTitle">
+  <div class="line"><h2 id="otherTitle">从 30 位加到 32 位，反而少查四次</h2></div>
+  <p>上方演示半长为奇素数幂的情况。一般偶数长度 N 的答案取 N 的所有奇素数幂因子中最大的一项。若 N 是二的幂，答案为 1。</p>
+  <div class="examples">
+   <label for="length">输入长度 N</label><input id="length" type="number" min="2" max="1000000" step="2" value="30">
+   <button id="n30" type="button">30</button><button id="n32" type="button">32</button>
+   <button id="n54" type="button">54</button><button id="n90" type="button">90</button><button id="n210" type="button">210</button>
+  </div>
+  <output id="factor" for="length" aria-live="polite"></output>
+  <p>此处只按分解公式给出精确次数。一般长度的上界需要按奇数大小的子集分配查询，不一定采用上方配对。证明见同目录的 <code>capacity-alignment-length.md</code>。</p>
+ </section>
+ <details id="proof">
+  <summary>一次量子查询怎样判断两位是否相同？</summary>
+  <div class="story">
+   <p>对位置 i、j，各有回答位的 0、1 两个坐标。先在这四个坐标上制备 (1, −1, 1, −1) / 2。一次标准位查询后，前一对坐标同乘 (−1)<sup>xᵢ</sup>，后一对同乘 (−1)<sup>xⱼ</sup>。</p>
+   <p>再施加 H ⊗ H，除去整体符号，只会落到第二个或第四个坐标，分别表示两位相同或不同。制备同样只需 H ⊗ H 和翻号。一次查询取得的是两位的奇偶性，不会分别读出这两个值。</p>
+   <p>每一对相同时，它贡献 0 个或 2 个一。若所有对都相同，整个输入中一的总数是偶数。平衡输入恰有 q 个一，q 为奇数，故至少一对不同。承诺成立时，遇到不同立即判平衡，全部相同时判常值。</p>
+  </div>
+ </details>
+ <details>
+  <summary>理想算法为什么只用一次？</summary>
+  <div class="story">
+   <p>理想模型可以在所有 2q 个地址上制备均匀实振幅。把回答位放在负相位方向，一次查询后第 i 项振幅乘 (−1)<sup>xᵢ</sup>。投影回原方向的振幅为 (q − w) / q，其中 w 为一的总数。</p>
+   <p>全零或全一时投影成功概率为 1，平衡时为 0。输入不符合承诺时，数值仍可计算，但没有规定的正确输出。零次查询无法区分两个承诺类别。</p>
+  </div>
+ </details>
+
+ <details>
+  <summary>同余计数怎样给出所有精确电路的下界？</summary>
+  <div class="story">
+   <p>令 q = p<sup>a</sup>，其中 p 为奇素数，a ≥ 1。设全部制备、门和读出分支的矩阵元落在一个含 1、对复共轭封闭且不含 1/p 的环中。二进有理门满足条件。Clifford+T 的坐标可放入 ℤ[1/2, √2, i]，这个环里的有理数只能有二的幂作最简分母。</p>
+   <p>假设有至多 T &lt; q 次查询的精确电路。保留每个测量分支的未归一化振幅。每次标准位查询只会用输入位选择是否交换两个坐标，故每条末端振幅都是次数至多 T 的多项式，系数仍在该环中。布尔输入满足 xᵢ² = xᵢ，因此只需考虑不同位置的乘积。</p>
+   <p>固定最后一位为零。每个报告常值的末端振幅在全部平衡输入上必须为零。对这些输入求和。次数 d 的单项式包含指定的 d 个不同位置，只有它们全为一时才贡献 1。含末位的项已经消失。其余每项出现次数是</p>
+   <p class="formula">N<sub>d</sub> = C(2q − 1 − d, q − d)</p>
+   <p>其中 C(n, k) 表示从 n 个位置选出 k 个。对 d &lt; q，用 (1 + X)<sup>q</sup> ≡ 1 + X<sup>q</sup>（模 p），将 (1 + X)<sup>2q−1−d</sup> 化成 (1 + X<sup>q</sup>)(1 + X)<sup>q−1−d</sup>。比较 X<sup>q−d</sup> 的系数得到 N₀ ≡ 1，其他 d &lt; q 的计数全为 0（模 p）。</p>
+   <p>于是每条报告常值的振幅在全零输入上的常数项都属于 p 乘该系数环。它们的平方模之和也属于其中。精确判定却要求该和为 1，这会迫使环含 1/p，矛盾。故至少需要 q 次查询。计数到 d = q 时为 1，此处的矛盾不再成立，配对算法给出匹配上界。</p>
+   <p>下界要求所有承诺输入都确定答对，不允许拒答或后选择。允许有限分支及适应测量时也须计入全部分支操作。此处只讨论奇素数幂 q，不能把上述同余推理直接套到任意合数上。</p>
+  </div>
+ </details>
+ <footer class="line"><span>RuoyuLiu · 
+</main>
+<noscript>请启用 JavaScript，以便在本地翻转输入位并复算组合数。</noscript>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const put=(id,value)=>{el(id).textContent=String(value)};
+const opt={3:3,5:5,7:7,9:3,11:11,25:5,27:3};
+const presets=["late","early","zeros","ones"];
+let q=9,p=3,degree=8,x=[],step=0,hit=false,preset="";
+let pairUI=[],digits=[],degUI=[];
+function choose(n,k){
+ if(k<0||k>n)return 0n;
+ let v=1n;
+ for(let i=1;i<=k;i++)v=v*BigInt(n-i+1)/BigInt(i);
+ return v;
+}
+function gcd(a,b){while(b){const t=a%b;a=b;b=t}return a}
+function probability(w){
+ const n=(q-w)**2,d=q*q,t=gcd(n,d);
+ return d===t?String(n/t):String(n/t)+"/"+String(d/t);
+}
+function make(tag,name,parent){
+ const node=document.createElement(tag);node.className=name;parent.appendChild(node);return node;
+}
+function showPairs(){
+ const w=x.reduce((a,b)=>a+b,0),constant=w===0||w===2*q,balanced=w===q,legal=constant||balanced;
+ const kind=constant?"常值":balanced?"平衡":"承诺之外";
+ const verdict=hit?"平衡":step===q?"常值":"";
+ put("promise",kind+" · "+w+" 个 1");el("promise").className="pill"+(legal?"":" warn");
+ put("note",legal?"每对用一次查询判断是否相同。更改任意一位后，配对进度会归零。":"当前既非常值也非平衡。可继续编辑，或点上方示例恢复承诺。");
+ put("ideal",legal?kind:"无规定答案");
+ put("idealText","投影到均匀方向的概率为 "+probability(w)+"。"+(legal?(constant?"所有相位相同，投影一定成功。":"正负相位恰好相消。"):"承诺外的概率不代表正确率。"));
+ put("max","最坏 "+q+" 次");
+ put("progress","已查询 "+step+" / "+q+" 对");
+ put("result",!legal?"无规定答案":verdict||(step?"继续查询":"等待查询"));
+ el("result").className="out"+(legal&&hit?" amber":"");
+ put("why",!legal?"配对过程仍能显示每一对的奇偶性，但结论只对承诺输入有效。":
+   hit?"第 "+step+" 对不同，排除了常值。其余配对可以不查。":
+   step===q?"所有对都相同，一的总数只能是偶数。平衡所需的 "+q+" 是奇数，因此只能是常值。":
+   step?"已查的 "+step+" 对都相同，尚不能排除平衡。":"依次查每一对。只要发现一对不同，就可以判为平衡。");
+ el("run").disabled=el("next").disabled=hit||step===q;
+ el("reset").disabled=step===0;
+ for(const k of presets)el(k).setAttribute("aria-pressed",String(k===preset));
+ pairUI.forEach(({pair,label},i)=>{
+  const done=i<step,same=x[2*i]===x[2*i+1];
+  pair.className="pair "+(done?(same?"equal":"mixed"):i===step&&!hit?"current":"");
+  label.textContent=done?(same?"相同":"不同"):hit?"省略":"待查";
+ });
+ digits.forEach((b,i)=>{
+  b.textContent=String(x[i]);
+  b.setAttribute("aria-pressed",String(x[i]===1));
+  b.setAttribute("aria-label","第 "+(i+1)+" 位，当前 "+x[i]+"，点击翻转");
+ });
+}
+function restart(){step=0;hit=false;showPairs()}
+function flip(i){x[i]=1-x[i];preset="";restart()}
+function example(k){
+ preset=k;
+ x=Array.from({length:2*q},(_,i)=>k==="zeros"?0:k==="ones"?1:k==="early"?i%2:
+  i<q-1?1:i===2*q-2?1:0);
+ restart();
+}
+function query(all){
+ while(step<q&&!hit){
+  hit=x[step*2]!==x[step*2+1];step++;
+  if(!all)break;
+ }
+ showPairs();
+}
+function countView(d){
+ degree=d;
+ const n=2*q-1-d,k=q-d,c=choose(n,k),r=c%BigInt(p);
+ degUI.forEach((btn,j)=>btn.setAttribute("aria-pressed",String(d===j)));
+ put("countDetail",d===0?"常数项 · 统计全部这些平衡输入":"指定 "+d+" 位为 1，还需从 "+n+" 位中选 "+k+" 位");
+ put("choose","C("+n+", "+k+") = "+c);put("mod","≡ "+r+" (mod "+p+")");
+ put("explanation",d===0?"常数项出现的次数除以 "+p+" 余 1。它就是全零输入上的振幅，在求和后仍保留。":
+  d===q?"次数刚好达到 "+q+"，指定的位置已经占满所有的一，只有一种输入符合。此时下界证明中的整除性停止。":
+  "这个单项式只在指定位置全为一时贡献 1。出现次数是 "+p+" 的倍数，按模 "+p+" 求和时不影响结果。");
+}
+function build(n){
+ q=n;p=opt[q];el("size").value=String(n);put("headline",q);
+ put("summary",2*q+" 位输入 · p = "+p);
+ const board=el("board");board.replaceChildren();pairUI=[];digits=[];
+ for(const [key,size] of Object.entries({cols:9,mid:5,narrow:4})){
+  board.style.setProperty("--"+key,Math.min(q,size));
+ }
+ for(let i=0;i<q;i++){
+  const pair=make("div","pair",board);
+  make("span","num",pair).textContent="第 "+(i+1)+" 对";
+  const d=make("div","pairbits",pair);
+  for(let h=0;h<2;h++){
+   const digit=make("button","bit",d);
+   digit.type="button";digit.addEventListener("click",()=>flip(2*i+h));digits.push(digit);
+  }
+  pairUI.push({pair,label:make("span","state",pair)});
+ }
+ example("late");
+ const chips=el("chips");chips.replaceChildren();degUI=[];
+ for(const [key,size] of Object.entries({len:10,tablet:7,mobile:5})){
+  chips.style.setProperty("--"+key,Math.min(q+1,size));
+ }
+ for(let d=0;d<=q;d++){
+  const count=choose(2*q-1-d,q-d),r=count%BigInt(p);
+  const btn=make("button","deg"+(r?" edge":""),chips);btn.type="button";
+  make("span","",btn).textContent="d="+d;make("strong","",btn).textContent=String(r);
+  btn.setAttribute("aria-label","次数 "+d+"，余数 "+r);
+  btn.addEventListener("click",()=>countView(d));degUI.push(btn);
+ }
+ put("field","模 "+p+" 计数");
+ put("which","固定最后一位为 0，在前 "+(2*q-1)+" 位里放 "+q+" 个 1。共有 "+choose(2*q-1,q)+" 个平衡输入。下方计算的是整个集合，与上方点选的单个输入无关。");
+ put("chipLabel","点选次数 d，查看对应项的出现次数。每格下方是除以 "+p+" 的余数。");
+ put("lowerText","若最多只查 "+(q-1)+" 次，报告常值的每条振幅只含次数不超过 "+(q-1)+" 的项。它们在平衡输入上全为零。按上面的余数求和，全零输入上的每条常值振幅都必须被 "+p+" 整除，但它们的平方模之和必须为 1。固定门集的系数环里没有 1/"+p+"，两者无法同时成立。");
+ countView(q-1);
+}
+function lengthInfo(n){
+ if(!Number.isInteger(n)||n<2||n>1000000||n%2)return null;
+ let v=n,best=1;const parts=[];
+ for(let d=2;d*d<=v;d++){
+  if(v%d)continue;
+  let power=1,k=0;
+  while(v%d===0){power*=d;v/=d;k++}
+  parts.push(k===1?String(d):String(d)+"^"+k);
+  if(d>2)best=Math.max(best,power);
+ }
+ if(v>1){parts.push(String(v));if(v>2)best=Math.max(best,v)}
+ return {best,parts};
+}
+function lookup(n){
+ const v=lengthInfo(n);
+ put("factor",v?n+" = "+v.parts.join(" × ")+"。固定门集最坏查 "+v.best+" 次，理想量子门查 1 次。":"请填入 2 至 1,000,000 之间的偶数。");
+}
+el("length").addEventListener("input",()=>lookup(Number(el("length").value)));
+for(const n of [30,32,54,90,210])el("n"+n).addEventListener("click",()=>{el("length").value=String(n);lookup(n)});
+lookup(30);
+el("size").addEventListener("change",()=>build(Number(el("size").value)));
+for(const k of presets)el(k).addEventListener("click",()=>example(k));
+el("next").addEventListener("click",()=>query(false));
+el("run").addEventListener("click",()=>query(true));
+el("reset").addEventListener("click",restart);
+build(9);
+</script>
+</body>
+</html>

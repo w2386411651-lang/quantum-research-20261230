@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>分母 13 · 两种旋转与精确查询</title>
+<style>
+:root{--paper:#f6f4ed;--ink:#152f34;--fine:#d5dcd5;--muted:#516769;--jade:#006c60;--gold:#ffc476}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.65 "Microsoft Yahei","PingFang SC",sans-serif}
+main{max-width:1210px;margin:auto;padding:26px clamp(14px,4vw,50px)}
+header,footer,.row,.mast,.steps,.keys{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{border-bottom:1px solid #c2cec6;padding-bottom:16px;font-size:13px;letter-spacing:.1em}
+header b{font-size:14px}header b:before{content:"";display:inline-block;width:12px;height:12px;background:var(--jade);border-radius:50%;margin-right:9px;box-shadow:4px -3px 0 #df9558}
+.mast{padding:32px 0;align-items:center}
+h1,h2,p{margin:0}h1{font:700 clamp(28px,3.6vw,47px)/1.32 "Songti SC",SimSun,serif;letter-spacing:-.03em}
+.mast p{color:var(--muted);margin-top:9px}h2{font-size:22px;line-height:1.4}
+code,.num,.result,.tag,.ratio{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+.ratio{font-size:17px;white-space:nowrap;border-left:2px solid #d18a42;padding-left:19px}
+.ratio strong{font-size:30px;color:var(--jade)}.ratio small{display:block;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.03fr 1fr;gap:20px}
+section{background:#fffefa;border:1px solid var(--fine);border-radius:16px;padding:clamp(16px,2vw,28px);min-width:0}
+.tag{display:inline-block;color:var(--jade);font-size:15px;letter-spacing:.08em;margin-right:8px}
+.note,footer,small{color:var(--muted);font-size:14px}.note{margin:9px 0 15px}
+button,input{font:inherit;color:inherit;background:white;border:1px solid #bdcbc5;border-radius:8px;min-height:39px;padding:5px 12px}
+button{cursor:pointer;font-size:15px}button:hover{background:#e9f5ef;border-color:#177769}
+button:focus-visible,input:focus-visible{outline:3px solid #d08125;outline-offset:2px}
+button[aria-pressed=true]{background:var(--jade);color:white;border-color:var(--jade)}
+button:disabled{opacity:.38;cursor:default}
+.plot{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;background:#14383d;border-radius:12px;padding:9px 14px 9px 6px;color:#fff}
+svg{display:block;width:100%;max-height:243px}
+.plot small{color:#b3d2cd}.result{font-size:clamp(21px,2.3vw,29px);line-height:1.45;color:var(--gold);margin:6px 0 12px}
+#exact{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.keys{gap:5px;margin:15px 0 10px}.keys button{padding:4px 0;flex:1;font:600 17px/1 Consolas,monospace;min-width:0}
+.keys button:nth-child(5){margin-right:8px}
+.steps{margin-bottom:16px}.steps span{flex:1;text-align:center}.steps button{padding:4px 10px}
+.formula{border-top:1px solid var(--fine);padding-top:13px}
+.formula b{font:600 18px/1.6 Consolas,monospace}.formula p{margin-top:5px}
+#length{min-width:0;width:100%;font-size:20px;font-family:Consolas,monospace;padding:4px 10px}
+label{font-weight:bold;white-space:nowrap}
+#presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#presets button{font-size:14px;min-height:33px;padding:2px 10px}
+#error{color:#a33016;font-size:14px}
+#factors{font-size:19px;background:#eff4ef;border-radius:8px;padding:10px 12px;display:block;overflow-wrap:anywhere}
+#choices{display:grid;gap:7px;margin:13px 0}
+.choice{text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;padding:7px 14px}
+.choice strong{font:600 20px Consolas,monospace}.track{grid-column:1/-1;height:5px;background:#dce6e1;display:block;border-radius:4px;margin:5px 0 3px}
+.track i{height:100%;display:block;background:#879f9a;border-radius:4px;min-width:2px}
+.choice[aria-pressed=true] .track{background:#488d80}
+.choice[aria-pressed=true] i{background:var(--gold)}
+#reason{font-size:15px;margin-top:9px}
+#focus{font-weight:700;color:var(--jade);font-size:18px}
+details{border-top:1px solid var(--fine);padding-top:14px;margin-top:20px}
+summary{cursor:pointer;font-weight:bold}
+details p{margin:8px 0;max-width:85ch}
+footer{margin-top:22px;border-top:1px solid var(--fine);padding-top:14px;font-size:12px;flex-wrap:wrap}
+@media(max-width:880px){.grid{grid-template-columns:1fr}.mast{align-items:flex-start;flex-direction:column;padding:22px 0}.ratio{margin-top:5px}.ratio small{display:inline-block;margin-right:8px}.plot{grid-template-columns:minmax(155px,1fr) 1fr}.mast p{font-size:15px}}
+@media(max-width:450px){.plot{grid-template-columns:1fr 1fr}.result{font-size:18px}#exact{font-size:12px}.steps{gap:4px}.steps button{padding:4px 7px}.steps span{font-size:13px}section{padding:13px}header{letter-spacing:0}.keys button{font-size:15px}.choice{font-size:14px}.choice strong{font-size:17px}.choice{padding:7px 9px}h2{font-size:19px}}
+@media(max-width:400px){.ratio small{display:block}.ratio strong{font-size:23px}.ratio{padding-left:11px;margin-top:1px}.formula b{font-size:15px}.mast{padding:16px 0}.choice span{overflow-wrap:anywhere}.choice strong{white-space:nowrap}}
+</style>
+</head>
+<body><main>
+<header><b>量子计算研究札记</b><span>精确综合 · 离线实验</span></header>
+<div class="mast"><div><h1>两种旋转，合出分母 13</h1>
+<p>单独加入任一旋转，查询次数不变。合用时，26 个地址的例子从 13 次降到 1 次。</p></div>
+<div class="ratio"><small>两个零结果同时出现的概率</small>t₋ × t₊ = <strong>1/13</strong></div></div>
+<div class="grid">
+<section>
+<h2><span class="tag">01</span> 八个门如何转动向量</h2>
+<p class="note">从 |0⟩ 出发，按执行顺序点选下方任一门。圆上的点表示两项实振幅。</p>
+<div class="plot">
+<svg viewBox="0 0 230 230" role="img" aria-labelledby="charttitle">
+<title id="charttitle">实振幅的单位圆。虚线指向目标，橙色箭头指向当前坐标。</title>
+<g fill="none" stroke="#709a96"><circle cx="115" cy="115" r="88"/>
+<path d="M14 115H216 M115 14V216" stroke="#557979"/>
+<circle cx="115" cy="115" r="44" stroke-dasharray="2 5" opacity=".7"/>
+<path d="M115 115L148.846154 33.769231" stroke="#92e5ce" stroke-width="2" stroke-dasharray="4 4"/></g>
+<g fill="#d1e8e3" font-family="Consolas, monospace" font-size="13"><text x="204" y="106">|0⟩</text><text x="122" y="17">|1⟩</text></g>
+<circle cx="148.846154" cy="33.769231" r="7" stroke="#92e5ce" stroke-width="2" fill="none"/>
+<g id="arrow" transform="rotate(-67.38 115 115)" fill="#ffc476"><path d="M115 113.4H192V109L203 115L192 121V116.6H115Z"/><circle cx="115" cy="115" r="3"/></g>
+</svg>
+<div aria-live="polite"><small id="stage"></small><div class="result" id="coords"></div><div id="exact"></div></div></div>
+<div class="keys" id="gates" role="group" aria-label="查看执行到哪一个门"></div>
+<div class="steps"><button id="prev">上一步</button><span id="step"></span><button id="next">下一步</button><button id="reset">回起点</button></div>
+<div class="formula"><b>(A X B X)² = (5 I + 12 J) / 13</b>
+<p class="note">矩阵乘积从右向左作用，J 将向量逆时针旋转 90°。最终第一列恰为 (5, 12) / 13，第二列为 (−12, 5) / 13。</p>
+<small>图形及小数取近似值。下方推导给出精确等式。</small></div>
+</section>
+<section>
+<h2><span class="tag">02</span> 精确查询次数怎么变</h2>
+<p class="note">Deutsch–Jozsa 问题承诺所有位相同，或恰好一半为 1。比较保证答对所需的最坏查询次数。</p>
+<div class="row"><label for="length">地址数 N</label><input id="length" inputmode="numeric" value="26" maxlength="10" aria-describedby="error limit"></div>
+<small id="limit">输入 2 至 1,000,000,000 的偶数，或选择示例。</small>
+<div id="presets"></div><p id="error" role="alert"></p>
+<div id="answer"><div class="num" id="factors"></div>
+<div id="choices" role="group" aria-label="选择一种门表查看计算说明">
+<button class="choice" id="base"><span>基础四门</span><strong id="n0"></strong><span class="track"><i id="bar0"></i></span></button>
+<button class="choice" id="single"><span>基础 + A 或 B 单独</span><strong id="n1"></strong><span class="track"><i id="bar1"></i></span></button>
+<button class="choice" id="both"><span>基础 + A 和 B</span><strong id="n2"></strong><span class="track"><i id="bar2"></i></span></button>
+</div>
+<div aria-live="polite"><div id="focus"></div><div id="reason"></div></div></div>
+</section>
+</div>
+<details><summary>为何恰好得到 13？查看精确推导</summary>
+<p>A 和 B 分别是第一列为 (c₋, s₋) 与 (c₊, s₊) 的实旋转，所有根号取正。令 t₋ = (5 − 2√3) / 13，t₊ = (5 + 2√3) / 13，c² = t，s² = 1 − t。各门作用在独立的 |0⟩ 上，两次测量都得 0 的概率为 t₋t₊ = (25 − 12) / 169。</p>
+<p>由 s₋ = (1 + √3)c₋、s₊ = (√3 − 1)c₊，得到差角的余弦 3/√13 与正弦 2/√13。X 交换坐标，所以 X B X 等于 B 的逆。前四个门转过差角，八个门转过两倍差角，于是余弦为 (9 − 4) / 13，正弦为 2 × 3 × 2 / 13。</p></details>
+<details><summary>为什么查询次数只去掉 13 的幂？</summary>
+<p>基础四门为 X、CX、CCX 和 H ⊗ H。单独增加 A 或 B，都不能在有理分母中引入奇素数。两门的 t 都满足 13t² − 10t + 1 = 0，另外的交叉乘积 cs 等于 |1 − 3t| / 2。按本卷的范数判据，单根对应的多项式为 13 + 10z + z²。常数项与一次项系数互素，故没有新增有理分母。</p>
+<p>合用两门时，t₋t₊ = 1/13，而 13t₋、13t₊ 都是代数整数，故新增奇素数恰为 13。下面的公式还用到了本卷的精确综合和查询下界。</p>
+<p>把 N 分解为各个素数的最高幂，忽略 2 的幂。对双旋转门表，再忽略 13 的幂。剩余各项中最大的一项就是最少查询次数，若没有剩余则为 1。这里统计对输入的标准位查询，制备和读出所用的固定门数另外计算。</p></details>
+<footer><span>RuoyuLiu · 
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const ops=["X","B","X","A","X","B","X","A"];
+const words=["初始向量","交换坐标","旋转 B","完成一次 B 的逆旋转","完成第一组","交换坐标","旋转 B","完成第二次 B 的逆旋转","抵达目标"];
+const titles=["基础四门","加入任一旋转","同时加入双旋转"];
+const models=["base","single","both"], examples=[26,338,234,390,54,32];
+let pos=8, mode=2;
+function column(k) {
+ let x=1,y=0;
+ for(let i=0;i<k;i++){
+  if(ops[i]==="X"){[x,y]=[y,x];continue}
+  const t=(5+(ops[i]==="A"?-2:2)*Math.sqrt(3))/13,c=Math.sqrt(t),s=Math.sqrt(1-t);
+  [x,y]=[c*x-s*y,s*x+c*y];
+ }
+ return [x,y];
+}
+function createButtons(id,items,fn){
+ return items.map((s,i)=>{
+  const b=document.createElement("button");
+  b.textContent=String(s);
+  b.setAttribute("aria-label",id==="gates"?"第 "+(i+1)+" 步，"+s:"切换到 "+s+" 个地址");
+  b.addEventListener("click",()=>fn(i)); $(id).appendChild(b);return b;
+ });
+}
+const keys=createButtons("gates",ops,i=>move(i+1));
+const shortcuts=createButtons("presets",examples,i=>{$("length").value=String(examples[i]);render()});
+function move(k){
+ pos=Math.min(8,Math.max(0,k));
+ const [x,y]=column(pos);
+ $("arrow").setAttribute("transform","rotate("+(-Math.atan2(y,x)*180/Math.PI)+" 115 115)");
+ $("stage").textContent=words[pos];
+ $("coords").textContent="("+x.toFixed(4)+", "+y.toFixed(4)+")";
+ $("exact").textContent=["(1, 0)","(0, 1)","(−s₊, c₊)","(c₊, −s₊)","(3, 2) / √13","(2, 3) / √13","((2c₊ − 3s₊), (2s₊ + 3c₊)) / √13","((2s₊ + 3c₊), (2c₊ − 3s₊)) / √13","(5, 12) / 13"][pos];
+ $("step").textContent="第 "+pos+" / 8 步";
+ keys.forEach((k,i)=>k.setAttribute("aria-pressed",String(i+1===pos)));
+ $("prev").disabled=pos===0;$("next").disabled=pos===8;$("reset").disabled=pos===0;
+}
+function factor(n){
+ const out=[];
+ for(let p=2;p*p<=n;p+=p===2?1:2){
+  let m=1,e=0;
+  while(n%p===0){m*=p;n/=p;e++}
+  if(e)out.push([p,e,m]);
+ }
+ if(n>1)out.push([n,1,n]);
+ return out;
+}
+function compute(str,which){
+ if(!/^[0-9]{1,10}$/.test(str))return null;
+ const n=Number(str);
+ if(n<2||n>1000000000||n%2)return null;
+ const factors=factor(n);
+ const keep=factors.filter(([p])=>p!==2&&(which!==2||p!==13));
+ return {n,factors,keep,q:Math.max(1,...keep.map(v=>v[2]))};
+}
+function term([p,e]){return String(p)+(e>1?"^"+e:"")}
+function render(){
+ const str=$("length").value.trim();
+ const c=compute(str,mode);
+ $("error").textContent=c?"":"请输入范围内的偶数。";
+ $("length").setAttribute("aria-invalid",String(!c));
+ $("answer").hidden=!c;
+ shortcuts.forEach((k,i)=>k.setAttribute("aria-pressed",String(!!c&&examples[i]===c.n)));
+ if(!c)return;
+ $("factors").textContent=c.n+" = "+c.factors.map(term).join(" × ");
+ const all=models.map((_,i)=>compute(str,i).q);
+ models.forEach((id,i)=>{
+  $(id).setAttribute("aria-pressed",String(i===mode));
+  $("n"+i).textContent=all[i]+" 次";$("bar"+i).style.width=100*all[i]/all[0]+"%";
+ });
+ $("focus").textContent=titles[mode]+" · 最少 "+c.q+" 次";
+ const t=c.factors.find(v=>v[0]===13);
+ const rule=mode===2?(t?"去掉 2 的幂和 "+term(t)+"。":"N 不含 13，仍只去掉 2 的幂。"):"只去掉 2 的幂。";
+ $("reason").textContent=rule+(c.keep.length?"剩余素数幂为 "+c.keep.map(term).join("、")+"，其中最大值为 "+c.q+"。":"没有剩余奇素数幂，查 1 次即可。")+(mode===2&&all[0]>c.q?" 比基础四门少 "+(all[0]-c.q)+" 次。":"");
+}
+models.forEach((id,i)=>$(id).addEventListener("click",()=>{mode=i;render()}));
+$("length").addEventListener("input",render);
+$("prev").addEventListener("click",()=>move(pos-1));
+$("next").addEventListener("click",()=>move(pos+1));
+$("reset").addEventListener("click",()=>move(0));
+move(8);render();
+</script>
+</main></body></html>

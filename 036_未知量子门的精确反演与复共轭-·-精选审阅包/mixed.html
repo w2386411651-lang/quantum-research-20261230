@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>两份为何更省？｜未知量子门的复共轭</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ed;color:#172f35;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1040px,92%);margin:auto;padding:24px 0}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,footer{font-size:13px;color:#485e61}header{padding-bottom:16px;border-bottom:1px solid #c8d2cc;letter-spacing:.06em}
+header b:before{content:"";display:inline-block;background:#157667;width:10px;height:10px;margin-right:10px;border-radius:50%;box-shadow:5px -4px #f3b965}
+a{color:#065d54;font-weight:650;text-underline-offset:5px}h1{font:700 clamp(30px,4.6vw,51px)/1.3 "Songti SC",SimSun,serif;margin:32px 0 12px}
+h1 em{color:#0d7361;font-style:normal}p{margin:0}h2{margin:0 0 16px;font-size:21px}small,.note,footer{font-size:14px;color:#4c6265}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0 14px}.strip button{text-align:left;color:#17353a;border:1px solid #ccd8d3;padding:18px 22px;border-radius:15px;background:#fffefa}
+button{cursor:pointer;font:inherit;color:inherit}button:hover{filter:brightness(.96)}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #cd7d20;outline-offset:4px}
+.strip .pair{background:#0c6056;color:#fff;border-color:#0c6056}.strip span{display:block;font-weight:650}.strip b{font:600 49px/1.3 Georgia,serif;margin-right:5px}
+.dots{margin:8px 0 0;display:flex;gap:5px}.dots i{height:17px;width:10%;background:#67868b;border-radius:4px}.pair i{background:#abf4d5}.saved i{background:#d8923e}
+.lab{display:grid;grid-template-columns:1fr 1.1fr;background:#fffefa;border-radius:20px;margin:28px 0 16px;border:1px solid #cdd6d3;overflow:hidden}
+.controls,.result{padding:clamp(19px,3vw,32px);min-width:0}.dimensions{display:flex;gap:6px;margin:8px 0 20px}
+.dimensions button,.line button{border-radius:8px;background:#f1f3ef;border:1px solid #ccd8d3;font-weight:600;padding:7px;flex:1}
+button[aria-pressed=true]{background:#09685a;color:white;border-color:#09685a}.line button{min-width:38px;flex:0;padding:4px}
+.line strong{margin-right:auto;color:#095e53;font-size:21px}input{display:block;width:100%;margin:16px 0;accent-color:#0c7260;cursor:pointer}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.actions button{font-size:14px;color:#095e53;text-decoration:underline;text-underline-offset:5px;padding:5px 0;background:none;border:none}
+.result{color:#f4f9f4;background:#17383f}.result small{color:#b4cece}.result b{color:#aaf0ce;font:600 clamp(32px,4vw,46px)/1.55 Georgia,serif;overflow-wrap:anywhere}
+.result[data-open="yes"] b{color:#ffcd82}#reason{min-height:3.4em;font-size:15px}.rail{display:flex;height:11px;margin:17px 0 9px;background:#516a70;border-radius:5px;overflow:hidden}
+#solid{background:#92e3bc}#extra{background:repeating-linear-gradient(110deg,#e9b966,#e9b966 3px,#8a713d 3px,#8a713d 6px)}
+#scale{display:block;line-height:1.5}#record{border-top:1px solid #506b71;padding-top:12px;margin-top:15px;color:#fce1ae}
+details{background:#eaece6;border-radius:12px;padding:15px 21px}summary{cursor:pointer;font-weight:650}details p{margin-top:12px}footer{margin-top:22px}
+@media(max-width:720px){.lab{grid-template-columns:1fr}.strip{gap:6px}.strip button{padding:10px}.strip span{font-size:14px}.dots{gap:3px}.strip b{font-size:38px}.dots i{height:12px}.line{gap:6px}main{padding-top:15px}}
+@media(max-width:430px){.strip span{font-size:13px}.strip small{font-size:12px}.strip button{padding:10px 6px}.strip b{font-size:32px}header{font-size:12px}h1 em{display:block}}
+</style>
+<main>
+<header><b>量子查询研究　/　复共轭</b><a href="mixed.pdf">阅读本地论文 ↗</a></header>
+<h1>做一份要 7 次，<em>两份一起只要 6 次</em></h1>
+<p>给定同一个未知的两比特门 U，要把它的矩阵逐项取复共轭。下面每一格代表一次正向调用 U。点选任一例子查看条件。</p>
+<div class="strip">
+<button id="one"><span>一份 · 清零</span><b>7</b>次<div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></button>
+<button id="two" class="pair"><span>两份 · 清零</span><b>6</b>次<div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></button>
+<button id="keep" class="saved"><span>一份 · 留记录</span><b>5</b>次<div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></button>
+</div>
+<p class="note">两份可以共用中间操作。若只取走其中一份，另一份仍可能携带 U 的信息，因此没有完成单份所要求的辅助位清零。</p>
+<section class="lab" aria-label="查询次数计算">
+<div class="controls">
+<h2>换一个规模</h2>
+<div class="line"><span>门的维数 d</span><small id="bits"></small></div>
+<div class="dimensions" role="group" aria-label="门的维数">
+<button id="d2">2</button><button id="d4">4</button><button id="d8">8</button><button id="d16">16</button><button id="d32">32</button>
+</div>
+<div class="line"><label for="copies">平行份数 r</label><strong id="amount"></strong><button id="minus" aria-label="少一份">−</button><button id="plus" aria-label="多一份">+</button></div>
+<input type="range" id="copies" min="1" max="64" value="2">
+<div class="actions"><button id="single">查看单份</button><button id="jump"></button></div>
+<small id="limit"></small>
+</div>
+<div id="panel" class="result" aria-live="polite">
+<small id="status"></small>
+<div><b id="number"></b>　次</div>
+<p id="reason"></p>
+<div class="rail" aria-hidden="true"><span id="solid"></span><span id="extra"></span></div>
+<small id="scale"></small>
+<p id="record"></p>
+</div>
+</section>
+<details><summary>怎样读这些次数？</summary>
+<p>固定门只有 X、CX、CCX 和 H ⊗ H。只计算未知门 U 的正向调用总数，固定门和辅助位的开销另计。目标允许整体相位，要求对任意输入精确实现。多份指同时对多个寄存器实现同一复共轭门，电路可以交错执行。</p>
+<p>清零要求所有辅助位回到零。留记录允许在末端留下随 U 改变、与输出数据分离的辅助态。此页只对单份给出留记录时的最优值。</p>
+<p>清零时，令 L = r(d − 1)。下界和次数同余限制加上统一编译的上界，把最少次数限定为 L 或 L + d。任意维数下只要 r ≥ 3，就能达到 L。二阶所有份数均达到，四阶从两份起达到。八维及以上的两份仍需另证。</p>
+</details>
+<footer><span>RuoyuLiu · 
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const dims=[2,4,8,16,32];
+let d=4,r=2;
+function render(){
+ const threshold=Math.max(1,(d===2?1:d===4?2:3)),low=r*(d-1),separate=r*(d===2?1:2*d-1);
+ const open=r>1&&r<threshold, high=r<threshold?low+d:low;
+ dims.forEach(x=>$('d'+x).setAttribute('aria-pressed',String(x===d)));
+ $('bits').textContent=Math.log2(d)+' 比特';
+ $('copies').value=String(r);$('amount').textContent=r+' 份';
+ $('minus').disabled=r===1;$('plus').disabled=r===64;
+ $('jump').textContent='跳到 '+threshold+' 份';
+ $('limit').textContent=d===2?'单比特每份一次即可。':'从 '+threshold+' 份起，已证能达到理论下界。';
+ $('panel').setAttribute('data-open',open?'yes':'no');
+ $('status').textContent=open?'辅助位清零 · 最优值尚未判定':'辅助位清零 · 已证最少总次数';
+ $('number').textContent=open?low+' 或 '+high:String(high);
+ $('reason').textContent=open?'本卷只证明这两个候选值。绿色表示下界，斜纹表示另一候选值多出的 '+d+' 次。':
+   d===2?'单比特门只需一次调用就能完成一份，逐份做已经最优。':
+   r===1?'单份要求清零，最少需要 2d − 1 次。下方另列允许留下辅助态时的结果。':
+   '已达到下界 '+r+' × '+(d-1)+'。比逐份清零共少用 '+(separate-low)+' 次。';
+ $('solid').style.width=100*(open?low:high)/separate+'%';
+ $('extra').style.width=100*(open?d:0)/separate+'%';
+ $('scale').textContent='整条代表逐份清零的成本，共 '+separate+' 次。';
+ $('record').textContent=r===1?'单份允许留记录时，最少 '+(d===2?1:d+1)+' 次。':'当前比较多份清零。选择单份可查看留记录的结果。';
+}
+function choose(x,n){d=x;r=Math.max(1,Math.min(64,n));render()}
+dims.forEach(x=>$('d'+x).onclick=()=>choose(x,r));
+$('copies').oninput=()=>choose(d,Number($('copies').value));
+$('plus').onclick=()=>choose(d,r+1);$('minus').onclick=()=>choose(d,r-1);
+$('single').onclick=()=>choose(d,1);$('jump').onclick=()=>choose(d,(d===2?1:d===4?2:3));
+$('one').onclick=()=>choose(4,1);$('two').onclick=()=>choose(4,2);
+$('keep').onclick=()=>{choose(4,1);$('record').scrollIntoView({block:'nearest'})};
+render();
+</script>
+</html>

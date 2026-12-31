@@ -1,0 +1,1046 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=21mm,right=21mm,top=21mm,bottom=20mm,headheight=15pt]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,xcolor,fancyhdr,hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\definecolor{ink}{HTML}{163148}
+\definecolor{accent}{HTML}{006961}
+\definecolor{graytext}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={Exact quantum partial search for arbitrary partitions},pdfsubject={Local research draft}}
+\font\cn="[localcn.ttc]" at 10.3pt
+\font\cnsmall="[localcn.ttc]" at 8.8pt
+\font\ctiny="[localcn.ttc]" at 8pt
+\font\cb="[localbd.ttc]" at 10.3pt
+\font\cc="[localbd.ttc]" at 13pt
+\font\ct="[localbd.ttc]" at 18pt
+\font\cf="[localbd.ttc]" at 23pt
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 0.45pt minus 0.08pt
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\currentchapter}{研究摘要}
+\fancyhead[L]{\cnsmall\color{accent} 量子查询复杂度 \quad / \quad 任意分拆的精确部分搜索}
+\fancyhead[R]{\cnsmall\color{graytext}\currentchapter}
+\fancyfoot[L]{\cnsmall\color{graytext} 2026 年 12 月 30 日 \qquad 本地研究稿 \enspace / \enspace 未经独立同行复核}
+\fancyfoot[R]{\cb\color{accent}\thepage}
+\setlength{\parskip}{3.5pt plus 1.2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.2}
+\raggedbottom
+\newcommand{\sect}[1]{\par\addvspace{7pt}\penalty-200{\color{accent}\cc #1\par}\nobreak\smallskip\nobreak}
+\newcommand{\page}[3]{\clearpage\renewcommand{\currentchapter}{#1\quad #2}\pdfbookmark[1]{#1 #2}{ch#1}{\cb\color{accent} #1\quad #2\par}\medskip{\ct #3}\par\bigskip}
+\newcommand{\badge}[1]{{\cb\color{accent}#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\A}{\mathrm A}
+\newcommand{\B}{\mathrm B}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\qcc}[1]{\text{\cn #1}}
+\allowdisplaybreaks[2]
+\clubpenalty=7000
+\widowpenalty=7000
+\hypersetup{unicode=true}\newcommand{\rank}{\operatorname{rank}}\newcommand{\minor}[1]{\par\addvspace{4pt}{\cb\color{accent}#1\par}\nobreak}
+\begin{document}
+\color{ink}\cn\baselineskip=16pt
+\abovedisplayskip=6pt plus 2pt minus 2pt\belowdisplayskip=6pt plus 2pt minus 2pt
+\abovedisplayshortskip=3pt plus 1pt\belowdisplayshortskip=4pt plus 1pt
+
+
+
+\vspace*{1mm}
+{\cb\color{accent} 量子查询复杂度 \quad / \quad 不等长分块 \quad / \quad 第二十九卷}\par
+\vspace{6mm}
+{\cf 任意分拆的精确量子部分搜索}\par
+\medskip
+{\cc\color{accent} 从 22 个地址上的一次移动，到块数无限增长}\par
+\bigskip
+数据库中恰有一个标记，要求零错误地报告它所在的块。允许任意辅助系统和已知控制，按标准单槽位查询的最坏次数计。各块可任意大或小。\par
+\sect{移动一个地址，四次变三次}
+\[
+ \begin{array}{lr}
+  \qcc{各块的长度}&\qcc{最少查询次数}\\
+  5,\ 4,\ {\color{accent}3,\ 3},\ 3,\ 2,\ 1,\ 1 &4\\
+  5,\ 4,\ {\color{accent}4,\ 2},\ 3,\ 2,\ 1,\ 1 &{\color{accent}3}
+ \end{array}
+\]
+\hyperlink{part1}{第 1 章}给出有理数证书，覆盖所有总长不超过 22 的 4507 种分拆。还得到任意规模下两次以内能完成的充要条件。\par
+\sect{由有限矩阵得到最优次数的主项}
+对总长 \(N\) 的任意分拆 \(n\)，令 \(V(n)\) 是一个从全一矩阵走到对角矩阵的最短时间。本文推得
+\[
+             |Q(n)-V(n)|=O(N^{1/4}) .
+\]
+误差常数与分法无关。若固定块数 \(K\)，误差为 \(O_K(N^{1/10})\)。\hyperlink{part2}{第 2、3 章}给出精确单步判据。\hyperlink{part4}{第 4 至 6 章}证明双向近似及严格正交。主项由变分问题给出，不能单凭余项判定每个有限整数。\par
+\sect{块数越来越多时}
+\hyperlink{part7}{第 7 章}证明，若从大到小每个位置的块长占比都有极限，最优次数除以 \(\sqrt N\) 也有极限。即使这些占比极限之和小于一也成立。\hyperlink{part8}{第 8 章}比较已有结果。\par
+\vfill
+{\cnsmall\color{graytext} RuoyuLiu。\\
+理想查询模型。本地研究稿，未经独立同行评审或硬件验证，未对外发布。}\par
+\page{01}{有限分类}{移动一个地址可多花一次查询，及两次查询的完整分类}\hypertarget{part1}{}
+\sect{1. 两个相邻的分拆}
+\(N\) 个地址中恰有一个标记，允许查询全部地址。每次进行单槽标准位查询，要求保证报出标记所在的块。最少的最坏查询次数记为 \(Q\)。已知分块，允许辅助系统、相干闲置及输入无关的控制。\par
+下面两行只差一次地址搬动，两个长度为 3 的块变成长度为 4 和 2 的块。数据库大小、块数、出现过的长度、最短与最长块各自的个数全部不变。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}\toprule
+块长按降序排列 & \(N\) & 块数 & \(Q\)\\ \midrule
+\(5,4,3,3,3,2,1,1\) & 22 & 8 & 4\\ 
+\(5,4,4,3,2,2,1,1\) & 22 & 8 & 3\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+若把最后两个单点合成一块，则两份都没有单点，最优次数仍分别为 4 和 3。四份分拆都没有过半大块，最大块只占 \(5/22\)。\par
+更小的例子为\par
+\[
+ Q(3,3,2,2,1)=3,\qquad Q(3,3,3,1,1)=2.
+\]
+在所有块都严格短于 \(N/2\) 的条件下，\(N=11\) 是同一规模首次出现两种不同最优次数。以下给出完整的有限分类与可独立运行的有理证书。\par
+\sect{2. 最多两次，不限地址总数}
+设整数分拆写成 \(a_1\ge a_2\ge\cdots\ge a_K>0\)，缺失项一律补零。令 \(A=a_1,\ S=N-A\)，记 \(1^j\) 为 \(j\) 个长度 1 的块，其他重复数同理。只看块长不损失一般性，因为可用已知地址置换匹配任意同长分拆。\par
+\badge{定理一。} 下表是 \(Q\le2\) 的充要条件。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}\toprule
+\(N\) & 何时至多两次\\ \midrule
+\(1\) 至 \(10\) & 全部\\ 
+\(11\) & \(a_1\ge4\) 或 \(a_3\ge3\)\\ 
+\(12\) & \(a_1\ge5\) 或恰为 \((4,4,4)\)\\ 
+\(13\) & \(a_1\ge7\) 或恰为 \((6,5,2),(6,6,1)\) 之一\\ 
+\(N\ge14\) & \(S\le5\)，或 \(S=6\) 且 \((A\le27\ \qcc{或}\ a_2\ge4)\)\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+其中 \(Q=0\) 恰为 \(K=1\)。除去这一情形，\(Q=1\) 恰为 \(N\le4\) 或 \(K=2,\ a_2\le2\)，这是\hyperlink{part2}{有限约化第 5 节}的一步结论。特别地，\(N\ge14\) 且 \(2a_1<N\) 时，一律至少需要三次。\par
+\sect{3. 截至 22 个地址的完整结果}
+\badge{定理二。} \(N\le20\) 时全部满足 \(Q\le3\)。另外两行的 \(Q\le3\) 充要条件如下。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}\toprule
+\(N\) & 何时至多三次\\ \midrule
+\(21\) & \(a_1\ge5\) 或 \(a_1=4,\ a_2\ge3\)\\ 
+\(22\) & \(a_1\ge6\)，或 \(a_2\ge5\)，或 \(a_1=5,\ a_3\ge4\)，或 \(a_5\ge4\)\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+在 \(N=21,22\) 这两档，未满足相应条件时恰好需要四次。结合定理一即确定 \(1\le N\le22\) 的全部 4507 个整数分拆。其中 3467 个满足 \(2a_1<N\)，其分布为\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}\toprule
+\(N\) & 一次 & 两次 & 三次 & 四次\\ \midrule
+3 至 4 & 2 & 0 & 0 & 0\\ 
+5 至 10 & 0 & 66 & 0 & 0\\ 
+11 & 0 & 23 & 14 & 0\\ 
+12 & 0 & 14 & 33 & 0\\ 
+13 & 0 & 2 & 69 & 0\\ 
+14 至 20 & 0 & 0 & 1784 & 0\\ 
+21 & 0 & 0 & 596 & 57\\ 
+22 & 0 & 0 & 619 & 188\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+每行只按无序块长计数。合并行给出该段总数。两条定理都没有对硬件耗时作出判断。\par
+\sect{4. 如何核验一个固定分拆}
+\minor{4.1 只含有理系数的矩阵}
+按块长从小到大分级，第 \(i\) 类含 \(m_i\) 个长 \(n_i\) 的块，\(L_i=m_i n_i\)。在\hyperlink{part2}{分级约化式 (10)}中，用 \(B\) 表示类均值的 Gram。以 \(q_i,r_i\) 记两层归一化的平方长度，原式的 \(Q_i,Z_i\) 分别为\par
+\[
+       (m_i-1)q_i,\qquad (L_i-m_i)r_i .
+\]
+系数为零时删去对应层。于是 \(B_{ii}=1-(m_i-1)q_i-(L_i-m_i)r_i\)。定义\par
+\[
+ \mathcal{L}(a,b;s)=
+ \begin{pmatrix}a&(a+b-s)/2\\(a+b-s)/2&b\end{pmatrix},
+ \qquad
+ \mathcal G(B,X,d)=
+ \begin{pmatrix} B&X\\ X^\top&\operatorname{diag}(d)\end{pmatrix}.
+\]
+若一轮的类均值变化向量的平方长度为 \(d_i\)，其条件是\par
+\[
+ \mathcal G(B,X,d)\succeq0,\qquad B'=B+X+X^\top+\operatorname{diag}(d),
+ \qquad
+ \mathcal{L}(q_i,q'_i;d_i),\ \mathcal{L}(r_i,r'_i;d_i)\succeq0
+\]
+（只保留存在的层）。压缩成如下变量。\par
+1. \badge{首轮。} 令类均值变化的平方长度为 \(x_i\)。由共同初态和两层初值为零，首轮后每个存在的层都等于 \(x_i\)，且\par
+\[
+ B_{ij}=1-(L_i x_i+L_j x_j)/2+\mathrm{1}_{i=j}x_i,\qquad
+          x_i\ge0,\qquad 4-\sum_i L_i^2 x_i\ge0.                    \tag{1}
+\]
+这和把每一类先看作一个整体的一步计算相同。共同初态沿第 \(i\) 个单位变化轴的投影为 \(-L_i\sqrt{x_i}/2\)，故最后一条充要，平方余量可闲置。\par
+2. \badge{中间轮，仅三次时存在。} 令第二轮变化平方长度为 \(d_i\)，轮后层变量为 \(q_i,r_i\)。首轮后 Gram 记作 \(B\)，第二轮的交叉矩阵记作 \(C\)，其非对角项自由，且\par
+\[
+ C_{ii}=(1-(m_i-1)q_i-(L_i-m_i)r_i-B_{ii}-d_i)/2 .
+\]
+要求 \(\mathcal G(B,C,d)\succeq0\) 和各个存在的 \(\mathcal{L}(x_i,q_i;d_i),\mathcal{L}(x_i,r_i;d_i)\succeq0\)，再以 \(B+C+C^\top+\operatorname{diag}(d)\) 更新 \(B\)。若总共只查两次，直接以式 (1) 后的 \(B\) 为末轮输入，存在的 \(q_i,r_i\) 均取 \(x_i\)。\par
+3. \badge{末轮。} 令变化平方长度为 \(y_i\)，目标 Gram 为 \(\operatorname{diag}(b)\)。同类不同答案的正交性要求终端块间层为 \(b_i\)，终端块内层为 \((1-m_i b_i)/(L_i-m_i)\)。没有块内层时固定 \(b_i=1/m_i\)。写\par
+\[
+ X=\big(\operatorname{diag}(b)-B-\operatorname{diag}(y)\big)/2+Z,\qquad
+ Z^\top=-Z .
+\]
+要求 \(\mathcal G(B,X,y)\succeq0\)，并对各个存在的层要求\par
+\[
+ \mathcal{L}(q_i,b_i;y_i)\succeq0,\qquad
+ \mathcal{L}\big(r_i,(1-m_i b_i)/(L_i-m_i);y_i\big)\succeq0 .           \tag{2}
+\]
+由各步的联合 Gram 半正定，轮后的均值 Gram 也半正定。\par
+各变量有以下必要界。\(x_i,d_i,y_i\in[0,4]\)，因为是两个长度至多一向量之差的平方长度。\(q_i,r_i,b_i\in[0,1]\)，因为前两者为除以至少一的整数后的平方长度。各个 \(C_{ij}, Z_{ij}\in[-2,2]\)，因为均值与变化向量的内积绝对值至多二，取反对称部分也满足此界。\par
+\minor{4.2 可行与排除证书}
+核验程序中的每条可行证书先写一个公共正分母，其后依次为 \(x,y\)，可变的 \(b\)，\(Z\) 严格下三角逐行的分子。如果有中间轮，再依次附加 \(d\)、存在的 \(q,r\)（先全部 \(q\) 后全部 \(r\)），以及 \(C\) 的非对角项逐行的分子。代回后用有理数逐一检查变量界和半正定。遇到零主元时要求该行全零，否则对正主元取 Schur 补。允许证书恰好落在半正定锥边界。\par
+程序还将每份可行证书展开到未压缩的原块记录，逐步核验\hyperlink{part2}{有限约化式 (1)}。具体地，同一类的 \(m_i\) 个块均值的 Gram 子阵等于 \(B_{ii}\mathbf{1}\mathbf{1}^\top+q_i(m_i I-\mathbf{1}\mathbf{1}^\top)\)。若类变化平方长度是 \(d_i\)，每块变化平方长度取 \(m_i d_i\)。交叉矩阵的同类子阵用同样的形式，两个系数改为该类的交叉对角元和 \((q_i'-q_i-d_i)/2\)。跨类子阵均填相应类矩阵元素。这样可以直接检查每个原块的可行性和最终读出。\par
+例如 \((4,4,4)\) 只需一类，取 \((x,y,b)=(1,4,9)/36\)。首轮 \(L^2x=4\)，末轮的三块矩阵依次为\par
+\[
+ \frac1{36}\begin{pmatrix}25&-10\\-10&4\end{pmatrix},\qquad
+ \frac1{36}\begin{pmatrix}1&3\\3&9\end{pmatrix},\qquad
+ \frac1{36}\begin{pmatrix}1&-1\\-1&1\end{pmatrix}.
+\]
+它们都秩一半正定，所以两次可行。\par
+排除端把所有必须半正定的矩阵按顺序记作 \(M_j(v)\)，其中 \(v\) 是全体自由变量。先是式 (1) 最后一条的一阶矩阵，再按轮列 \(\mathcal G\) 和各类的 \(\mathcal{L}\)，同一类先块间后块内。核验文件给出相应的整数半正定权矩阵 \(W_j\)，每个矩阵只写上三角，逐行拼接。若有可行解，必有\par
+\[
+     0\le\sum_j\operatorname{tr}(W_jM_j(v))=c+\sum_\ell a_\ell v_\ell .
+\]
+各 \(M_j\) 都是仿射矩阵。在变量全零和各单位向量处计算即可准确求出 \(c,a_\ell\)。若\par
+\[
+             c+\sum_\ell\max(a_\ell l_\ell,a_\ell u_\ell)<0,
+                   \qquad l_\ell\le v_\ell\le u_\ell ,                \tag{3}
+\]
+即证不可行。这样也允许排除证书的变量系数没有完全消去。两次查询的 14 份排除证书中，式 (3) 的左端最大为 \(-39/4\)。三次查询的 13 份中最大为 \(-15/4\)。数值搜索仅用于选择候选矩阵，最后的判定全部使用整数和有理数。\par
+\sect{5. 有限证书如何覆盖全部分拆}
+\badge{限制输入和合并答案。} 若从分拆 \(P\) 中删去若干地址，再将余下的整块合并得到 \(R\)，则 \(Q(R)\le Q(P)\)。在原算法中，被删去的地址对所有保留输入的位值都为零，其查询只需用闲置实现。原输出再按合并规则处理即可。这个关系既能从可行证书推出较容易的任务可行，也能从不可能证书排除更难的任务。\par
+\badge{定位上界。} 若 \(N\sin^2(\pi/(4t+2))\le1\)，可以在 \(t\) 次查询后精确定位标记。初态在每个地址的负相位方向上放振幅 \(\sin(\pi/(4t+2))\)，余量放入闲置。每次查询后关于初态作反射，在标记方向和其正交余量张成的平面内，每次转过初始角的两倍。因此最后标记方向的振幅为 \(\sin((2t+1)\pi/(4t+2))=1\)。取 \((t,N)=(2,10),(3,20),(4,22)\) 都满足条件，较小的 \(N\) 也满足。核验采用 \(\pi<22/7\) 及 \(0\le x\le1\) 时 \(\sin x\le x-x^3/6+x^5/120\)。\par
+\minor{5.1 两次查询}
+可行证书 YES2 和排除证书 NO2 覆盖下表。每个括号是一份完整分拆。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}\toprule
+用途 & 有理可行证书 & 整数排除证书\\ \midrule
+\(N=11\) & \((4,1^7),(3^3,1^2)\) & \((3,2^4),(3^2,2^2,1)\)\\ 
+\(N=12\) & \((5,1^7),(4^3)\) & \((3^4),(4,3^2,2),(4^2,2^2),(4^2,3,1)\)\\ 
+\(N=13\) & \((6,5,2),(6^2,1)\) & \((5,4^2),(5^2,3),(6,4,3),(6,5,1^2)\)\\ 
+\(N=14\) & -- & \((6^2,2),(7^2)\)\\ 
+其余临界情形 & \((27,1^6)\) & \((28,3^2),(28,2^3)\)\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+先看 \(N=11,12\) 的全部分拆，以及 \(N=13,14\) 中 \(A\le6\) 的分拆。核验程序按降序枚举这四批分拆。对表述为可行的，检验是否能从某份同总长可行证书整块合并得到。对表述为不可行的，检验能否删去地址、合并答案，得到某份排除证书。对同总长的合并判定，把源分拆中最大的块逐个尝试放入目标中每个容量足够的块，再递归处理剩余部分。若需要先删地址，则每次从某一非空块减一并重排。两种递归都严格缩小问题，枚举了所有选择。由此覆盖四批，特别得到 \(N=14,\ A\le6\) 的全部 90 份分拆均不可行。任意 \(N>14,\ A\le6\) 保留任意 14 个地址也归入这一批。\par
+再看 \(A\ge7\) 的情形。\par
+{\color{accent}\(\bullet\)} 若 \(S\ge7\)，可从最大块和其余部分各保留 7 个地址，把其余部分合成一个答案，得到排除证书 \((7,7)\)。\par
+{\color{accent}\(\bullet\)} 若 \(S\le5\)，使用 IDLE 中的 \((1^5)\) 加一个闲置答案的可行证书。只在五个地址中区分全空和各单点，闲置答案对应最大块。删去多余单点，再合并所需答案即可。\par
+{\color{accent}\(\bullet\)} 若 \(S=6,\ A\le27\)，限制 \((27,1^6)\) 中的首块，合并六个单点即得。\par
+{\color{accent}\(\bullet\)} 若 \(S=6,\ A\ge28,\ a_2\ge4\)，由 IDLE 中的 \((4,1,1)\) 加一个闲置答案得到。若 \(a_2\le3\)，余下的 6 个地址按整块可合成 \((3,3)\) 或 \((2,2,2)\)。这可直接枚举 6 的整数分拆。将最大块缩到 28，即得最后两份排除证书之一。\par
+这里 IDLE 是将一个额外的单点独立成类，强制该类两步均无变化，故 \(x=y=0,\ b=1\)，末步 \(X\) 的该列为零。由\hyperlink{part2}{有限约化第 4 节}构造，均值变化为零的类无需配置查询扇区。这样算法从不查询该单点，它可代表任意长的同一外部答案。至此证明定理一。\par
+\clearpage\clearpage\minor{5.2 三次查询}
+下表给出剩余两档的证书。对相同总长的目标，程序用上一节的整块合并检验可行端，排除端也容许先删地址。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}\toprule
+\(N\) & 有理可行证书 YES3 & 整数排除证书 NO3\\ \midrule
+21 & \((5,1^{16}),(4^2,1^{13}),(4,3,1^{14})\) & \((3,2^9),(3^3,2^6),(3^5,2^3),(3^7),(4,2^8,1)\)\\ 
+22 & \((6,1^{16}),(5^2,1^{12}),(5,4^2,1^9),(4^5,1^2)\) & \((4,3^6),(4^2,3^4,2),(4^4,2^3),(4^4,3^2)\)\\ 
+ & & \((5,3^5,2),(5,4,3,2^5),(5,4,3^3,2^2),(5,4,3^4,1)\)\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+两档合计 \(792+1002=1794\) 份整数分拆，分别排除 57 和 188 份，其余均可行。结合定位上界，证明定理二。\par
+具体到第 1 节的 \(N=22\) 示例，合并最后两个单点即可把第一行化为 \((5,4,3^3,2^2)\)，对应排除证书的式 (3) 左端为 \(-253/2\)。第二行能由 \((5,4^2,1^9)\) 把九个单点分别合成长度 \(3,2,2,1,1\) 的五块得到。定理一对两者都排除两次查询，所以差额确为一次。\par
+\sect{6. 复算}
+在本地使用 Python 3.10 或更高版本运行，无第三方依赖，无需下载数据。静态证书与判据均在同一文件中。\par
+{\small
+\begin{verbatim}
+python -B verify_continuum_example.py
+\end{verbatim}
+}
+程序检查 16 份可行证书和 27 份排除证书，列出每种总长的次数分布。函数 queries(part) 接受任意顺序的正整数块长。若总长超过 22 且已排除两次以内的算法，函数返回 None，表示此分类只保证至少三次。\par
+\page{02}{每步约化}{从任意单槽算法到每块一个旋转方向}\hypertarget{part2}{}
+\sect{1. 每一步的充要条件}
+共有 \(N=\sum_{i=1}^K n_i\) 个地址，分成 \(K\) 个非空块。全局恰有一个标记，没有外部地址。要求保证报出标记所在的块。一次标准位查询用一个槽，允许地址的相干叠加、辅助系统、闲置和任意输入无关的控制。记零错误最坏查询次数为 \(Q\)。\par
+将测量纯化，提前停止的路径补成闲置。设 \(\psi_{i,x}\) 是标记在第 \(i\) 块第 \(x\) 个地址时的单位工作态。以下将复空间看成实空间，内积取原内积的实部。构造端只用实振幅，因此这一步不改变判定的精确性。记\par
+\[
+ b_i=\frac1{n_i}\sum_{x=1}^{n_i}\psi_{i,x},\qquad
+ B_{ij}=\langle b_i,b_j\rangle,\qquad
+ r_i=\frac1{n_i}\sum_x\|\psi_{i,x}-b_i\|^2=1-B_{ii}.
+\]
+在每个查询边界，记录一个实对称矩阵 \(B\succeq0\)，要求 \(r_i\ge0\)，且 \(n_i=1\) 时 \(r_i=0\)。\(r_i\) 是块内零和分量的平方长度。下文用\par
+\[
+ \mathcal{L}(a,b;s)=
+ \begin{pmatrix}
+ a&(a+b-s)/2\\
+ (a+b-s)/2&b
+ \end{pmatrix}.
+\]
+它半正定恰当且仅当存在两个向量，其平方长度为 \(a,b\)，平方距离为 \(s\)。亦即 \(a,b\ge0\) 且\par
+\[
+                (\sqrt a-\sqrt b)^2\le s\le(\sqrt a+\sqrt b)^2 .
+\]
+\badge{定理一。} 给定两个合法记录 \(B,B'\)，一步转移的充要条件是存在实矩阵 \(X\) 和实对角矩阵 \(D=\operatorname{diag}(d_i)\) 满足\par
+\[
+ \boxed{\quad
+ \begin{pmatrix}B&X\\X^\top&D\end{pmatrix}\succeq0,\qquad
+ B'=B+X+X^\top+D,\qquad
+ \mathcal{L}(r_i,r_i';(n_i-1)d_i)\succeq0\quad(1\le i\le K).
+ \quad}                                                            \tag{1}
+\]
+其中 \(r_i'=1-B'_{ii}\)。更精确地，每个真实算法都产生满足式 (1) 的记录路径。反过来，任一这样的路径从共同初态出发都能逐步实现。无须在记录中加入各块零和分量间的交叉项。\par
+因此 \(Q\le T\) 当且仅当存在一列合法记录\par
+\[
+             B_0=\mathbf{1}\mathbf{1}^\top,\quad B_1,\ldots,B_T,
+                 \qquad B_T\ \qcc{是对角矩阵},                      \tag{2}
+\]
+使每对相邻记录都满足式 (1)。这里 \(\mathbf{1}\) 为 \(K\) 维全一列向量。式 (1)、(2) 给出有限半正定可行性问题。每步主要用一个 \(2K\) 阶半正定矩阵及 \(K\) 个二阶矩阵。输入数据只有整数和有理数。\(K=1\) 时零步已可行。\par
+也可把各步的标量条件写成\par
+\[
+          \begin{pmatrix}
+          4(n_i-1)(1-B_{ii}) & n_i d_i+2X_{ii}\\
+          n_i d_i+2X_{ii} & d_i
+          \end{pmatrix}\succeq0 .                                   \tag{3}
+\]
+在两个边界合法时，把 \(r_i'=r_i-2X_{ii}-d_i\) 代入式 (1) 并展开行列式即得式 (3)。式 (1) 在反向行走时尤其方便，取 \(X_{\rm rev}=-X-D\)，保留 \(D\)，便得到从 \(B'\) 回到 \(B\) 的可行解。\par
+\sect{2. 对一般算法的必要性}
+在同一坐标系内比较查询紧邻的前后两侧。输入无关酉操作保持每个边界的记录。将响应位放在翻转算子的正负本征基中。标记在 \((i,x)\) 时，查询是 \(I-2P_{i,x}\)，各 \(P_{i,x}\) 两两正交，余下空间闲置。令\par
+\[
+ v_{i,x}=\psi'_{i,x}-\psi_{i,x}=-2P_{i,x}\psi_{i,x},\qquad
+ \delta_i=b_i'-b_i=\frac1{n_i}\sum_x v_{i,x}.
+\]
+\badge{所有地址的变化向量两两正交。} 因而不同块的 \(\delta_i\) 正交，取 \(X_{ij}=\langle b_i,\delta_j\rangle\)、\(d_i=\|\delta_i\|^2\) 就有式 (1) 的前两个条件。并且\par
+\[
+ \frac1{n_i}\sum_x\|v_{i,x}\|^2=n_i d_i,\qquad
+ \frac1{n_i}\sum_x\|v_{i,x}-\delta_i\|^2=(n_i-1)d_i .                 \tag{4}
+\]
+把 \(n_i^{-1/2}(\psi_{i,x}-b_i)_x\) 和查询后的对应向量放入相同的直和空间，其 Gram 矩阵正是式 (1) 的 \(\mathcal{L}\)。这就给出全部必要条件。起初所有输入相同。零错误读出时不同块的态彼此正交，故末端的均值 Gram 为对角阵。整个推导没有假定算法已按块内置换对称化。\par
+\sect{3. 充分性与旋转形式}
+\minor{3.1 只需匹配规范态的 Gram 矩阵}
+给定记录 \(B\)，取实向量 \(b_i\) 实现它。在和所有均值正交的空间，为每个 \(n_i>1\) 的块配置一组单位正则单纯形向量 \(s_{i,x}\)，满足\par
+\[
+ \sum_x s_{i,x}=0,\qquad
+ \langle s_{i,x},s_{i,y}\rangle=-1/(n_i-1)\quad(x\ne y).
+\]
+例如把各标准基向量减去其平均再归一即可。不同块的单纯形空间相互正交。用\par
+\[
+                         b_i+\sqrt{r_i}\,s_{i,x}                      \tag{5}
+\]
+作为一族规范态，单点块略去第二项。它们均归一，跨块内积为 \(B_{ij}\)，块内异址内积为 \(B_{ii}-r_i/(n_i-1)\)。把一个单纯形换成若干正交副本的线性组合，只要系数平方和为 \(r_i\)，就不改变这个 Gram 矩阵。\par
+具有相同完整 Gram 矩阵的两族向量，可以通过输入无关的等距映射逐一对齐。因为相同系数的线性组合范数相同，逐一对应在张成空间上定义良好且保持内积，补维后可扩为酉。因此只需对每一步构造查询前、后分别具有对应规范 Gram 的两族态。本结论并不要求将任意给定的非对称中间态只靠换基变成式 (5)。\par
+\minor{3.2 为每个变化的块选一条轴}
+从式 (1) 的大矩阵取 Gram 分解，得到 \(b_i,\delta_i\)。块均值的目标为 \(b_i'=b_i+\delta_i\)。若 \(d_i=0\)，则 \(\delta_i=0\)，式 (1) 给出 \(r_i'=r_i\)，该块可以全程闲置这一轮。若 \(d_i>0\)，取\par
+\[
+                u_i=\delta_i/\sqrt{d_i},\qquad a_i=\langle u_i,b_i\rangle .
+\]
+各 \(u_i\) 彼此正交。别的块的均值可以在 \(u_i\) 上有分量，查询在那些输入上不会沿这条轴变号。\par
+先设 \(n_i>1\)。令\par
+\[
+  \ell_i=\sqrt{(n_i-1)d_i},\qquad
+  w_i=\frac{r_i'-r_i-\ell_i^2}{2\ell_i},\qquad
+  w_i'=w_i+\ell_i .
+\]
+由式 (1)，\(w_i^2\le r_i\)，且 \(r_i-w_i^2=r_i'-(w_i')^2\)。用 \(w_i\) 作为活跃单纯形 \(s_{i,x}\) 的有符号系数，另在闲置副本中补系数 \(\sqrt{r_i-w_i^2}\)。查询前后所需的活跃二维坐标分别为\par
+\[
+                     (a_i,w_i),\qquad
+                     (a_i+\sqrt{d_i},w_i+\ell_i).
+\]
+两点等长，因为总态归一且其余分量完全相同。它们之差是 \(\sqrt{n_i d_i}\,(h_i,c_i)\)，其中 \(h_i=1/\sqrt{n_i},\ c_i=\sqrt{1-1/n_i}\)。两个等长向量的非零差若平行于单位向量 \(v\)，则沿 \(v\) 的反射 \(I-2vv^\top\) 恰将前者送到后者。因此所需操作就是沿 \((h_i,c_i)\) 的反射。\par
+在工作空间中定义\par
+\[
+                          f_{i,x}=h_i u_i+c_i s_{i,x}.               \tag{6}
+\]
+同块不同地址的内积为 \(h_i^2-c_i^2/(n_i-1)=0\)，不同块也彼此正交。若 \(n_i=1\)，用 \(f_{i,1}=u_i\)。此时两端均值都是单位向量，必有 \(a_i=-\sqrt{d_i}/2\)，只需沿 \(u_i\) 反射。\par
+把式 (6) 的正交单位向量同时送到对应地址的负相位响应方向，正交补放入正相位闲置空间，必要时增加辅助寄存器。一次查询再撤销映射，恰在输入 \((i,x)\) 上沿 \(f_{i,x}\) 反射。没有配置活跃方向的地址，其负相位扇区在被编码空间中没有分量。所有块共用同一个查询槽。由构造，查询后的均值和残余平方长度为 \(B',r'\)，且全族具有相应的规范 Gram。对齐下一步即可继续。若式 (2) 成立，末态中不同块张成的子空间正交，可作精确投影读出。这就证明了定理一。\par
+\minor{3.3 旋转及轮内插值}
+反射后将活跃单纯形空间统一反号，仍保持规范 Gram，净作用为\par
+\[
+ \begin{pmatrix}a_i\\w_i\end{pmatrix}
+    \longmapsto
+ \begin{pmatrix}\cos\beta_i&-\sin\beta_i\\
+                 \sin\beta_i& \cos\beta_i\end{pmatrix}
+ \begin{pmatrix}a_i\\w_i\end{pmatrix},\qquad
+                  \beta_i=2\arcsin(1/\sqrt{n_i}).                    \tag{7}
+\]
+因此一个任意复杂的查询步，在记录的意义下每块只需一条均值轴、一个活跃的有符号系数和闲置余量。\(w_i\) 可以取负，没必要把块内平方长度全用在这一轮。对单点块，式 (7) 取 \(\beta_i=\pi,w_i=0\)，只需第一坐标的端点变号。\par
+在长度 \(1/\sqrt N\) 的一轮内令 \(s\in[0,1/\sqrt N]\)，\(\omega_i=\sqrt N\,\beta_i\)，取\par
+\[
+ b_i(s)=b_i+\big[a_i(\cos(\omega_i s)-1)-w_i\sin(\omega_i s)\big]u_i .
+\]
+无活跃轴时用常向量。由各轴彼此正交，\par
+\[
+ \langle\dot b_i,\dot b_j\rangle=0\quad(i\ne j),\qquad
+ \|\dot b_i\|^2\le\omega_i^2(1-\|b_i\|^2).                            \tag{8}
+\]
+后式来自旋转的另一坐标的平方不超过总残余平方长度。轮内只用作数学插值，对单点块也仅要求真实查询的两个端点正确。记 \(B(s)\) 为这些均值的 Gram，\(Y_{ij}=\langle b_i,\dot b_j\rangle\)。将实际速度的对角 Gram 加上非负对角余量，即有\par
+\[
+  \dot B=Y+Y^\top,\qquad
+  \begin{pmatrix}
+    B&Y\\Y^\top&\operatorname{diag}(\omega_i^2(1-B_{ii}))
+  \end{pmatrix}\succeq0 .                                            \tag{9}
+\]
+各轮的 \(B\) 在边界相接，导数条件在几乎处处成立。若 \(n_i/N\to p_i>0\)，则 \(\omega_i^2\to4/p_i\)。这里只从真实有限步得到插值的必要条件，式 (9) 本身没有取代式 (1) 的有限步限制。\par
+\sect{4. 同长块合为一类，保留两层差异}
+若小块有大量重复长度，可在式 (1) 的基础上进一步压缩。把 \(K\) 个答案块分成 \(G\) 类，第 \(g\) 类有 \(m_g\) 个等长的块，每块长 \(\nu_g\)，总长 \(N_g=m_g\nu_g\)。不同类也允许长度相同。类是计算记录的单位，读出仍须区分同一类里的不同块。\par
+在一类内把输入写作 \((g,j,x)\)，令 \(b_{gj}\) 为块均值，\(\bar b_g=m_g^{-1}\sum_j b_{gj}\) 为类均值。记录类均值的 Gram \(\bar B\)，并分两层记平方长度\par
+\[
+ Q_g=\frac1{m_g}\sum_j\|b_{gj}-\bar b_g\|^2,\qquad
+ Z_g=\frac1{N_g}\sum_{j,x}\|\psi_{g,j,x}-b_{gj}\|^2 .
+\]
+其中 \(Q_g\) 表示同类块间差异，\(Z_g\) 表示块内差异。合法记录要求\par
+\[
+ \bar B\succeq0,\qquad Q_g,Z_g\ge0,\qquad
+ \bar B_{gg}+Q_g+Z_g=1 .
+\]
+若 \(m_g=1\)，要求 \(Q_g=0\)。若 \(\nu_g=1\)，要求 \(Z_g=0\)。\par
+\badge{定理二。} 一步转移的充要条件是存在实矩阵 \(\bar X\) 与对角矩阵 \(\bar D=\operatorname{diag}(\bar d_g)\)，满足\par
+\[
+ \boxed{\begin{aligned}
+ &\begin{pmatrix}\bar B&\bar X\\\bar X^\top&\bar D\end{pmatrix}
+       \succeq0,\qquad
+ \bar B'=\bar B+\bar X+\bar X^\top+\bar D,\\
+ &\mathcal{L}(Q_g,Q_g';(m_g-1)\bar d_g)\succeq0,\\
+ &\mathcal{L}(Z_g,Z_g';m_g(\nu_g-1)\bar d_g)\succeq0
+                \qquad(1\le g\le G).
+ \end{aligned}}                                                     \tag{10}
+\]
+初始 \(\bar B\) 全一，\(Q_g=Z_g=0\)。终端条件为\par
+\[
+          \bar B\ \qcc{为对角阵},\qquad
+                    Q_g=(m_g-1)\bar B_{gg}.                         \tag{11}
+\]
+这给出每步只需一个 \(2G\) 阶矩阵和至多 \(2G\) 个二阶矩阵的半正定约化。每块单独成类时恢复式 (1)。所有块等长时，只需一类。后一情形的单步反射与逐次查询转移的 \(D(K)\) 记录相同，式 (10) 还消去了逐坐标分配的变量。\par
+\minor{4.1 两层变化量各自确定}
+在上一节的查询坐标系内记块均值变化为 \(\delta_{gj}\)，类均值变化为 \(\bar\delta_g\)，置 \(\bar d_g=\|\bar\delta_g\|^2\)。不同块的变化向量两两正交，故\par
+\[
+ \frac1{m_g}\sum_j\|\delta_{gj}\|^2=m_g\bar d_g,\qquad
+ \frac1{m_g}\sum_j\|\delta_{gj}-\bar\delta_g\|^2=(m_g-1)\bar d_g .
+\]
+又由式 (4)，各块内的差异向量的平均平方变化量为\par
+\[
+ \frac1{N_g}\sum_{j,x}\|v_{g,j,x}-\delta_{gj}\|^2
+              =(\nu_g-1)\frac1{m_g}\sum_j\|\delta_{gj}\|^2
+              =m_g(\nu_g-1)\bar d_g .
+\]
+两层差异的 Gram 给出式 (10)。终端各块均值正交，故 \(\bar B_{gg}=m_g^{-2}\sum_j\|b_{gj}\|^2\)。减去类均值的平方长度得到式 (11) 中的 \(Q_g\)。\par
+\minor{4.2 一个查询同时实现所有类}
+每类准备一组按块号 \(j\) 标记的单位正则单纯形 \(s_{g,j}\)，每块再准备一组按地址 \(x\) 标记的单位正则单纯形 \(t_{g,j,x}\)。各单纯形空间彼此正交，也正交于所有均值与均值变化。缺失的层连同其系数一起略去。对应的规范态为\par
+\[
+                \bar b_g+\sqrt{Q_g}\,s_{g,j}
+                          +\sqrt{Z_g}\,t_{g,j,x}.                    \tag{12}
+\]
+不同类的内积为 \(\bar B_{g g'}\)，同类不同块的内积为 \(\bar B_{gg}-Q_g/(m_g-1)\)，同块不同地址的内积为 \(\bar B_{gg}+Q_g-Z_g/(\nu_g-1)\)。这说明步骤之间能按同一记录对齐，也说明式 (11) 足以精确读出。\par
+从式 (10) 的大矩阵取类均值与变化向量的联合 Gram 分解。对 \(\bar d_g>0\)，写 \(u_g=\bar\delta_g/\sqrt{\bar d_g}\)，只看该类，暂略下标 \(g\)。定义\par
+\[
+ H=1/\sqrt{m\nu},\qquad
+ D_1=\sqrt{(m-1)/(m\nu)},\qquad D_2=\sqrt{(\nu-1)/\nu}.
+\]
+在两层各自配置活跃副本和闲置副本，令\par
+\[
+ \ell_1=\sqrt{(m-1)\bar d},\qquad
+ \ell_2=\sqrt{m(\nu-1)\bar d},\qquad
+ w_1=\frac{Q'-Q-\ell_1^2}{2\ell_1},\qquad
+ w_2=\frac{Z'-Z-\ell_2^2}{2\ell_2}.
+\]
+若某一 \(\ell_j=0\)，则相应层缺失，不使用其分式。由两个二阶矩阵，活跃系数 \(w_1,w_2\) 分别可补以闲置系数 \(\sqrt{Q-w_1^2},\sqrt{Z-w_2^2}\)。将活跃系数改为 \(w_1+\ell_1,w_2+\ell_2\)，保留闲置系数，就得到 \(Q',Z'\)。\par
+对于每个地址，三维活跃坐标由 \((\langle u,\bar b\rangle,w_1,w_2)\) 增加\par
+\[
+             (\sqrt{\bar d},\ell_1,\ell_2)
+                       =\sqrt{m\nu\bar d}\,(H,D_1,D_2).
+\]
+其余坐标不动。两端等长，故恰由沿\par
+\[
+                     H u+D_1s_j+D_2t_{j,x}
+\]
+的反射实现。不同块时 \(H^2-D_1^2/(m-1)=0\)，同块不同地址时 \(H^2+D_1^2-D_2^2/(\nu-1)=0\)，而 \(H^2+D_1^2+D_2^2=1\)。因而这些方向正交归一。不同类也正交。若 \(\bar d_g=0\)，两层平方长度都不变，该类直接闲置。按式 (6) 的方式编码，只需一次真实查询。定理二得证。\par
+\sect{5. 一步边界的直接检验}
+从全一记录出发，所有 \(b_i\) 为同一个单位向量 \(b\)，故 \(X_{ji}=\langle b,\delta_i\rangle\) 与 \(j\) 无关。初始 \(r_i=0\)，式 (1) 强制\par
+\[
+ r_i'=(n_i-1)d_i,\qquad X_{ii}=-n_i d_i/2,\qquad
+              B_{ij}'=1-(n_i d_i+n_j d_j)/2\quad(i\ne j).
+\]
+把 \(b\) 投到相互正交的变化方向上，得到 \(\sum_i n_i^2 d_i\le4\)。反过来这个不等式足以配置 \(b\) 在各变化方向的分量 \(-n_i\sqrt{d_i}/2\)，余量放到正交补中。所给 \(d_i\) 非负时便是一步完整判据。\par
+例如 \(K=2\) 时，零错误只需一步恰当且仅当 \(\min(n_1,n_2)\le2\)。这是因为要求 \(n_1d_1+n_2d_2=2\)，而 \(\sum_i n_i^2d_i\) 的最小值恰为 \(2\min(n_1,n_2)\)。若 \(K\ge3\)，所有跨块内积为零要求 \(n_i d_i=1\) 对每块成立，故一步可行恰当且仅当 \(N\le4\)。两种检验都容许单点块和部分闲置。\par
+\page{03}{三角判据}{两个均值矩阵之间的一步精确判据}\hypertarget{part3}{}
+\sect{1. 对角差矩阵}
+数据库内恰有一个标记，分成 \(K\) 个非空块，允许全部单槽标准位查询。要求最坏情形零错误报块。设第 \(i\) 块长 \(n_i\ge2\)，记\par
+\[
+       \beta_i=2\arcsin(1/\sqrt{n_i}),\qquad
+       \tau_i=\tan(\beta_i/2)=1/\sqrt{n_i-1}.
+\]
+一个边界状态只需记实对称矩阵 \(B\succeq0,\ B_{ii}\le1\)，即各块内标记输入态均值列 \(b_i\) 的 Gram 矩阵。其余部分的长度是 \(y_i=\sqrt{1-B_{ii}}\)。起点是全一矩阵，终点要求 \(B\) 对角。纯化、取复向量的实化以及各块内置换对称化均不增加查询数，详见\hyperlink{part2}{有限约化}。实化指把复向量的实虚部并排，使实内积等于原内积的实部。\par
+\badge{定理一。} 两个这样的矩阵 \(B,\widehat B\) 可以在一次查询中衔接，当且仅当存在非负数 \(q_i\)，令 \(D=\operatorname{diag}(q_i^2)\)，满足\par
+\[
+ \begin{gathered}
+       \tau_i|y_i-\widehat y_i|\le q_i\le\tau_i(y_i+\widehat y_i)
+                             \qquad(1\le i\le K),\\
+       |\|x\|_B-\|x\|_{\widehat B}|\le\|x\|_D
+                  \le\|x\|_B+\|x\|_{\widehat B}\quad(x\in\mathbb R^K).
+ \end{gathered}                                                       \tag{1}
+\]
+记号 \(\|x\|_H=\sqrt{x^*Hx}\) 允许半范数。这里没有要求两端矩阵可逆。若只想令部分列闲置，可以令相应的 \(q_i=0\)。\par
+\badge{证明。} 在全空输入的随动坐标中，\(d_i=b_i-\widehat b_i\) 落在变号地址属于第 \(i\) 块的工作扇区，所以这些差向量两两正交。记 \(q_i=\|d_i\|\)。由矩阵三角引理第 4 节，有指定 Gram 的两列组且差的 Gram 为 \(D\)，充要条件正是第二行。\par
+余下只需确定每块用一次查询的能力。在第 \(i\) 个变号扇区上，把块均值的投影 \(P_i b_i\) 和该块的一个零和分量 \(v_i\) 写成一对，\(\|v_i\|\le y_i\)。反射并对零和项调号后相当于旋转 \(\beta_i\)。选取零和轴符号使\par
+\[
+           d_i=(1-\cos\beta_i)P_i b_i+\sin\beta_i\,v_i .
+\]
+反之，只要这个式子可行，余下的零和部分可闲置。为固定差向量，投影到它张成的一条轴能使所需 \(\|v_i\|\) 最小。若 \(q_i>0\)，由\par
+\[
+             2 d_i^* b_i=q_i^2+B_{ii}-\widehat B_{ii}
+                            =q_i^2+\widehat y_i^2-y_i^2
+\]
+知必要且充分条件为\par
+\[
+              \left|(q_i/\tau_i)^2+y_i^2-\widehat y_i^2\right|
+                                      \le 2(q_i/\tau_i)y_i .
+\]
+这恰是 \(q_i/\tau_i,y_i,\widehat y_i\) 三长度的三角不等式。若 \(q_i=0\)，则两列相同，第一行成立，实际可取闲置。各块所选轴互相正交，所有操作能在同一次查询中完成。证毕。\par
+单点块没有零和方向。若允许它出现，该列两端对角元都必须为一，第一行只对其他列检查。单点块上只要差非零，便有 \(2d_i^* b_i=q_i^2\)，沿差向量作变号即可。因此这种改法同样充要。\par
+\sect{2. 连续速度的两种检验}
+取任意正数 \(v_i\)，考虑绝对连续矩阵曲线 \(B(t)\succeq0,\ B_{ii}\le1\)，置\par
+\[
+             H(t)=\operatorname{diag}\big(v_i^2(1-B_{ii}(t))\big).
+\]
+下面两种速度约束等价，\par
+\[
+ \begin{aligned}
+ &\left|\|x\|_{B(t)}-\|x\|_{B(s)}\right|
+                   \le\int_s^t\|x\|_{H(r)}\,dr
+                 \quad(0\le s\le t,\ \qcc{所有 }x),\\
+ &B'=X+X^*,\qquad
+       \begin{pmatrix} B&X\\X^*&H\end{pmatrix}\succeq0
+                       \quad\qcc{几乎处处可取 }X .                 
+ \end{aligned} \tag{2}
+\]
+由第一行对平方作差，在 \(B\) 可导处得到\par
+\[
+                     |x^*B'x|\le 2\|x\|_B\|x\|_H .
+\]
+矩阵三角引理取三阵 \(B,H,B+H-B'\) 即得第二行，第三阵半正定也由该不等式保证。反向用联合 Gram 的柯西不等式即可得到同一逐方向界。对 \(\sqrt{x^*Bx+\epsilon}\) 积分，再令 \(\epsilon\downarrow0\)，得到第一行。此表述按每个可导时刻取存在量，无需连续选取因子。\par
+取单坐标， \(y_i(t)=\sqrt{1-B_{ii}(t)}\) 为 \(v_i\)-Lipschitz 函数。确实 \(|B_{ii}'|\le2v_i\sqrt{B_{ii}}\,y_i\)，先对 \(\sqrt{1-B_{ii}+\epsilon}\) 积分即可。再对 \(\arccos\sqrt{B_{ii}}\) 作同类估计，变化速度也不超过 \(v_i\)。端点可把 \(B_{ii}\) 先替换为 \(\epsilon+(1-2\epsilon)B_{ii}\) 再令 \(\epsilon\) 趋零。这些界在均值为零或没有零和分量时仍适用。\par
+由式 (2) 可知，同速度下可行曲线的凸组合仍可行。也允许对平移的曲线作平均。确实，将逐方向导数界积分，对右端使用柯西不等式，利用 \(H\) 是 \(B\) 的仿射函数，便得到平均曲线的同一不等式。对时间平移的积分，可先在端点外常值延拓，再用导数有界和 Fubini 定理。\par
+需要可测的 \(X\) 时，可在每个时刻取 Frobenius 范数最小的可行矩阵。为直接说明可测性，先固定一个含所有可行矩阵的紧立方体，元素界可取 \(\max_i v_i\)。在其中令 \(R(X)\) 为等式 \(X+X^*=B'\) 的残差范数与联合矩阵最小特征值负部之和。它对 \(X\) 连续且凸，对时间可测。对每个正整数 \(j\)，目标 \(\|X\|_F^2+jR(X)\) 严格凸，极小点唯一，可用立方体上越来越细的有限网格取第一个最小点再令网格宽趋零，故极小点可测。在可行的时刻令 \(j\to\infty\)，由紧性与最小范数解唯一性，极小点收敛到该解。其余零测集上取零即可。\par
+\page{04}{连续下界}{连续最优值及由任意算法得到的下界}\hypertarget{part4}{}
+\sect{1. 一个由块长决定的实数}
+对任意正实向量 \(n=(n_1,\ldots,n_K)\)，令 \(N=\sum_i n_i\)。给各列指定速度系数 \(v_i=2/\sqrt{n_i}\)，在时间区间 \([0,T]\) 上找实对称绝对连续矩阵曲线 \(B\)，满足\par
+\[
+ \begin{gathered}
+  B(0)=\mathbf{1}\mathbf{1}^*,\qquad B(T)\ \qcc{为对角阵},\qquad
+                 B(t)\succeq0,\quad B_{ii}(t)\le1,\\
+  B'=X+X^*,\qquad
+    \begin{pmatrix}
+       B&X\\ X^*&\operatorname{diag}(v_i^2(1-B_{ii}))
+    \end{pmatrix}\succeq0\quad\qcc{几乎处处可取 }X .
+ \end{gathered}                                                       \tag{1}
+\]
+称最短时间为 \(V(n)\)。也可直接用\hyperlink{part3}{逐方向速度条件}式 (2)。本章时间以查询次数为单位，允许实数。固定时间的条件是凸的，速度约束只用到一阶导数。\par
+有\par
+\[
+       0\le V(n)\le\frac{\pi}4\sqrt N,\qquad
+       V(c n)=\sqrt c\,V(n)\quad(c>0).
+\]
+沿全部列共线的曲线 \(b_i(t)=\cos(2t/\sqrt N)b_0\) 到零即可得上界，\(b_0\) 为单位向量。确实，对任意 \(x\)，用 \((\sum_i x_i)^2\le N\sum_i x_i^2/n_i\) 即验证逐方向条件。齐次性由时间缩放得到。各 \(n_i\) 分别增大只会缩小速度上限，故 \(V\) 逐坐标非降。这还给出各坐标都为正的区域上的连续性，把邻近向量夹在 \((1\pm\epsilon)n\) 之间即可。\par
+最短时间可达到。把一列逼近下确界的路径在末端作常值延拓。由式 (1) 每个矩阵元的导数绝对值至多为 \(v_i+v_j\)，值在 \([-1,1]\) 中，故有一致收敛子列。极限 Lipschitz 连续。在逐方向积分条件中取极限得到可行性，末端对角同样保留。\par
+\sect{2. 自然转角和连续速度之间的差距}
+设各 \(n_i\) 为正整数，\(Q(n)\) 为有一个标记时精确报块的单槽最坏查询次数。下界为\par
+\[
+              \boxed{\qquad V(n)-\frac{\pi}4\sqrt K\le Q(n).\qquad} \tag{2}
+\]
+\badge{证明。} 按\hyperlink{part2}{有限约化第 3.3 节}，每轮按单位时间插值。式 (1) 仍成立，速度改为 \(\beta_i=2\arcsin(1/\sqrt{n_i})\)。即使 \(n_i=1\)，轮内也可用数学插值，不要求中间每个实数时刻可读出。\par
+设 \(c_i=v_i/\beta_i,\ \theta_i=\arccos c_i\)，\(D=\operatorname{diag}(c_i)\)。由 \(\sin x\ge x\cos x\) 于 \([0,\pi/2]\)，有 \(\theta_i\le\beta_i/2\le\pi/(2\sqrt{n_i})\)。将插值得到的矩阵曲线改成 \(DBD\)。原来的速度上限变为 \(c_i\beta_i\sqrt{1-B_{ii}}\)，不超过 \(v_i\sqrt{1-c_i^2B_{ii}}\)，故满足式 (1)。终点仍为对角。\par
+新起点是 \(cc^*\)，可由全一初态用前缀\par
+\[
+     b_i(t)=\cos(\theta_i t/t_0)b_0,\qquad
+     t_0=\left(\sum_i\theta_i^2/v_i^2\right)^{1/2}\le(\pi/4)\sqrt K
+\]
+到达。对任意 \(x\)，\(|\sum_i x_i\theta_i\sin(\theta_i t/t_0)/t_0|\) 用柯西不等式即受式 (1) 的方向速度控制。拼接得到式 (2)。这里的缩放保持了所有列之间的内积结构，不需要满秩。\par
+\sect{3. 合并和复原一组小块}
+任取非空指标集 \(I\)，总长 \(s=\sum_{i\in I}n_i\)，其中最大块长为 \(l\)。把这些块合并成一个块，记新数据为 \(n^{\rm c}\)。对式 (1)，有\par
+\[
+                    V(n^{\rm c})\le V(n).
+\]
+把 \(I\) 中的列换成一列 \(\bar b=\sum_{i\in I}(n_i/s)b_i\)，其余列不动，在 Gram 上是固定合同变换。终点仍对角。对合并列，变换后的速度平方上限为\par
+\[
+         \sum_{i\in I}(n_i/s)^2\frac4{n_i}(1-B_{ii})
+          =\frac4s\left(1-\sum_{i\in I}(n_i/s)B_{ii}\right)
+          \le\frac4s(1-\|\bar b\|^2) .
+\]
+余列的速度不变，故可行。尤其终点合并列的平方长度至多为 \(\sum_{i\in I}(n_i/s)^2\le l/s\)。\par
+反向若有合并路径，其末端合并列长至多为 \(\sqrt{l/s}\)，则至多再用\par
+\[
+                 \frac{\sqrt s}2\arcsin\sqrt{l/s}
+                          \le\frac{\pi}4\sqrt l                     \tag{3}
+\]
+的时间，就能复原细分任务。先在这一列的正交方向上把其长度沿余弦曲线减至零，其余列闲置。整个路径将合并列重复成原来的各列。对任意 \(x_i\)， \((\sum_{i\in I}x_i)^2/s\le\sum_{i\in I}x_i^2/n_i\)， 故方向速度条件仍成立。末端被重复的零列互相正交。这里使用的是末端附加长度限制。无此条件时，直接把合并路径复制一般不能保留正确输出。\par
+在真实查询模型也可先做合并。由任意精确算法得到的合并记录，末端具有同一个长度界。反向取 \(s\ge2\)，先将合并列长度减到零，所需轮数至多为式 (3) 的上取整再加一。事实上长度为 \(\cos t\) 时，每轮可以通过旋转 \(\beta=2\arcsin(1/\sqrt s)\) 增加角度，若最终所缺角度小于 \(\beta\)，可只取一部分有符号零和分量参与，令\par
+\[
+              \cos\beta\cos t-\sin\beta\,w=0,\qquad |w|\le\sin t .
+\]
+末轮所需的系数由 \(t+\beta\ge\pi/2\) 保证。整段在合并列方向上进行，其他列闲置。\par
+合并列为零时，任取与其他列正交的新单位方向，旋转时让零和分量参与的长度为 \(1/(\sqrt s\sin\beta)\le1\)。一次查询后该列均值长 \(1/\sqrt s\)，在规范正则单纯形表示下，组内两不同地址的内积为\par
+\[
+               1/s-(1-1/s)/(s-1)=0 .
+\]
+故可准确指出合并组内的具体地址再改报原块。对 \(s=1\) 当然无需复原。这里的附加次数只用于衔接一般连续界，未要求最小。\par
+\sect{4. 两项直接检查}
+若存在一块大小 \(A\) 至少为其余的总长 \(S\)，可以使用两侧旋转下界和下章的离散化得到完全显式的值。先对各块比例为正有理数的情形，按共同整数倍放大。由\hyperlink{part6}{离散化上界}和式 (2)，除以放大倍数的平方根后，整数代价趋于 \(V(n)\)。前卷在每个整数规模上把查询数夹在两侧判别次数及其加一之间，故极限为 \((\pi/4)\sqrt S\)。对正实长度用连续性。由此得到\par
+\[
+                     V(n)=(\pi/4)\sqrt S\qquad(A\ge S).
+\]
+另一个检查是 \(K=1\) 时 \(V=0\)，因为一阶全一矩阵已经对角。\par
+\page{05}{定量逼近}{从半正定曲线到精确单槽查询的定量逼近}\hypertarget{part5}{}
+\sect{1. 有限界}
+数据库有 \(N=\sum_{i=1}^K n_i\) 个地址，分成 \(K\ge2\) 个非空块。全局恰有一个标记，须保证报告正确的块。允许任意工作空间、相干控制、闲置和中途测量。最坏情形所需的最少标准位查询次数记为 \(Q\)，每次一个查询槽。置\par
+\[
+ h=N^{-1/2},\quad p_i=n_i/N,\quad c_i=2/\sqrt{p_i},\quad
+ \beta_i=2\arcsin(1/\sqrt{n_i}),\quad
+ \tau_i=\tan(\beta_i/2)=1/\sqrt{n_i-1}.
+\]
+以下有限上界设 \(n_{\min}=\min_i n_i\ge1024\)。记\par
+\[
+ c=\max_i c_i,\qquad \mu=ch=2/\sqrt{n_{\min}},\qquad
+ \eta=\mu^{4/5},\qquad w=\eta/c,\qquad d=(1-\eta)h .
+\]
+此时 \(\eta<1/8\)，\(\mu^2=\eta^{5/2}\)，\(h\le w\)。\par
+\badge{连续问题。} \(B\) 为绝对连续的实对称 \(K\) 阶矩阵函数，\(X\) 为可测实矩阵函数，区间为 \([0,T]\)。起点 \(B(0)=\mathbf{1}\mathbf{1}^*\)，终点 \(B(T)\) 为对角矩阵。几乎处处要求\par
+\[
+ B'=X+X^*,\qquad
+ \begin{pmatrix} B&X\\X^*&D\end{pmatrix}\succeq0,\qquad
+ D=\operatorname{diag}\big(c_i^2(1-B_{ii})\big).
+                                                                    \tag{1}
+\]
+复数版本取实部即归入本式。记可行时长的下确界为 \(V(p)\)。\par
+\badge{定理。} 对任意可行时长 \(T\)，都有\par
+\[
+ \boxed{\quad
+ Q\le 1+\sum_{i=1}^K\left\lceil\frac{\arcsin\eta}{\beta_i}\right\rceil
+             +\left\lceil\frac{T+w}{d}\right\rceil .
+ \quad}                                                             \tag{2}
+\]
+这是从曲线沿时间网格构造的精确算法。各网格点的均值 Gram 矩阵会略作修改，最后一个矩阵严格对角。允许原曲线处处奇异，允许均值长度触及零或一，无须假设最优曲线光滑或存在。\par
+特别地，令 \(\Lambda=\max_i\beta_i/(c_i h)\)，则\par
+\[
+ \boxed{\quad
+ \frac{V(p)}{\Lambda}\le hQ\le
+ \frac{V(p)+w}{1-\eta}
+    +\frac{\arcsin\eta}{2}\sum_i\sqrt{p_i}+(K+2)h .
+ \quad}                                                             \tag{3}
+\]
+固定 \(K\) 且 \(p_i\) 一致远离零时，得到\par
+\[
+              Q=\sqrt N\, V(p)+O(N^{1/10}).                         \tag{4}
+\]
+式 (4) 取实际占比 \(p_i=n_i/N\)。若仅知道比例趋于正向量 \(p^0\)，用 \(V(p^0)\) 代换的额外误差见第 6 节。\par
+证明中有三处关键处理。首先只提升每个小区间的两个端点，不要求从秩一初态解出非奇异的全程坐标。然后对平方剩余量作短区间平均，其梯形误差中的一次项与剩余量的平方根成正比。最后用同一个可准备的对角修正，保证每一轮都满足完整的联合 Gram 条件。\par
+\sect{2. 一步的充分条件}
+每个块的标记输入态取工作均值 \(b_i\)，记 \(B=(\langle b_i,b_j\rangle)\)，\(y_i=\sqrt{1-B_{ii}}\)。可保持块内置换对称的输入态 Gram。具体地，块内各态写成 \(b_i\) 加上长度为 \(y_i\) 的正则单纯形顶点向量，顶点和为零，单纯形空间与全部均值及其他块的单纯形空间正交。这样的完整 Gram 仅由 \(B\) 决定。具有相同 Gram 的两族状态可由输入无关的等距变换连接，增加工作维数后可扩成酉变换。\par
+设 \(e_i\) 是工作空间中可任选的两两正交单位方向。一次查询可同时实现\par
+\[
+ b_i^{+}=b_i+\big[(\cos\beta_i-1)\langle e_i,b_i\rangle
+                                +\sin\beta_i\,x_i\big]e_i,\qquad
+                        |x_i|\le y_i.                              \tag{5}
+\]
+也可只对部分块使用式 (5)，其余块的均值不变。为核对实现，把 \(e_i\) 映到第 \(i\) 块地址的均匀查询方向，响应位置于负号态。各均值的其余正交方向放进闲置空间。块 \(i\) 的第 \(a\) 个标记态在该块查询空间中另放分量\par
+\[
+             -x_i\,
+       \frac{|a\rangle-e_i/\sqrt{n_i}}{\sqrt{1-1/n_i}},
+\]
+这里 \(e_i\) 已表示均匀查询方向。剩下的单纯形分量长 \(\sqrt{y_i^2-x_i^2}\)，也可放在独立闲置空间。未激活的块把单纯形全部闲置。标记恰在 \(a\) 时，查询仅反射 \(|a\rangle\) 分量。反射后的均匀分量给出式 (5)，其余块内零和方向仍是同一单纯形的标量倍数。未标记块的查询方向不变，完整 Gram 仍具所需形式。\par
+给定两个候选均值 Gram 矩阵 \(B^-,B^+\)，令 \(y_i^\pm=\sqrt{1-B^\pm_{ii}}\)，取\par
+\[
+ q_i=\tau_i(y_i^-+y_i^+)>0,\qquad D_q=\operatorname{diag}(q_i^2).
+\]
+如果存在 \(Z\) 使\par
+\[
+ \begin{pmatrix}
+     (B^-+B^+)/2-D_q/4&Z\\ Z^*&D_q
+ \end{pmatrix}\succeq0,\qquad Z+Z^*=B^+-B^- ,                        \tag{6}
+\]
+则一步可行。事实上将该矩阵写成两组列向量 \(U,F\) 的 Gram，\(U\mp F/2\) 分别具有所需的两端 Gram，差向量 \(F_i=q_i e_i\) 两两正交。初始均值在 \(e_i\) 上的投影为\par
+\[
+       \frac{(y_i^-)^2-(y_i^+)^2-q_i^2}{2q_i}.
+\]
+代入式 (5) 取 \(x_i=y_i^-\)，用 \(q_i=\tau_i(y_i^-+y_i^+)\) 得到的增量恰为 \(q_i e_i\)。所以只须对每一对相邻的 Gram 找到式 (6) 的证书，可以每轮重新选择坐标。\par
+\sect{3. 连续曲线的两点提升}
+由式 (1)，\(B\succeq0\) 且 \(0\le B_{ii}\le1\)。正半定性给出 \(|X_{ij}|\le c_j\)。令 \(y_i=\sqrt{1-B_{ii}}\)。由于 \(|(y_i^2)'|\le2c_i y_i\)，每个 \(y_i\) 的 Lipschitz 常数至多 \(c_i\)。可先对 \(\sqrt{y_i^2+\varepsilon}\) 求导，再一致取极限。\par
+\badge{两点引理。} 任一长为 \(d\) 的区间 \([t,t+d]\) 上，存在两个矩阵 \(V_-,V_+\)，其列 Gram 分别为 \(B(t),B(t+d)\)，且\par
+\[
+        Y=V_+-V_-,\qquad
+        Y^*Y\preceq d\int_t^{t+d}D(s)\,ds .                         \tag{7}
+\]
+为避免起点和中途的秩退化，令 \(B_\varepsilon=B+\varepsilon I\)。在区间内解线性方程\par
+\[
+   V_\varepsilon'=V_\varepsilon B_\varepsilon^{-1}X,\qquad
+   V_\varepsilon(t)=B_\varepsilon(t)^{1/2}.
+\]
+系数有界可测。由 \(V_\varepsilon^*V_\varepsilon\) 与 \(B_\varepsilon\) 满足相同的线性矩阵方程及初值，二者恒等。式 (1) 的 Schur 补给出\par
+\[
+          (V_\varepsilon')^* V_\varepsilon'
+                       =X^* B_\varepsilon^{-1} X\preceq D .
+\]
+对任意列组合的增量使用积分柯西不等式，两端矩阵取共同收敛子列即可得到式 (7)。这里无需求逆原来可能奇异的 \(B\)。\par
+\sect{4. 平滑与区间平均}
+在 \([0,T]\) 外按两端常值延拓 \(B\)，取 \(X=0\)。把 \(B,X\) 都换成长为 \(w\) 的向后平均\par
+\[
+       \widehat B(t)=\frac1w\int_{t-w}^t B(s)\,ds,\qquad
+       \widehat X(t)=\frac1w\int_{t-w}^t X(s)\,ds .
+\]
+因为式 (1) 是仿射矩阵不等式，平均后仍满足该式，时间零处仍为全一矩阵，时间 \(T+w\) 及以后仍为原来的对角终点。写\par
+\[
+       f_i(t)=1-\widehat B_{ii}(t)=\frac1w\int_{t-w}^t y_i(s)^2\,ds,
+       \qquad u_i(t)=\sqrt{f_i(t)}.
+\]
+由第 3 节的结论，\(u_i\) 的 Lipschitz 常数也是至多 \(c_i\)。在任一网格段 \([t,t+d]\)，记 \(u_i^-=u_i(t),\ u_i^+=u_i(t+d)\)，\(m_i=(u_i^-+u_i^+)/2\)。有\par
+\[
+ \boxed{\quad
+ \frac1d\int_t^{t+d} f_i(s)\,ds
+       \le m_i^2+\frac{\mu^2}{3\eta}m_i+\frac34\mu^2 .
+ \quad}                                                             \tag{8}
+\]
+证明如下。\(f_i'\) 为 Lipschitz 函数，且几乎处处\par
+\[
+ |f_i''(s)|
+ \le \frac{2c_i}{w}\big(y_i(s)+y_i(s-w)\big)
+ \le \frac{4c_i}{w}\big(u_i(s)+c_i w\big).
+\]
+最后一步利用窗口中 \(y_i\) 的最小值不超过均方根。网格段内 \(u_i(s)\le m_i+c_i d/2\)，且 \(d\le w\)，所以\par
+\[
+ \|f_i''\|_\infty\le 4c_i m_i/w+6c_i^2
+\]
+在该段成立。区间平均与两端算术平均之差的绝对值至多 \(d^2\|f_i''\|_\infty/12\)，由两次分部积分得到，核为 \((s-t)(t+d-s)/(2d)\)。两端 \(f_i\) 的算术平均为 \(m_i^2+(u_i^+-u_i^-)^2/4\)。用 \(c_i d\le\mu,\ c_i d^2/w\le\mu^2/\eta\) 即得式 (8)。\par
+\sect{5. 对角修正及每步的证书}
+令 \(a=1-\eta^2\)，并定义\par
+\[
+ R_i(t)=\sqrt{\eta^2+a u_i(t)^2},\qquad
+ \widetilde B(t)=a\widehat B(t)+
+                \operatorname{diag}\big(2\tau_i^2 R_i(t)^2\big).
+                                                                    \tag{9}
+\]
+因为 \(2\tau_i^2\le 2/(n_{\min}-1)\le\eta\)，\(\widetilde B\) 半正定且其对角元小于一。新剩余量为 \(\widetilde y_i=\sqrt{1-2\tau_i^2}\,R_i\)，处处为正。\par
+在 \([t,t+d]\) 对平均后的曲线使用式 (7)，记\par
+\[
+ \begin{aligned}
+ W&=(V_-+V_+)/2,\qquad Y=V_+-V_-,\qquad R_i^-=R_i(t),\quad R_i^+=R_i(t+d),\\
+ q_i&=\tau_i\sqrt{1-2\tau_i^2}(R_i^-+R_i^+),\qquad
+ D_q=\operatorname{diag}(q_i^2).
+ \end{aligned}
+\]
+先证明\par
+\[
+           D_q-aY^*Y\succeq
+                  \operatorname{diag}\big(4\tau_i^2(R_i^+-R_i^-)^2\big).
+                                                                    \tag{10}
+\]
+函数 \(u\mapsto\sqrt{\eta^2+a u^2}\) 凸且 Lipschitz 常数至多一，所以\par
+\[
+  (R_i^-+R_i^+)^2/4\ge \eta^2+a m_i^2,\qquad
+  |R_i^+-R_i^-|\le c_i d\le\mu .
+\]
+又 \(c_i d\le2(1-\eta)\tau_i\)。由式 (7)、(8)，只需验证下列标量不等式，它已除以 \(4\tau_i^2\)，\par
+\[
+  a(1-\eta)^2\left(m_i^2+\frac{\mu^2}{3\eta}m_i+\frac34\mu^2\right)
+                +\mu^2
+       \le (1-2\tau_i^2)(\eta^2+a m_i^2).
+\]
+事实上 \(\mu^2=\eta^{5/2}\)，故\par
+\[
+ \frac{\mu^2}{3\eta}m_i
+           =\frac{\eta^{3/2}}3m_i\le\frac\eta2 m_i^2+\frac{\eta^2}{18}.
+\]
+用 \((1-\eta)^2(1+\eta/2)\le1-\eta\) 和 \(1/18+(7/4)\sqrt\eta<1-\eta\)（\(0<\eta<1/8\)），以及 \(2\tau_i^2\le\eta\)，得式 (10)。\par
+现在取 \(B^-=\widetilde B(t),\ B^+=\widetilde B(t+d)\)，令\par
+\[
+        Z=aW^*Y+
+          \operatorname{diag}\big(\tau_i^2[(R_i^+)^2-(R_i^-)^2]\big).
+\]
+直接展开有 \(Z+Z^*=B^+-B^-\)。从式 (6) 的矩阵减去半正定矩阵 \(a[W,Y]^*[W,Y]\)，左上块为\par
+\[
+ \frac a4 Y^*Y+\operatorname{diag}
+          \left(\tau_i^2[(R_i^-)^2+(R_i^+)^2]-q_i^2/4\right)
+ \succeq \operatorname{diag}
+          \left(\frac{\tau_i^2}2[(R_i^-)^2+(R_i^+)^2]\right),
+\]
+因为 \((R_i^-+R_i^+)^2\le2[(R_i^-)^2+(R_i^+)^2]\)。右下块由式 (10) 控制。余下交叉块为对角矩阵，对角元平方至多\par
+\[
+  \tau_i^4(R_i^+-R_i^-)^2\,2[(R_i^-)^2+(R_i^+)^2] .
+\]
+这恰为两个对角下界的对应乘积。逐个 \(2\times2\) 矩阵判定半正定即可证明式 (6)。因此在修正后的目标序列中，每一段都可由一次查询精确连接。\par
+\badge{准备起点。} 初始均值全为同一单位向量 \(e\)。对每块分别沿 \(e\) 方向用式 (5)，将均值从 \(e\) 减至 \(\sqrt a\,e\)，其他块保持不变。记 \(\theta=\arcsin\eta\)，有 \(\beta_i\le\theta\)，因为 \(\sin\beta_i\le c_i h\le\mu\le\eta\) 且 \(\beta_i\le\pi/2\)。每次取 \(x_i=-y_i\) 可将均值系数从 \(\cos\phi\) 变为 \(\cos(\phi+\beta_i)\)。最后一步若只需转一部分角度，系数可取遍 \([\cos(\phi+\beta_i),\cos(\phi-\beta_i)]\)，此时 \(\phi\ge\beta_i\)，故包含所需值。若第一步就到达目标，则直接取满角。该过程共用 \(\sum_i\lceil\theta/\beta_i\rceil\) 次。\par
+此时各块剩余长度均为 \(\eta\)。再用一次查询，取与 \(e\) 正交且相互正交的 \(K\) 个新方向，给第 \(i\) 个均值添加长度 \(\sqrt2\tau_i\eta\) 的分量。式 (5) 允许这样做，因为 \(\sin\beta_i=2\tau_i/(1+\tau_i^2)\ge\sqrt2\tau_i\)。所得 Gram 正是式 (9) 的 \(\widetilde B(0)\)。\par
+从这个起点起走 \(\lceil(T+w)/d\rceil\) 步，末点 \(\widehat B\) 已等于原曲线的对角终点，式 (9) 的修正也严格对角。由第 2 节保持的块内单纯形结构，异块的任何两个输入态都正交，可无误报块。式 (2) 得证。\par
+\sect{6. 反向比较与占比变化}
+为完整起见，式 (3) 的下界也可直接得到。任意算法纯化并补足闲置，在无标记参考演化的随动坐标中，取每个块各标记输入的算术平均 \(b_i\)。在第 \(i\) 块的标记位置上加入均匀标签并按 \(1/\sqrt{n_i}\) 归一，标签零和部分的平方长度为 \(1-\|b_i\|^2\)。在某次查询中，令 \(P_i\) 为查询第 \(i\) 块且响应为负号的工作扇区投影。各 \(P_i\) 两两正交。在此扇区的每个具体查询地址上，均匀标签经一次反射与原向量的夹角都是 \(\beta_i\)。由两侧插值的分解，该步存在 \(P_i v_i=v_i\) 且 \(\|v_i\|^2\le1-\|b_i\|^2\)，使下式给出步前到步后的连续均值，\par
+\[
+ b_i(s)=(I-P_i)b_i+\cos(\beta_i s)P_i b_i+\sin(\beta_i s)v_i,
+                  \qquad 0\le s\le1 .
+\]
+这里 \(v_i\) 直接收集标签在反射平面中正交于均匀方向的分量。两项旋转保持平方和，故 \(\|\partial_s b_i(s)\|^2\le\beta_i^2(1-\|b_i(s)\|^2)\)。各导数属于两两正交扇区。把这一段用时定为 \(\Lambda h\)，令 \(B=b^*b,\ X=b^*\dot b\)，其中 \(b\) 的列为各均值。联合 Gram 下方的导数 Gram 已为对角阵，逐项增大到式 (1) 的 \(D\) 即得可行性。初态和精确报块的末态满足式 (1) 的边界条件。因此 \(V(p)\le Q\Lambda h\)。\par
+式 (2) 用 \(\lceil x\rceil\le x+1,\ \beta_i\ge c_i h\)，再对可行 \(T\) 取下确界，给出式 (3) 的上界。连续问题总有\par
+\[
+        V(p)\le\frac\pi4\sum_i\sqrt{p_i}.
+\]
+事实上可让每个均值依次沿同一个固定单位向量由系数一降至零，第 \(i\) 段系数为 \(\cos(c_i t)\)，其他均值保持不变，这给出满足式 (1) 的曲线。因 \(\Lambda=1+O(1/n_{\min})\)，在固定 \(K\)、占比有正下界时式 (3) 得 \(hQ=V(p)+O(h^{4/5})\)，即式 (4)。\par
+最后，对两个严格正的占比向量 \(p,q\)，时间伸缩给出\par
+\[
+        V(q)\ \le\ \max_i\sqrt{q_i/p_i}\ V(p).
+\]
+将式 (1) 中时间拉长这一倍，交叉块除以该倍数，下方块先除以其平方再增大到新占比对应的对角矩阵即可。互换 \(p,q\) 可得反向比较。因此对 \(p\to p^0>0\) 在固定 \(K\) 下有\par
+\[
+ Q=\sqrt N\,V(p^0)+O_{p^0}
+       \left(N^{1/10}+\sqrt N\,\|p-p^0\|_\infty\right).
+\]
+仅有比例收敛而没有收敛速率时，仍可断言 \(Q/\sqrt N\to V(p^0)\)。\par
+\sect{7. 两段同时旋转的起点准备}
+下面给出块数也增长时的改进。先独立证明一个起点构造。设 \(0<\varepsilon_i<1\)，希望从公共单位向量 \(e\) 将各均值同时变成 \(a_i e\)，其中 \(a_i=\sqrt{1-\varepsilon_i^2}\)。令\par
+\[
+ M=\left\lceil\sqrt{\sum_i n_i\varepsilon_i^2}\right\rceil,\qquad
+ n_{\min}\ge4M^2 .
+\]
+\badge{仅需 \(2M\) 次即可精确实现。} 这里两段各自只有一个查询槽。\par
+记 \(\theta_i=M\beta_i,\ t_i=1-\cos\theta_i\)。由 \(\beta_i\le\pi/\sqrt{n_i}\)，有 \(0<\theta_i\le\pi/2\)。取\par
+\[
+       \omega_i=\frac{1-a_i}{2t_i},\qquad \delta_i=\sqrt{\omega_i}\,t_i.
+\]
+在 \(0\le\theta\le\pi/2\) 有 \(1-\cos\theta\ge4\theta^2/\pi^2\)，这是 \(\sin(\theta/2)\) 在 \([0,\pi/4]\) 上的弦下界。因此\par
+\[
+ \sum_i\omega_i\le
+      \frac{\pi^2}{32M^2}\sum_i n_i\varepsilon_i^2\le\pi^2/32<1 .
+\]
+可选两两正交的单位方向 \(e_i\) 使 \(\langle e_i,e\rangle=\sqrt{\omega_i}\)。\par
+连续 \(M\) 次使用式 (5) 的同一组方向，可以把 \(\beta_i\) 换成 \(M\beta_i\)，且启动时任意 \(|x_i|\le y_i\) 仍可用。事实上将投影系数 \(s_i\) 和选出的单纯形系数 \(x_i\) 作平面旋转\par
+\[
+     (s_i,x_i)\longmapsto
+     (s_i\cos\beta_i+x_i\sin\beta_i,-s_i\sin\beta_i+x_i\cos\beta_i).
+\]
+每轮更新后 \(y_i^2-x_i^2\) 恒定非负，因此下一轮总能选择更新后的 \(x_i\)。\par
+首段取 \(x_i=0\)，沿 \(e_i\) 旋转 \(M\) 次。此时\par
+\[
+             b_i=e-\delta_i e_i,\qquad y_i=\sqrt{\omega_i}\sin\theta_i .
+\]
+第二段的查询方向取 \(f_i=e_i-2\sqrt{\omega_i}\,e\)。这是将所有 \(e_i\) 关于同一个超平面反射，故仍是正交单位组。所需位移恰好等于 \(\delta_i f_i\)，因为\par
+\[
+                b_i+\delta_i f_i=(1-2\sqrt{\omega_i}\delta_i)e=a_i e .
+\]
+初始投影为 \(\langle f_i,b_i\rangle=-\sqrt{\omega_i}-\delta_i(1-2\omega_i)\)。故只须在第二段开始时选择\par
+\[
+              x_i=-\frac{t_i\delta_i(1-2\omega_i)}{\sin\theta_i}.
+\]
+由 \(t_i^2\le\sin^2\theta_i\) 和 \(|1-2\omega_i|\le1\) 有 \(|x_i|\le y_i\)。代入角度 \(\theta_i\) 的式 (5) 即准确实现所需位移。两段之后所有均值共线，不留下额外的秩一误差。\par
+\sect{8. 非统一缩放的有限版本}
+以下 \(w_0\ge1\) 用查询次数作单位，另取 \(0<\sigma\le1/4\)，置\par
+\[
+ H=\sqrt{4+\frac1{\sigma w_0^2}},\quad
+ \mu_i=c_i h,\quad \varepsilon_i=H\mu_i,\quad
+ M=\lceil 2H\sqrt K\rceil .
+\]
+若 \(n_{\min}\ge4M^2\)，则 \(\varepsilon_i<1\)，且任意可行时长 \(T\) 给出\par
+\[
+ \boxed{\qquad
+           Q\le 2M+1+
+              \left\lceil\frac{T/h+w_0}{1-\sigma}\right\rceil .
+ \qquad}                                                            \tag{11}
+\]
+此处沿用第 4、5 节的构造，把窗口长换成 \(w_0h\)，网格步长换成 \((1-\sigma)h\)。记\par
+\[
+ A_0=\operatorname{diag}(a_i),\qquad
+ a_i=\sqrt{1-\varepsilon_i^2},\quad
+ R_i=\sqrt{\varepsilon_i^2+a_i^2u_i^2},\quad
+ \widetilde B=A_0\widehat B A_0+\operatorname{diag}(2\tau_i^2 R_i^2).
+\]
+第 7 节给出所需的共线初态，再一次按第 5 节末尾添加独立正交分量 \(\sqrt2\tau_i\varepsilon_i\)，得到 \(\widetilde B(0)\)。\par
+式 (8) 的右端变为 \(m_i^2+\mu_i m_i/(3w_0)+3\mu_i^2/4\)。式 (10) 中 \(aY^*Y\) 换为 \(A_0Y^*Y A_0\)，所需标量界变为\par
+\[
+ a_i^2(1-\sigma)^2
+       \left(m_i^2+\frac{\mu_i m_i}{3w_0}+\frac34\mu_i^2\right)+\mu_i^2
+       \le (1-2\tau_i^2)(\varepsilon_i^2+a_i^2m_i^2).
+\]
+用 \(\mu_i m_i/(3w_0)\le\sigma m_i^2+\mu_i^2/(36\sigma w_0^2)\) 及 \((1-\sigma)^2(1+\sigma)\le1\)，左端至多 \(a_i^2m_i^2+(7/4+1/(36\sigma w_0^2))\mu_i^2\)。由 \(2\tau_i^2\le\mu_i^2\) 和 \(\varepsilon_i^2+a_i^2m_i^2\le1\)，右端至少为 \(a_i^2m_i^2+(3+1/(\sigma w_0^2))\mu_i^2\)。因此式 (10) 仍成立。取 \(Z\) 时把 \(aW^*Y\) 换成 \(A_0W^*Y A_0\)，从式 (6) 减去 \([WA_0,YA_0]^*[WA_0,YA_0]\)，其余逐项判定完全相同。式 (11) 得证。\par
+例如写 \(U=T/h\ge1\)。取 \(w_0=(KU)^{1/5},\ \sigma=\min(1/4,w_0/U)\)， 则 \(M=O(\sqrt K+(KU)^{1/5})\)。只要满足本节的最短块条件，式 (11) 给出\par
+\[
+              Q\le U+O\big(\sqrt K+(KU)^{1/5}\big).
+\]
+特别地，若 \(K\le C\sqrt N,\ n_{\min}\ge C'\sqrt N,\ U=O(\sqrt N)\)，取 \(w_0=N^{1/4}\)、\(\sigma=N^{-1/2}\)，则 \(H=\sqrt5\)。当 \(C'>80 C\) 且 \(N\) 充分大，最短块条件自动成立，附加查询次数为 \(O(N^{1/4})\)。这里没有把未满足最短块条件的分拆直接纳入式 (11)。\par
+\page{06}{一致次数界}{任意块数与任意块长的一致查询次数界}\hypertarget{part6}{}
+\sect{1. 主定理}
+有 \(N\) 个地址，任意分成 \(K\) 个非空块，长度向量为 \(n\)。全局恰有一个标记，须保证正确报出所在块。记 \(Q(n)\) 为最少标准单槽位查询次数，按最坏情形计。令 \(V=V(n)\) 为\hyperlink{part4}{连续问题}式 (1) 的最优值，时间以查询次数为单位。\par
+\badge{定理。} 存在绝对常数 \(C\)，同时有\par
+\[
+ \begin{aligned}
+       V-\tfrac{\pi}4\sqrt K&\le Q(n)
+            \le V+C\left(\sqrt K+(KV)^{1/5}\right),\\
+                       |Q(n)-V|&\le C N^{1/4}.
+ \end{aligned}                                                       \tag{1}
+\]
+不需要有一块占到一半，不需要最短块长趋于无穷。第一行的下界已在\hyperlink{part4}{连续问题第 2 节}证明。其上界在 \(K\) 固定时给出 \(O_K(N^{1/10})\) 的次数误差，即使比例走向边界。第二行对包括 \(K=N\) 在内的所有分拆同时成立。大常数只用于证明，对小规模先用\hyperlink{part2}{有限步判定}。\par
+证明分为四段。先给一段任意慢速化后的连续曲线配上可精确执行的查询。其起点需要各列独立的余量。然后用同一批查询提供这些余量，时间只按块数的平方根增长。接着平衡时间余量与起步成本。最后把极短块集中处理，兼顾任意多的小块。\par
+\sect{2. 从时间平均到一轮查询}
+设一条连续可行曲线 \(B\) 用时 \(T\)，当前块数为 \(k\)。本节先设所有 \(n_i\) 充分大，稍后给出具体门槛。置\par
+\[
+ \begin{gathered}
+ v_i=2/\sqrt{n_i},\qquad
+ \tau_i=1/\sqrt{n_i-1},\qquad \beta_i=2\arcsin(1/\sqrt{n_i}),\\
+ 0<\sigma\le1/4,\quad d=1-\sigma,\quad w\ge1 .
+ \end{gathered}
+\]
+用端点常值延拓 \(B\)，再取向后长 \(w\) 的时间平均 \(B_0\)。这仍是可行路径，零时刻保留初始矩阵，\(T+w\) 起等于原终点。用 \(u_i(t)=\sqrt{1-(B_0)_{ii}(t)}\) 表示余量，\(u_i\) 的 Lipschitz 常数至多为 \(v_i\)。在任一长 \(d\) 的区间上，对两端取上标 \(-,+\)，记 \(m_i=(u_i^-+u_i^+)/2\)。\par
+用\hyperlink{part5}{平均估计}第 4 节的证明，逐列写成\par
+\[
+                 \operatorname{avg}u_i^2
+        \le m_i^2+\frac{v_i}{3w}m_i+\tfrac34 v_i^2 .                 \tag{2}
+\]
+此处平均仅对这一个步长。具体地，令 \(y_i=\sqrt{1-B_{ii}}\)。则 \(y_i\) 和 \(u_i\) 均为 \(v_i\)-Lipschitz。\(u_i^2\) 的一阶导为 \((y_i(t)^2-y_i(t-w)^2)/w\)，故二阶导的绝对值几乎处处至多为 \(4v_i(u_i+v_iw)/w\)。区间内有 \(u_i\le m_i+v_i d/2\)。用梯形平均误差界 \(d^2\|(u_i^2)''\|_\infty/12\) 并加上 \((u_i^--u_i^+)^2/4\)，得到式 (2)。\par
+为了衔接\hyperlink{part5}{定量逼近第 8 节}，记\par
+\[
+ \begin{gathered}
+ H=\sqrt{4+1/(\sigma w^2)},\quad \epsilon_i=H v_i,\qquad
+ M=\lceil2H\sqrt k\rceil,\quad n_i\ge4M^2,\\
+ D_i=\sqrt{1-\epsilon_i^2},\qquad D=\operatorname{diag}(D_i),\qquad
+ R_i=\sqrt{\epsilon_i^2+D_i^2u_i^2},\\
+   \widetilde B=D B_0 D+\operatorname{diag}(2\tau_i^2 R_i^2),\qquad
+   \widetilde y_i=\sqrt{1-2\tau_i^2}\,R_i .
+ \end{gathered}                                                       \tag{3}
+\]
+有 \(\epsilon_i\le1/(2\sqrt k)\)。这里给出不用提取连续曲线向量因子的短证。它也说明在连续速度约束只按每个时刻要求存在矩阵时，该离散化仍有效。\par
+相邻网格点间取 \(q_i=\tau_i(\widetilde y_i^-+\widetilde y_i^+)\)。验证\hyperlink{part3}{单步判据}式 (1)。上三角由\par
+\[
+    \|x\|_{\widetilde B^\pm}\ge
+        \left(\sum_i x_i^2\tau_i^2(\widetilde y_i^\pm)^2\right)^{1/2}
+\]
+和向量三角不等式得到。下三角先对两端向量 \((\|Dx\|_{B_0^\pm},(\sqrt2\tau_i R_i^\pm x_i)_i)\) 使用逆三角不等式。再对第一分量用连续方向速度条件和积分柯西不等式，因 \(|R_i^+-R_i^-|\le v_i d\)，得\par
+\[
+ \left(\|x\|_{\widetilde B^+}-\|x\|_{\widetilde B^-}\right)^2
+       \le\sum_i x_i^2\big[D_i^2 v_i^2 d^2\operatorname{avg}u_i^2
+                                        +2\tau_i^2 v_i^2 d^2\big].
+\]
+由于 \(v_i\le2\tau_i\)，各系数除以 \(4\tau_i^2\) 后至多为\par
+\[
+ \begin{aligned}
+ D_i^2 d^2\operatorname{avg}u_i^2+v_i^2/2
+ &\le D_i^2 m_i^2+v_i^2(5/4+1/(36\sigma w^2))\\
+ &\le (1-2\tau_i^2)(D_i^2 m_i^2+\epsilon_i^2)
+      \le q_i^2/(4\tau_i^2).
+ \end{aligned}
+\]
+第一步使用 \(v_i m_i/(3w)\le\sigma m_i^2+v_i^2/(36\sigma w^2)\) 及 \(d^2(1+\sigma)\le1\)。第二步用 \(2\tau_i^2\le v_i^2,\ D_i^2m_i^2+\epsilon_i^2\le1\)。末步用 \(R_i\) 关于 \(u_i\) 的凸性。故每个网格段都能由一次精确查询实现。\par
+由\hyperlink{part5}{定量逼近第 7 节}的两段反射，先用 \(2M\) 次使均值成为 \(D_i b_0\)，其中 \(b_0\) 为共同初态，再一次加入正交分量，得到式 (3) 的起点。随后走 \(\lceil(T+w)/d\rceil\) 步，末点严格对角。终点若第 \(i\) 列原平方长度至多为 \(l/n_i\)，则新平方长度至多为\par
+\[
+                         (l+4)/n_i                                  \tag{4}
+\]
+因为 \(2\tau_i^2\le4/n_i\)。这条附加信息对短块合并至关重要。\par
+\sect{3. 固定任意块数的上界}
+取 \(T=V\)，\(K=1\) 时直接成立。其余情形取\par
+\[
+ \begin{aligned}
+      w&=\max\{1,\sqrt K,(KT)^{1/5}\},\qquad
+      \sigma=\min\{1/4,w/T\},\\
+      H&=\sqrt{4+1/(\sigma w^2)},\quad
+      M_*=\lceil2H\sqrt K\rceil,\qquad L=4M_*^2 .
+ \end{aligned}
+\]
+若 \(T=0\) 取 \(\sigma=1/4\)。因 \(K H^2\le4K+4K/w^2+KT/w^3\le9w^2\)，有 \(M_*\le7w\)，\(L\le196w^2\)。同时\par
+\[
+                  \frac{T+w}{1-\sigma}\le T+\frac83 w .
+\]
+把所有长度小于 \(L\) 的块收集成一组，总长 \(s\)。下面的操作均只依赖预先给定的块长。\par
+\badge{没有短块。} 第 2 节直接给出 \(Q\le T+2M_*+2+8w/3\)。\par
+\badge{存在短块且 \(s<L\)。} 先在这组至多 \(L\) 个地址上做空或单标记精确地址定位。由定位与核查的上界，至多 \((\pi/4)\sqrt L+2\) 次即可，包括一个地址的情况。若找到就结束。否则删去这组，对原连续路径取剩余列的主子矩阵，速度条件仍可行，时间仍为 \(T\)。各剩余块都满足第 2 节的门槛，因为 \(k\le K\)。若没有剩余地址，第一段就完成了任务。\par
+\badge{存在短块且 \(s\ge L\)。} 取\hyperlink{part4}{合并路径}第 3 节的构造，保留这一组为单独一列。该列在原连续终点的平方长度至多 \(L/s\)。所有列长均满足 \(n_i\ge L\)，故第 2 节以相同的 \(T,w,\sigma\) 给出精确报粗块的算法。由式 (4)，在最终测量之前，该组的平方均值长度至多为 \(\min(1,(L+4)/s)\)。沿该列原有方向把均值减至零，再添加一个正交方向，即可恢复全部地址。由合并路径第 3 节，附加次数至多 \((\pi/4)\sqrt{L+4}+3\)。其他列始终闲置，所有输入共用一次最终测量。\par
+三种情形给出 \(Q\le T+O(w)\)，隐含常数独立于分拆。例如由上面各式可取 \(Q\le T+40w\)。这完成式 (1) 第一行。\par
+\sect{4. 块数不设上限}
+现取\par
+\[
+       w=N^{1/4},\qquad T=V\le(\pi/4)\sqrt N,\qquad
+       \sigma=\min\{1/4,w/T\},\qquad L=\lceil 400\sqrt N\rceil .
+\]
+若 \(T=0\) 仍取 \(\sigma=1/4\)。按上节处理所有长度小于 \(L\) 的块。第 2 节实际调用时，\(k\le N/L+1\)，而 \(H^2=4+1/(\sigma w^2)\le8\)。 故 \(M=\lceil 2H\sqrt k\rceil\le7N^{1/4}\)，从而 \(4M^2\le L\)。 这里用 \(\sqrt{k}\le\sqrt{1+1/400}\,N^{1/4}\)。同样得到 \(Q\le V+O(N^{1/4})\)。\par
+\badge{反向比较。} 从任意 \(Q\) 次真实算法出发。若有短块，把它们全部合为一组，哪怕总长小于 \(L\) 也保留这一列。余下形成的粗分拆至多有 \(N/L+1\) 块。末端合并列的平方长度至多为 \(\min(1,L/s)\)。按\hyperlink{part4}{连续下界}第 2 节，用时增加至多 \((\pi/4)\sqrt{N/L+1}\) 而得到粗分拆的连续路径。末端各列的缩放因子至多为一，合并列长度上界仍成立。再用该文第 3 节复原细分，时间至多增加 \((\pi/4)\sqrt L\)。若没有短块，直接用原来的列，不需要最后的附加时间。因此\par
+\[
+         V\le Q+\frac{\pi}4\left(\sqrt{N/L+1}+\sqrt L\right).
+\]
+这证明了第二行。整个判据不依赖有几种不同的块长。\par
+\sect{5. 比例固定和比例变化}
+对实际比例 \(p_i=n_i/N\)，齐次性给 \(V(n)=\sqrt N V(p)\)。于是\par
+\[
+      \frac{Q(n)}{\sqrt N}= V(p)+O(N^{-1/4})
+\]
+一致成立。若 \(K\) 固定，用第一行可将右侧余项改为 \(O_K(N^{-2/5})\)，包括比例接近零时。若进一步 \(p\to p^0\) 且每个极限占比为正，则\par
+\[
+ Q(n)=\sqrt N V(p^0)+O_{K,p^0}
+          \big(N^{1/10}+\sqrt N\,\|p-p^0\|_\infty\big).
+\]
+最后一式用时间缩放比较 \(p,p^0\)。一般而言，归一化后趋于零的误差并不直接判定两个相邻整数。式 (1) 的用途是给出首项和一致速率。\par
+\page{07}{无限分拆}{当块数无限增长，哪些长度决定首项}\hypertarget{part7}{}
+\sect{1. 允许部分地址分散成无限多块}
+有 \(N\) 个地址，恰有一个标记，要求保证报出所在块。只计标准单槽位查询次数，按最坏情形。把各块长除以 \(N\) 后按非增次序排列，记为 \(p_i^{(N)}\)，有限列末尾用零补齐。允许分拆随着规模任意变化。假设对每个固定下标 \(i\)，\par
+\[
+          p_i^{(N)}\longrightarrow p_i,\qquad
+          p_1\ge p_2\ge\cdots\ge0,\qquad\sum_i p_i\le1 .
+\]
+最后一个不等式由每个部分和不超过一直接得到。可以严格小于一。例如一半地址合为一块，另一半各自成块，则只有 \(p_1=1/2\) 非零。\par
+对任意 \(r\ge0\)，取前 \(r\) 个比例及 \(s_r=1-\sum_{i=1}^r p_i\)。在\hyperlink{part4}{连续问题}式 (1) 中采用这 \(r+1\) 个长度，零长度删去。若 \(s_r>0\)，额外要求最后这列的终端均值为零。记其最短时间为 \(U_r(p)\)。用 \(C=\pi/4\)。\par
+\badge{定理。} \(U_r(p)\) 非增，存在极限 \(U(p)\)，且有\par
+\[
+ \boxed{\quad
+          U_r(p)-C\sqrt{p_{r+1}}\le U(p)\le U_r(p),\qquad
+          Q(n^{(N)})/\sqrt N\longrightarrow U(p).
+       \quad}                                                       \tag{1}
+\]
+尤其只看前 \(r\) 个大块，余下合成一个要求均值为零的尾组，绝对误差至多 \(C/\sqrt{r+1}\)。这是对首项系数的误差。计算一组固定精度下的近似值，无需跟踪所有小块的长度。\par
+\sect{2. 先处理有限维问题的边界}
+允许一组指定列在终点必须为零，记相应的连续值为 \(V_0(n)\)。未指定时就是 \(V(n)\)。同一指标集上的长度向量可含零，按前述约定删除。对于任意这样的 \(n,m\)，在相同的指定规则下有\par
+\[
+       V_0(m)\le V_0(n)+C\sqrt{\sum_i(m_i-n_i)_+}.                    \tag{2}
+\]
+这里 \(x_+=\max(x,0)\)。因而即便从正比例趋近零，最优时间也连续。\par
+\badge{证明。} 对每个 \(m_i>0\)，令 \(d_i=\min(1,\sqrt{n_i/m_i})\)，令 \(\theta_i=\arccos d_i\)。取 \(n\) 的可行路径，把保留的均值第 \(i\) 列乘 \(d_i\)，缺列补零，删去不需要的列。原速度系数 \(2/\sqrt{n_i}\) 乘 \(d_i\) 后至多为 \(2/\sqrt{m_i}\)，且每列的余量增加或不变。故缩放后的路径对于 \(m\) 可行，包括新增的恒零列。终点保持对角及指定的零条件。\par
+起点缺失的一段用\hyperlink{part4}{共同方向的余弦前缀}第 2 节补足，时间恰可取\par
+\[
+   \frac12\sqrt{\sum_i m_i\theta_i^2}
+       \le\frac{\pi}4\sqrt{\sum_i m_i(1-d_i^2)}
+       =C\sqrt{\sum_i(m_i-n_i)_+}.
+\]
+第一步因 \(\theta_i\le(\pi/2)\sin\theta_i\)。若所有角均为零，无需前缀。取时间下确界即可。\par
+\sect{3. 尾组的统一控制}
+取 \(j>r\)。在 \(U_r\) 的路径中，把尾组复制成第 \(r+1\) 至 \(j\) 列及新的尾组。按照\hyperlink{part4}{合并和复原}第 3 节的柯西不等式，速度仍合法。因原尾组在终点为零，所以各复制列也为零，彼此正交，故 \(U_j\le U_r\)。\par
+反过来，将 \(U_j\) 中第 \(r\) 列以后的列按各自长度加权合并。若 \(s_r=0\)，两问题完全相同。若 \(s_r>0\)，合并列的终端平方长度至多为\par
+\[
+                \sum_{i=r+1}^j p_i^2/s_r^2\le p_{r+1}/s_r .
+\]
+尤其新尾组的总长 \(s_j\) 无论多大，都不参与分子，因为它的末端均值已经为零。将合并列减至零至多增加 \(C\sqrt{p_{r+1}}\) 时间，故\par
+\[
+                   0\le U_r-U_j\le C\sqrt{p_{r+1}} .
+\]
+令 \(j\to\infty\) 即得式 (1) 的夹逼。对有限分拆 \(p^{(N)}\)，只要 \(j\) 达到其块数便无尾组，故 \(U(p^{(N)})=V(p^{(N)})\)。\par
+由式 (2)，对固定 \(r\) 有 \(U_r(p^{(N)})\to U_r(p)\)。更具体地，若 \(q\) 是另一份比例序列，则\par
+\[
+ |U(q)-U(p)|\le C\left[
+     \sqrt{\max(q_{r+1},p_{r+1})}+
+           \sqrt{\sum_{i=1}^r |q_i-p_i|}\right].                    \tag{3}
+\]
+因为截断后加上尾组的总长度都是一，正差总和等于负差绝对值之和，至多为前 \(r\) 项绝对差之和。另两端的截断误差都同号，做差时只需取其较大者。代入 \(q=p^{(N)}\)，先固定 \(r\) 再令其增大，利用 \(p_{r+1}\le1/(r+1)\) 及\hyperlink{part6}{一致次数界}，得式 (1) 的极限。\par
+\sect{4. 如何由有限检查逼近极限}
+\badge{全部小块。} \(U_0=C\)，因为仅有一列时将它从单位长度送到零的最短时间恰为 \(\pi/4\)，由\hyperlink{part3}{速度界}第 2 节的角速度可见。若最大占比趋零，便得首项 \(C\sqrt N\)。有限规模还有\par
+\[
+       |Q-C\sqrt N|\le C\sqrt{\max_i n_i}+O(N^{1/4}).
+\]
+若最大占比趋于 \(a\ge1/2\)，则 \(U(p)=C\sqrt{1-a}\)。对 \(a>1/2\) 可直接用两侧判别取极限。在 \(a=1/2\) 时，可将第一个比例加小量，其余含尾部的比例统一缩小至总和一，由式 (3) 取极限。若 \(a=1\)，有限序列的其他总长可能保持有界，同样由式 (3) 及单块情形得到零。\par
+\badge{有限求值。} 给定前 \(r\) 个比例，可把尾组等分成 \(m\) 个非零块，解除对它们的终点附加要求。若尾组为空则略去。所得普通有限维值与 \(U_r\) 相差至多 \(C\sqrt{s_r/m}\)，证明同第 3 节。然后用式 (2) 控制有理取整的误差。\par
+给定总和为一的正有理数向量 \(b\)，维数为 \(k\)，令 \(L\) 为所有分母的公倍数，用\hyperlink{part2}{有限矩阵判定}求 \(q_L=Q(Lb)\)。\hyperlink{part6}{一致次数界}的显式常数给\par
+\[
+ \frac{q_L-40\max\{1,\sqrt k,(kC\sqrt L)^{1/5}\}}{\sqrt L}
+       \ \le\ V(b)\ \le\ \frac{q_L+C\sqrt k}{\sqrt L}.               \tag{4}
+\]
+固定 \(k\) 后，上下界的间距趋于零。判定有理系数半正定系统时，可将主子式写成多项式不等式，使用实闭域量词消去作为理论上的终止算法。一般的浮点优化成功或失败都不等于严格判定。式 (4) 给出可计算性，没有承诺这种方法适合实际运行到任意高精度。\par
+本节的误差来自四个可以分别控制的量，即只保留前几块、将尾组等分、有理近似和离散查询。它们共同说明，当块数很大时，只要能按要求取得前若干块的比例，就能从有限数据逼近首项。\par
+\page{08}{文献范围}{不等长部分搜索的有限判定与连续主项，文献对照}\hypertarget{part8}{}
+本卷的输入是唯一标记的位置，输出是其所在的已知块。各块长度 \(n_i\) 任意，\(N=\sum_i n_i\)。\(Q(n)\) 计标准单槽位查询的最坏次数，要求对每个输入都答对。与本卷最接近的结果分别涉及有限次数的精确判定、等长块的最优常数和连续时间查询模型。三者的量词与成本单位有差别。\par
+\sect{1. 一般半正定规划已能判定任意分拆}
+Barnum、Saks、Szegedy 的固定次数半正定规划可参见 \href{https://arxiv.org/pdf/1111.0475\#page=6}{Montanaro、Jozsa、Mitchison 第 6 页定理 4}的布尔函数表述。对本章的多值输出，更直接的是 \href{https://arxiv.org/pdf/quant-ph/0703141\#page=9}{Barnum 第 9 至 10 页定义 6 和定理 1}，允许有限集合上的酉查询和输出函数。取每个标记位置对应的位查询组成输入集合，输出函数取块号，令误差为零，就有任意不等长分拆在指定次数下的充要判据。末态的 Gram 矩阵在不同输出之间全为零，因而可以正交读出块号。\par
+\badge{均值矩阵怎样出现。} 只对各块内部的置换独立平均，保持所有查询约束和正确输出。平均后的 Gram 矩阵在不同块之间元素恒定，在每个块内只有对角和非对角两种元素。若 \(b_i\) 是第 \(i\) 块的平均态，\(B_{ij}=\operatorname{Re}\langle b_i,b_j\rangle\)，则在各块归一化常数向量张成的子空间上，实 Gram 矩阵恰为 \((\sqrt{n_i n_j}\,B_{ij})_{ij}\)。每个非单点块的零和空间上只剩标量 \(n_i(1-B_{ii})/(n_i-1)\)，由该块的迹为 \(n_i\) 可知。可见一般规划与群平均已给出这种边界状态的参数化。前卷第 1 节还记录了 \href{https://zenodo.org/records/25482016/files/Moenius_symmetric_promise.pdf\#page=5}{Moenius 对称承诺预印本第 5 至 6 页定理 A}的相关约化。本次未能重新打开这篇配套稿，上述解释直接从群平均得到。\par
+\hyperlink{part2}{本卷有限步骤}进一步消去逐地址的查询扇区变量。在一次查询前后写 \(r_i=1-B_{ii}\)，令 \(d_i\) 为该块均值改变量的平方长度。每轮只检验一个 \(2K\) 阶 Gram 条件和每块一个二阶条件，后者为\par
+\[
+ (\sqrt{r_i}-\sqrt{r'_i})^2
+ \le (n_i-1)d_i\le
+ (\sqrt{r_i}+\sqrt{r'_i})^2 .
+\]
+各块均值改变量彼此正交且能同时实现，是从必要条件回到算法的关键。这个消元和实现论证需单独核查。把固定次数判定写成半正定规划、用群平均得到均值矩阵这两点已有明确依据。\par
+\sect{2. 等长块的常数与不等长块的已知界}
+{\color{accent}\(\bullet\)} \href{https://arxiv.org/pdf/quant-ph/0407122\#page=5}{Grover 与 Radhakrishnan 第 5 页第 2.2 节}设 \(K\) 个块长度均为 \(N/K\)。\href{https://arxiv.org/pdf/1709.08230\#page=1}{Zhang 与 Korepin 第 1 页}研究多个目标在各块间分布不均，仍有 \(N=bK\) 且每块长 \(b\)。\par
+{\color{accent}\(\bullet\)} Moenius 的\href{https://zenodo.org/records/25481936/files/Moenius_partial_search.pdf\#page=5}{部分搜索预印本第 5 至 6 页命题 2.2}对 \(K\ge2\)、等块长 \(b\ge2\) 给出三层质量及三阶查询矩阵的精确判定。\href{https://zenodo.org/records/25481936/files/Moenius_partial_search.pdf\#page=2}{第 2 页结果 1 和定理 3.1 的说明}给出固定 \(K\) 时零错误最坏次数 \(V_K\sqrt N+o(\sqrt N)\)，其中 \(V_K\) 是 Grover、Radhakrishnan、Korepin 算法的首项常数。该文另研究期望次数与容许误差，这些成本各有定义。\par
+{\color{accent}\(\bullet\)} Senge 的 \href{https://hexagonmath.org/pdf/2612.04929v1\#page=2}{Hexagon 第一版第 1 至 2 页，特别是定理 5 的概述}也取等长块。作者把单次查询嵌入二维控制过程，给出精确算法的有限下界 \(Q\ge\sqrt K\,\tau_*(K)/\arcsin(1/\sqrt b)\)。这里 \(\tau_*(K)\) 取同一等分常数。由下界向上取整不保证每个有限实例都可达。\href{https://hexagonmath.org/2612.04929v1}{版本记录}标明第二版沿用这些定理，余项趋零的说法限定在固定 \(K\)。此文编号属 Hexagon。\par
+{\color{accent}\(\bullet\)} Moenius 的\href{https://zenodo.org/records/25481936/files/Moenius_partial_search.pdf\#page=21}{第 21 页推论 6.3(a)}确实涵盖不等长块。记 \(L=\max_i n_i\)，代入零误差得\par
+\[
+ Q\ge\frac{\arccos\sqrt{L/N}}{2\arcsin(1/\sqrt N)} .
+\]
+\href{https://zenodo.org/records/25481936/files/Moenius_partial_search.pdf\#page=28}{第 28 页第 8 节问题 5}专门指出这条界只使用最大块，而命题 2.2 的约化利用了等长条件。上述 Moenius 主文页码按本地保存的 2026 年 12 月 PDF 核对。\par
+因此，等分情况下可做一项直接的一致性检查。若本卷的查询界成立，固定 \(K\) 并令 \(b\to\infty\)，由 \(V(b,\ldots,b)=\sqrt{Kb}\,V(1/K,\ldots,1/K)\) 及已有等分定理，必有 \(V(1/K,\ldots,1/K)=V_K\)。这是两个渐近式的推论，不能据此给非等分向量套用等分公式。\par
+\sect{3. 连续时间的两种含义}
+\href{https://arxiv.org/pdf/quant-ph/0602032\#page=3}{Mochon 第 3 至 4 页式 (6) 至 (11)}已用正算子路径描述查询。取 \(O=\exp(-i\Delta H)\) 令 \(\Delta\to0\)，连续方程由对易子取偏迹得到。因而连续控制、矩阵路径和最短时间的观点早有先例。\href{https://arxiv.org/pdf/1011.3020\#page=10}{Lee、Mittal、Reichardt、\v{S}palek、Szegedy 第 10 页定理 4.10}在有界误差下建立连续时间和离散查询的常数因子等价。由此不能推出零错误、系数为一且带次首项加性误差的比较。\par
+\hyperlink{part4}{本卷连续问题}保留完整位查询，以离散次数为时间单位，研究块长变化时的几何速度。其路径从全一均值矩阵到任意对角矩阵，几乎处处要求\par
+\[
+ \dot B=X+X^\top,\qquad
+ \begin{pmatrix}
+ B&X\\ X^\top&\operatorname{diag}\big(4(1-B_{ii})/n_i\big)
+ \end{pmatrix}\succeq0 .
+\]
+本卷记这一最短时间为 \(V(n)\)，没有把它等同于某个固定归一化下的哈密顿量查询时间。\par
+\hyperlink{part6}{离散化稿第 1 节}提出的具体比较为\par
+\[
+ V-\frac{\pi}{4}\sqrt K\le Q\le V+O\big(\sqrt K+(KV)^{1/5}\big),
+ \qquad |Q-V|=O(N^{1/4}).
+\]
+这里第一对界在固定 \(K\) 时给出 \(O_K(N^{1/10})\) 的次数误差，第二条覆盖块数随 \(N\) 增长的情形。审阅时应分别检验逐轮插值、可行路径到有限查询的构造及末态严格正交。即使成立，这仍是变分表示和加性误差界。任意分拆的最优整数次数或 \(V\) 的普遍闭式仍需其他论证。\par
+本次以不等长块、任意分拆、精确部分搜索、半正定查询规划和连续时间查询为线索检索公开网页及论文索引，并核对上列原文与本地记录。所查材料中未找到同时给出上述不等长逐轮条件与一致加性误差的既有定理。预印本版本、收录范围和检索用语都会影响结果，不据此判断首创或同行评议状态。\par
+\end{document}

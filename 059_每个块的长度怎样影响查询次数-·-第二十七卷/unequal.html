@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>多一个地址，何时多一轮？ · 不等长分块量子搜索</title>
+<style>
+:root {
+  --ink:#17273f;--text:#42556e;--rule:#d2dbe2;--paper:#fff;--deep:#182e4b;
+  --fast:#026958;--foam:#dbf3eb;--late:#963d2b;--rose:#ffe5d9;
+  --digits:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#f4f6f7;font:16px/1.66 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1120px,92%);margin:auto}
+header,footer,.line,nav,.brand,.examples,.railTitle,.pills,.rounds,.nullControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer,.line,.railTitle{justify-content:space-between}
+header{padding:19px 0;border-bottom:1px solid var(--rule)}
+.brand{font-weight:800}.mark{display:flex;align-items:center;gap:3px}
+.mark i{width:5px;height:5px;background:var(--fast);border-radius:2px;box-shadow:0 -8px var(--fast),0 8px var(--fast)}
+.mark i:first-child{width:21px;height:21px;box-shadow:none;background:var(--deep);border-radius:4px}
+nav{gap:22px}a{font-weight:680;color:var(--text);text-underline-offset:4px}nav a{font-size:.88rem;text-decoration:none}
+a:hover{text-decoration:underline;color:var(--fast)}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+h1,h2,h3{line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,3.8vw,2.92rem);letter-spacing:-.025em}
+h2{font-size:clamp(1.35rem,2.5vw,1.82rem)}h3{font-size:1.05rem}
+p,dt,small,footer{color:var(--text)}small,dt,footer,.small,figcaption{font-size:.88rem}
+.intro{padding:25px 0 17px}
+.intro p{margin-top:7px;max-width:56em;font-size:1.04rem}
+button,select,input{border:1px solid #aebdcc;border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-weight:650;min-height:42px}
+button,select,summary,input[type=range]{cursor:pointer}
+button{line-height:1.4;padding:7px 12px}
+button:hover:not(:disabled),select:hover{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+button:disabled{opacity:.35;cursor:default}
+button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:white}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #2574d1;outline-offset:3px}
+input[type=text],select{width:100%;text-align:center;padding:6px 9px;font:700 1.1rem/1.3 var(--digits)}
+input[aria-invalid=true]{border-color:var(--late);box-shadow:0 0 0 1px var(--late)}
+input[type=text]{cursor:text}
+label,.label{display:block;font-size:.9rem;font-weight:720}
+.examples{margin-bottom:14px;gap:7px}
+.examples button{font-size:.86rem;min-height:35px;padding:5px 12px;border-radius:20px}
+.examples span{font-size:.86rem;color:var(--text);margin-right:3px}
+section{scroll-margin-top:14px}
+.bench{display:grid;grid-template-columns:315px 1fr;border:1px solid var(--rule);background:white;border-radius:18px;overflow:hidden;box-shadow:0 8px 28px #192d4b08}
+.controls{padding:22px;display:flex;flex-direction:column;gap:16px;border-right:1px solid var(--rule)}
+.pills{margin-top:7px;gap:6px}.pills button{flex:1}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:13px}.cols select,.datum{margin-top:6px}
+.datum{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:8px;background:#eef2f6;font:720 1.12rem var(--digits)}
+.stepper{display:grid;grid-template-columns:43px 1fr 43px;gap:6px;margin:6px 0}
+.stepper button{padding:0;font-size:1.2rem}
+.stepper input{font-size:1.32rem}
+.error{color:var(--late);font-size:.9rem}
+.total{margin-top:auto;padding-top:14px;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+.total b{color:var(--ink);font:700 .98rem var(--digits)}
+.panel{background:var(--deep);color:white;padding:20px 25px}
+.panel p{color:#e2edf8}.panel .label{color:#c3d9eb}
+.readout{display:grid;grid-template-columns: minmax(142px,auto) 1fr;gap:25px;align-items:center}
+.panel output{display:block;font-size:clamp(1.9rem,3.4vw,2.65rem);font-weight:780;line-height:1.32;color:#8ce8d3}
+.panel[data-result=late] output{color:#ffbaa4}
+.panel[data-result=invalid] output{color:white;font-size:1.5rem}
+#reason{font-weight:680}
+#aside{font-size:.9rem;color:#c6d7eb;margin-top:4px}
+.rounds{margin-top:14px;gap:4px;flex-wrap:nowrap;max-width:100%}
+.rounds i{height:8px;flex:1;max-width:60px;background:#8ce8d3;border-radius:3px}
+.rounds i:last-child{background:none;border:1px solid #8aa3bc}
+.panel[data-result=late] i:last-child{background:#ffbaa4;border-color:#ffbaa4}
+.track{padding:18px 25px 16px}
+.railTitle{gap:5px}.railTitle p{font-size:.88rem}
+.ruler{position:relative;margin:25px 10px 16px;height:10px;border-radius:10px;background:linear-gradient(to right,#128a73 0 50%,#cd644a 50% 100%)}
+input[type=range]{position:absolute;left:-10px;top:-16px;width:calc(100% + 20px);height:42px;padding:0;margin:0;background:transparent;border:0;appearance:none;-webkit-appearance:none}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:20px;height:24px;background:white;border:3px solid var(--deep);border-radius:7px;box-shadow:0 2px 4px #17273f33}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:20px;height:24px;background:white;border:3px solid var(--deep);border-radius:7px}
+input[type=range]::-moz-range-track{background:transparent;border:0}
+input[type=range][data-away=true]{opacity:.18}
+.scale{font:600 .85rem var(--digits);color:var(--text)}
+.ends{display:flex;gap:9px;margin:14px 0 10px}
+.ends button{flex:1;text-align:left;border:2px solid transparent;padding:9px 12px;overflow-wrap:anywhere}
+.ends button:hover:not(:disabled){border-color:currentColor;box-shadow:none}
+.ends button[data-active=true]{border-color:currentColor}
+.ends span,.ends b,.ends small{display:block;color:inherit;font-size:.87rem}
+.ends b{font-size:1.06rem;line-height:1.7}
+.ends small{font-size:.81rem;font-weight:550;text-decoration:underline;text-underline-offset:3px}
+.fast{background:var(--foam);color:var(--fast)}
+.late{background:var(--rose);color:var(--late)}
+#coverage{color:var(--ink);font-size:.95rem}
+details{border-top:1px solid var(--rule);padding:12px 22px;grid-column:1/-1}
+summary{color:var(--text);font-weight:670;font-size:.9rem}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:25px;font-size:.9rem;padding:13px 0 5px}
+.notes p+p{margin-top:7px}
+code{font-family:var(--digits);font-size:.94em;overflow-wrap:anywhere}
+.section{margin-top:35px;padding-top:25px;border-top:1px solid #c3cfd9}
+.section h2+p{margin-top:8px;max-width:58em}
+.box{margin-top:16px;border-radius:15px;background:white;border:1px solid var(--rule);padding:21px}
+.statistics,.results{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.statistics button{text-align:left;padding:10px 13px}
+.statistics span,.statistics b{display:block}
+.statistics b{font:700 1.15rem/1.6 var(--digits)}
+.statistics span{font-size:.87rem}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:8px}
+.grid button{border:1px solid transparent;padding:6px 0;font:650 .93rem/1.35 var(--digits)}
+.grid button[data-selected=true]{background:var(--deep);color:white;box-shadow:0 0 0 2px var(--deep)}
+.grid button span{display:block;font:550 .78rem/1.35 system-ui,"Microsoft Yahei",sans-serif}
+.gridLabel{margin-top:18px;font-weight:650;font-size:.91rem}
+#legend{margin-top:15px}
+.nullControls label{font-size:1rem}
+.nullControls input{width:115px}
+.nullControls button{font-size:.9rem}
+.results{margin:18px 0 8px;grid-template-columns:repeat(3,1fr)}
+.results div{padding:12px 0;border-top:2px solid var(--rule)}
+.results div:last-child{border-color:var(--fast);color:var(--fast)}
+.results dd{font-size:1.5rem;font-weight:750}
+footer{margin:35px auto 0;border-top:1px solid var(--rule);padding:19px 0 30px}
+@media(max-width:940px){
+  .bench{grid-template-columns:275px 1fr}.controls,.panel,.track,.box{padding:16px}
+  .readout{grid-template-columns:1fr;gap:6px}
+  .panel .label{display:inline-block;vertical-align:middle;margin-right:12px}
+  .panel output{display:inline-block;vertical-align:middle}
+  .ends{gap:5px}.ends button{padding:7px}
+  .grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+@media(max-width:740px){
+  header{padding:14px 0;gap:8px}nav{gap:15px}
+  .intro{padding:19px 0 13px}.intro p{font-size:.95rem}
+  .examples span{display:none}.examples button{padding:6px 9px}
+  .bench,.notes{grid-template-columns:1fr}
+  .controls{border:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .controls h3{display:none}.controls .choose,.controls .total{grid-column:1/-1}
+  .cols{gap:8px}.pills{gap:4px}.pills button{padding:5px 2px}
+  .cols select{padding:5px 0}.total{padding-top:0;border:0}
+  .controls .label,.controls label{font-size:.84rem}
+  .stepper{margin-bottom:0}.stepper+.small{display:none}
+  .ends{display:grid;grid-template-columns:1fr 1fr}
+  .ends button{padding:7px 9px}.ends b{font-size:.97rem}
+  .grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .statistics{grid-template-columns:repeat(2,1fr)}.statistics button{padding:8px}
+  .section{margin-top:24px;padding-top:20px}.box{padding:13px}
+  .notes{gap:7px}details{padding:12px 15px}
+  .results{gap:7px}.results dt{min-height:3em;line-height:1.45}.results dd{font-size:1.14rem}
+}
+@media(max-width:440px){
+ .controls{grid-template-columns:1fr}.controls .pills{margin-top:4px}
+ .pills button,.cols select,.datum{min-height:37px}.controls{gap:8px}
+ .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .railTitle p{width:100%}.panel{padding:12px 16px}
+ .ends small{font-size:.78rem}.examples{gap:5px}
+}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>不等长分块量子搜索</div>
+  <nav aria-label="页内导航"><a href="#demo">轮数门槛</a><a href="#catalog">200 组参数</a><a href="#null">只查小侧</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>大块多一个地址，何时必须多一轮？</h1>
+    <p>数据库里恰有一个标记。大块含 A 个地址，另有 S 个地址各自成块。标记在大块内，只需报出大块。在小侧，则必须指出具体地址。每个输入都要答对。</p>
+  </div>
+  <noscript>请用支持 JavaScript 和 BigInt 的浏览器打开这份离线页面。</noscript>
+  <section id="demo" aria-label="轮数门槛">
+    <div class="examples" id="examples" role="group" aria-label="典型参数">
+      <span>查看分界</span>
+      <button id="case35">35 → 36</button><button id="case113">113 → 114</button>
+      <button id="caseSmall">27 → 28</button><button id="caseWide">853424 → 853425</button>
+    </div>
+    <div class="bench">
+      <div class="controls">
+        <h3>选择查询条件</h3>
+        <div>
+          <span class="label" id="mLabel">每轮槽数 m</span>
+          <div class="pills" id="slots" role="group" aria-labelledby="mLabel"></div>
+        </div>
+        <div class="cols">
+          <div><label for="tier">判别轮数 T</label><select id="tier"></select></div>
+          <div><span class="label" id="sLabel">小侧单点 S</span><output class="datum" id="singletons" aria-labelledby="sLabel"></output></div>
+        </div>
+        <div class="choose">
+          <label for="size">大块地址数 A</label>
+          <div class="stepper">
+            <button id="prev" aria-label="大块减少一个地址">−</button>
+            <input type="text" id="size" inputmode="numeric" autocomplete="off" value="35" aria-describedby="limit bad">
+            <button id="next" aria-label="大块增加一个地址">+</button>
+          </div>
+          <p class="small" id="limit"></p>
+          <p class="error" id="bad" role="alert" hidden></p>
+        </div>
+        <div class="total">
+          <p>合计 <b id="addressCount"></b> 个地址，<b id="blockCount"></b> 个块。</p>
+          <p class="small" id="slotText"></p>
+        </div>
+      </div>
+      <div>
+        <div class="panel" id="panel" aria-live="polite" aria-atomic="true">
+          <div class="readout">
+            <div><span class="label" id="resultLabel">最少轮数</span><output id="result" aria-labelledby="resultLabel"></output></div>
+            <div><p id="reason"></p><p id="aside"></p></div>
+          </div>
+          <div class="rounds" id="rounds" aria-hidden="true"></div>
+        </div>
+        <div class="track">
+          <div class="railTitle"><label for="slider">改变大块长度 A</label><p id="nearby"></p></div>
+          <div class="ruler" id="ruler">
+            <input type="range" step="1" id="slider" aria-describedby="nearby">
+          </div>
+          <div class="scale line" aria-hidden="true"><span id="start"></span><span id="end"></span></div>
+          <div class="ends" role="group" aria-label="点击查看对应大块长度">
+            <button class="fast" id="fast"><span id="fastText"></span><b id="fastBand"></b><small id="fastJump"></small></button>
+            <button class="late" id="late"><span id="lateText"></span><b id="lateBand"></b><small id="lateJump"></small></button>
+          </div>
+          <p id="coverage"></p>
+          <p class="small">拖动滑尺或点上方区间，查看两侧的最少轮数。这里只改变 A，槽数与小侧分组保持不变。</p>
+        </div>
+      </div>
+      <details>
+        <summary>为什么两个端点能说明整段？</summary>
+        <div class="notes">
+          <div>
+            <p>只判断标记在哪一侧，最少需要 T 轮。再要求指出小侧地址，最少轮数只能是 T 或 T + 1。这里比较标准位查询模型的最坏轮数。</p>
+            <p>缩短大块可以把删掉的地址当作已知无标记位置。因此，较长大块上能做的算法在较短大块上也能做。较短大块上已排除的轮数，在更长大块上同样不可行。</p>
+          </div>
+          <div>
+            <p id="positive"></p><p id="negative"></p><p id="earlier"></p>
+            <p>S 取本档最大整数，S = ⌊m / sin²(π / (4T))⌋。本页内嵌 <code>unequal-threshold.csv</code>。原表的可行端与 <code>unequal-dual.csv</code> 中的 A_ok 逐组一致，后一份证书还排除了 A_ok + 1。页面仅用整数比较判断当前 A。</p>
+            <p>构造见 <code>capacity-unequal-threshold.md</code> 第七节，离散下界见 <code>capacity-unequal-dual.md</code>。</p>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section class="section" id="catalog">
+    <h2>200 组参数，200 个精确分界</h2>
+    <p>每组固定一对 m 和 T，对应一个 S，再考察所有整数 A ≥ S。先取 12 组单槽算例，再按 4 种槽数各取 47 组。每组都已确定首次需要多一轮的大块长度。分界仅适用于表内参数。</p>
+    <div class="box">
+      <div class="statistics" id="stats" role="group" aria-label="按每轮槽数切换实例"></div>
+      <p class="small" id="legend">下方每格上行为判别轮数 T，下行为首次需要 T + 1 轮的大块长度 A。点击任意一格查看对应实例。</p>
+      <div id="early">
+        <p class="gridLabel">单槽开发算例 · T 为 2 至 13</p>
+        <div id="earlyGrid" class="grid"></div>
+      </div>
+      <p id="regularTitle" class="gridLabel"></p>
+      <div id="regularGrid" class="grid"></div>
+    </div>
+  </section>
+  <section class="section" id="null">
+    <h2>只查小侧时，能在判空的轮数内定位吗？</h2>
+    <p>这项对照固定每轮一个查询槽。小侧可能全空，也可能只有一个标记，要精确回答“空”或给出地址。对应上方禁止查询大块的情况，结果与 A 无关。</p>
+    <div class="box">
+      <div class="nullControls">
+        <label for="nullSize">小侧地址数 S</label>
+        <input id="nullSize" type="text" inputmode="numeric" autocomplete="off" value="26" aria-describedby="nullLimit nullError">
+        <button id="copy">代入上方单槽组</button>
+        <button id="ordinary">看 S = 25</button><button id="exception">看 S = 26</button>
+      </div>
+      <p id="nullError" class="error" role="alert" hidden>请输入 1 至 10000 之间的整数。</p>
+      <div id="nullResults" aria-live="polite">
+        <dl class="results">
+          <div><dt>只需判断有无</dt><dd id="decide"></dd></div>
+          <div><dt>先定位再核验的用量</dt><dd id="verify"></dd></div>
+          <div><dt>含空输入定位的最少轮数</dt><dd id="locate"></dd></div>
+        </dl>
+        <p id="nullExplanation"></p>
+      </div>
+      <p class="small" id="nullLimit">已逐一核验 S 从 1 到 10000。9922 个规模可在判空轮数内完成定位，另 78 个需多一轮。与先按唯一标记定位、再核验候选相比，4895 个规模省一轮。详见 <code>capacity-unequal-locate.md</code> 第七节。</p>
+    </div>
+  </section>
+</main>
+<footer><div>RuoyuLiu，<br>本地理论研究稿，待独立复核。所有结果限于理想查询模型。</div><a href="#top">回到顶部 ↑</a></footer>
+<script type="application/json" id="data">
+{"rows":[[1,2,6,27,61,97013983592],
+[1,3,14,143,430,97837843871],
+[1,4,26,35,36,100666341061],
+[1,5,40,250,281,99412713248],
+[1,6,58,175,180,99884091932],
+[1,7,79,309,318,99825323345],
+[1,8,104,113,114,100174375651],
+[1,9,131,346,350,99980079784],
+[1,10,162,285,286,100065594993],
+[1,11,196,372,373,100041912441],
+[1,12,233,947,957,99937058157],
+[1,13,274,389,391,100059071399],
+[1,14,318,344,345,100056874178],
+[1,15,365,400,401,100049864003],
+[1,16,415,623,624,100036070521],
+[1,17,468,2632,2653,99954062730],
+[1,18,525,1196,1198,100004256472],
+[1,19,585,1282,1284,100005985463],
+[1,20,648,2772,2783,99975537395],
+[1,21,715,952,953,100024280486],
+[1,22,784,18511,19052,99954535435],
+[1,23,857,8747,8832,99965222377],
+[1,24,934,1047,1048,100019653907],
+[1,25,1013,2134,2136,100004751263],
+[1,26,1096,1401,1403,100016321778],
+[1,27,1182,1376,1377,100015606237],
+[1,28,1271,1809,1810,100012713606],
+[1,29,1363,4362,4368,99993884123],
+[1,30,1459,2235,2236,100009924214],
+[1,31,1558,2054,2056,100011230474],
+[1,32,1660,2624,2625,100008231828],
+[1,33,1765,6545,6552,99993007142],
+[1,34,1874,2920,2921,100007494083],
+[1,35,1986,2557,2558,100008971231],
+[1,36,2101,3088,3089,100007362089],
+[1,37,2219,6326,6330,99997785699],
+[1,38,2341,3127,3128,100007392893],
+[1,39,2466,2694,2695,100007364860],
+[1,40,2594,3062,3063,100007105475],
+[1,41,2725,4967,4969,100003481979],
+[1,42,2860,2925,2926,100006007797],
+[1,43,2997,14829,14844,99993656574],
+[1,44,3138,19524,19551,99992591710],
+[1,45,3283,3806,3807,100005618336],
+[1,46,3430,9533,9536,99998795926],
+[1,47,3581,6117,6119,100003203136],
+[1,48,3735,6467,6468,100002963876],
+[1,49,3892,11600,11605,99998393567],
+[1,50,4053,4926,4927,100004520920],
+[1,51,4216,43022,43107,99992932605],
+[1,52,4383,35604,35654,99993802719],
+[1,53,4554,5123,5124,100004032956],
+[1,54,4727,10590,10593,100000589930],
+[1,55,4904,6729,6730,100003438378],
+[1,56,5084,6517,6518,100003513597],
+[1,57,5267,8777,8778,100002315875],
+[1,58,5453,31123,31144,99996010782],
+[1,59,5643,11271,11273,100001162774],
+[1,60,5836,10040,10041,100001929921],
+[2,14,636,749,750,100035233182],
+[2,15,730,886,887,100031496385],
+[2,16,830,2489,2494,100016606522],
+[2,17,937,2770,2775,100014978377],
+[2,18,1051,1254,1255,100021563501],
+[2,19,1171,1341,1342,100018551089],
+[2,20,1297,2928,2930,100014583110],
+[2,21,1430,2820,2822,100014823954],
+[2,22,1569,18954,19121,99999019120],
+[2,23,1715,9078,9101,100003072716],
+[2,24,1868,2376,2377,100012657060],
+[2,25,2027,2226,2227,100010116793],
+[2,26,2192,3853,3855,100010413954],
+[2,27,2364,3281,3282,100010252791],
+[2,28,2542,6209,6212,100006877327],
+[2,29,2727,4607,4609,100008537419],
+[2,30,2918,9513,9520,100004220652],
+[2,31,3116,5970,5972,100006943535],
+[2,32,3320,12580,12590,100002970406],
+[2,33,3531,6912,6914,100006034292],
+[2,34,3748,13221,13229,100002935320],
+[2,35,3972,7108,7110,100005689473],
+[2,36,4202,11537,11542,100003651881],
+[2,37,4439,6671,6672,100005443344],
+[2,38,4682,9316,9318,100004495407],
+[2,39,4932,5929,5930,100004621061],
+[2,40,5188,7437,7438,100004677389],
+[2,41,5450,72336,72542,99999630977],
+[2,42,5720,5987,5988,100003276483],
+[2,43,5995,15606,15610,100002721370],
+[2,44,6277,20455,20462,100001962918],
+[2,45,6566,9019,9020,100003685894],
+[2,46,6861,10046,10047,100003532894],
+[2,47,7162,44629,44665,100000482946],
+[2,48,7470,52305,52351,100000311459],
+[2,49,7785,12238,12239,100003072123],
+[2,50,8106,12472,12474,100002966783],
+[2,51,8433,44562,44586,100000626892],
+[2,52,8767,37072,37086,100000937209],
+[2,53,9108,11679,11680,100002605054],
+[2,54,9455,11078,11079,100002354749],
+[2,55,9808,21187,21190,100002005484],
+[2,56,10168,17982,17983,100002237099],
+[2,57,10534,54471,54493,100000526646],
+[2,58,10907,32659,32665,100001264263],
+[2,59,11287,11706,11707,100001626329],
+[2,60,11672,77131,77172,100000246119],
+[3,14,954,1230,1232,100031243281],
+[3,15,1095,1484,1485,100028548192],
+[3,16,1246,1291,1292,100015414412],
+[3,17,1406,2862,2864,100025216707],
+[3,18,1576,5711,5722,100020882235],
+[3,19,1756,5326,5333,100019324546],
+[3,20,1946,3019,3020,100017410085],
+[3,21,2145,8380,8393,100015136895],
+[3,22,2354,19285,19371,100012435079],
+[3,23,2573,9335,9345,100012781293],
+[3,24,2802,4112,4113,100011772710],
+[3,25,3040,7857,7862,100011433472],
+[3,26,3288,9307,9312,100010430969],
+[3,27,3546,6075,6077,100009835821],
+[3,28,3813,40396,40551,100007501921],
+[3,29,4091,4711,4712,100006179610],
+[3,30,4378,4730,4731,100004991481],
+[3,31,4674,16710,16721,100007051245],
+[3,32,4981,5770,5771,100005132111],
+[3,33,5297,7104,7105,100005841319],
+[3,34,5623,6307,6308,100004259333],
+[3,35,5958,17643,17649,100005713250],
+[3,36,6303,444742,453844,100004265714],
+[3,37,6659,6778,6779,100002697560],
+[3,38,7023,28215,28229,100004597836],
+[3,39,7398,9872,9873,100004163416],
+[3,40,7782,14165,14167,100004524095],
+[3,41,8176,13412,13413,100004220063],
+[3,42,8580,9194,9195,100002489151],
+[3,43,8993,16111,16113,100003906749],
+[3,44,9416,21121,21124,100003745939],
+[3,45,9849,16553,16555,100003525078],
+[3,46,10291,853424,866012,100002608760],
+[3,47,10744,14922,14923,100002962045],
+[3,48,11206,16088,16089,100002904507],
+[3,49,11678,12467,12468,100001809093],
+[3,50,12159,25463,25465,100002910882],
+[3,51,12650,45807,45817,100002598792],
+[3,52,13151,38206,38212,100002595847],
+[3,53,13662,20322,20323,100002430549],
+[3,54,14182,47266,47275,100002351886],
+[3,55,14712,79725,79756,100002092015],
+[3,56,15252,43815,43820,100002242284],
+[3,57,15802,20669,20671,100001912140],
+[3,58,16361,33728,33730,100002163865],
+[3,59,16930,36323,36326,100002088642],
+[3,60,17509,24736,24738,100001839489],
+[8,14,2544,6238,6244,100048387417],
+[8,15,2920,9565,9580,100047895012],
+[8,16,3322,12650,12673,100044208150],
+[8,17,3750,13282,13301,100038283943],
+[8,18,4204,11574,11583,100030986155],
+[8,19,4684,9335,9339,100022942250],
+[8,20,5190,7448,7449,100014256724],
+[8,21,5722,5993,5994,100004483199],
+[8,22,6279,20507,20522,100022223387],
+[8,23,6863,10057,10059,100011149889],
+[8,24,7472,52543,52661,100022368745],
+[8,25,8108,12485,12486,100010150553],
+[8,26,8769,37159,37191,100017233210],
+[8,27,9457,11086,11087,100004789889],
+[8,28,10170,17997,18000,100009514435],
+[8,29,10909,32703,32715,100012374160],
+[8,30,11674,77344,77445,100014182868],
+[8,31,12465,614827,623794,100015196022],
+[8,32,13283,13793,13794,100001808247],
+[8,33,14126,14552,14553,100001592495],
+[8,34,14994,314299,315754,100012283705],
+[8,35,15889,82628,82682,100009971375],
+[8,36,16810,43423,43430,100007507996],
+[8,37,17757,28112,28114,100004806499],
+[8,38,18730,19998,19999,100001559604],
+[8,39,19728,58386,58397,100006804982],
+[8,40,20753,27283,27284,100003008880],
+[8,41,21803,77848,77868,100006592523],
+[8,42,22880,27772,27773,100002219274],
+[8,43,23982,51460,51464,100004722406],
+[8,44,25110,165559,165659,100006587014],
+[8,45,26265,29714,29715,100001500238],
+[8,46,27445,39101,39102,100002660407],
+[8,47,28651,49341,49343,100003283628],
+[8,48,29883,57677,57680,100003500690],
+[8,49,31141,60531,60534,100003378770],
+[8,50,32425,56907,56910,100002958314],
+[8,51,33735,49339,49340,100002259670],
+[8,52,35071,40876,40877,100001264449],
+[8,53,36432,318761,318961,100004720206],
+[8,54,37820,88871,88876,100003170087],
+[8,55,39234,50547,50548,100001518987],
+[8,56,40673,183532,183569,100003772606],
+[8,57,42139,60304,60306,100001745740],
+[8,58,43630,164449,164472,100003349897],
+[8,59,45148,52598,52599,100000980618],
+[8,60,46691,85167,85170,100002132248]],"exceptions":[2,6,14,26,40,58,79,104,131,162,196,233,274,318,365,415,468,525,585,648,715,784,857,934,1013,1096,1182,1271,1363,1459,1558,1660,1765,1874,1986,2101,2219,2341,2466,2594,2725,2860,2997,3138,3283,3430,3581,3735,3892,4053,4216,4383,4554,4727,4904,5084,5267,5453,5643,5836,6032,6231,6434,6640,6849,7062,7277,7496,7718,7943,8172,8404,8639,8877,9119,9364,9612,9863],"uniqueMax":[1,4,10,20,33,49,68,91,117,146,179,214,253,295,341,389,441,496,555,616,681,749,821,895,973,1054,1138,1226,1317,1411,1508,1608,1712,1819,1929,2043,2160,2280,2403,2529,2659,2792,2928,3067,3210,3356,3505,3658,3813,3972,4134,4299,4468,4640,4815,4993,5175,5360,5548,5739,5934,6131,6332,6537,6744,6955,7169,7386,7607,7830,8057,8288,8521,8758,8998,9241,9487,9737,9990]}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const show=(id,text)=>{$(id).textContent=String(text);};
+const make=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e;};
+const click=(id,fn)=>$(id).addEventListener("click",fn);
+const pressed=(element,value)=>element.setAttribute("aria-pressed",String(value));
+const {rows,exceptions,uniqueMax}=JSON.parse($("data").textContent);
+const records=rows.map(([m,T,S,lo,oldHi,c])=>({m,T,S,lo,hi:lo+1,oldHi,c}));
+const options=[1,2,3,8];
+let row, value;
+function natural(raw){
+  const s=raw.trim().replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-65248));
+  return /^[0-9]+$/.test(s)?BigInt(s):null;
+}
+function oneSlot(S){
+  const rank=exceptions.filter(n=>n<S).length;
+  const t=rank+1, verify=1+uniqueMax.filter(n=>n<S).length;
+  return {t,verify,locate:t+(exceptions[rank]===S?1:0)};
+}
+function classify(A,r){
+  if(A===null||A<r.S)return "invalid";
+  return A<=r.lo?"fast":"late";
+}
+function refresh(){
+  const {S,m,T,lo,hi}=row;
+  const A=natural($("size").value), status=classify(A,row);
+  const error=status==="invalid", slider=$("slider");
+  value=error?null:A;
+  $("bad").hidden=!error;
+  show("bad",error?"请输入不小于 "+S+" 的整数，或点击下方端点。":"");
+  $("size").setAttribute("aria-invalid",String(error));
+  $("prev").disabled=error||A<=S;
+  $("next").disabled=error;
+  show("addressCount",error?"—":A+BigInt(S));
+  $("panel").setAttribute("data-result",status);
+  for(const id of ["fast","late"])$(id).setAttribute("data-active",String(id===status));
+  const away=error||A<BigInt(slider.min)||A>BigInt(slider.max);
+  slider.value=error||A<BigInt(slider.min)?slider.min:A>BigInt(slider.max)?slider.max:String(A);
+  slider.setAttribute("data-away",String(away));
+  slider.setAttribute("aria-valuetext","局部范围内 A = "+slider.value);
+  show("nearby",error?"拖动可重新选取 A":away?"当前 A 在滑尺范围外，拖动可返回":"局部滑尺 · 步长 1 个地址");
+  $("rounds").replaceChildren();
+  if(error){
+    show("result","待输入");
+    show("reason","本组要求大块至少有 "+S+" 个地址。");
+    show("aside","下方仍显示所选组的判据范围。");
+    return;
+  }
+  for(let i=0;i<=T;i++)$("rounds").appendChild(make("i",""));
+  const answer=status==="fast"?T:T+1;
+  show("result",answer+" 轮");
+  show("reason",status==="fast"?"判别和定位都能在 "+T+" 轮内完成。":
+    "只分辨两侧需 "+T+" 轮，定位必须多一轮。");
+  let extra="每轮最多 "+m+" 个并行查询槽，允许在两侧之间分配。";
+  if(m===1){
+    const cost=oneSlot(S).locate;
+    extra="只查小侧需 "+cost+" 轮。"+(
+      answer===cost?"允许查大块时，最少轮数相同。":"允许查大块时，能省一轮。");
+  }
+  show("aside",extra);
+}
+function setSize(A){$("size").value=String(A);refresh();}
+function redraw(){
+  const {m,S,T,lo,hi,oldHi,c}=row;
+  const extra=10;
+  const left=Math.max(S,lo-extra+1),right=hi+extra-1,slider=$("slider");
+  slider.min=String(left);slider.max=String(right);
+  show("start",left);show("end",right);
+  show("singletons",S);show("blockCount",S+1);
+  show("slotText","每轮至多做 "+m+" 次并行位查询。T 是只分辨两侧的最少轮数。");
+  show("limit","输入任意整数 A ≥ "+S+"，或用加减键微调。");
+  show("fastText",T+" 轮足够");show("fastBand",S+" ≤ A ≤ "+lo);show("fastJump","看 A = "+lo);
+  show("lateText","必须 "+(T+1)+" 轮");show("lateBand","A ≥ "+hi);show("lateJump","看 A = "+hi);
+  show("coverage","大块从 "+lo+" 增到 "+hi+" 个地址，最少轮数从 "+T+" 增到 "+(T+1)+"。");
+  show("positive","在 A = "+lo+"，门槛稿第七节的旋转构造和精确补齐给出 "+T+" 轮方案。所用参数 10¹¹ ε/h = "+c+"。");
+  show("negative","在 A = "+hi+"，离散下界证书排除了所有 "+T+" 轮方案。多一轮总能核验候选地址。");
+  show("earlier",oldHi===hi?"本组的两个端点由第七节原判据即可确定。":
+    "第七节原判据从 A = "+oldHi+" 起才能排除 "+T+" 轮。新的离散下界补齐了中间 "+(oldHi-hi)+" 个长度。");
+  $("copy").disabled=m!==1;
+  show("copy",m===1?"代入上方 S = "+S:"上方未选单槽");
+}
+function catalog(){
+  const {m,T}=row;
+  for(let i=0;i<options.length;i++){
+    pressed($("slots").children[i],options[i]===m);
+    pressed($("stats").children[i],options[i]===m);
+  }
+  $("early").hidden=m!==1;
+  $("earlyGrid").replaceChildren();$("regularGrid").replaceChildren();
+  show("regularTitle","每轮 "+m+" 槽 · T 为 14 至 60");
+  for(const r of records.filter(q=>q.m===m)){
+    const item=make("button","T "+r.T);
+    item.className="fast";
+    item.setAttribute("data-selected",String(T===r.T));
+    item.setAttribute("aria-label","T 为 "+r.T+"，S 为 "+r.S+"，从 A 等于 "+r.hi+" 起需要多一轮");
+    item.appendChild(make("span",String(r.hi)));
+    item.addEventListener("click",()=>{
+      choose(m,r.T,r.hi);
+      $("size").focus({preventScroll:true});$("demo").scrollIntoView({block:"start"});
+    });
+    $(r.T<14?"earlyGrid":"regularGrid").appendChild(item);
+  }
+}
+function choose(m,T,A){
+  const available=records.filter(r=>r.m===m);
+  row=available.find(r=>r.T===T)||available[0];
+  $("tier").replaceChildren();
+  for(const r of available){
+    const item=make("option",String(r.T));item.value=String(r.T);
+    $("tier").appendChild(item);
+  }
+  $("tier").value=String(row.T);
+  redraw();catalog();setSize(A===undefined?row.lo:A);
+}
+for(const m of options){
+  const group=records.filter(r=>r.m===m);
+  const button=make("button",String(m));
+  button.addEventListener("click",()=>choose(m,row.T));
+  $("slots").appendChild(button);
+  const stat=make("button","");
+  stat.appendChild(make("span","每轮 "+m+" 槽"));
+  stat.appendChild(make("b",group.length+" 组"));
+  stat.appendChild(make("span","T 为 "+group[0].T+" 至 60"));
+  stat.addEventListener("click",()=>choose(m,row.T));
+  $("stats").appendChild(stat);
+}
+$("tier").addEventListener("change",()=>choose(row.m,+$("tier").value));
+$("size").addEventListener("input",refresh);
+$("slider").addEventListener("input",()=>setSize($("slider").value));
+click("prev",()=>setSize(value-1n));click("next",()=>setSize(value+1n));
+click("fast",()=>setSize(row.lo));click("late",()=>setSize(row.hi));
+for(const [id,m,T] of [["case35",1,4],["case113",1,8],["caseSmall",1,2],["caseWide",3,46]]){
+  const r=records.find(x=>x.m===m&&x.T===T);
+  $(id).setAttribute("aria-label","切换大块长度 "+r.lo+" 与 "+r.hi);
+  click(id,()=>choose(m,T,row===r&&value===BigInt(r.lo)?r.hi:r.lo));
+}
+function updateNull(){
+  const n=natural($("nullSize").value), ok=n!==null&&n>=1n&&n<=10000n;
+  $("nullSize").setAttribute("aria-invalid",String(!ok));
+  $("nullError").hidden=ok;$("nullResults").hidden=!ok;
+  if(!ok)return;
+  const {t,verify,locate}=oneSlot(+String(n));
+  show("decide",t+" 轮");show("verify",verify+" 轮");show("locate",locate+" 轮");
+  show("nullExplanation",(locate===t?"判空与定位的最少轮数相同。":"定位比判空多一轮。")+
+    (locate<verify?"比先定位再核验节省一轮。":"先定位再核验已达到最少轮数。"));
+}
+function setNull(n){$("nullSize").value=String(n);updateNull();}
+$("nullSize").addEventListener("input",updateNull);
+click("copy",()=>setNull(row.S));
+click("ordinary",()=>setNull(25));click("exception",()=>setNull(26));
+choose(1,4);updateNull();
+</script>
+</body>
+</html>

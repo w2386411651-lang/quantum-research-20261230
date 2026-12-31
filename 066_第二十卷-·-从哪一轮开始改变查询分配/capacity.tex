@@ -1,0 +1,1766 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=21mm,right=21mm,top=23mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,xcolor,fancyhdr,hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\definecolor{ink}{HTML}{163148}
+\definecolor{accent}{HTML}{006961}
+\definecolor{graytext}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={Slot thresholds in parallel partial search},pdfsubject={Local research draft}}
+\font\cn="[localcn.ttc]" at 10.3pt
+\font\cnsmall="[localcn.ttc]" at 8.8pt
+\font\cb="[localbd.ttc]" at 10.3pt
+\font\cc="[localbd.ttc]" at 13pt
+\font\ct="[localbd.ttc]" at 18pt
+\font\cf="[localbd.ttc]" at 23pt
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 0.45pt minus 0.08pt
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\currentchapter}{研究摘要}
+\fancyhead[L]{\cnsmall\color{accent} 量子查询复杂度 \quad / \quad 分块搜索的并行槽数}
+\fancyhead[R]{\cnsmall\color{graytext}\currentchapter}
+\fancyfoot[L]{\cnsmall\color{graytext} 2026 年 12 月 29 日 \qquad 本地研究稿 \enspace / \enspace 未经独立同行复核}
+\fancyfoot[R]{\cb\color{accent}\thepage}
+\setlength{\parskip}{4pt plus 1.2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.2}
+\raggedbottom
+\newcommand{\sect}[1]{\par\addvspace{7pt}\penalty-200{\color{accent}\cc #1\par}\nobreak\smallskip\nobreak}
+\newcommand{\page}[3]{\clearpage\renewcommand{\currentchapter}{#1\quad #2}\pdfbookmark[1]{#1 #2}{ch#1}{\cb\color{accent} #1\quad #2\par}\medskip{\ct #3}\par\bigskip}
+\newcommand{\badge}[1]{{\cb\color{accent}#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\A}{\mathrm A}
+\newcommand{\B}{\mathrm B}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\qcc}[1]{\text{\cn #1}}
+\allowdisplaybreaks[2]
+\clubpenalty=7000
+\widowpenalty=7000
+\hypersetup{unicode=true}\newcommand{\rank}{\operatorname{rank}}\begin{document}
+\color{ink}\cn\baselineskip=16.7pt
+
+
+
+
+\vspace*{2mm}
+{\cb\color{accent} 量子算法 \quad / \quad 并行分块搜索 \quad / \quad 最少查询槽数}\par
+\vspace{5mm}
+{\cf 什么时候必须再多一个查询槽？}\par
+\medskip
+{\cc\color{accent} 在十一块两轮搜索中，第一次发生在一个 41 位的块长}\par
+\bigskip
+一张表分成 11 个块，每块有 \(n\) 个位置。恰好一个位置带标记。能做两轮查询，每一轮都能同时查询多个位置，允许量子叠加。要保证找到正确的块，每轮至少需要多少个并行查询槽？\par
+\sect{一个通常正确的公式}
+先把每块可查询的比例当作连续变量，解出临界比例 \(c=1.07981169146432856278\ldots\)。乘以块长，再向上取整，得到任何算法都绕不开的下界。对所有小于下表第一行的块长，该下界就是答案。\par
+\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+{\cb 第一个例外} & {\cb 精确整数}\\
+\midrule
+每块的位置数 \(n\) & \(38669629832973598183262668231985341368556\)\\
+按比例上取整 \(\lceil cn\rceil\) & \(41755918398242682256154882879076134603101\)\\
+实际最少槽数 \(M(n)\) & \(\color{accent}41755918398242682256154882879076134603102\)\\
+\bottomrule
+\end{tabular*}\par
+\sect{从 1 到 \(10^{1000}\)，只有 24 个例外}
+先用 1979 对相邻分数覆盖整个区间，排除绝大多数块长。余下 52 个候选中，28 个仍能按原预算完成。对另 24 个，逐一给出排除所有原预算算法的不等式，以及加一槽后可行的构造。范围内最末一个例外的块长有 987 位。\par
+\sect{超过这个范围还能判断吗？}
+对十一块两轮问题，任意块长的答案都只可能是上取整或再多一个槽。第七章把精确判定缩小到末轮两个相邻分配，并证明经典计算所需的位运算数至多按输入位长的平方增长。尚未证明例外是否有无穷多个。\par
+\bigskip
+{\cnsmall\color{graytext} 查看全部 24 个例外，或查询区间内任意块长，可打开随附的离线页面 capacity.html。\\
+第一、二章给出固定块数、固定轮数和任意非平凡成功率目标下的一般门槛。}\par
+\vfill
+{\cnsmall\color{graytext} RuoyuLiu。具体人工贡献和终稿审阅待确认。\\
+本地理论稿，未经外部同行审查，未确认首创性，未在量子硬件上测试。}
+
+
+\page{00}{阅读指引}{从并行查询能力反推资源需求}
+\sect{模型和记号}
+标准位查询把所查位置的标记位异或到回答位上。每轮最多同时调用 \(m\) 次，允许叠加地址、任意辅助空间、闲置和轮间控制。轮数 \(T\) 取最坏分支，成功率目标 \(A\) 针对每一个合法输入。只输出标记所在的块。槽数衡量同时调用查询的能力，不计量子门数、物理比特、运行时间和硬件误差。\par
+固定块数 \(K\)、轮数和成功率时，记每块长度为 \(n\)，所需最少槽数为 \(M_A(n)\)。要求保证答对时简记 \(M(n)\)。连续模型允许每个块中变号的地址比例取实数，实际网格只允许 \(1/n\) 的整数倍。\(c\) 代表连续问题达到目标的最小总比例。\par
+\sect{按问题阅读}
+\begin{tabular}{@{}p{.32\linewidth}p{.63\linewidth}@{}}
+\toprule
+{\cb 点击进入} & {\cb 本章回答的问题}\\
+\midrule
+\hyperlink{capacity-threshold}{\cb 01\quad 一般门槛} & 对任意固定的块数、轮数和目标，为什么大块长时只需比较两个相邻整数？\\[4pt]
+\hyperlink{capacity-finite}{\cb 02\quad 显式有限界} & 怎样给所有块长算一个安全的上界？\\[4pt]
+\hyperlink{capacity-narrow}{\cb 03\quad 窄槽与一轮} & 何时可以断言仅有有限个例外？如何求截止点？\\[4pt]
+\hyperlink{capacity-eleven}{\cb 04\quad 临界比例} & 十一块两轮时怎样确定连续门槛，又怎样证明原预算不够？\\[4pt]
+\hyperlink{capacity-first}{\cb 05\quad 第一个例外} & 如何一次排除第一个例外之前的全部整数？\\[4pt]
+\hyperlink{capacity-eleven-degree}{\cb 06\quad 代数次数} & 为什么临界比例恰为 42 次代数无理数？\\[4pt]
+\hyperlink{capacity-grid}{\cb 07\quad 所有块长的判定} & 给出再长的整数，如何在理论上精确判定？\\[4pt]
+\hyperlink{capacity-census}{\cb 08\quad 千位范围的普查} & 如何穷尽千位数以内的例外？如何复算与查询？\\[4pt]
+\bottomrule
+\end{tabular}\par
+\sect{与前卷及文献的关系}
+随包前几卷给出三层质量表示、全局角界、窄槽的完整成功率曲线、连续模型与实代数符号判定。各章独立编号，所引程序、前卷证明和原始计划均可在本地研究包中查阅。\par
+\href{https://arxiv.org/abs/quant-ph/0407122}{Grover 与 Radhakrishnan}提出了找出目标地址所在部分的问题。
+\href{https://arxiv.org/abs/1309.6116}{Jeffery、Magniez 与 de Wolf}研究了并行查询复杂度。
+\href{https://arxiv.org/abs/quant-ph/0703141}{Barnum}用半正定规划刻画了量子查询算法的存在性。
+\href{https://journals.aps.org/pra/abstract/10.1103/jlsp-78n7}{Jiang 等人}研究全局与局部操作在部分搜索及并行方案中的作用。
+\href{https://hexagonmath.org/pdf/2612.04929v1}{Senge 的预印本}与
+\href{https://zenodo.org/records/25481936/files/Moenius\_partial\_search\_supplement.pdf\#page=3}{Moenius 的补充材料}提供单槽渐近和并行分组背景。\par
+上述文献供核对问题背景。尚未独立确认本卷结果的优先权。\par
+\page{01}{一般门槛}{固定轮数所需的最少并行查询槽数}\hypertarget{capacity-threshold}{}
+\sect{1. 结论}
+把 \(Kn\) 个位置等分成 \(K\ge2\) 个块，其中恰有一个目标。允许标准位查询、任意辅助空间、闲置、轮间控制和中间测量。只需给出目标所在的块。固定最坏分支的轮数上限 \(T\ge1\)，给定最坏输入成功率目标 \(1/K<A\le1\)。记
+\[
+M_A(n)=\min\{m:\ P(K,n,m,T)\ge A\}.
+\]
+\(m\) 是每轮允许同时使用的查询槽数。若 \(A\le1/K\)，不查询就能达标。以下只看非平凡目标。\par
+采用连续分配模型，允许每个变号扇区内各块的选中比例为实数，总数不超过 \(\rho\)。记连续最优值为 \(V(\rho)\)，定义
+\[
+c=c_A(K,T)=\min\{\rho:\ V(\rho)\ge A\}.
+\]
+以下大常数只依赖固定问题，可以包含某一条连续临界最优轨道的数据。\par
+{\cb 定理 1。} \(0<c<K/2\)，且 \(V(c)=A\)。若 \(A\) 为实代数数并以精确方式给定，则 \(c\) 为可计算的实代数数。存在有限常数 \(C>0\)，使充分大的任一块长 \(n\) 均满足
+\[
+\boxed{\qquad \lceil cn\rceil\ \le\ M_A(n)\
+\le\ \left\lceil cn+\frac Cn\right\rceil .\qquad} \tag{1}
+\]
+因此只需考虑 \(\lceil cn\rceil\) 与 \(\lceil cn\rceil+1\)。多一个槽只可能发生在上取整的余量 \(\lceil cn\rceil-cn<C/n\) 时。对给定的代数目标，证明给出可计算的 \(C\) 与充分大起点，不要求列举随块长增长的所有分配。\par
+\(\bullet\) 若 \(c\) 为整数，每个 \(n\) 都有 \(M_A(n)=cn\)。\par
+\(\bullet\) 若 \(c=a/b\) 为既约有理数，充分大的非 \(b\) 倍数均有 \(M_A(n)=\lceil cn\rceil\)。对 \(b\mid n\)，是否取等，恰由临界最优分配能否落在该网格上决定。\par
+\(\bullet\) 若 \(c\) 无理，上取整正确的自然密度为一。若 \(c\) 还是代数数，对每个 \(\epsilon>0\)，前 \(N\) 个块长中需要多一个或更多槽的总个数是 \(O_{\epsilon}(N^\epsilon)\)。第 7 节另给出一个无需 Roth 定理的有效计数界。\par
+定理不要求每轮能查满一个块，也不要求至少两轮。这里的条件是必要条件，不能把落在宽度 \(C/n\) 的区间直接当作一定要多一个槽。\par
+\sect{2. 质量表示和连续门槛}
+写 \(k=K-1\)。沿用三层表示，三层为全体均匀、块间零和、块内零和。质量向量 \(z=(z_0,z_1,z_2)\) 各项非负且和为一，初态为 \((1,0,0)\)。三层分别作置换平均后，相邻两步的质量一致就可用等距映射拼接。保留正交标签即可作任意有限凸组合。定义
+\[
+g(z)=\sqrt{z_0}-\sqrt{z_1/k},\quad s(z)=z_0-z_1/k,\qquad
+\mathcal P(z)=1-\frac kK g(z)^2.
+\]
+终点读出能达到 \(\mathcal P(z)\)。若有可达终点满足 \(s(z)\le0\)，与全程闲置的终点作适当凸组合即可使 \(s=0\)，从而保证正确。于是达标的充要条件为存在终点满足
+\[
+g(z)\le\sqrt{K(1-A)/k}.
+\tag{2}
+\]
+保证正确时也可直接用 \(s(z)\le0\) 判定。\par
+由连续极限第 2、3 节，每轮至多五项就能写出所有质量变换。将各项权重的平方根吸收到向量里，取正交直和。每块反射的矩阵为
+\[
+\begin{pmatrix}1-2f&2\sqrt{f(1-f)}\\
+2\sqrt{f(1-f)}&2f-1\end{pmatrix},
+\]
+其中 \(f\) 为该项在这块选取的比例。另有始终只贡献第三层质量的闲置方向。相邻两轮用保持三层的正交矩阵相连。记反射直和为 \(\mathcal R_j\)，正交矩阵为 \(U_j\)。终向量
+\[
+w_T=\mathcal R_T U_{T-1}\cdots U_1\mathcal R_1 w_0,\qquad
+\|w_0\|=1,\quad \Pi_0w_0=w_0.
+\]
+三层质量分别为 \(z_i=\|\Pi_i w_T\|^2\)。保持所有 \(U_j\) 和 \(w_0\) 不变，改用另一组允许的分配仍给出可行轨道。\par
+连续问题的参数可限制在固定紧集。序列取收敛子列给出 \(V(\rho)\) 的上半连续性。若 \(\rho>0\) 且 \(\rho'<\rho\)，把一条最优轨道的所有分配坐标按 \(\rho'/\rho\) 缩放，得下半连续性。右侧由单调性即可。对终点 \(s\) 的最小值也有连续性。零槽时 \(V(0)=1/K\)。当 \(\rho=K/2\)，集中到尽量少的块上，首轮均匀质量为零且第二层质量严格为正，因而 \(s<0\)。邻域内已能保证正确。故 \(0<c<K/2\)，\(V(c)=A\)。若 \(A=1\)，在 \(c\) 处 \(s\) 的最小值必恰为零。\par
+把反射里的平方根写成非负变量及其平方等式，终点使用 (2)。所有约束都能用固定数量的实代数方程与不等式表示。若 \(A\) 是代数数，可用其有理隔离区间和整系数多项式指定。由实变量消去方法，可得到关于 \(\rho\) 的一元符号条件，最左端点即为可计算实代数数 \(c\)。逐坐标消元并回代可取一条实代数最优轨道。具体地，每次在非空的一元可行集中取一个隔离出的端点或开区间中的有理数，再代入剩余条件。\par
+\sect{3. 首轮的严格改进引理}
+以下引理同时适用于有限网格和连续模型。令新预算的比例为 \(0<\rho<K/2\)，在网格上要求 \(n\rho\) 为整数。写
+\[
+a=\lfloor\rho\rfloor,\qquad h=\rho-a,\qquad
+p=1-2\rho/K,\qquad r^2=4h(1-h)/K .
+\]
+给定任一不超预算的轨道，设首轮输出为 \(x=(X,1-X-R,R)\)，最终质量为 \(z\)。它可以是许多轨道的混合。令
+\[
+\lambda=p^2/X,\quad
+\gamma(\rho)=(1-h)(1-2a/K+2h/K),\quad \eta(\rho)=1-\gamma(\rho).
+\]
+{\cb 引理。} 存在一个新轨道，首轮每项都用满预算，其终点形如
+\[
+z'=\lambda z+(1-\lambda)(0,1-v,v),
+\qquad 0\le v\le\gamma(\rho)<1.
+\tag{3}
+\]
+因而有
+\[
+s(z')\le\lambda s(z)-(1-\lambda)\eta(\rho)/k,\qquad
+g(z')\le\sqrt\lambda\,g(z).
+\tag{4}
+\]
+若 \(g(z')<0\)，可额外与全程闲置混合以保证答对。混合后无须首轮满槽。\par
+{\cb 证明。} 一个变号分配的各块比例为 \(f_i\)，总和 \(u\le\rho\)。它在第一、三层的首轮输出为
+\[
+X=(1-2u/K)^2,\qquad R=\frac4K\sum_i f_i(1-f_i).
+\]
+一般首轮取凸组合。故 \(X\ge p^2\)。满槽时集中分配使 \(R\) 最小，等于 \(r^2\)。均衡分配使 \(R\) 最大，记为 \(R_{\max}\)。即使不满槽，仍有 \(R\le R_{\max}\)。连续情形用均分，得到 \(4u(1-u/K)/K\) 在所需范围内递增。网格上按计数尽量均分，总数由 \(j\) 增至 \(j+1\) 时最大 \(R\) 的增量为
+\[
+\frac4{Kn}\left(1-\frac{2\lfloor j/K\rfloor+1}{n}\right)\ge0
+\qquad(j<n\rho).
+\]
+满槽分配的凸组合可给出 \(r^2\) 至 \(R_{\max}\) 的每个值。\par
+关键的支撑不等式取
+\[
+X+\frac{p}{1-h}R
+\ \ge\ p^2+\frac{p}{1-h}r^2 .
+\tag{5}
+\]
+对 \(u=a+t,\ 0\le t\le h\)，把 \(R\) 换成最小的 \(4t(1-t)/K\)。左边减右边为
+\[
+\frac{4(h-t)}K\left(\frac{h-t}{K}+
+\frac{pt}{1-h}\right)\ge0 .
+\]
+若 \(u<a\)，仅 \(X\) 就不低于 \(t=0\) 的左边。取凸组合即得 (5)。\par
+若 \(X=p^2\)，原首轮已经满槽，取 \(v=0\) 即可。若 \(X>p^2\)，置
+\[
+Y=\max(r^2,\lambda R),\qquad
+v=\frac{Y-\lambda R}{1-\lambda}.
+\]
+此时 \(Y\le R_{\max}\)。若 \(Y=r^2\)，由 (5) 得
+\[
+v=\frac{Xr^2-p^2R}{X-p^2}\le r^2+p(1-h)
+=(1-h)(1-2a/K+2h/K).
+\]
+其余情形 \(v=0\)。又有
+\[
+\eta(\rho)=\frac{2a}{K}(1-h)+h(1-2/K)+2h^2/K>0.
+\]
+对远离零的比例，此下界一致严格为正。若 \(a\ge1\)，则 \(\eta\ge(2/K)(1-h+h^2)\ge3/(2K)\)。若 \(a=0\)，则 \(\eta\ge2\rho^2/K\)。\par
+选择首轮满槽达到
+\[
+(p^2,1-p^2-Y,Y)=\lambda x+(1-\lambda)(0,1-v,v).
+\]
+按层等距拆为正交标签。第一条支路继续原轨道，其余一条支路一直闲置。若只有一轮，所需终点已经得到。若 \(n=1\)，则 \(h=0\) 且 \(Y=R=0\)，无须使用第三层。这就给出 (3)，代入即得 (4)。\par
+与宽槽首轮证明相比，那里还要把额外支路移到纯第二层。这里利用 \(1-v\) 的正下界，允许额外支路保持原样，于是同一论证也覆盖 \(\rho<1\) 和 \(T=1\)。\par
+{\cb 推论。} 在同一网格上记 \(P_\rho\) 为给定比例下的最优值，或始终使用连续模型。若 \(0\le\rho_1<\rho_2<K/2\)，则
+\[
+\boxed{\quad 1-P_{\rho_2}\le
+\left(\frac{K-2\rho_2}{K-2\rho_1}\right)^2(1-P_{\rho_1}) .\quad}
+\tag{6}
+\]
+因为旧轨道 \(X\ge(1-2\rho_1/K)^2\)，将 (4) 用于旧最优方案即可。若新的有符号差为负，可与闲置混合。特别地，未到满分时每次严格增加预算都能严格改善。有限网格在 \(m=\lfloor Kn/2\rfloor\) 已可保证正确。偶数总数时集中分配的 \(p=0\)，奇数总数时 \(K\ge3,\ p=1/(Kn)\)，且 \(r^2\le1/K\)，故两种情况均有 \(Kp^2\le1-r^2\)，首轮即可使 \(s\le0\)。\par
+\sect{4. 把临界轨道取整后再用首轮余量}
+取一条 \(\rho=c\) 的连续最优轨道。定义
+\[
+p_c=1-2c/K>0,\qquad
+\delta=\min_{0<f<1}\min(f,1-f),\qquad D=T/\delta^{3/2}.
+\]
+最小值遍及所取轨道的全部分配坐标。无内点时可取 \(\delta=1/2\)。设 \(n\ge2/\delta\)，先把轨道取整至槽数 \(\lceil cn\rceil\) 的网格。对每个分配 \(f\) 加入一个闲置量
+\[
+\lceil cn\rceil-n\sum_i f_i
+\]
+使各坐标 \(nf_i\) 与闲置量的总和为整数。按连续极限第 3 节的守恒取整，每次令两个非整数坐标向相反方向移动到其中至少一个变为整数，沿两方向分别以保持条件均值的概率选择。最终各坐标只取其上下整数邻点，均值不变，总和不超预算。各轮独立取整，同一轮内无需独立。将所有结果保留正交标签，得到一个合法的有限轨道。\par
+首轮均匀质量 \(\widehat X\) 在这个混合轨道中满足
+\[
+\widehat X\ge p_c^2 . \tag{7}
+\]
+事实上，对首轮每项，取整后总比例的期望是原比例，不超过 \(c\)。首轮均匀质量是该总比例的凸二次函数。先在项内取期望，再对各项作加权平均即得 (7)。这里无须每个取整结果分别满足同一质量下界。\par
+写 \(\widehat w_T\) 表示随机取整的一份末向量，混合质量为 \(\bar z=\mathbb E\pi(\widehat w_T)\)，其中 \(\pi\) 取三层平方范数。由反射的非对角项 \(2\sqrt{f(1-f)}\) 在各取整区间的二阶导数绝对值不超过 \(4\delta^{-3/2}\)，且坐标方差不超过 \(1/(4n^2)\)，有
+\[
+\|\mathbb E\widehat w_T-w_T\|\le D/(2n^2),\qquad
+\mathbb E\|\widehat w_T-w_T\|^2\le D/n^2.
+\]
+第一式由逐轮反射取均值再相减得到，第二式用两个向量都是单位向量。由末态二次型展开和读出下界，
+\[
+s(\bar z)\le s(z)+2D/n^2,\qquad
+\mathcal P(\bar z)\ge A-D/n^2 .
+\tag{8}
+\]
+第一式使用 \(\|\Pi_0-\Pi_1/k\|\le1\)。第二式先用 \(\mathcal P\) 关于质量的凹性，再用连续极限式 (11)中在原末向量处取等的固定正交投影 \(\mathcal Q\)，即
+\[
+\mathcal P(\bar z)\ge\mathbb E\mathcal P(\pi(\widehat w_T))
+\ge\|\mathcal Q\mathbb E\widehat w_T\|^2\ge A-D/n^2.
+\]
+\sect{5. 槽数误差至多一的证明}
+进一步允许 \(m\ge\lceil cn\rceil\) 个槽，并写 \(\rho=m/n<K/2\)。对上节的混合轨道应用首轮分拆。由 (7) 有
+\[
+\lambda=\frac{(1-2\rho/K)^2}{\widehat X}
+\le\frac{(1-2\rho/K)^2}{p_c^2},
+\qquad
+1-\lambda\ge B(\rho-c),\qquad B=\frac{2}{Kp_c}.
+\tag{9}
+\]
+同时可用
+\[
+\eta(\rho)\ge \eta_0:=\min\{3/(2K),2c^2/K\}>0 .
+\]
+若 \(A<1\)，由 (4)、(8)，新方案必要时与闲置混合后，失败概率至多为
+\[
+\lambda(1-A+D/n^2)
+\le 1-A+D/n^2-(1-A)B(\rho-c).
+\]
+若 \(A=1\)，则 \(s(z)=0\)。由 (4)、(8)，新方案的有符号差满足
+\[
+s(z')\le 2D/n^2-(\eta_0/k)B(\rho-c).
+\]
+因此可取
+\[
+C=
+\begin{cases}
+D/((1-A)B),& A<1,\\
+2kD/(\eta_0 B),& A=1 .
+\end{cases}
+\tag{10}
+\]
+只要 \(m/n\ge c+C/n^2\) 即可达标。若所用槽数已到 \(\lfloor Kn/2\rfloor\)，由第 3 节直接成立。由有限网格包含于连续集合可得必要条件 \(m/n\ge c\)。这证明 (1)，其上界对 \(n\ge 2/\delta\) 即可使用，二选一只需再有 \(n>C\)。\par
+{\cb 为何必须利用首轮。} 若只知道 \(V(c)=1\) 和取整后的成功率为 \(1-O(n^{-4})\)，并不能据此得出任何有限规模保证答对。(7) 记录取整后的首轮仍保有多少可拆出的质量，(9) 将额外的查询比例转化成有符号余量，才能跨过零错误门槛。\par
+\sect{6. 门槛附近的连续值与有限值}
+对 \(0<\rho\le K/2\) 记
+\[
+d(\rho)=2\arcsin\sqrt{\rho/K},\qquad \omega=\arcsin(1/\sqrt K).
+\]
+全局速度界给出
+\[
+V(\rho)\le \sin^2\big(\min\{T d(\rho)+\omega,\pi/2\}\big).
+\tag{11}
+\]
+这可以先在有理网格上证明，再取连续极限。若 \(\rho\) 是整数，每轮翻转 \(\rho\) 个整块，最大块间比例为一，故该上界在每个块长上均可达到。尤其当 \(c\) 为整数，所有 \(n\) 上 \(M_A(n)=cn\)。\par
+{\cb 定理 2。} 令 \(\Delta=c-\rho>0\) 趋于零。存在常数 \(b_1,b_2>0\)，使
+\[
+\begin{array}{ll}
+b_1\Delta\le A-V(\rho)\le b_2\Delta,& A<1,\\
+b_1\Delta^2\le 1-V(\rho)\le b_2\Delta^2,& A=1 .
+\end{array}
+\tag{12}
+\]
+对整数网格上的 \(\rho=m/n<c\)，充分大 \(n\) 和充分小 \(\Delta\) 下有
+\[
+\begin{array}{ll}
+b_1\Delta\le A-P(K,n,m,T)\le b_2(\Delta+n^{-2}),& A<1,\\
+b_1\Delta^2\le 1-P(K,n,m,T)\le b_2(\Delta+n^{-2})^2,& A=1 .
+\end{array}
+\tag{13}
+\]
+两处常数可取公共值。若 \(A<1\)，从右侧接近 \(c\) 时也有 \(V(\rho)-A=\Theta(\rho-c)\)。\par
+{\cb 下界。} 若 \(A<1\)，将 (6) 用于连续预算 \(\rho\) 和 \(c\) 得
+\[
+A-V(\rho)\ \ge\
+(1-A)\left(\frac{(1-2\rho/K)^2}{p_c^2}-1\right)
+\ge \frac{4(1-A)}{Kp_c}\Delta .
+\]
+若 \(A=1\)，将任意 \(\rho\) 轨道按 (3) 升至 \(c\)。在 \(c\) 处最小 \(s\) 恰为零，故
+\[
+s(z)\ge\frac{\eta(c)}k\frac{1-\lambda}{\lambda}
+\ge\frac{4\eta(c)}{kKp_c}\Delta .
+\]
+再用 \(s(z)=g(z)(\sqrt{z_0}+\sqrt{z_1/k})\)，括号不超过二，得到二次下界。连续下界自动适用于网格。\par
+{\cb 整数门槛附近的上界。} 写 \(u=\rho-\lfloor\rho\rfloor\)，集中分配的最大块间比例为
+\[
+H_+(\rho)=1-\frac{4u(1-u)}{K\sin^2 d(\rho)}.
+\]
+它在 \(0<\rho\le K/2\) 连续且严格为正，因为各块集中计数并不全等。由全局段的可达区间，取 \(\theta=\min\{T d(\rho),\pi/2\}\)，有可达终点
+\[
+z_0=\cos^2\theta,\qquad z_1=H_+(\rho)\sin^2\theta.
+\]
+在网格和连续模型中都成立。若 \(T d(c)\ge\pi/2\)，这一路径在 \(c\) 处的 \(s\) 严格为负，在稍小的比例也可保证答对，矛盾。因此 \(T d(c)<\pi/2\)。这也给出 \(c\) 以下所有轨道的统一正下界
+\[
+z_0\ge\cos^2(Td(c))>0. \tag{14}
+\]
+若 \(c\) 是整数，上述路径在 \(c\) 处取到最优值，且 \(H_+(c)=1\)。路径的 \(g\) 在该点邻域内是 Lipschitz 函数。于是低于满分的目标误差为 \(O(\Delta)\)，满分时 \(g\) 从零开始变化，故失败概率为 \(O(\Delta^2)\)。这已证明整数门槛的两个上界。\par
+{\cb 非整数门槛附近的上界。} 固定一条临界最优轨道。若某个分配用满总量 \(c\)，由于 \(c\) 不是整数，必有一个内点坐标。将这个坐标减少 \(\Delta\)，其他坐标不变。没有用满的有限多个分配在 \(\Delta\) 充分小时仍可行。所有改变之前为内点的坐标，变化后与两端至少相距原最小间距的一半。保持各层等距映射不变，反射的变化为 \(O(\Delta)\)，末向量也只改变 \(O(\Delta)\)。因此 \(\mathcal P\) 和 \(s\) 的变化均为 \(O(\Delta)\)。这里用 \(\sqrt{z_i}=\|\Pi_i w_T\|\)，即使某一层质量为零，长度的变化仍受向量变化控制。\par
+若 \(\rho=m/n\)，对这条变化后的轨道按第 4 节取整，式 (8) 的常数可以统一选取。故成功率至多再损失 \(O(n^{-2})\)，而 \(s\) 至多再增加 \(O(n^{-2})\)。满分目标下，用 (14) 将有符号估计变为
+\[
+0<g(\bar z)\le s(\bar z)/\cos(T d(c))
+=O(\Delta+n^{-2}).
+\]
+这给出 (13) 第二行的上界。去掉取整即得连续上界。\par
+{\cb 从右侧接近。} 设 \(A<1\)。由 (6)，连续值从右侧的增量至少为正的常数乘 \(\rho-c\)。整数 \(c\) 处 (11) 取等，右侧上界局部 Lipschitz。若 \(c\) 非整数，取 \(c\) 和 \(\rho\) 之间任意一个总量 \(r\)。当 \(\rho-c\) 足够小时，
+\[
+\sum_i\min(f_i,1-f_i)\ge\operatorname{dist}(r,\mathbb Z)
+\ge\tfrac12\operatorname{dist}(c,\mathbb Z).
+\]
+故有一项距两端至少 \(\operatorname{dist}(c,\mathbb Z)/(2K)\)。把 \(\rho\) 处最优轨道中每个超出 \(c\) 的分配按这一项削减到 \(c\)，末向量变化为 \(O(\rho-c)\)。于是在 \(c\) 处仍能达到 \(V(\rho)-O(\rho-c)\)，完成证明。\par
+\sect{7. 哪些块长可能多一个槽}
+若 \(c=a/b\) 既约，则 \(b\nmid n\) 时上取整余量至少为 \(1/b\)。由 (1)，\(n>bC\) 且满足取整的起点要求时，这些块长直接上取整就能达标。若 \(b\mid n\)，在 \(m=cn\) 处达标等价于存在一条连续最优轨道，所有分配满足 \(nf_i\in\mathbb Z\)。向量本身不必取有理数。任何一个达标块长的正整数倍仍然达标。\par
+若 \(c\) 无理，\(nc\) 的小数部分均匀分布。由 (1)，对任意固定 \(\varepsilon>0\)，充分大时需要额外槽数的块长只能出现在小数部分超过 \(1-\varepsilon\) 的区间。让 \(\varepsilon\) 趋于零可知例外密度为零。\par
+{\cb 有效计数。} 再假设 \(c\) 是次数 \(d\ge2\) 的代数无理数。记
+\[
+E(N)=\#\{1\le n\le N:M_A(n)>\lceil cn\rceil\}.
+\]
+在 \(X\le n<2X\) 内，充分大的例外都给出既约分数
+\[
+\frac uv=\frac{\lceil cn\rceil}{n},\qquad
+0<\frac uv-c<\frac C{X^2},\qquad v\le 2X .
+\]
+两个不同分数间距至少 \(1/(4X^2)\)，故此区间内至多出现 \(1+\lceil4C\rceil\) 个不同分数。令 \(F\) 为 \(c\) 的固定整系数最小多项式，\(J\) 为 \([0,K]\) 上 \(|F'|\) 的正上界。由
+\[
+v^{-d}\le |F(u/v)|\le JC/X^2
+\]
+可得 \(v\ge(X^2/(JC))^{1/d}\)。同一分数的所有 \(n\) 均是 \(v\) 的倍数，故贡献至多 \(2X/v\) 个。对二进区间求和，得到
+\[
+E(N)=
+\begin{cases}
+O(\log(2N)),&d=2,\\
+O(N^{1-2/d}),&d>2 .
+\end{cases}
+\tag{15}
+\]
+给定临界多项式、\(C\) 及起点，这些常数经过上述运算就能算出。\par
+{\cb 更强的渐近计数。} 用 \href{https://uwaterloo.ca/pure-mathematics/sites/default/files/uploads/documents/diophantine\_approximation.pdf\#page=33}{Roth 有理逼近定理}，对任意 \(\epsilon>0\)，除有限个既约分数外，
+\[
+|c-u/v|\ge v^{-2-\epsilon}.
+\]
+那些有限个固定分数与 \(c\) 距离严格为正，当 \(X\) 增大时不再出现。于是将上述分母下界改为 \(v\ge(X^2/C)^{1/(2+\epsilon)}\)，每个二进区间至多有 \(O_\epsilon(X^{\epsilon/(2+\epsilon)})\) 个例外。求和得到
+\[
+E(N)=O_\epsilon(N^\epsilon)
+\quad\qcc{对每个}\ \epsilon>0. \tag{16}
+\]
+这个论证没有提供可计算的 Roth 例外起点。它也没有证明例外是有限个，或存在无穷多个。对实际问题，仍要考虑临界轨道在整数网格上的精确可行性。\par
+\page{02}{显式有限界}{不依赖临界轨道坐标间距的有限块长槽数界}\hypertarget{capacity-finite}{}
+\sect{1. 所有块长的显式界}
+沿用\hyperlink{capacity-threshold}{槽数门槛稿}的等长分块、唯一标记、标准并行位查询模型。\(K\ge2\) 个块，每块 \(n\ge1\) 个地址，最坏分支至多 \(T\ge1\) 轮，目标最坏输入成功率 \(1/K<A\le1\)。所需的每轮最少槽数记为 \(M_A(n)\)。连续分配问题首次达到目标的比例为 \(c=c_A(K,T)\in(0,K/2)\)。写 \(k=K-1\)。若 \(c\) 为整数，已有 \(M_A(n)=cn\)。以下取
+\[
+\xi=c-\lfloor c\rfloor\in(0,1),\qquad
+C=2+\frac{3K}{2\xi(1-\xi)} .
+\]
+{\cb 定理 1。} 当 \(A=1,\ T\ge2,\ c>1\) 时，令 \(U=K\sqrt{Kk}(T-1)\)。每一个正整数 \(n\) 都满足
+\[
+\boxed{\quad
+\lceil cn\rceil\le M_1(n)\le
+\left\lceil cn+U\min\left(1,\frac{C}{2n}\right)\right\rceil .
+\quad} \tag{1}
+\]
+特别地，任意块长所需额外槽数至多 \(\lceil U\rceil\)，这个常数连 \(c\) 的小数部分也不需要。当 \(n\ge UC/2\) 时，至多再加一个槽。若 \(\lceil cn\rceil-cn\ge UC/(2n)\)，只取上整就足够。\par
+{\cb 定理 2。} 对一般参数，置
+\[
+\sigma=
+\begin{cases}
+1,& T\ge2,\ c\ge1,\\
+\min(1,c^2)/K,&\qcc{其余情形},
+\end{cases}
+\qquad
+D_A=
+\begin{cases}
+\max\{2K,\ K(T-1)/(2(1-A))\},&A<1,\\
+\max\{2K,\ K\sqrt{Kk}(T-1)/(2\sigma)\},&A=1 .
+\end{cases}
+\]
+每个正整数 \(n\) 都满足
+\[
+\boxed{\quad
+\lceil cn\rceil\le M_A(n)\le
+\min\left\{\lfloor Kn/2\rfloor,\
+\left\lceil cn+D_A\min(2,C/n)\right\rceil\right\}.
+\quad} \tag{2}
+\]
+当 \(n\ge D_A C\)，只需比较 \(\lceil cn\rceil\) 和 \(\lceil cn\rceil+1\)。给定代数目标时，所用常数可由临界比例本身算出，无须提取临界轨道的任一内点分配。界中的常数偏大，尤其在 \(c\) 接近整数时。它们用于保证有限规模的充分条件。\par
+证明分成两部分。首轮后用一个额外分支提供严格余量。余下每轮只针对给定的理想输入向量，构造可在网格实现的近似变换。近端点处改用反射对角元的平方保持期望，配合块内坐标的重标度。通过调整连续分配，使所有内点块共享一个导数，便可把每轮误差从 \(2/n\) 降到 \(C/n^2\)。\par
+\sect{2. 给定查询前后块均匀坐标，先极小化所需能量}
+沿用连续极限稿第 2、3 节的三层质量表示。每轮是若干实向量和反射的正交直和。相邻轮只需三层平方长度相同。写 \(\Pi_0,\Pi_1,\Pi_2\) 为全体均匀方向、块间零和、块内零和三层的投影。单项的每块有一对实坐标，第一项为块均匀方向，第二项为块内零和方向。反射前后写成
+\[
+\binom{a'_i}{b'_i}=
+\begin{pmatrix}t_i&s_i\\s_i&-t_i\end{pmatrix}
+\binom{a_i}{b_i},\qquad
+t_i=1-2f_i,\quad s_i=\sqrt{1-t_i^2},\qquad
+0\le f_i\le1,\quad\sum_i f_i\le c .
+\]
+另有一个前后均属第三层的闲置坐标。将混合权重的平方根吸收到向量中，记单项输入及输出共有的平方长度为 \(E\)。\par
+固定此项的所有 \(a_i,a'_i\)。在一块分配为 \(f\) 时，所需的最小平方长度为
+\[
+e_i(f)=\frac{(a_i+a'_i)^2}{4(1-f)}
++\frac{(a_i-a'_i)^2}{4f}.
+\tag{3}
+\]
+分母为零时，分子为零的一项按零计，分子非零按正无穷计。内点处把 \(b_i=(a'_i-t_i a_i)/s_i\) 代入 \(a_i^2+b_i^2\) 即得 (3)。端点处可取 \(b_i=b'_i=0\)。\par
+在上述预算内最小化 \(\sum_i e_i(f_i)\)。因下半连续和紧性，极小点存在，极小值不超过原来的 \(E\)。剩余平方长度全放到闲置坐标。这样保持了所有块均匀坐标及总平方长度，故前后三层质量完全不变。对各项各轮分别做此替换后，重新选取保持三层的相邻轮正交映射即可。此举只需用于第二轮及后续各轮。\par
+内点块直接求导得
+\[
+e'_i(f_i)=4 b_i b'_i/s_i^2 .
+\]
+单个内点坐标可向下改变，两个内点可等量反向改变，预算未满时还可向上改变。因此每项有一个 \(\gamma\ge0\)，使
+\[
+b_i b'_i=-\gamma s_i^2\quad(0<f_i<1).
+\tag{4}
+\]
+没有内点时取 \(\gamma=0\)。若 \(\gamma>0\)，则总量必为 \(c\)，故
+\[
+\sum_i s_i^2=4\Big(c-\sum_i f_i^2\Big)\ge4\xi(1-\xi).
+\]
+这是因为固定总量时，把内点两两向端点移动以增加平方和，最后至多剩一个内点。令 \(B'\) 为这一项输出第三层的总长度，包含闲置坐标。由柯西不等式得到
+\[
+4\xi(1-\xi)\gamma\le\sum_i |b_i b'_i|
+\le \sqrt E\,B'. \tag{5}
+\]
+当 \(\gamma=0\) 时 (5) 也成立。该估计将在 \(B'\) 很小时控制误差。\par
+\sect{3. 逐块取整与总槽数}
+设 \(n\ge8,\ h=1/n\)。对每个已经在网格上的 \(f_i\) 保持原样。其余情形暂略下标，令 \(l<t<u\) 为 \(t=1-2f\) 的两个相邻可用网格端点，\(u-l=2h\)。取 \(\widehat t\in\{l,u\}\)，并写 \(\widehat s=\sqrt{1-\widehat t^2}\)。\par
+{\cb 中间情形。} 若 \(l<1/2,\ u>-1/2\)，按 \(\mathbb E\widehat t=t\) 选概率。于是 \(\operatorname{Var}(\widehat t)\le h^2\)。整个区间在 \([-3/4,3/4]\) 内，函数 \(s(t)=\sqrt{1-t^2}\) 的二阶导数绝对值至多 \(64/(7\sqrt7)<4\)。故
+\[
+|\mathbb E\widehat s-s|\le2h^2 .
+\tag{6}
+\]
+{\cb 近端点情形。} 若 \(l\ge1/2\) 或 \(u\le-1/2\)，按\par
+\(\mathbb E\widehat t^2=t^2\) 选概率。两端同号且平方不同，这给出合法概率。此时 \(\mathbb E\widehat s^2=s^2\)。记
+\[
+\delta=t-\mathbb E\widehat t=\frac{(t-l)(u-t)}{l+u},
+\qquad \bar t=\frac{\mathbb E(\widehat t\widehat s^2)}{s^2}.
+\]
+有 \(|\delta|\le h^2\)。因为 \(\bar t\) 是端点的加权平均，且 \(\widehat t^2=(l+u)\widehat t-lu\)，所以
+\[
+|t-\bar t|\le2h,\qquad
+(t-\bar t)s^2=\delta s^2+(l+u)\operatorname{Var}(\widehat t),\qquad
+|t-\bar t|s^2\le3h^2 .
+\tag{7}
+\]
+{\cb 合并各块。} 对每项，预期总计数满足
+\[
+\sum_i\mathbb E\left[\frac{n(1-\widehat t_i)}2\right]
+\le cn+\frac K{2n}.
+\]
+存在保持各块上述边际概率的联合分布，使每次总计数都不超过
+\[
+\left\lceil cn+\frac K{2n}\right\rceil . \tag{8}
+\]
+确实，先取各计数的期望，加一项空位使总和等于它的上整。每次将两个非整数坐标等量反向移动，沿两方向走到首先碰到相邻整数的位置，按与反向步长成比例的概率选择方向。各坐标条件期望不变，每次至少固定一个整数，最后总和为整数排除只剩一个非整数。去掉空位即可。每个计数只在初始期望的上下整中取值，其边际概率由期望唯一决定。\par
+\sect{4. 一步近似和保留的分支}
+以下在三层表示上工作。记单项的原反射为 \(\mathcal R\)，理想输入为 \(w\)，\(\|w\|^2=E\)。将第 3 节联合分布的每种结果放进一份正交空间，各结果的真实网格反射直和记为 \(\widehat{\mathcal R}\)。若结果的概率为 \(\omega\)，定义输入等距映射 \(J\)，在该份空间中把每个 \(a_i\) 和闲置坐标乘以 \(\sqrt\omega\)，中间情形或未变动的 \(b_i\) 也乘以 \(\sqrt\omega\)。近端点的 \(b_i\) 则乘以
+\[
+\sqrt\omega\,\widehat s_i/s_i .
+\]
+因为这些坐标原来均有 \(s_i>0\)，且 \(\mathbb E\widehat s_i^2=s_i^2\)，这个映射等距。所有块均匀坐标使用同一组 \(\sqrt\omega\)，故 \(J\) 保持三层。空块和满块中形式上的额外第三层方向只贡献前后相同的第三层质量，可由第三层闲置项实现。\par
+可先用 \(J^\top\) 投回原空间。中间块的压缩矩阵为反射矩阵的期望，由 (6) 可知算子范数误差至多 \(2h^2\)。近端点块的压缩矩阵为
+\[
+\begin{pmatrix} t_i-\delta_i&s_i\\s_i&-\bar t_i\end{pmatrix}.
+\]
+其算子范数误差至多 \(2h\)。因此先有不使用 (5) 的界
+\[
+\|(J^\top\widehat{\mathcal R}J-\mathcal R)w\|
+\le2h\sqrt E . \tag{9}
+\]
+{\cb 改进第三层的投影。} 可以保留前两层的输出映射，在第三层另外选择一个等距嵌入 \(J'\) 的第三层部分。记原输出为 \(v=\mathcal Rw\)，临时向量为 \(\tilde v\)。它从 \(v\) 出发，只把近端点块的 \(b'_i\) 改成 \(b'_i+(t_i-\bar t_i)b_i\)。由 (6)、(7) 可知
+\[
+\|J^\top\widehat{\mathcal R}Jw-\tilde v\|\le2h^2\sqrt E .
+\]
+记 \(\tilde B=\|\Pi_2\tilde v\|\)。由 (4)、(7)，
+\[
+(B')^2-\tilde B^2
+\le 2\sum_{\qcc{近端点}}|b_i b'_i|\,|t_i-\bar t_i|
+\le 6K\gamma h^2 .
+\]
+若 \(B'>0\)，除以 \(B'+\tilde B\) 并用 (5)。若 \(B'=0\)，没有正的长度损失。两种情形均有
+\[
+[B'-\tilde B]_+\le
+\frac{3K}{2\xi(1-\xi)}h^2\sqrt E ,
+\qquad [x]_+=\max(0,x).
+\tag{10}
+\]
+具体地，固定 \(J'=J\) 在前两层上的限制。令\par
+\(L'=\|\Pi_2\widehat{\mathcal R}Jw\|\)。在第三层选 \(J'\) 使\par
+\((J')^\top\widehat{\mathcal R}Jw\) 的第三层分量与原目标第三层同向，长度为 \(\min(B',L')\)。若目标为零就令该投影为零。增加一份零输入的直和空间即可容纳未投出的余量。此选择只针对固定的理想向量作一次，得到的 \(J'\) 对任意实际输入均保持分层等距。因为 \(L'\ge\|\Pi_2J^\top\widehat{\mathcal R}Jw\|\)，改选投影不会增大 (9) 的误差。另由
+\[
+[B'-L']_+\le [B'-\tilde B]_+
++\|\Pi_2(J^\top\widehat{\mathcal R}Jw-\tilde v)\|
+\]
+及前两层的误差，按欧氏范数的三角不等式合并。具体地，若前两层误差为 \(a\)，临时第三层误差为 \(b\)，式 (10) 右侧为 \(D\)，则总误差至多 \(\sqrt{a^2+(b+D)^2}\le\sqrt{a^2+b^2}+D\)。这样 \(2h^2\sqrt E\) 只计一次，得到
+\[
+\|\big((J')^\top\widehat{\mathcal R}J-\mathcal R\big)w\|
+\le \varepsilon_n\sqrt E,\qquad
+\varepsilon_n=\min(2/n,C/n^2).
+\tag{11}
+\]
+{\cb 拼接含义。} 对任意实际输入，先用 \(J\) 保持各层长度，再做真实的一轮分配。把输出分解到 \(J'\) 的像及其正交补上。这两个分支的三层质量逐层相加就是原输出质量，因为 \(J'\) 保持三层。对各分支分别作置换平均后，Gram 的相加与等距拼接保证这一步可行。保留分支的向量由收缩算子 \((J')^\top\widehat{\mathcal R}J\) 描述，正交补上的分支此后闲置。这些矩阵用于表示质量约束，不要求物理查询能对输入标签作任意线性变换。\par
+\sect{5. 余下各轮的总误差}
+首轮之后保留原临界轨道的质量。对第二轮至末轮的每个直和项作第 2 至 4 节的处理。各项误差平方相加，每轮在理想输入上的误差至多 \(\varepsilon_n\)。用原先保持三层的正交映射连接保留分支。因为每个压缩算子范数至多一，实际保留向量与理想向量的距离每轮至多增加 \(\varepsilon_n\)。记终点理想单位向量为 \(w_T\)，保留分支的次归一化向量为 \(v_T\)。则
+\[
+\|v_T-w_T\|\le e_n=(T-1)\varepsilon_n . \tag{12}
+\]
+这里首轮后的理想质量如何获得，见第 6 节。所有分支的末态质量之和记为 \(z\)，总质量为一。若 \(T=1\)，直接取 \(e_n=0\)。\par
+{\cb 保证正确。} 记 \(B=\Pi_0-\Pi_1/k,\ G=I-B\succeq0\)。临界轨道满足 \(\langle w_T,Bw_T\rangle=0\)，且 \(\|G w_T\|^2\le K/k\)。后一点由 \(\|\Pi_0 w_T\|^2=\|\Pi_1 w_T\|^2/k\le1/K\) 得到。由于正交补分支对 \(G\) 的贡献非负，
+\[
+s(z)=z_0-z_1/k
+\le 1-\langle v_T,Gv_T\rangle
+\le 2\sqrt{K/k}\ e_n .
+\tag{13}
+\]
+最后一步使用 \(G\) 的二次项非负。\par
+{\cb 一般目标。} 在理想终点选定连续极限稿式 (11)中使成功率取等的投影 \(\mathcal Q\)。按该式的读出公式，保留分支单独贡献至少
+\[
+\|\mathcal Qv_T\|^2\ge A-2e_n .
+\]
+完整质量的读出贡献不低于各分支贡献之和，因为可以保留正交标签。因此当 \(A<1\) 时
+\[
+\frac{k}{K}\big(\sqrt{z_0}-\sqrt{z_1/k}\big)^2
+\le 1-A+2e_n . \tag{14}
+\]
+\sect{6. 首轮把临界质量与额外分支一起实现}
+设 \(M\) 为准备使用的整数预算，\(cn<M<Kn/2\)，记
+\[
+d=M-cn,\qquad p_c=1-2c/K,\qquad p_M=1-2M/(Kn).
+\]
+令 \(x=(X,1-X-R,R)\) 是连续临界轨道的首轮质量。必有 \(X\ge p_c^2\)。置 \(\lambda=p_M^2/X\in(0,1)\)。若 \(d\ge K/(2n)\)，则
+\[
+\frac{1-\lambda}{\lambda}\ge \frac{4d}{Knp_c}\ge\frac{4d}{Kn},
+\qquad 1-\lambda\ge\frac{2d}{Knp_c}\ge\frac1{n^2}.
+\tag{15}
+\]
+这里对 \(u=2d/(Knp_c)\in(0,1)\) 使用 \(\lambda\le(1-u)^2\)、\((1-u)^{-2}\ge1+2u\)。\par
+有一个有限满槽首轮可实现质量
+\[
+\lambda x+(1-\lambda)(0,1-v,v),\qquad 0\le v\le1 .
+\tag{16}
+\]
+额外分支可以在剩余轮次内保持第一层为零，最终第二层质量至少为 \(\sigma\)。下面分别证明。\par
+令 \(\rho=M/n,\ a=\lfloor\rho\rfloor,\ h_0=\rho-a,\ r^2=4h_0(1-h_0)/K\)。满槽首轮第三层区间为 \([r^2,R_{\max}]\)。均衡分配的整数误差给出
+\[
+R_{\max}=1-p_M^2-\frac{4j(K-j)}{K^2 n^2}
+\ge1-p_M^2-\frac1{n^2},\qquad j=M\bmod K .
+\]
+因此由 (15) 有 \(\lambda R\le\lambda-p_M^2\le R_{\max}\)。另一方面，\hyperlink{capacity-threshold}{门槛稿式 (5)} 是所有连续分配的支撑不等式，故
+\[
+X+\frac{p_M}{1-h_0}R\ge p_M^2+\frac{p_M}{1-h_0}r^2 .
+\]
+取 \(Y=\max(r^2,\lambda R)\)。满槽可实现 \(Y\)，且
+\[
+v=\frac{Y-\lambda R}{1-\lambda}
+\le r^2+p_M(1-h_0)
+=(1-h_0)(1-2a/K+2h_0/K)=:\Gamma(\rho) .
+\]
+当 \(a=0\)，有 \(1-\Gamma(\rho)=\rho(1-2/K+2\rho/K)\ge2c^2/K\)。当 \(a\ge1\)，有
+\[
+1-\Gamma(\rho)=2a/K+h_0(1-2(a+1)/K)+2h_0^2/K\ge1/K ,
+\]
+因为 \(2a\le K-1\)。故保持额外分支闲置即可保证其第二层质量至少为 \(\min(1,c^2)/K\)。\par
+当 \(T\ge2,c\ge1\) 时，还可用满槽构造第 3 节在一轮内转到纯第二层。当 \(h_0=0\)，有 \(Y=\lambda R\)，故 \(v=0\)。当 \(h_0>0\)，有 \(h_0\ge1/n\) 且 \(a\ge1\)，故
+\[
+\Gamma(\rho)\le 1-h_0\le1-1/n
+\le1-(n\bmod2)/n^2 .
+\]
+同一构造仍适用。该额外分支只在第二轮使用至多 \(n\le M\) 个槽，随后闲置。\par
+实际网格上的首轮实现 (16) 的混合质量。理想质量 \(x\) 只需作为其中一条归一化支路出现。由置换平均后的 Gram 等式，首轮质量相等即允许按 (16) 等距拆分，主分支以权重 \(\lambda\) 接上第 5 节的轨道。设混合后的末态为 \(z'\)。由额外分支的第一层质量为零、最终第二层质量至少 \(\sigma\)，有
+\[
+\begin{aligned}
+s(z')&\le\lambda s(z)-(1-\lambda)\sigma/k,\\
+[g(z')]_+&\le\sqrt\lambda\,[g(z)]_+,\qquad
+g(z)=\sqrt{z_0}-\sqrt{z_1/k}.
+\end{aligned} \tag{17}
+\]
+若 \(s(z')\le0\)，可再与全程闲置混合到保证正确。\par
+\sect{7. 合并常数与边界}
+首先，\(\lfloor Kn/2\rfloor\) 个槽总能在一轮内保证正确。取集中分配，有 \(p_M^2\le1/(Kn)^2,\ r^2\le1/K\)，故 \(Kp_M^2+r^2\le1\)，即 \(s\le0\)。与闲置混合即可。若 \(n<8\)，有 \(D_A\min(2,C/n)=2D_A\ge4K>Kn/2\)，所以 (2) 直接成立。\par
+以下设 \(n\ge8\)。取 \(M=\lceil cn+D_A\min(2,C/n)\rceil\)，若它已不小于 \(\lfloor Kn/2\rfloor\)，仍使用上段结论。否则
+\[
+d\ge D_A\min(2,C/n)=D_A n\varepsilon_n\ge K/(2n).
+\]
+这同时覆盖 (8) 与 (15)。若 \(A=1\)，则
+\[
+\frac{1-\lambda}{\lambda}\frac{\sigma}{k}
+\ \ge\ \frac{4D_A\sigma}{Kk}\varepsilon_n
+\ \ge\ 2\sqrt{K/k}(T-1)\varepsilon_n.
+\]
+代入 (13)、(17) 即可保证正确。若 \(A<1\)，则
+\[
+(1-A)\frac{1-\lambda}{\lambda}
+\ge 2(T-1)\varepsilon_n .
+\]
+代入 (14)、(17) 得 \(k[g(z')]_+^2/K\le1-A\)。这就证明 (2) 的上界，下界来自网格包含于连续域。\par
+最后，当 \(T\ge2\) 时，由全局段的可达角，
+\[
+c\le K\sin^2(\pi/(4T))\le K\sin^2(\pi/8).
+\]
+令均匀层长度达到零，再与闲置混合即可。若 \(c>1\)，必有 \(K\ge7\)。此时 \(A=1\) 给出 \(\sigma=1,\ D_A=U/2\)，故定理 1 随定理 2 成立。\par
+本证明没有使用临界向量各分量的正下界。额外槽数趋于零的量是上整符号内的实数修正项，整数差 \(M_A(n)-\lceil cn\rceil\) 仍可能为一。\par
+\page{03}{窄槽与一轮}{一轮全域和窄槽多轮的最少查询槽数}\hypertarget{capacity-narrow}{}
+\sect{1. 反向问题与结论}
+把 \(Kn\) 个地址分成 \(K\ge2\) 个等长块，唯一标记，输出标记所在的块。每轮至多同时调用 \(m\) 次标准位查询，允许任意辅助空间、已知操作、相干闲置和轮间自适应。固定最坏分支轮数上限 \(T\ge1\)，记保证答对所需的最少槽数为 \(M(n)\)。在连续分配模型中，把各块变号地址比例之和的上限记为 \(\rho\)，能保证答对的最小 \(\rho\) 记为 \(c\)。有限模型的每一步都在连续模型中，故
+\[
+M(n)\ge m_0(n):=\lceil cn\rceil .
+\]
+{\cb 定理。}\par
+1. 若 \(T=1\)，任意 \(K,n\) 均有 \(M(n)=m_0(n)\)。临界比 \(c\) 是式 (2) 的有理数。\par
+2. 若 \(K=2\)，任意 \(T,n\) 均有 \(M(n)=m_0(n)\)，其中 \(c=\sin^2(\pi/(4T))\)。\par
+3. 若 \(K\ge3,\ T\ge2\)，本章只研究 \(c\le1\)，等价于
+\[
+\rho_0:=K\sin^2\!\frac{\pi}{4T+2}\le1 .
+\]
+此时 \(0<c<\rho_0<1\)，可按第 3 节的一元方程确定。对{\cb 每一个}正整数 \(n\) 都有
+\[
+\boxed{\qquad M(n)\in\{m_0(n),\,m_0(n)+1\},\qquad M(n)\le n .\qquad} \tag{1}
+\]
+只需对 \(m=m_0(n)\) 做一次有限成功率检验，即可判定取哪一项。更强的是，{\cb 至多有限多个块长需要第二项}，且有可计算的截止点。此结论不要求先知道 \(c\) 是否有理。\par
+4. 两轮且 \(c\le1\) 时，所有 \(n\) 都只需第一项。三轮起第二项确实可能出现。例如 \(K=7,T=3\) 时，全部正整数块长中恰有 \(n=3\) 这一个例外，此时 \(m_0=1,\ M=2\)。\par
+\sect{2. 一轮的分段线性判据}
+令 \(k=K-1\)。取 \(0\le\rho\le K/2\)，写 \(a=\lfloor\rho\rfloor,\ h=\rho-a\)。将首轮查询尽量集中，即查满 \(a\) 个块，再查一个块的 \(h\) 比例。按全体均匀、块间零和、块内零和三层排列，其前两层质量为
+\[
+X=(1-2\rho/K)^2,\qquad
+Y=\frac4K(a+h^2-\rho^2/K).
+\]
+和首轮稿第 4 节的配方一致，保证答对只需判定是否能使 \(kX-Y=0\)。只要有分配使该量非正，便可与全程闲置的正值混合到零。这个量对扇区质量线性，因此若全部分配严格为正，混合也不能成功。\par
+给定实际使用的总比例，集中分配使各块比例平方和最大，故最小化 \(kX-Y\)。再代入上式，有
+\[
+\frac K4(kX-Y)=\Gamma(\rho)
+=\left(a-\frac K2\right)^2-\frac K4-(k-2a)h .
+\]
+这是连续分段线性函数，在 \([0,K/2]\) 非增，只有奇数 \(K\) 的末半段为常数，且那时已经严格为负。网格总比例为整数除以 \(n\) 时，集中分配也严格符合网格要求。整数节点上的二次式首次穿零所在的区间由根 \((K-\sqrt K)/2\) 确定。因此令
+\[
+a_0=\left\lfloor\frac{K-\sqrt K}{2}\right\rfloor,\qquad
+\boxed{\quad c=a_0+
+\frac{(K-2a_0)^2-K}{4(K-1-2a_0)}.\quad} \tag{2}
+\]
+分母为正。奇数 \(K\) 时 \(c\le(K-1)/2\)，偶数 \(K\) 时 \(c\le K/2\)，所以上取整后仍不超过 \(\lfloor Kn/2\rfloor\)。这证明了 \(M(n)=\lceil cn\rceil\)。\par
+恰在 \(K\) 为完全平方数时 \(c\) 是整数。比如 \(K=4,5,9\) 依次给出 \(1,3/2,3\)。这里每轮槽数是上限。若额外要求所有扇区都恰好变号 \(M(n)\) 个地址，结论可能失效。例如 \(K=3,n=1\) 时 \(M=1\)，但任一大小为一的变号集合均给 \(X=1/9,\ Y=8/9\)，需要混入闲置才能调到 \(2X=Y\)。\par
+\sect{3. 多轮窄槽的连续临界值}
+双块时，双块公式第 6 节给出的零错误条件是 \(2T\arcsin\sqrt{\rho}\ge\pi/2\)，直接反解便得第 1 节的第二项。该式在任意网格都成立，连续版可用下文的逼近论证。当 \(T\ge2\)，\(2-4c=2\cos(\pi/(2T))\) 是落在 \((1,2)\) 的代数整数，故 \(c\) 无理。\par
+以下设 \(K\ge3,T\ge2\)。在 \(\rho=1\)，整块公式给出保证答对的充要条件 \((2T+1)\arcsin(1/\sqrt K)\ge\pi/2\)。其必要性也可直接由全局角界和末态第一层质量至多 \(1/K\) 得到，充分性由整块集中搜索给出。由预算单调性，这正是 \(c\le1\) 的范围。若 \(\rho_0=1\)，则 \(2\cos(\pi/(2T+1))=2-4/K\) 是 \((1,2)\) 内的有理代数整数，矛盾。这里用到的代数整数性也可由整系数首一递推 \(R_0=2,R_1=X,\ R_{j+1}=XR_j-R_{j-1}\) 及 \(R_j(2\cos y)=2\cos(jy)\) 看出。故在所研究的范围内 \(\rho_0<1\)。\par
+\smallskip{\cb\color{accent} 3.1 单调角度}\par\nobreak
+取 \(0<\rho\le\rho_0\)。沿用并行曲线稿的局部轮数选择规则，写
+\[
+\begin{gathered}
+\delta=2\arcsin\sqrt\rho,\quad
+\theta=\arcsin\sqrt{\rho/K},\quad
+\phi_c=\arccos\frac{K-2}{2k},\quad
+a=\sqrt{k/K},\quad R=\sqrt{K(1-\rho)/\rho},\\
+A_j=\frac{K-2+2\cos(j\delta)}K,\quad
+B_j=\frac{2\sin(j\delta)}{\sqrt K},\\
+C_j=\frac{K-2-2k\cos(j\delta)}K,\quad
+W_j=\sqrt{B_j^2+C_j^2/k}=\sqrt{K/k-A_j^2}.
+\end{gathered}
+\]
+这里 \(R\) 是前稿记作 \(M\) 的实参数。令 \(\ell\) 为距\par
+\(\arccos(\cos\phi_c\cos(\delta/2))/\delta\)\par
+最近的正整数，等距时取小者。置
+\[
+s=\min(T,\ell),\qquad t=T-s,\qquad
+Y(\rho)=\arccos(aA_s)+2t\theta . \tag{3}
+\]
+有 \(0<s\delta<\pi\)，且 \(A_s>0\)。对 \(K\ge4\) 这由余弦范围得到。对 \(K=3,\ell=1\)，因 \(\rho\le\rho_0<K/4\) 有 \(A_1=1-4\rho/K>0\)。若 \(K=3,\ell\ge2\)，选择规则给 \(\rho< K/(8k)=3/16\)，故 \(s\delta<\pi/2+\delta/2<2\pi/3\)。\par
+\(Y\) 连续且严格递增。设 \(g(u)=\arccos(\cos\phi_c\cos u)\)。在 \(0<u<\pi/2\) 有 \(g(u)>u,\ 0<g'(u)<1\)，故 \(g(u)/(2u)\) 严格递减。截断后的 \(s\) 只可能发生有限次相邻切换。固定 \(s\) 时两项之和严格递增。在 \(j+1\) 与 \(j\) 的切换点，\(R C_j=-kB_j\)。由余弦加法公式有
+\[
+A_{j+1}=A_j\cos(2\theta)+\frac{2\rho}K(C_j-RB_j)
+=A_j\cos(2\theta)-W_j\sin(2\theta).
+\]
+第二个等号用了切换关系及 \(R^2+k=K/\rho-1\)。两侧对应角度满足\par
+\(\arccos(aA_{j+1})=\arccos(aA_j)+2\theta\)，因为右端在 \((0,\pi)\)。这给出连续拼接。定义 \(Y(0)=\arccos a<\pi/2\)。\par
+对 \(0<\rho<\rho_0\)，连续问题能保证答对当且仅当 \(Y(\rho)\ge\pi/2\)。理由是前稿的早段及中段成功率上界可统一写为 \(1-[\cos Y]_+^2\)，其中 \(Y<\pi\)。当 \(m\) 被 \(K\) 整除时上界取等。为将结论推广到实比例，令块长趋于无穷，取 \(m=K\lfloor n\rho/K\rfloor\)，网格最优值给连续问题的可行下界。反向用 \(m=K\lceil n\rho/K\rceil\)，把任意连续可行轨道的各分配比例向下取到 \(1/n\) 网格，保持连续极限稿第 3 节的层内正交映射不变。由反射矩阵的连续性，所得可行值趋于原值。两边均由 (3) 的连续性趋于同一表达式。整块和双块的相应极限同理，整块还可直接取 \(m=n\)。\par
+\smallskip{\cb\color{accent} 3.2 连续临界值严格小于全局搜索的比例}\par\nobreak
+在 \(\rho=\rho_0\) 取前 \(T-1\) 轮全局集中搜索，三层长度记为 \((p,\sqrt k\,u,r)\)，其中
+\[
+p=\cos\alpha,\quad u=\sin\alpha/\sqrt{K/\rho-1},\quad
+r=Ru,\quad \alpha=2(T-1)\theta .
+\]
+有 \(p>u>0\)。最后做一次局部旋转。按并行曲线稿式 (6)，第二层取带符号坐标 \(v=\pm u\) 时，末端两振幅之差为 \(A_1p+C_1v-B_1r\)，和为 \(p+v>0\)。取 \(v=-u\) 即全局集中方案的最后一步，其差\par
+\(\cos((2T+1)\theta)/\cos\theta=0\)。\par
+若 \(C_1<0\)，改取 \(v=u\) 就使差严格为负。若 \(C_1\ge0\)，有 \(R C_1<k B_1\)，因为 \(C_1=4k\rho/K-1,\ B_1=4R\rho/K\)。令
+\[
+H_{*,1}=\frac{C_1^2}{kW_1^2},\qquad H_+=\frac{k}{K/\rho-1}.
+\]
+此时 \(H_{*,1}<H_+\)。连续模型的全局前缀可在均分与集中间调节，使第二层占后两层质量的比例遍历 \([0,H_+]\)。这也可由全局段的可达区间取可整除网格并过极限得到。选 \(H_{*,1}\)，取\par
+\(v=-C_1\sin\alpha/(kW_1),\ r=B_1\sin\alpha/W_1\)。\par
+由严格的 Cauchy–Schwarz 不等式，差降至 \(A_1p-W_1\sin\alpha<0\)，和仍为正。\par
+两种构造均可固定原来的均分与集中混合权重，在稍小的 \(\rho\) 继续使用。由连续性，末端差仍为负，和仍为正。混入全程闲置便能准确读出。因此 (3) 在开区间 \((0,\rho_0)\) 中唯一地解出
+\[
+\boxed{\quad Y(c)=\pi/2 .\quad} \tag{4}
+\]
+在 \(c\) 处有 \(s=\ell<T\)，因为 \(A_s>0\)。在整个 \([c,\rho_0]\) 都有 \(t\ge1\)。\par
+{\cb 代数判定。} 对有理输入 \(\rho=m/n\)，可直接按上界程序使用有理数递推判断连续问题是否达标。对 \(0<\rho<\rho_0\) 也可在 (3) 的每个分段使用 \(a^2 A_s^2\le\sin^2(2t\theta)\)。令 \(z=4\rho/K\)。由第 3 节的递推，(4) 在所在分段等价于
+\[
+4k\bigl(K-2+R_s(2-Kz)\bigr)^2
+=K^3\bigl(4-R_t(2-z)^2\bigr). \tag{5}
+\]
+平方前两边均非负，且角度只在上述区间使用。把两边移到一起得到非零整系数多项式，因在 \(z=0\) 处非零。若要区分有理非整数与无理数，可对 \(1\le s<T\) 的有限组式 (5) 使用有理根定理，逐一核对区间、选段和 (4)。临界比为整数在这一范围内已经排除。下文的取整证明对有理和无理临界比统一成立。\par
+\sect{4. 所有块长至多多用一个槽}
+先在 \([c,\rho_0]\) 上给出读出角的统一斜率。在每个光滑分段，
+\[
+Y'(\rho)\ \ge\ \frac{t}{\sqrt{\rho(K-\rho)}}>\frac{31}{100} . \tag{6}
+\]
+若 \(3\le K\le11\)，由 \(t\ge1,\rho<1\) 得下界 \(1/\sqrt{10}\)。若 \(K\ge12\)，由 \(2t\theta\ge\arcsin(aA_s)\ge aA_s\) 与 \(\theta\le\tan\theta\)，有
+\[
+\frac{t}{\sqrt{\rho(K-\rho)}}\ge\frac{aA_s}{2\rho}
+\ge\frac12\sqrt{\frac{11}{12}}\left(1-\frac4{12}\right)>\frac{31}{100}.
+\]
+由连续拼接，此斜率界可跨过所有切换点积分。\par
+现在取 \(m_0\le m<n,\ \rho=m/n<\rho_0\)，写 \(s=\ell\)，并令
+\[
+j=m\bmod K,\qquad H_-=\frac{j(K-j)}{m(Kn-m)},\qquad
+H_*=\frac{C_s^2}{kW_s^2}.
+\]
+总有 \(H_-\le1/n\)，因为 \(j(K-j)\le km,\ Kn-m\ge kn\)。若 \(H_-\le H_*\)，前稿直接达到连续上界。若 \(H_->H_*\)，全局前缀取最均分分配，选对第二层有利的符号。局部后缀的末差为
+\[
+A_s\cos(2t\theta)-W'\sin(2t\theta),\quad
+W'=|C_s|\sqrt{H_-/k}+B_s\sqrt{1-H_-}.
+\]
+有 \(W'\ge W_s\sqrt{1-H_-}\)。事实上若令\par
+\(\lambda=\arcsin\sqrt{H_*},\ \mu=\arcsin\sqrt{H_-}\)，\par
+则 \(W'=W_s\cos(\mu-\lambda)\)，且 \(0\le\lambda<\mu\)。局部旋转保持两振幅之和为正，因为 \((2t+1)\theta<\pi/2\) 且所用第二层占比至多 \(H_+\)。因此只需
+\[
+\arctan(W'/A_s)+2t\theta\ge\pi/2
+\]
+便可混入闲置实现零错误。此处只判断有符号差的正负。\par
+当 \(n\ge3\)，置 \(z=W_s/A_s>0,\ b=\sqrt{1-H_-}\)。相对 (3) 损失的角度至多
+\[
+\begin{aligned}
+\arctan z-\arctan(bz)
+&\le\frac{(1-b)z}{1+bz^2}\le\frac{1-b}{2\sqrt b}\\
+&=\frac{H_-}{2(1+b)\sqrt b}
+\le\frac{25}{81}H_- .
+\end{aligned}
+\]
+最后一步用 \(b\ge\sqrt{2/3}>4/5,\ \sqrt b\ge(2/3)^{1/4}>9/10\)。而 \(25/81<31/100\)。由 (6)，只要 \(\rho-c\ge H_-\)，即可保证答对。若 \(m=m_0+1<n\)，则必有 \(n\ge3\) 且 \(\rho-c\ge1/n\ge H_-\)。若达到整块或 \(\rho_0\)，全局集中搜索已足够。这证明式 (1)，也覆盖 \(n=1,2\)。\par
+{\cb 何时需要进一步检验。} 取 \(m=m_0,\ n\ge3\)，只有同时满足
+\[
+\rho<\rho_0,\qquad H_->H_*,\qquad
+0\le m_0-cn<nH_-\le\frac{K^2}{4c(K-1)n} \tag{7}
+\]
+才可能需要第二项。最后一个界来自 \(j(K-j)\le K^2/4\)。这些条件只用于排除例外，余下情况可用有限精确式及精确阈值程序判定。\par
+\sect{5. 临界点不能恰好要求完全均分}
+要把 (7) 收紧为有限个候选，只需排除在连续临界点 \(C_\ell=0\)。这里不能直接套用同倍数放大分类中的有理比例结论，因为 (4) 的根可以无理。\par
+{\cb 引理。} 在 (4) 的临界点必有 \(C_\ell\ne0\)。\par
+{\cb 证明。} 假设 \(C_\ell=0\)。由于 \(0<\ell\delta<\pi\)，这等价于 \(\ell\delta=\phi_c\)。于是
+\[
+A_\ell=\frac{k-1}{k},\qquad
+\sin(2t\theta)=\frac{k-1}{\sqrt{kK}},\qquad t=T-\ell .
+\]
+先证 \(2t>\ell\)。由 \(\arcsin\) 的凸性，\(2\theta\le\delta/\sqrt K\)。若 \(2t\le\ell\)，则
+\[
+\frac{k-1}{\sqrt k}\le 2t\theta\sqrt K
+\le\frac{\ell\delta}2=\frac{\phi_c}2 .
+\]
+左端至少为 \(1/\sqrt2\)，右端至多为 \(\arccos(1/4)/2<1/\sqrt2\)，矛盾。最后一个严格不等式可用余弦交错级数 \(\cos\sqrt2\le1-1+1/6<1/4\) 验证。\par
+写 \(D=2t>\ell,\ u=2\cos\delta>0\)，则 \(2\cos(2\theta)=(u+2k)/K\)。由两条角度等式有
+\[
+R_\ell(u)=\frac{k-1}k,\qquad
+R_D\!\left(\frac{u+2k}{K}\right)=\frac{4(3k-1)}{kK}-2 . \tag{8}
+\]
+第二式由 \(2\cos(4t\theta)=2-4\sin^2(2t\theta)\) 得到。以 \(X=1/u\) 为新变量，定义整系数多项式
+\[
+F(X)=X^\ell R_\ell(1/X),\qquad
+G(X)=(KX)^D R_D\!\left(\frac{1+2kX}{KX}\right).
+\]
+由首一性，\(F(0)=G(0)=1\)。置\par
+\(B=4(3k-1)K^{D-1}-2kK^D\)。\par
+式 (8) 要求 \(X=1/u\) 同时满足\par
+\(kF=(k-1)X^\ell,\ kG=BX^D\)，因而是下列两式的共同根
+\[
+kF-(k-1)X^\ell,\qquad (k-1)G-BX^{D-\ell}F . \tag{9}
+\]
+取任意素数 \(p\mid k\)。第一式模 \(p\) 恰为 \(X^\ell\)，次数不降。第二式的常数项为 \(k-1\)，模 \(p\) 非零。故两式在有理数域上不可能有共同根。具体地，若有共同根，则其本原整系数最小多项式由 Gauss 引理在整数环中整除两式。由于第一式模 \(p\) 次数不降，此公因子模 \(p\) 仍有正次数，必须是 \(X\) 的正幂乘以非零常数，进而迫使第二式常数项为零，矛盾。引理得证。\par
+\sect{6. 可计算的全部例外}
+由引理，\(H_*\) 在临界点严格为正。若恰在局部轮数切换处，式 (3) 的选段规则取较小的轮数，右侧用的正是同一段。因此在 \(c\) 的某个右邻域内 \(H_*\) 有严格正的统一下界。另一方面，在 \(m=m_0\) 时
+\[
+H_-\le\frac{K^2}{4c(K-1)n^2}.
+\]
+故充分大的 \(n\) 必有 \(M(n)=\lceil cn\rceil\)。即使 \(c\) 有理且 \(cn\) 恰为整数，结论仍成立。\par
+下面给出无需先求代数数最小多项式的停止判据。取 \(N=4,8,16,\ldots\)，按连续判据二分求 \(j=\lceil cN\rceil\)，置
+\[
+a=(j-1)/N,\qquad b=(j+1)/N .
+\]
+对所有 \(n\ge N\) 同时有 \(a<c\le m_0(n)/n\le b\)。检查以下各项。\par
+1. \(0<a<b<\rho_0,\ \ell(a)<T\)。\par
+2. 对 \(1\le i\le\ell(a)\)，有 \(\sin(i\delta(b))>0\)。因相邻角之差小于 \(\pi\)，这排除跨过 \(\pi\)，故每个候选 \(C_s\) 在区间内递增。\par
+3. 对 \(\ell(b)\le s\le\ell(a)\)，两端 \(C_s(a),C_s(b)\) 同号且非零，并满足
+\[
+\frac{\min(|C_s(a)|,|C_s(b)|)^2}{K}
+\ge\frac{K^2}{4a(K-1)N^2}.
+\]
+左侧是 \(H_{*,s}=C_s^2/(K-kA_s^2)\) 的下界，右侧是全部 \(n\ge N\) 的 \(H_-\) 上界。\par
+这些检查全是有理数符号判定。若 \(c\) 落在分段内部，充分大的 \(N\) 只会留下一个候选，由引理知最终通过。若 \(c\) 在切换点，较小段有 \(RC_s=-kB_s\)，较大段有 \(RC_{s+1}=kB_{s+1}\)，后一等式由同一余弦切换条件得到。两段在该点的 \(C\) 都非零，且 \((s+1)\delta<\pi\)，故此时也会通过。由此得到一个可计算的 \(N\)，检查 \(1\le n<N\) 即可列出全部例外。\par
+\sect{7. 两轮无例外，三轮有例外}
+{\cb 两轮。} \(T=2\) 时，除双块外，所研究的范围恰为 \(3\le K\le10\)，因为 \(\rho_0=K(3-\sqrt5)/8\)。此时 \(s=t=1\)。式 (5) 化为
+\[
+(5K-4)z^2-(12K-8)z+4k=0,\qquad z=4c/K .
+\]
+取较小根得到
+\[
+c=\frac{K(3K-2-\sqrt{K(4K-3)})}{2(5K-4)} .
+\]
+根号内的整数严格位于 \((2K-1)^2\) 和 \((2K)^2\) 之间，故 \(c\) 无理。配套程序按第 6 节给出的停止判据得到以下截止点。对每个截止点以下的全部正整数块长，按 (7) 排除或调用原精确式复核，均未发生例外。因此两轮在此范围对任意 \(n\) 都有 \(M(n)=\lceil cn\rceil\)。\par
+\begin{center}\small\cnsmall\setlength{\tabcolsep}{3pt}\begin{tabular}{rrrrrrrrr}\toprule
+\(K\) & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10\\
+\midrule
+截止点 \(N\) & 32 & 128 & 64 & 128 & 128 & 256 & 256 & 1024\\
+\bottomrule\end{tabular}\end{center}
+{\cb 三轮的直接反例。} 取 \(K=7,T=3,n=3,m=1\)，有 \(\ell=1\)。连续曲线中的有符号差为
+\[
+\frac{4777-\sqrt{26049760}}{9261}<0 ,
+\]
+故 \(0<c\le1/3,\ m_0=1\)。然而按单查询精确程序，此时真实成功率为
+\[
+1-\frac67\left(\frac{82}{189}-\sqrt{\frac{66539}{357210}}\right)^2<1 ,
+\]
+因为 \(10\cdot82^2=67240>66539\) 且 \(357210=10\cdot189^2\)。所以 \(M(3)=2\)。同一参数下若把块长和槽数同时乘以 7，比例仍为 \(1/3\)，但槽数可被 \(K\) 整除，连续上界已能达到。\par
+下列四组的例外表均覆盖全部正整数块长。截止点是证书给出的充分起点，未要求最小。\par
+\begin{center}\small\cnsmall\setlength{\tabcolsep}{3pt}\begin{tabular}{rrrrrr}\toprule
+\(K\) & \(T\) & 截止点 \(N\) & 唯一例外 \(n\) & \(m_0\) & \(M(n)\)\\
+\midrule
+6 & 3 & 128 & 15 & 4 & 5\\
+7 & 3 & 128 & 3 & 1 & 2\\
+9 & 4 & 128 & 4 & 1 & 2\\
+10 & 4 & 16384 & 18 & 5 & 6\\
+\bottomrule\end{tabular}\end{center}
+\sect{8. 复算}
+在本目录使用 Python 3.9 或更高版本并保留断言。运行第一条命令做核验，第二条以块数、轮数、块长为参数查询单个问题。\par
+python -B verify\_capacity\_narrow.py\par
+python -B verify\_capacity\_narrow.py 7 3 3\par
+程序调用本地前稿的有理数和根式符号判定，不用浮点近似决定阈值。枚举例外时先以 \(N^3\) 为公共分母夹住 \(c\)，据此确定各 \(m_0\)，两端不能确定时改用该块长自身的二分检验。按 (7) 排除候选时用 \(c\) 的上界，确保不误删可能的例外。\par
+除上表的完整证书外，程序直接枚举 48 个一轮问题的整数分配，复核 175 个双块问题。另对 \(2\le T\le6,\ 3\le K\le1/\sin^2(\pi/(4T+2)),\ 1\le n\le35\) 的 5950 组逐一复核实际最少槽数及少一槽不可行，其中 18 组需要在上取整后再加一个槽。该批有限测试仅作交叉核验。\par
+\page{04}{临界比例}{十一块两轮搜索的临界比例与一个严格的取整例外}\hypertarget{capacity-eleven}{}
+\sect{1. 结论}
+把地址分成 \(K=11\) 个等长块，每块 \(n\) 个地址，恰有一个标记。每轮并行调用至多 \(m\) 次标准位查询，最多两轮。允许任意辅助空间、已知操作、相干闲置和轮间控制。记对每个输入均能保证答对标记所在块所需的最少每轮槽数为 \(M(n)\)。把连续分配模型下达到同一目标的最小槽数比例 \(m/n\) 记为 \(c\)。\par
+{\cb 定理。} 第 3 节的有理方程组在给定闭盒中有唯一实根，由它确定
+\[
+c=1.0798116914643285627787652041149151297195\ldots .
+\]
+任意 \(n\) 都有 \(M(n)\ge\lceil cn\rceil\)。存在一个明确的块长满足严格不等式。具体地，
+\[
+\begin{aligned}
+n&=38669629832973598183262668231985341368556,\\
+\lceil cn\rceil&=41755918398242682256154882879076134603101,\\
+M(n)&=41755918398242682256154882879076134603102 .
+\end{aligned} \tag{1}
+\]
+这个例子的规模很大。它的作用是证明直接上取整有时会少算一个槽。\hyperlink{capacity-first}{后续的首例证明}确定了它的最小性。本章不据此断言有无穷多个例外。\par
+临界点的第一轮分配为一整块和另一块的 \(\epsilon=c-1\)。第二轮只用两块，忽略置换后其比例为
+\[
+(f_1,f_2)=\bigl(\epsilon(1+x_*),1-\epsilon x_*\bigr),\qquad
+\begin{aligned}
+x_*&=0.01840211435252069978\ldots,\\
+f_1&=0.08128039533732323725\ldots,\\
+f_2&=0.99853129612700532552\ldots .
+\end{aligned}
+\]
+这里 \(x_*\) 的单位沿用两轮放大稿，对应参数 \(b=1/\epsilon=12.52949263012355789714\ldots\)。只在分配参数化中使用这个实数，有限问题中的块长 \(n\) 和槽数 \(m\) 始终为整数。各层质量如下，所有小数均截断。\par
+\begin{center}\begin{tabular}{rrrr}\toprule
+时刻 & 全体均匀 & 块间零和 & 块内零和\\
+\midrule
+第一轮后 & 0.64588643579885752435 & 0.32740746043025833527 & 0.02670610377088414036\\
+第二轮后 & 0.08570244165129482303 & 0.85702441651294823039 & 0.05727314183575694656\\
+\bottomrule\end{tabular}\end{center}
+\sect{2. 对所有允许分配的势界}
+令 \(k=K-1=10\)。沿用三层表示中的投影 \(\Pi_0,\Pi_1,\Pi_2\)。对末态质量 \(u=(u_0,u_1,u_2)\) 定义
+\[
+g(u)=k u_0-u_1 .
+\]
+任意算法的最坏输入成功率上界为
+\[
+1-\frac{(\sqrt{k u_0}-\sqrt{u_1})^2}{K}.
+\]
+保持块结构的置换平均后可达到这个读出界。因此 \(g=0\) 给出可行的零错误读出。若有 \(g<0\) 的可行方案，可将它与 \(g=k\) 的全程闲置方案按权重 \(k/(k-g)\) 和 \(-g/(k-g)\) 取直和，再作置换平均，得到 \(g=0\)。相反，若能证明某一预算下所有方案均有 \(g>0\)，则该预算不足。\par
+{\cb 末轮势。} 考察比例上界 \(\rho\) 和实参数
+\[
+\frac{14}{13}\le\rho\le\frac{109}{100},\quad
+\frac{16}5\le Z\le\frac{17}5,\quad
+\frac{28}{25}\le\mu\le\frac{117}{100},\quad \nu>0 .
+\]
+末轮前后使用三层势
+\[
+D=(\nu-Z-1,-Z-1,\mu-Z-1),\qquad D'=(k,-1,0).
+\]
+这是两轮放大稿第 2 节的势除以 \(w\) 后令 \(\lambda\to1\) 得到的形式。下面直接核验有限的 \(D,D'\)，不对零值 \(w\) 作除法。\par
+令 \(e_0\) 为全体均匀单位向量，\(R_f\) 为分配 \(f=(f_i)\) 对应的反射，\(0\le f_i\le1,\ \sum f_i\le\rho\)。有
+\[
+R_fD'R_f-D= J+K R_f\Pi_0 R_f-\nu\Pi_0,\quad
+J= ZI-\mu\Pi_2+R_f\Pi_2R_f\succ0 .
+\]
+写 \(t_i=1-2f_i,\ \delta_i=1-t_i^2,\ \Delta_i=(Z-\mu)(Z+1)+\mu t_i^2\)，以横线记 \(K\) 个块的算术平均。由秩一检验第 3 节，置
+\[
+\begin{aligned}
+(F,G,H)&=\frac1K\sum_{i=1}^K
+\frac{(Z-\mu+t_i^2,\ Z+1-\mu t_i^2,\ t_i(Z+1-\mu))}{\Delta_i},\\
+\gamma&=H/(G+1/K),\qquad \Phi=F-\gamma H,\qquad \mathcal S=1-\nu\Phi .
+\end{aligned}
+\]
+则势差矩阵半正定当且仅当 \(\mathcal S\ge0\)。严格为正时势差正定。取等时核为一维。因而若所有允许的末轮扇区均有 \(\mathcal S\ge0\)，就有 \(g(u)\ge D\cdot I\)，其中 \(I\) 为第一轮后质量。这个检验覆盖相干使用不同分配的算法，因为可分解查询扇区，逐个取迹后求和。\par
+{\cb 压缩到两块。} 分配压缩引理适用于上述整段比例。其证明中取 \(\kappa=K=11\)，依赖块数及比例的界只用到
+\[
+4/5\le1-2\rho/K\le49/60,\qquad
+\frac{4(117/100)\rho}{K(4263/500)}<3/50,\qquad 2\rho/3<11/15 .
+\]
+直接代入该区间端点即可验证。故增加未满槽坐标严格增大 \(\Phi\)，满槽时若至少有三块非空，合并最小两个正坐标也严格增大 \(\Phi\)。连续域和允许的整数网格上都只需检查满槽两块分配。整数网格结论要求 \(\rho n\) 为整数。\par
+{\cb 首轮势。} 令 \(\epsilon=\rho-1,\ p=1-2\rho/K,\ r^2=4\epsilon(1-\epsilon)/K\)，并假设 \(\nu p>\mu\)。首轮某个扇区的各块分配比例为 \(a_i\)，总和 \(s\le\rho\)。它给出的第一、三层质量为
+\[
+X=(1-2s/K)^2,\qquad R=\frac4K\sum_i a_i(1-a_i).
+\]
+有加强的集中分配界
+\[
+D\cdot I\ \ge\
+\nu p^2+\mu r^2-Z-1+\frac4K(\nu p-\mu)(\rho-s). \tag{2}
+\]
+事实上 \(X-p^2=4(\rho-s)[p+(\rho-s)/K]/K\)。当 \(s\ge1\)，固定总和时最大化 \(\sum_i a_i^2\) 的分配是一整块和另一个 \(s-1\) 的块，故 \(R\ge 4(s-1)(2-s)/K\)。这给出 \(R-r^2\ge-4(\rho-s)/K\)。若 \(s<1\)，用 \(R\ge0\) 和 \(\epsilon(1-\epsilon)<\rho-s\) 亦得到相同下界。因此 (2) 成立，且若 \(D\cdot I=\nu p^2+\mu r^2-Z-1\)，必为满槽集中分配。对首轮混合，式 (2) 右侧的 \(s\) 取平均即可。\par
+\sect{3. 临界点的隔离方程与最优性}
+对任意上述 \(\rho=1+\epsilon\)，取 \(b=1/\epsilon\)。按比例从小到大排序，满槽两块分配可写成
+\[
+f_1=\epsilon(1+x),\quad f_2=1-\epsilon x,\qquad
+0\le x\le (b-1)/2.
+\]
+定义
+\[
+y=4x\epsilon[1-(1+x)\epsilon],\qquad
+\mathcal R(y)=\Delta_1\Delta_2
+\left[(G+1/K)(1-\nu F)+\nu H^2\right].
+\]
+它与 \(\mathcal S\) 同号，且 \(y\) 在排序区间严格递增。由两轮放大稿式 (3)的对称多项式计算，\par
+\(\mathcal R(y)=A y^2+B y+C_0\)。该计算只用 \(t_1+t_2=-2\epsilon\) 固定及 \(t_1t_2=2\epsilon-1+y\)，对实数 \(b\) 仍成立。程序以 \(x=0,1,2\) 对应的三个不同 \(y\) 插值。\par
+写
+\[
+v_i=\frac{Z-\mu+t_i^2-\gamma t_i(Z+1-\mu)}{\Delta_i},\quad
+b_i=\frac{t_i-\gamma(Z+1)}{\Delta_i},\qquad
+L_i=t_i v_i+\delta_i b_i .
+\]
+若 \(\mathcal S=0\)，势差核中的向量在第 \(i\) 块的两个坐标为 \((v_i,\sqrt{\delta_i}b_i)/\sqrt K\)，分别对应块均匀方向和反射像的正交余项方向。令 \(N_0=\overline{v^2}+\overline{\delta_i b_i^2}\)，归一化后输入的第一、三层和输出的第一、二层质量依次为
+\[
+(X,R,S,Y)=
+\left(\bar v^2,\ \overline{\delta_i b_i^2},\
+\bar L^2,\ \overline{L^2}-\bar L^2\right)/N_0 .
+\]
+未知量按 \((Z,\mu,\nu,\epsilon,x_*)\) 排列。在 \(x=x_*\) 处要求
+\[
+\mathcal S=0,\qquad 2 A y+B=0,\qquad
+X=p^2,\qquad R=r^2,\qquad Y=kS . \tag{3}
+\]
+核验程序中 CENTER 的五个整数分别除以 \(10^{100}\) 得到中心 \(z_0\)。每个坐标取半径 \(10^{-95}\) 的闭区间，组成盒 \(E\)。记式 (3) 各式的左减右为向量函数 \(F_0\)，以 \(J_0(E)\) 表示区间雅可比，取其中点矩阵的精确有理逆 \(M_0\)。程序验证
+\[
+\|M_0 F_0(z_0)\|_\infty<10^{-97},\qquad
+\|I-M_0 J_0(E)\|_\infty<1/100 .
+\]
+这里矩阵范数取最大绝对行和。映射 \(z\mapsto z-M_0 F_0(z)\) 严格收缩并把闭盒映入自身，所以盒内有唯一实根。程序还按整盒检验第 2 节的参数范围以及
+\[
+\frac1{13}<\epsilon<\frac9{100},\quad
+\frac1{100}<x_*<\frac1{50},\quad
+6<\nu<7,\quad \nu p-\mu>4,\quad A>1/10 .
+\]
+由此定义 \(c=1+\epsilon\)。前表中的数字由整盒向外舍入后核查。\par
+{\cb 达到临界比。} 在 \(\rho=c\) 处，式 (3) 头两式给出\par
+\(\mathcal R(y)=A(y-y(x_*))^2\)。所有末轮分配的势差均半正定，只有指定的两块分配及其置换有核。末轮取归一化核向量。其输入质量与首轮集中分配输出完全一致，因此可在连续分配模型中拼接。输出的 \(Y=kS\)，故 \(g=0\) 且成功率为一。核上势差取等给出精确恒等式
+\[
+\nu p^2+\mu r^2-Z-1=0 . \tag{4}
+\]
+这里的等式由取等构造证明，区间包含零只用于校验。结合首轮严格性和末轮核的唯一性，在临界比例上任何满分方案都只能使用上述两轮分配类型，忽略置换。\par
+{\cb 排除更小比例。} 任意预算 \(\rho'<c\) 所允许的扇区也都经过同一个临界势检验。在式 (2) 中仍取 \(\rho=c\)，把首轮 \(s\) 以上界 \(\rho'\) 代入。由 (4) 有
+\[
+g(u)\ge\frac4{11}(\nu p-\mu)(c-\rho')
+>\frac{16}{11}(c-\rho')>0 .
+\]
+因此 \(c\) 确为连续临界比例，任意有限问题也有 \(M(n)\ge\lceil cn\rceil\)。又 \(\sqrt{k u_0}+\sqrt{u_1}\le\sqrt K\)，所以该预算下成功率至多为
+\[
+1-\frac{16^2}{11^4}(c-\rho')^2 .
+\]
+\sect{4. 在一个整数块长上，上取整仍不够}
+令 \(n\) 为式 (1) 中的整数，另取
+\[
+\begin{gathered}
+d=3086288565269084072892214647090793234545,\\
+j=56794235102958730541733934075439527060 .
+\end{gathered}
+\]
+临界根盒给出
+\[
+0.0203<n(d-n\epsilon)<0.0205,\qquad
+0<n\epsilon x_*-j<1 . \tag{5}
+\]
+第一式立即推出 \(m=n+d=\lceil cn\rceil\)。这里 \(m/n\) 超过 \(c\) 的量为 \(0.02039814\ldots/n^2\)。上述整数通过考察 \(\epsilon\) 的连分数上逼近并检查末轮网格相位得到。候选的选择不参与证明，仅需式 (5) 及以下有理检验。\par
+将第 2 节的比例改为 \(\rho_m=1+d/n\)，按此比例重算 \(p_m,r_m^2\)。以 \(Z_0,\mu_0\) 表示第 3 节中心 \(z_0\) 的前两项，取以下精确有理势参数
+\[
+Z_m=Z_0+\frac{15}{100000n},\qquad
+\mu_m=\mu_0+\frac{375}{100000n},\qquad
+\nu_m=\frac{Z_m+1-\mu_m r_m^2+1/(10000 n^2)}{p_m^2}.
+\]
+程序以有理数核验第 2 节所需的范围和 \(\nu_m p_m>\mu_m\)。这个小幅调整使末轮余量的最小点落在相邻网格点之间。\par
+满槽两块的合法计数按升序为 \((d+i,n-i)\)，\(0\le 2i\le n-d\)。此时 \(x=i/d\)，\(y_i=4i(n-d-i)/n^2\)。令 \(\mathcal R_m\) 为本节势参数对应的余量二次式。程序核验
+\[
+\begin{aligned}
+&0<2j<2(j+1)<n-d,\qquad A_m>1/10,\\
+&\mathcal R_m'(y_j)<0<\mathcal R_m'(y_{j+1}),\\
+&n^2\mathcal R_m(y_j)>1/100,\qquad n^2\mathcal R_m(y_{j+1})>1/100 .
+\end{aligned}
+\]
+因 \(y_i\) 随 \(i\) 递增，这两个相邻点已覆盖二次式在整个网格上的最小值。压缩引理又覆盖所有其余分配。由式 (2)，每轮最多 \(m\) 个槽的任何方案都满足
+\[
+g(u)\ge \nu_m p_m^2+\mu_m r_m^2-Z_m-1=\frac1{10000n^2}>0 .
+\]
+故每轮 \(m\) 个槽不足。这一步需要同时控制两侧的网格值。只看连续问题达到满分，或把连续最优分配四舍五入，都不能推出这个下界。\par
+\sect{5. 增加一个槽即可保证答对}
+取 \(d'=d+1\)。每轮可用 \(n+d'=m+1\) 个槽。第一轮按 \((n,d')\) 集中分配，第一、三层质量为
+\[
+p'^2=\left(1-\frac{2(n+d')}{Kn}\right)^2,\qquad
+r'^2=\frac4K\,\frac{d'}n\left(1-\frac{d'}n\right),\qquad p'>0 .
+\]
+第二轮按 \((d'+j,n-j)\) 分配，其余块为空。用这组比例及上一节的 \(Z_m,\mu_m\)，按第 2 至 3 节计算 \(t_i,\delta_i,\gamma,v_i,b_i\)。这里用这些坐标构造输入方向，无须它们在新比例上满足核条件。\par
+为精确匹配首轮输出，定义正实数
+\[
+a_1=\sqrt{\frac{1-p'^2-r'^2}{\overline{v^2}-\bar v^2}},\qquad
+a_2=\sqrt{\frac{r'^2}{\overline{\delta_i b_i^2}}}.
+\]
+分子、分母均已由有理数核验严格为正。末轮第 \(i\) 块的输入坐标取
+\[
+\frac1{\sqrt K}\left(p'+a_1(v_i-\bar v),\ a_2\sqrt{\delta_i}\,b_i\right).
+\]
+三层质量正好为 \((p'^2,1-p'^2-r'^2,r'^2)\)。因此对扇区和向量作置换平均后，可用已知等距映射与第一轮拼接。反射后块均匀方向的坐标为 \(L_i'/\sqrt K\)，其中
+\[
+L_i'=t_i\bigl[p'+a_1(v_i-\bar v)\bigr]+a_2\delta_i b_i .
+\]
+输出质量的有符号差为
+\[
+g'=K(\overline{L'})^2-\overline{(L')^2}.
+\]
+程序对 \(a_1,a_2\) 用整数平方根给出宽度 \(10^{-110}\) 的有理区间，再向外舍入核验
+\[
+3<-ng'<4,\qquad -ng'=3.11498791404279592819\ldots .
+\]
+因此按第 2 节与全程闲置方案作直和，可以把有符号差精确调至零。该构造最多两轮，每轮至多 \(m+1\) 个槽。结合上一节的下界，式 (1) 得证。\par
+\sect{6. 复核和适用范围}
+在本目录用 Python 3.9 或更高版本运行，保留断言。\par
+python verify\_capacity\_eleven.py\par
+核验程序使用标准库，并复用区间算术与自动微分和两块余量与质量。临界根部分采用 \(10^{-110}\) 的区间格点，中心分母为 \(10^{100}\)，盒半径为 \(10^{-95}\)。第 4 节二次式全程用精确分数。第 5 节先算根号内的精确分数，随后才用区间。程序无需建立 \(Kn\) 阶矩阵。\par
+这个实例是关于查询轮数和每轮槽数的数学结论。模型允许任意输入无关的等距操作和精确实振幅，未计入门分解、辅助空间或硬件误差成本。\hyperlink{capacity-eleven-degree}{第六章}将证明 \(c\) 是 42 次代数无理数。这个严格例外本身也可在不知道代数次数的情况下验证。\par
+\page{05}{第一个例外}{十一块两轮搜索的第一个取整例外恰有 41 位}\hypertarget{capacity-first}{}
+\sect{1. 精确的首个例外}
+设 \(K=11,\ k=10\)，等长分块、唯一标记，允许两轮标准并行位查询、任意辅助空间和轮间控制，要求必定报告正确的块。每块有 \(n\) 个位置，\(M(n)\) 是每轮所需的最少槽数。令 \(c=1+\epsilon\) 为\hyperlink{capacity-eleven}{临界比例定理}给出的实数，
+\[
+\epsilon=0.0798116914643285627787652041149151297195\ldots .
+\]
+{\cb 定理。} 取整数
+\[
+N_*=38669629832973598183262668231985341368556 .
+\]
+则
+\[
+\boxed{\quad M(n)=\lceil cn\rceil\quad(1\le n<N_*),\qquad
+M(N_*)=\lceil cN_*\rceil+1 .\quad} \tag{1}
+\]
+在例外处，准确槽数为
+\[
+41755918398242682256154882879076134603102 .
+\]
+最小性限定在十一块、两轮、零错误、等长块的这个问题内。没有限定算法使用哪一种查询分配。\par
+在 \(N_*\) 处的分离势和可行构造已由\hyperlink{capacity-eleven}{临界比例稿第 4、5 节}给出。那里还证明 \(M(n)\ge\lceil cn\rceil\)。本章证明所有更短块长在上取整处都可以保证答对。主要步骤是推导易于核验的充分条件
+\[
+n\ge512,\qquad
+n(\lceil cn\rceil-cn)\ge 3/100
+\quad\Longrightarrow\quad M(n)=\lceil cn\rceil .
+\tag{2}
+\]
+再用 81 对相邻的有理数排除整个 \(512\le n<N_*\) 范围内不满足该条件的可能。较小的块长另作逐项证明。\par
+\sect{2. 可行构造及平方误差界}
+第一轮用 \((n,d)\)，其中 \(d=\lceil n\epsilon\rceil\)。记 \(e=d/n,\ p=1-2(1+e)/K,\ r=4e(1-e)/K\)，三层质量为
+\[
+(p^2,I_1,I_2)=(p^2,1-p^2-r,r).
+\]
+这里 \(r\) 本身是质量。第二轮的两块比例写成
+\[
+f_1=e+v,\quad f_2=1-v,\quad f_i=0\ (i>2).
+\]
+合法网格点为 \(v=j/n,\ j\ge0,\ d+2j\le n\)。以下用 \(v\) 作自变量，连续临界值为 \(v_*=\epsilon x_*\)，其中 \(x_*\) 见临界比例稿。\par
+固定 \(Z,\mu\)，满足 \(16/5\le Z\le17/5,\ 28/25\le\mu\le117/100\)。用 \(\Pi_0,\Pi_1,\Pi_2\) 表示三层投影，\(R\) 表示此项的相位反射，\(a_0\) 为总均匀单位向量。定义
+\[
+Q=R(k\Pi_0-\Pi_1)R+(Z+1)I-\mu\Pi_2,\qquad
+U=\frac{p Q^{-1}a_0}{\langle a_0,Q^{-1}a_0\rangle}.
+\]
+\(Q\) 的特征值介于 \(Z-\mu>0\) 和 \(k+Z+1<15\) 之间。由\hyperlink{capacity-eleven}{临界比例稿第 2 节}的逆矩阵公式，\(\langle a_0,Q^{-1}a_0\rangle=\Phi\)。\(U\) 是在总均匀振幅固定为 \(p\) 时使二次型最小的唯一向量，未强求它的总质量为一。置
+\[
+F(e,v)=p^2/\Phi-Z-1+\mu r,\qquad
+E_i(e,v)=\|\Pi_i U\|^2-I_i\quad (i=1,2).
+\tag{3}
+\]
+选若干合法 \(v\)，给出权重，记加权均值为横线。把各 \(U\) 乘权重的平方根放进直和。第一层质量已是 \(p^2\)。分别将第二、三层的整段向量乘以
+\[
+\sqrt{I_i/(I_i+\bar E_i)},\qquad i=1,2.
+\]
+这里只在目标质量和原质量均正时使用，证明中逐项核对。调整后质量正好与第一轮输出相同，可按层拼接。\par
+令 \(u\) 为查询后的终点质量，记 \(G=ku_0-u_1\)。调整的向量增量在每一项都正交于第一层，而 \(QU\) 平行于第一层。故二次型的交叉项为零。调整前每一项的二次型值为 \(p^2/\Phi\)，调整后总值为 \(G+Z+1-\mu r\)。于是
+\[
+\begin{aligned}
+G &\le \bar F+15\sum_{i=1}^2
+\left(\sqrt{I_i+\bar E_i}-\sqrt{I_i}\right)^2\\
+&\le \bar F+15\left(\frac{\bar E_1^2}{I_1}
++\frac{\bar E_2^2}{I_2}\right).
+\end{aligned} \tag{4}
+\]
+只要右边非正，必要时与闲置混合就能保证答对。这个二次误差很重要。如果先分别修正两个分配再混合，就会失去一阶质量偏差的抵消。\par
+{\cb 可复核的有理式。} 沿用临界比例稿的 \(t_i=1-2f_i,\ \delta_i=1-t_i^2,\ \Delta_i=(Z-\mu)(Z+1)+\mu t_i^2\) 及 \(\gamma,\Phi\)。令
+\[
+B_i=\frac{p}{\Phi}\frac{Z-\mu+t_i^2-\gamma t_i(Z+1-\mu)}{\Delta_i},
+\quad C_i=\frac{p}{\Phi}\frac{t_i-\gamma(Z+1)}{\Delta_i}.
+\]
+每块上的向量坐标为 \((B_i,\sqrt{\delta_i}C_i)/\sqrt K\)。故
+\[
+E_1=\frac1K\sum_i(B_i-p)^2-I_1,\qquad
+E_2=\frac1K\sum_i\delta_i C_i^2-I_2 .
+\]
+当某块为空或满块时，第二个坐标自动为零。式 (3) 中的三个函数都是有理函数。\par
+\sect{3. 至少 512 个位置时的统一充分条件}
+用连续临界根给出的 \(Z,\mu\) 并保持它们不变。在点 \((\epsilon,v_*)\) 处，
+\[
+F=0,\quad F_v=0,\quad E_1=E_2=0 .
+\]
+第一式和后两式由临界证书的势界取等与质量匹配给出。第二式来自两块余量的二重根。写 \(h=1/n,\ \Delta=e-\epsilon\in[0,h)\)。取 \(v_*\) 相邻的两个 \(h\) 网格点，取非负权重使均值为 \(v_*\)。若 \(v_*\) 在网格上，直接取它。显然方差至多 \(h^2/4\)。所取点均满足 \(v\ge0,\ e+2v\le1\)。\par
+在 \(\epsilon\le e\le\epsilon+1/512,\ |v-v_*|\le1/512\) 上，首例核验程序的两重区间自动微分给出下列严格界。这里只对有理式作区间估计，允许盒内包含少量 \(v<0\) 的点。算法实际采用的分配均合法。
+\[
+\begin{gathered}
+I_1>0.30,\qquad I_2>0.025,\qquad F_e<-3.06,\quad F_{vv}<0.65,\\
+|(E_1)_e|<0.64,\quad |(E_1)_{vv}|<2.64,\qquad
+|(E_2)_e|<0.025,\quad |(E_2)_{vv}|<3.76 .
+\end{gathered}
+\]
+先在 \(e=\epsilon\) 处沿 \(v\) 做二阶估计，平均后一次项消失。再沿 \(e\) 使用导数界，得到
+\[
+\begin{aligned}
+\bar F&\le -3.06\Delta+0.65h^2/8,\\
+|\bar E_1|&\le0.64\Delta+0.33h^2,\\
+|\bar E_2|&\le0.025\Delta+0.47h^2 .
+\end{aligned}
+\]
+这也说明两层待修正的质量严格为正。由 (4) 和 \((a+b)^2\le2a^2+2b^2\)，
+\[
+\begin{aligned}
+G&\le -3.06\Delta+0.65h^2/8+50\bar E_1^2+600\bar E_2^2\\
+&\le -3.06\Delta+0.65h^2/8+42\Delta^2+277h^4\\
+&\le -(3.06-42/512)\Delta+(0.65/8+277/512^2)h^2.
+\end{aligned}
+\]
+若 \(\Delta\ge0.03h^2\)，右边严格为负。因 \(\Delta/h^2=n(\lceil cn\rceil-cn)\)，这就证明了 (2)。\par
+\sect{4. 用 81 对分数覆盖整个大区间}
+令 \(z\) 为临界证书中 \(\epsilon\) 的有理盒中心，即程序中第四个整数除以 \(10^{100}\)。隔离半径给出
+\[
+N_*^2|z-\epsilon|<10^{-10} .
+\]
+反设存在 \(512\le n<N_*\) 不满足 (2) 的数值条件。令 \(d=\lceil n\epsilon\rceil\)，则
+\[
+-10^{-10}<n(d-nz)<0.031 . \tag{5}
+\]
+下面证明这样的整数对不存在。\par
+从 \(p_0=0,q_0=1,p_{-1}=1,q_{-1}=0,\ a=1/z\) 开始，反复取 \(t=\lfloor a\rfloor\)，并更新
+\[
+(p_{i+1},q_{i+1})=t(p_i,q_i)+(p_{i-1},q_{i-1}),\qquad
+a\leftarrow1/(a-t).
+\]
+这正是有理中心的连分数递推。这里只需要以下三项经精确有理运算核验的性质。\par
+1. 一共 81 步到达 \(q_{81}=N_*\)，分母严格增加，且 \(p_{81}=3086288565269084072892214647090793234545\)。\par
+2. 每对相邻列的行列式绝对值为一，且 \(p_i-q_i z\) 与 \(p_{i+1}-q_{i+1} z\) 异号。\par
+3. 对 \(0\le i<81\)，满足
+\[
+-10^{-4}<q_i(p_i-q_i z)<0.031
+\]
+的只有 \((p_i,q_i)=(17,213)\)，该项的值严格大于 \(0.023\)。\par
+{\cb 为什么只查这些列就够。} 对 \(q_i\le n<q_{i+1}\)，由行列式条件可唯一写成
+\[
+(d,n)=a'(p_i,q_i)+b'(p_{i+1},q_{i+1}),
+\qquad a',b'\in\mathbb Z .
+\]
+若 \(b'\ne0\)，由分母范围 \(a',b'\) 必异号。两列的有符号误差也异号，故
+\[
+|p_i-q_i z|\le |d-nz|.
+\]
+若 \(b'=0\)，因 \(a'\ge1\) 同样成立。由 (5)，
+\[
+|q_i d-p_i n|\le q_i|d-nz|+n|p_i-q_i z|
+\le2n|d-nz|<0.062<1.
+\]
+左边是整数，故为零。于是 \((d,n)=l(p_i,q_i)\)，其中 \(l\) 为正整数。由 (5) 除以 \(l^2\) 得知，第三项核验的窗口必包含 \(q_i(p_i-q_i z)\)，只剩 \(q_i=213\)。但 \(n\ge512\) 迫使 \(l\ge3\)，从而 \(n(d-nz)>9\times0.023>0.031\)，矛盾。\par
+\sect{5. 前 511 个块长与复核}
+对 \(1\le n\le3\)，取 \(\rho=1+\lceil n\epsilon\rceil/n\)，记 \(p=1-2\rho/K,\ t=2p^2-1\)，则
+\[
+H_+=1-\frac{4(\rho-1)(2-\rho)}{K(1-p^2)}.
+\]
+程序核对 \(t\le0\) 或 \(10t^2<H_+(1-t^2)\)。由全局段的可达区间，前者允许两轮后均匀层质量为零，后者在最快集中路径上直接得到 \(G<0\)。两者都足以保证答对。\par
+对 \(4\le n\le511\)，把临界中心的 \(Z,\mu,\epsilon,x_*\) 各取为分母至多 \(10^{10}\) 的最近有理数，记为 \(Z',\mu',z',x'\)。这些有理数仅用于选取可行方案的方向和权重。真正的槽数均用完整根盒确定。以 \(z'x'\) 为均值选取两个相邻合法网格点，若只保留左点则单独检查它的合法性。用 \(Z',\mu'\) 代入 (3)，按 (4) 直接用分数计算。程序核验每例的分母和待修正质量为正。508 个上界全部为负，最大者出现在 \(n=213\)，仍严格小于 \(-3.4\times10^{-7}\)。\par
+至此所有 \(n<N_*\) 均已证明上取整足够。最后调用临界点和例外程序，核对 \(N_*\) 处上取整不可行、加一可行，定理得证。\par
+在同目录执行 python -B verify\_capacity\_first.py 可完整复算。程序仅用 Python 标准库，断言应开启。它既不要求临界比无理，也不依赖更大块长的例外分布。\par
+\page{06}{代数次数}{十一块两轮搜索的临界槽数比例是 42 次代数无理数}\hypertarget{capacity-eleven-degree}{}
+\sect{1. 结论}
+在\hyperlink{capacity-eleven}{十一块两轮搜索}中，\(n\) 是每块的地址数，\(M(n)\) 是保证答对唯一标记所在块所需的最少每轮并行查询数。临界比例 \(c\) 是连续分配模型能保证答对的最小槽数比例，已由实根隔离证书确定为
+\[
+c=1.0798116914643285627787652041149151297195\ldots .
+\]
+{\cb 定理。} 上述常数满足
+\[
+\boxed{[\mathbb Q(c):\mathbb Q]=42 .}
+\]
+因此 \(c\) 无理。设 \(E(N)=\#\{1\le n\le N:M(n)>\lceil cn\rceil\}\)。由\hyperlink{capacity-threshold}{一般门槛定理第 7 节}，这些例外具有自然密度零，并且
+\[
+E(N)=O(N^{20/21}),\qquad
+E(N)=O_\delta(N^\delta)\quad\qcc{对每个固定的 }\delta>0 .
+\]
+第一个界使用可计算的代数分离估计。第二个界沿用一般门槛定理引入的 Roth 定理，没有给出有效的例外起点。前章已有一个具体例外。这些计数界没有决定例外个数是有限还是无限。\par
+\sect{2. 临界点的驻点条件}
+以下先证明实数临界点必须满足一组多项式方程，再把它化成只含 \(t=1-c\) 的必要多项式。记
+\[
+K=11,\quad k=10,\quad l=9,\quad \epsilon=c-1=-t,\quad
+P=9+2t,\quad r=-4t(1+t).
+\]
+这里 \(P=Kp,\ r=K r_{\rm in}^2\)，其中 \(p\) 和 \(r_{\rm in}^2\) 分别是\hyperlink{capacity-eleven}{临界点证书}的首轮均匀振幅和第三层质量。\par
+固定首轮集中分配。令末轮两个非空块的分配为 \(f_1<f_2\)，\(f_1+f_2=c\)。写
+\[
+d=f_2-f_1,\quad t_i=1-2f_i,\quad t_{1,2}=t\pm d,\quad
+t_i=1\ (i>2),\qquad \delta_i=1-t_i^2.
+\]
+在块均匀方向和反射像的正交余项方向上，取查询前实坐标 \((V_i,Y_i)/\sqrt K\)，空块 \(Y_i=0\)。反射后块均匀方向的坐标为 \(L_i/\sqrt K\)，其中 \(L_i=t_iV_i+\sqrt{\delta_i}Y_i\)。以横线记按块平均，\(s_L=\sqrt{\overline{L^2}-\bar L^2}\)。满分点的末轮输入约束为
+\[
+\sum V_i=P,\qquad \sum V_i^2=K-r,\qquad
+Y_1^2+Y_2^2=r . \tag{1}
+\]
+它们固定输入三层质量，因此在这些约束下的实变分仍能和首轮拼接。前章根盒给出 \(0<r,\ K-r>P^2/K\)，所以三个约束的梯度线性无关。两个非空块都只取一部分，\(d\) 可以双向微调。\par
+{\cb 零错误点的可微目标。} 直接对读出误差的平方形式求导，会在满分点自动得到零，无法推出所需驻点条件。前章式 (2) 和 (4) 的临界势更强，它对全部可行末态给出
+\[
+k\bar L^2-s_L^2\ge0 .
+\]
+取前章认证的核向量，取向使输入的均匀振幅为正。由核向量公式，\(\bar L=\gamma/(K\sqrt{N_0})>0\)，其中 \(N_0\) 是前章的归一化常数。此时 \(s_L=\sqrt k\,\bar L>0\)。因此\par
+\(\bar L-s_L/\sqrt k\) 在该点附近非负，在该点取零且可微。令
+\[
+h=\bar L+\sqrt k\,s_L,\qquad
+\beta_i=Y_i/\sqrt{\delta_i},\qquad a_i=V_i-t_i\beta_i\quad(i=1,2).
+\]
+目标对 \(L_i\) 的导数为 \((h-L_i)/(K\sqrt k\,s_L)\)。\par
+{\cb 符号检查。} 前章验证的 \(Z,\mu\) 落在分配压缩引理的参数范围，满槽时 \(2/5<\gamma<16/25\)。分配次数证明第 2.1 节的符号检查只用这些界和 \(-1<t_2<0<t_1<1\)。具体地，令 \(a_0=(Z-\mu)(Z+1)\)，则
+\[
+\beta_i=\frac{t_i-\gamma(Z+1)}{\sqrt{N_0}(a_0+\mu t_i^2)}<0,\qquad
+a_i=\frac{Z-\mu+\mu\gamma t_i}{\sqrt{N_0}(a_0+\mu t_i^2)}>0 .
+\]
+第一式关于 \(t_i\) 的导数分子去掉正因子后至少为\par
+\(4263/500-117/100-2(117/100)(16/25)(22/5)>0\)。\par
+故 \(\beta_2<\beta_1<0\)，且 \(L_2=t_2a_2+\beta_2<0\)。\par
+依次对 \(V_i,Y_i,d\) 做约束变分。按分配次数证明式 (2)，存在实数 \(z,j,\eta\) 使
+\[
+\begin{aligned}
+t_i(h-L_i)+zV_i&=j\quad(1\le i\le K),\\
+h-L_i&=\eta\beta_i\quad(i=1,2),\\
+(h-L_1)a_1&=(h-L_2)a_2 .
+\end{aligned} \tag{2}
+\]
+最后一行用到以块内坐标不变的方式改变 \(d\) 时，\(\partial L_i/\partial t_i=a_i\)。因 \(h>0>L_2\)，有 \(\eta<0\)，所以 \(a_1\beta_1=a_2\beta_2\)。\par
+\sect{3. 用满分条件消去一个未知量}
+令
+\[
+\beta=\frac{\beta_1+\beta_2}{2},\quad
+u=\frac{\beta_1-\beta_2}{\beta_1+\beta_2}\in(-1,0),\quad
+A=\frac{a_1+a_2}{2\beta}<0,\qquad W=d/u\ne0.
+\]
+于是 \(\beta_{1,2}=\beta(1\pm u),\ a_{1,2}=A\beta(1\mp u)\)。记各空块共同的 \(L_i=V_i\) 为 \(V_e\)，并置
+\[
+R=\frac{h-V_e}{\eta\beta},\quad
+D=1-t^2+W^2>0,\qquad T_\pm=2t\pm W(1+u^2).
+\]
+由 (2) 及分配次数证明式 (4) 至 (6)，
+\[
+\begin{gathered}
+1+\eta=A(t-W),\qquad h/\beta=A T_- ,\\
+RD=T_+-(t+W)T_-,\qquad
+9(R-2)^2=20(1-u^2). \tag{3}
+\end{gathered}
+\]
+第三式也可直接核对。把前两块的 \(j=z a_i+(z+\eta)t_i\beta_i\) 作差和取平均得\par
+\(zA=(z+\eta)(t+W),\ j/\beta=(z+\eta)T_+\)。由空块 \(j=h+(z-1)V_e\)，乘以 \(A-t-W\) 并用\par
+\((z+\eta)(A-t-W)=\eta A,\ (z-1)(A-t-W)=-AD\)，即可得到第三式。第四式来自 \((\sum(h-L_i))^2=k\sum(h-L_i)^2\)。\par
+令
+\[
+m=2-R,\quad C=2+9R,\quad U=20-9m^2=20u^2,\quad B=20+U .
+\]
+这里 \(m\) 只用于本章消元。由 \(|u|<1\) 知 \(m\ne0\)。在满分点 \(h=K\bar L\)，所以
+\[
+\eta\beta C=\sum_i(h-L_i)=k h>0 .
+\]
+特别地，\(C>0\)。消去 \(\eta,h\) 得
+\[
+C=A[(t-W)C-kT_-]=\frac92 A m(RW-2t).
+\]
+置 \(z_0=9m(RW-2t)\)。因 \(C>0\)，\(z_0\ne0\)。因此有
+\[
+A=\frac{2C}{z_0},\qquad
+V_e/\beta=A T_- -\eta R=\frac{2m T_-}{z_0}. \tag{4}
+\]
+整个推导没有要求 \(R\) 本身非零。\par
+\sect{4. 三个整系数方程}
+将 \(V_i,Y_i\) 同乘 \(20z_0/\beta\)。记
+\[
+\begin{aligned}
+T&=40t-BW=20T_-,\\
+M&=40C+z_0(20t+WU),\\
+N&=20z_0(t+W)-40C,\qquad E=2m T .
+\end{aligned}
+\]
+由 \(V_i=a_i+t_i\beta_i\) 及 (4)，缩放后的 \(V_{1,2}\) 为 \(M\pm uN\)，其余全为 \(E\)。于是缩放后的 \(\sum V_i,\sum V_i^2,\sum Y_i^2\) 分别为
+\[
+\begin{aligned}
+S&=2M+9E,\\
+J&=2(M^2+UN^2/20)+9E^2,\\
+Y&=2z_0^2[B(20(1-t^2)-W^2U)-80tWU] .
+\end{aligned}
+\]
+第三式按 \(Y_i^2=\delta_i\beta_i^2\) 展开即可。因为 \(20\mid N\)，这些都是整系数多项式。把缩放因子从 (1) 消去，再用 (3) 的第三式，得到关于 \(W,R,t\) 的必要方程
+\[
+\begin{aligned}
+E_1&=(11-r)Y-rJ=0,\qquad E_2=P^2Y-rS^2=0,\\
+G&=20RD-(40t+BW)+(t+W)T=0 .
+\end{aligned} \tag{5}
+\]
+{\cb 次数界。} 两式 \(E_1,E_2\) 的 \(W\) 次数均至多 4，\(R\) 次数均至多 8。关于 \(W,t\) 合计，\(E_2\) 的总次数至多 6，\(E_1\) 只有 4 次上界。后一处用 \(E_1=11Y-r(J+Y)\)。实际上在每个非空块上
+\[
+V_i^2+Y_i^2=a_i^2+2t_i a_i\beta_i+\beta_i^2 .
+\]
+缩放后 \(a_i\) 关于 \(W,t\) 是常数，\(\beta_i,t_i\) 至多一次，空块的 \(E\) 也是一次，故 \(J+Y\) 的总次数至多 2。此处把 \(u\) 暂视为与 \(W,t\) 无关的参数，合并两块后仅出现 \(u^2=U/20\)。写 \(G=aW^2+bW+c_0\)，则
+\[
+a=(R-2)(9R+2)\ne0 .
+\]
+三个系数的 \(R\) 次数至多 2，对 \(t\) 的次数依次至多 \(0,1,2\)。\par
+\sect{5. 消去 \(W\) 和 \(R\)}
+{\cb 消去 \(W\)。} 对 \(i=1,2\)，把 \(E_i\) 关于 \(W\) 按形式次数 4 作伪除法。对 \(j=2,1,0\) 顺次将当前式 \(F\) 换成
+\[
+aF-([W^{j+2}]F)\,W^jG.
+\]
+结果记作 \(c_i+l_iW\)。所有共同根都保留下来。因而
+\[
+B_1=a c_1^2-b c_1 l_1+c_0 l_1^2=0,\qquad
+B_2=l_1 c_2-l_2 c_1=0 . \tag{6}
+\]
+第一式由 \(l_1^2G=0\) 和 \(l_1W=-c_1\) 得到。这两式均未除以 \(l_i\)，所以某个一次项退化也无妨。\par
+每步伪除至多增加两次 \(R\) 次数，且不增加 \(W,t\) 的合计次数。故 \(c_i,l_i\) 的 \(R\) 次数至多 14，对 \(t\) 的次数上界按 \(c_1,l_1,c_2,l_2\) 排列为 \(4,3,6,5\)。于是 \(B_1,B_2\) 关于 \((R,t)\) 的分次次数至多分别为 \((30,8)\)、\((28,9)\)。\par
+核验程序的 point 对给定整数 \(t,R\) 用 \(W=0,\ldots,4\) 恢复两式及二次式 \(G\)，再计算 (6)。forms 按上述次数界用连续整数节点分别插值，并用整系数长除法检查下列因子
+\[
+B_1\ \qcc{含}\ (R-2)^5(9R+2)^3,\qquad
+B_2\ \qcc{含}\ (R-2)^5(9R+2)^3\,t(t+1).
+\]
+具体做法是先在每个 \(t\) 节点按 \(R\) 插值并除去公共因子，再对商的各个系数按 \(t\) 插值，最后除去第二式的 \(t(t+1)\)。第一个因子与 \(t\) 无关，逐节点整除结合次数界足以推出恒等式。临界点处 \(R\ne2,\ 9R+2>0,\ -9/100<t<-1/13\)，故这些因子均非零。除去各式的整数公因数后，得到 \(f(R,t),g(R,t)\)，分次次数上界分别为 \((18,8),(16,7)\)。临界点满足 \(f=g=0\)。\par
+{\cb 消去 \(R\)。} 对固定 \(t\)，取 Bézout 矩阵 \(\mathcal B(t)\) 为下式在幂基 \(1,X,\ldots,X^{17}\) 和 \(1,Y,\ldots,Y^{17}\) 上的系数矩阵，
+\[
+\frac{f(X,t)g(Y,t)-g(X,t)f(Y,t)}{X-Y}.
+\]
+分子在 \(X=Y\) 时恒为零，商是多项式。对共同根 \(R\) 代入 \(Y=R\)，整列系数均为零，故 \((1,R,\ldots,R^{17})^\top\) 是非零核向量。这个必要条件在两式最高次系数发生退化时仍有效。\par
+矩阵每项的 \(t\) 次数至多 15，所以行列式的次数至多 \(18\cdot15=270\)。程序对 \(t=0,\ldots,270\) 用带主元换行的 Bareiss 整数消元求行列式，按前向差分精确插值，除去整数公因数，得到 226 次多项式 \(D_0(t)\)。这一步只断言 \(D_0(1-c)=0\)。\par
+\sect{6. 去掉附加因子与确定最小多项式}
+精确整除得到下列分解，略去整体符号，
+\[
+\begin{aligned}
+D_0(t)={}&t^{20}(t+1)^{26}(10t+1)^{20}(t-1)^6
+(10t-19)^2(8t+1)^4\\
+&{}\cdot H_3(t)^2 H_8(t) H_{46}(t)^2 F_{42}(t).
+\end{aligned}
+\]
+下标表示次数。其中
+\[
+\begin{aligned}
+H_3(t)&=445t^3-8571t^2+12324t-31900,\\
+H_8(t)&=471040t^8+14561280t^7-245433344t^6-1112721408t^5\\
+&\quad+5396200720t^4-2498854176t^3-5958798696t^2
++4072223160t+224550225 .
+\end{aligned}
+\]
+程序逐次检查每步整除的余数为零。在去掉前列低次因子后，余下 134 次多项式 \(Q\)。为加快复算，程序以 \(L=2^{1024}\) 求两个整数 \(Q(L),Q'(L)\) 的最大公因数，用区间 \([-L/2,L/2)\) 中的有符号数位按基数 \(L\) 展开，除去数位的公因数，作为 \(H_{46}\) 的候选系数。这个办法只用于产生候选。程序要求它确为 46 次，且确实能从 \(Q\) 中整除两次，剩余商为 42 次本原整系数多项式。取商的符号使首项为正，得 \(F_{42}\)。因此证明无需假设整数代入能保留多项式的最大公因式。\par
+按临界根证书，\(t=1-c\) 在中心为 \(-{\rm CENTER}[3]/10^{100}\)、半径 \(10^{-95}\) 的闭区间中，索引从零起。对每个被除去的因子，包括 \(H_{46}\)，程序在整个区间用 Horner 法向外舍入，验证区间像不含零。因此
+\[
+F_{42}(1-c)=0 .
+\]
+作为独立的实根隔离核对，程序又用整数计算 \(F_{42}\) 在两端点的符号，结果互异，并在整段验证 \(F_{42}'\) 不为零。\par
+{\cb 不可约性。} 取素数 409。程序核验 \(F_{42}\) 的首项系数模 409 为 278，次数不降。在
+\[
+\mathbb F_{409}[X]/(F_{42})
+\]
+中用幂基计算 Frobenius 映射 \(\sigma:a\mapsto a^{409}\) 及 \(\sigma-I\) 的秩，分别得到 42 和 41。第一式使 \(\sigma\) 可逆，因此商环中没有非零幂零元，即多项式无重因子。按中国剩余定理，此商环是不同不可约因子所对应有限域的直积。每个域中满足 \(a^{409}=a\) 的元素恰有 409 个，故不动空间维数等于不可约因子的个数。第二个秩给出的维数是 1，因此只有一个不可约因子。\par
+由本原性和 Gauss 引理，\(F_{42}\) 在 \(\mathbb Q\) 上不可约。可逆有理仿射替换 \(t=1-c\) 保持次数与不可约性，故 \(c\) 的最小多项式为 \(F_{42}(1-X)\) 首一化所得的多项式。定理得证。\par
+\sect{7. 复算与研究范围}
+在本目录以 Python 3.9 或更高版本运行下列命令，保留断言。\par
+python verify\_capacity\_eleven\_degree.py\par
+程序会先验证连续临界根及其参数范围，然后独立重建多项式。函数 verify() 返回 \(F_{42}\) 的全部整数系数，按常数项到最高次排列。探索阶段使用过本地符号计算库，最终证书只依赖 Python 标准库和同目录的研究程序。\par
+本章区分临界比例 \(c\) 和临界点内部的分配坐标 \(x_*\)。这里证明的 42 次结论仅针对 \(c\)，未判定 \(x_*\) 的次数。第 1 节的有效计数指数来自 \(1-2/42=20/21\)，利用一般门槛定理时仍需该定理中给定的取整常数与起点。\par
+\page{07}{所有块长的判定}{任意块长的十一块两轮判定}\hypertarget{capacity-grid}{}
+\sect{1. 判据}
+沿用\hyperlink{capacity-eleven}{临界比例稿}的十一块、两轮、唯一标记问题。每轮允许标准并行位查询，求保证答对标记所在块所需的最少并行槽数 \(M(n)\)。令
+\[
+\begin{gathered}
+c=1+\epsilon,\quad d=\lceil n\epsilon\rceil,\quad e=d/n,\quad
+h=1/n,\quad r=n(d-n\epsilon),\\
+v_*=\epsilon x_*,\qquad j=\lfloor n v_*\rfloor,\qquad
+t=n v_*-j,\qquad v_-=j/n,\quad v_+=(j+1)/n .
+\end{gathered}
+\]
+其中 \(x_*\) 是连续临界点的末轮分配参数。这里 \(r\) 指上取整的余量再乘块长，故 \(e=\epsilon+h^2r\)。记 \(N_*\) 为\hyperlink{capacity-first}{首个取整例外}的 41 位块长。\par
+{\cb 定理。} 每个正整数 \(n\) 都满足
+\[
+M(n)\in\{n+d,n+d+1\}.
+\]
+若 \(n<N_*\) 或 \(r\ge0.03\)，直接取较小值。否则在预算 \(m=n+d\) 下，考虑末轮后三层质量 \(u\) 的线性函数
+\[
+G=10u_0-u_1 .
+\]
+有如下结论。\par
+1. 所有策略中的最小值 \(G_{\min}\) 可以由首轮采用 \((n,d)\)、末轮只考虑 \((d+j,n-j)\) 和 \((d+j+1,n-j-1)\) 的策略取得。第 2 节给出精确的判定方程。若 \(G_{\min}\le0\)，取 \(M(n)=n+d\)，否则加一。\par
+2. 设
+\[
+\begin{gathered}
+A=0.51824455813380424273\ldots,\quad
+B=144.39689762292135093681\ldots,\\
+L=3.11498791404279592819\ldots,\quad
+M=A+B,\quad \tau=A/(2M),\quad y=\min(t,1-t).
+\end{gathered}
+\]
+常数由第 3 节定义，\(M\) 与槽数函数 \(M(n)\) 分开记。置
+\[
+\psi(t)=\begin{cases}
+My^2/2,&y\le\tau,\\
+A/8-AM(1/2-y)^2/(2B),&y\ge\tau .
+\end{cases}
+\]
+则有一致的严格误差界
+\[
+\boxed{\quad|n^2G_{\min}-(\psi(t)-Lr)|<10^{-18}.\quad}
+\tag{1}
+\]
+3. 用经典位运算精确求出 \(M(n)\) 的理论代价为 \(O((\log(2n))^2)\)，适用于所有块长。这个上界包含精确的代数符号检验，未假设式 (1) 总能分辨正负。\par
+前两个直接取较小值的条件来自首例证明。若 \(n\ge N_*\) 且 \(r<0.03\)，加一槽后新的额外比例为 \((d+1)/n\)，落在 \([\epsilon,\epsilon+2/n]\)。首例证明式 (4) 的上界也适用于这个比例。确切地，把该稿第 3 节对 \(F,E_i\) 的导数估计用在 \(\Delta=(d+1)/n-\epsilon\in[1/n,2/n]\) 上。此时仍有 \(\Delta<1/512\)，所以
+\[
+G\le-3.06\Delta+0.65h^2/8+42\Delta^2+277h^4<0 .
+\]
+因此只需判定预算 \(n+d\)。\par
+\sect{2. 固定大小的判定方程}
+采用\hyperlink{capacity-first}{首例稿第 2 节}式 (3) 的 \(F,E_1,E_2\)，把势参数 \(z=(Z,\mu)\) 写出来，令
+\[
+F=F(z,e,v),\qquad E=(E_1,E_2)^\top,\qquad
+F_\pm=F(z,e,v_\pm),\quad E_\pm=E(z,e,v_\pm).
+\]
+记连续临界点势参数为 \(z_*\)。用一个系数 \(\alpha\) 和两个势参数解
+\[
+\begin{gathered}
+0\le\alpha\le1,\qquad \|z-z_*\|_\infty\le101h,\qquad
+(1-\alpha)E_-+\alpha E_+=0,\\
+\alpha=0\ \Longrightarrow\ F_+\ge F_-,\qquad
+\alpha=1\ \Longrightarrow\ F_+\le F_-,\\
+0<\alpha<1\ \Longrightarrow\ F_+=F_- .
+\end{gathered} \tag{2}
+\]
+下面证明一定有解，且每个解都给出
+\[
+G_{\min}=\min(F_-,F_+).
+\tag{3}
+\]
+{\cb 先看取等的候选。} 对两扇区取首例稿定义的未归一化向量 \(U_\pm\)，将 \(\sqrt{1-\alpha}\,U_-\) 和 \(\sqrt\alpha\,U_+\) 作直和。两项各自在乘系数前具有相同的总均匀振幅 \(p=1-2(1+e)/11\)。(2) 保证直和的各层质量正好匹配首轮，故无须额外调整。实际的右扇区权重为 \(\alpha\|U_+\|^2\)。\par
+设 \(\nu=\min(1/\Phi_-,1/\Phi_+)\)。所有实际用到的候选都在同一组势的核中，故 \(G=(1-\alpha)F_-+\alpha F_+=\min(F_-,F_+)\)。还需要检验其他分配的势余量，见第 4 节。\par
+\sect{3. 一致的小盒检验}
+以下带星号的偏导数均取在 \((z_*,\epsilon,v_*)\)。在固定总均匀振幅 \(p\) 下，\(U\) 是首例稿中正定二次型的极小点。对 \(z\) 求导时，\(p\) 固定，由 \(QU\) 平行于第一层得
+\[
+F_z=(E_1+E_2,-E_2)^\top.
+\]
+由临界取等和双根，
+\[
+F_*=0,\quad E_*=0,\quad F_{z,*}=0,\quad F_{v,*}=0.
+\]
+定义列向量 \(b\) 及式 (1) 中的三个常数
+\[
+b=-E_{z,*}^{-1}E_{v,*},\quad
+A=F_{vv,*},\quad B=F_{vz,*}b,\quad L=-F_{e,*}.
+\]
+于是 \(F_{zz,*}b=-F_{zv,*}\)，故 \(b^\top F_{zz,*} b=-B\)。\par
+网格程序使用临界点的有理隔离盒，按 \(v_*=\epsilon x_*\) 得到第四个坐标的区间。四个坐标 \(Z,\mu,e,v\) 分别向外扩大 \(10^{-30}\)，称为大盒。由于 \(h<10^{-40}\)，它包含以下所有线段。下列界由有理区间运算及二阶自动微分核验。\par
+\(\bullet\) \(1/2<A<1,\ 144<B<145,\ 3<L<4\)。大盒上 \(F\) 的所有二阶偏导绝对值小于 100，其一、二阶偏导与对应星号值之差各小于 \(10^{-23}\)。\par
+\(\bullet\) 取小盒上的 \(E_z\) 各项区间中点所成矩阵的有理逆为 \(D\)。在大盒内，
+\[
+\|I-DE_z\|_\infty<10^{-25},\quad
+\|D(E_v-E_{v,*})\|_\infty<10^{-25},\quad
+\|D E_e\|_\infty<10,\quad
+\|-D E_{v,*}\|_\infty<100.
+\tag{4}
+\]
+矩阵取诱导范数。故 \(E_{z,*}\) 可逆。程序中直接用 \(D\) 的乘积给出上述各界。\par
+\(\bullet\) 对真实的 \(b\)，程序用二阶矩阵求逆公式作区间运算，核对 \(\|b\|_\infty<100\)，\(\|b+D E_{v,*}\|_\infty<10^{-40}\)。另检验大盒中所有参数满足临界比例稿第 2 节的范围，\(\nu_v=1/\Phi(z,e,v)\) 满足 \(\nu_v p>\mu\)，在取此 \(\nu_v\) 时两块余量多项式的首项系数大于 \(1/10\)。此处 \(\nu_v\) 用下标指明取等点，没有求导的含义。\par
+{\cb 质量方程。} 写 \(z=z_*+h w\)，对每个 \(\alpha\in[0,1]\) 取映射
+\[
+\mathcal T(w)=w-D\{(1-\alpha)E_-+\alpha E_+\}/h .
+\]
+由 (4)，这个映射在 \(\|w\|_\infty\le101\) 上的收缩常数小于 \(10^{-25}\)。先沿 \(e\) 积分，再沿 \(v\) 积分，利用 \(E_*=0,\ |v_\pm-v_*|\le h\) 和 \(e-\epsilon\le0.03h^2\)，得到
+\[
+\|\mathcal T(0)+D E_{v,*}(\alpha-t)\|_\infty
+\le10^{-25}+0.3h .
+\]
+因此闭盒映到自身内部，有唯一不动点 \(w(\alpha)\)，且连续依赖 \(\alpha\)。这些不动点满足
+\[
+\|w(\alpha)-b(\alpha-t)\|_\infty<2\times10^{-23}. \tag{5}
+\]
+由 \(D\) 可逆，这正好解出了 (2) 的质量方程。若两端都不是符号条件允许的解，则在 \(\alpha=0\) 处有 \(F_+-F_-<0\)，在 1 处有 \(F_+-F_->0\)。故有内点使两者相等。(2) 有解。\par
+\sect{4. 排除相邻候选以外的扇区}
+固定 (2) 的一个解。在 \(|l|\le2\) 时，沿连续点到 \((z,e,v_*+hl)\) 的线段积分 \(F_v\) 的偏导，由 (5) 得
+\[
+\left|\frac{F_v(z,e,v_*+hl)}h
+-\{B(\alpha-t)+Al\}\right|<10^{-19}.
+\tag{6}
+\]
+具体地，\(\sum_i|w_i|+|l|\le204\)，两项 \(w_i\) 的替换误差由 \(4\times100\times10^{-23}\) 控制，二阶偏导的变化贡献至多 \(204\times10^{-23}\)，\(e\) 变化贡献至多 \(100h\)。\par
+若两个候选的函数值相等，由余量二次式开口向上，两根相邻，其他网格点严格通过。若 \(F_-<F_+\)，则 \(\alpha=0\)。从前一格 \(v_--h\) 到左点对 (6) 积分，主项的平均值是
+\[
+-Bt-A(t+1/2)\le-A/2 .
+\]
+故左点函数值也严格小于前一格的值。若 \(F_+<F_-\)，则 \(\alpha=1\)。从右点到后一格的主项平均值为 \(B(1-t)+A(3/2-t)\ge A/2\)，右点也严格优于后一格。这两个外侧邻点都在合法排序范围内，大盒已检验 \(v>0,\ e+2v<1\)。\par
+取函数值较小处对应的 \(\nu\)。在该点余量为零，左右相邻格点的余量均严格为正，因为
+\[
+F(z,e,v)-\min(F_-,F_+)=
+\frac{p^2}{\Phi(z,e,v)}(1-\nu\Phi(z,e,v)).
+\]
+关于 \(4v(1-e-v)\) 的余量多项式开口向上，且这个新坐标在排序范围内递增。因此更远各网格点也都通过。其余扇区由\hyperlink{capacity-eleven}{临界比例稿的压缩条件}覆盖。首轮集中分配取到势的下界，所以每个算法都有 \(G\ge\min(F_-,F_+)\)。结合第 2 节的可行路径，(3) 得证。\par
+\sect{5. 误差界及精确比较}
+对 \(F_-\) 和 \(F_+\) 在连续点展开到二阶并以 \(1-\alpha,\alpha\) 加权。先除以 \(h^2\)，去掉 \(e\) 的线性项 \(-Lr\)，剩余主项是
+\[
+\frac12 w^\top F_{zz,*}w
++(\alpha-t)F_{vz,*}w+\frac A2\{t^2+\alpha(1-2t)\}.
+\]
+代入 \(w=b(\alpha-t)\) 时该式等于
+\[
+J(\alpha)=\frac B2(\alpha-t)^2+
+\frac A2\{t^2+\alpha(1-2t)\}.
+\]
+因为 \(F_{zz,*}b=-F_{zv,*}\)，替换 \(w\) 产生的误差仅含二次项。由 (5) 其绝对值小于 \(10^{-40}\)。方向 \((w,hr,l)\) 此处 \(|l|\le1\)，各分量绝对值之和小于 204。二阶偏导变化贡献不超过 \(204^2\times10^{-23}/2\)。所有含 \(hr\) 的二次项之和的绝对值至多 \(204\times100h\)。由此
+\[
+\left|n^2G_{\min}+Lr-J(\alpha)\right|<3\times10^{-19}.
+\]
+按 (6) 在两候选点之间积分，
+\[
+|(F_+-F_-)/h^2-J'(\alpha)|<10^{-19}.
+\]
+由 (2)，对任意 \(a\in[0,1]\) 有 \((a-\alpha)(F_+-F_-)\ge0\)。结合 \(J\) 的凸性，得到 \(J(\alpha)\le J(a)+10^{-19}\)。将无约束极小点 \((Mt-A/2)/B\) 截到 \([0,1]\)，代回恰得 \(\min J=\psi(t)\)。这就证明了 (1)。\par
+例如取 \(n=N_*\)，有 \(t=0.488411976803\ldots,\ r=0.020398145\ldots\)。程序核验 \(0.0012<\psi(t)-Lr<0.0013\)。故 \(G_{\min}>0\)，与原有有理分离证书一致。若只需一个更简洁的充分条件，因 \(A/(8L)=0.02079641127\ldots\)，把首例稿的 \(0.03\) 换成 \(0.0208\) 仍保证在 \(n\ge N_*\) 时上取整足够。\par
+{\cb 精确比较。} 若式 (1) 仍不能区分正负，使用 (2)、(3)。连续根的方程及隔离盒是固定数据。记 \(b_0=\lceil\log_2(2n)\rceil\)。先把五元连续根求到 \(b_0+O(1)\) 位。根盒中雅可比可逆，在足够小的闭邻域内，二阶导和雅可比逆一致有界，故由积分余项，Newton 一步的误差至多是原误差平方的 \(C_0\) 倍。取固定整数 \(H\) 使 \(2^H>C_0+1\)，通过固定预处理得到初始误差小于 \(2^{-p}\) 的近似，\(p>H\)，误差球包含在此邻域内。每次用精确有理运算做一步，再截断到二进制小数点后 \(2p\) 位。新误差小于 \(2^{-(2p-H)}\)。按 \(p\leftarrow2p-H\) 更新，\(p-H\) 每步翻倍。单步只做固定次 \(O(p)\) 位整数的乘除和加减，无须约分。朴素算法合计 \(O(b_0^2)\) 位运算。\par
+这样求得的 \(n\epsilon,nv_*\) 误差均可小于 \(1/4\)，故 \(d,j\) 各至多两个候选。用实代数判定引理逐项精确确认，包括整数取等、\(r\) 与阈值的比较、(2) 和 \(G_{\min}\le0\) 的联合条件。涉及的实变量个数、多项式个数、次数及布尔组合长度都是常数，分母全部非零。系数位长为 \(O(b_0)\)，只做常数次判定，每次至多 \(O(b_0^2)\) 位运算。这里计算的是槽数判据的经典代价。实际构建或运行量子算法的门数和空间代价不包含在内。\par
+核验程序只需标准库。它调用连续根证书和首例稿函数，核对第 3 节大盒、余量首项系数、曲率、余项预算及首个例外的符号。它没有实现理论上的全套实变量消元。\par
+\page{08}{千位范围的普查}{十一块两轮搜索在 \(10^{1000}\) 以内恰有 24 个取整例外}\hypertarget{capacity-census}{}
+\sect{1. 结论与查询}
+把地址分成 \(K=11\) 个等长块，每块 \(n\) 个位置，恰有一个标记。最多两轮，每轮可以并行调用多个标准位查询。允许辅助空间、相干闲置和轮间控制，要求每个输入都能保证答对标记所在块。记每轮所需最少槽数为 \(M(n)\)。按临界比例稿的定义，
+\[
+c=1+\epsilon=1.0798116914643285627787652041149151297195\ldots
+\]
+是连续分配模型的零错误门槛。\par
+{\cb 定理。} 对全部 \(1\le n\le10^{1000}\)，
+\[
+M(n)=\lceil cn\rceil+\mathbf 1_{\{n\in\mathcal X\}},
+\qquad |\mathcal X|=24 . \tag{1}
+\]
+下文给出 \(\mathcal X\) 的精确定义和穷尽性证明。整数表记录 52 个候选，其中 24 个的 \(\text{\cnsmall extra}=1\)，其余 28 个上取整即已足够。没有未决候选。首个例外的块长有 41 位，本范围内最后一个有 987 位。结果只涉及上述有限区间。\par
+\begin{center}\begin{tabular}{rr}\toprule
+块长上限 & 例外累计个数\\
+\midrule
+\(10^{40}\) & 0\\
+\(10^{41}\) & 1\\
+\(10^{100}\) & 2\\
+\(10^{300}\) & 6\\
+\(10^{500}\) & 10\\
+\(10^{700}\) & 16\\
+\(10^{900}\) & 21\\
+\(10^{1000}\) & 24\\
+\bottomrule\end{tabular}\end{center}
+例如，第二个例外为
+\[
+\begin{aligned}
+n&=138103753955499854433981069467873738950097195999094144073365767,\\
+M(n)&=149126048156261754155120404022823828012245778291156272033038579.
+\end{aligned}
+\]
+{\cb 离线查询。} 在本目录用 Python 3.9 或更高版本运行查询程序，只需同目录的整数表。输出三列依次为每块位置数、每轮最少槽数、超过上取整的槽数。支持十进制正整数和十的幂。\par
+python -B capacity\_lookup.py 213 38669629832973598183262668231985341368556\par
+python -B capacity\_lookup.py "10\char94{}1000"\par
+python -B capacity\_lookup.py --exceptions --json\par
+也可以导入函数 \(\text{\cnsmall minimum\_slots(n)}\)。整数表和查询的 JSON 输出将长整数存为十进制字符串，避免浮点舍入。查询程序检查表的基本一致性，完整证明由独立复算程序执行。\par
+\sect{2. 临界根的高精度有理包围}
+临界比例稿式 (3) 以 \((Z,\mu,\nu,\epsilon,x_*)\) 为未知量，给出有唯一实根的半径 \(10^{-95}\) 闭盒。先用原证书确认该盒及所需的范围。记方程组的左减右为 \(F\)，在原盒中心附近取一个初始逆矩阵近似 \(B\)。用
+\[
+X\leftarrow X-BF(X),\qquad
+B\leftarrow B+(I-BF'(X))B
+\]
+生成更精确的中心与矩阵。每次右侧均用更新前的数值，更新后取区间中点向下舍入到当前格点。八次更新的十进制小数位数依次为 \(250,350,550,850,1250,1950,2160,2160\)。这段计算只用于生成待验证的数据。\par
+最后令 \(\mathcal B\) 为以所得 \(X\) 为中心、无穷范数半径 \(r=10^{-2110}\) 的闭盒。用 \(10^{-2160}\) 格点向外舍入及区间自动微分，验证
+\[
+\mathcal B\subset\qcc{原根盒},\qquad
+\|BF(X)\|_\infty<r/100,\qquad
+\|I-BF'(\mathcal B)\|_\infty<1/100 .
+\]
+最后一式使 \(B\) 可逆，并保证映射 \(u\mapsto u-BF(u)\) 在盒内收缩。结合位移界，映射将盒送入自身，故 \(\mathcal B\) 包含原根。验证不依赖生成中心时的收敛速度。\par
+令 \(L=10^{1000}\)，\(D=10^{2080}\)。程序取出唯一整数 \(a\)，使整个新根盒的第四坐标严格落在
+\[
+z=a/D < \epsilon < (a+1)/D . \tag{2}
+\]
+整数表中的 \(\text{\cnsmall epsilon\_floor\_2080}\) 是 \(a\) 的十进制表示，左端用零补足 2080 位。对任意 \(n\le L\)，有 \(n^2|\epsilon-z|<10^{-80}\)。\par
+\sect{3. 用 1979 段相邻分数覆盖所有分母}
+令 \((p_{-1},q_{-1})=(1,0)\)，\((p_0,q_0)=(0,1)\)。从 \(D/a\) 开始做欧几里得算法，依次取整数商 \(t_i\)，置
+\[
+(p_{i+1},q_{i+1})=t_i(p_i,q_i)+(p_{i-1},q_{i-1}).
+\]
+程序用整数运算确认
+\[
+\begin{gathered}
+1=q_0<q_1<\cdots<q_{1978}\le L<q_{1979},\\
+|p_iq_{i+1}-p_{i+1}q_i|=1,\qquad
+(p_i-q_i z)(p_{i+1}-q_{i+1}z)<0,\\
+H_i=q_i(p_i-q_i z),\qquad |H_i|>10^{-6}
+\qquad(0\le i<1979).
+\end{gathered}\tag{3}
+\]
+{\cb 任一整数分子都受控制。} 若 \(q_i\le n<q_{i+1}\)，把 \((d,n)\) 写为这两列的整数线性组合。只用第 \(i\) 列时，其系数是正整数。若用到后一列，两系数必异号，因为 \(0<n<q_{i+1}\)。两列的误差本身也异号，所以任意整数 \(d\) 都满足
+\[
+|d-nz|\ge |p_i-q_i z|,\qquad n|d-nz|\ge |H_i| .
+\]
+结合 (2)、(3)，从 \(nz\) 到 \(n\epsilon\) 不会经过或碰到任何整数。故对本范围的每个 \(n\) 都有
+\[
+\lceil cn\rceil=n+\lfloor na/D\rfloor+1 . \tag{4}
+\]
+查询程序只需这个整数公式及 24 个例外块长。\par
+{\cb 稀疏候选的完整性。} 由首个例外稿的式 (2) 及小规模验证，\(n<512\) 没有例外。对 \(n\ge512\) 只需检查
+\[
+d=\lceil n\epsilon\rceil,\qquad 0<n(d-n\epsilon)<0.03.
+\tag{5}
+\]
+这时 \(0<n(d-nz)<0.031\)。由上段的不等式，
+\[
+|q_i d-p_i n|
+\le q_i|d-nz|+n|p_i-q_i z|
+\le 2n|d-nz|<0.062 .
+\]
+左端是整数，必为零。相邻列行列式绝对值为一，故 \((d,n)=l(p_i,q_i)\) 且 \(l\) 是正整数。于是
+\[
+0<l^2 H_i<0.031,\qquad
+512\le lq_i\le L,\qquad lq_i<q_{i+1}.
+\]
+共有 45 列满足 \(0<H_i<0.031\)。按上式枚举倍数，先用 \(l^2H_i\le0.031\) 作宽松筛选。令 \(g=n(dD-na)\)，则
+\[
+(g-n^2)/D<n(d-n\epsilon)<g/D .
+\]
+若左端至少为 \(0.03\)，可直接排除。对余下每一项，程序确认右端至多 \(0.03\)，并以新根盒再核实 (5)。最终候选按 \(l=1,2,3,4\) 分别有 \(42,5,3,2\) 个，总数为 52。没有更高倍数。只检查既约分数会遗漏四个真实例外。\par
+\sect{4. 用两个相邻分配逐例判定}
+本节直接用有限分配的可行构造与势界。取
+\[
+v_*=\epsilon x_*,\quad j=\lfloor n v_*\rfloor,\quad
+t=nv_*-j,\quad v_-=\frac jn,\quad v_+=\frac{j+1}n .
+\]
+对每个候选将根盒向外舍入到小数点后 \(2\,\mathrm{digits}(n)+100\) 位，其中 \(\mathrm{digits}(n)\) 为十进制位数。核实 \(0<t<1\) 及 \(d+1+2(j+1)<n\)。故以下两种预算的两点分配都在合法的排序区间。只对最后展示的相位和式 (5) 的左侧数量作小数截断。\par
+记 \(e\) 为 \(d/n\) 或 \((d+1)/n\)，第一轮取一整块及另一块的比例 \(e\)。令
+\[
+p=1-2(1+e)/K,\quad I_2=4e(1-e)/K,\quad I_1=1-p^2-I_2.
+\]
+末轮两块比例为 \(e+v,1-v\)。沿用\hyperlink{capacity-first}{首个例外稿第 2 节}的有理函数，记
+\[
+F_{Z,\mu}(e,v)=p^2/\Phi-Z-1+\mu I_2,\qquad
+E_i(e,v)=\|\Pi_i U\|^2-I_i,\quad i=1,2 .
+\]
+其中 \(U\) 是第一层均匀振幅固定为 \(p\) 时的未归一化最小二次型向量。设末态质量为 \(u\)，有符号差为 \(G=10u_0-u_1\)。若存在 \(G\le0\) 的轨道，与全程闲置按需混合即可保证答对。\par
+{\cb 可行上界。} 保持根盒的 \(Z,\mu\)，在 \(v_-,v_+\) 处分别取权重 \(1-t,t\)，用横线记加权平均。合并两项后分别按层修正第二、第三层长度，使输入质量与第一轮相等。由首个例外稿式 (4) 可得
+\[
+G\le B(e)=\bar F+15(\bar E_1^2/I_1+\bar E_2^2/I_2).
+\]
+每次均核对 \(I_i>0,\ I_i+\bar E_i>0\)。52 个候选中有 28 个在 \(e=d/n\) 时通过
+\[
+n^2 B(d/n)<-0.00023 .
+\]
+这 28 个块长上取整即足够。余下 24 个均在 \(e=(d+1)/n\) 时通过
+\[
+-4<n B((d+1)/n)<-3 .
+\]
+因此它们至多需要比上取整多一个槽。可行上界未通过本身不证明上取整不足。\par
+{\cb 严格下界。} 对后 24 个候选，重新取 \(e=d/n\)，设
+\[
+\begin{aligned}
+Z'&=Z+\frac{13106288526214}{10^{15}}\frac{1/2-t}{n},\\
+\mu'&=\mu+\frac{324028388490441}{10^{15}}\frac{1/2-t}{n},\\
+\nu'&=\frac{Z'+1-\mu'I_2+1/(1000n^2)}{p^2}.
+\end{aligned}
+\]
+这里的两个有理系数是为使左右两点的势余量接近而选取的数，以下只使用直接核实的不等式。程序逐项检验\hyperlink{capacity-eleven}{临界比例稿第 2 节}所需的 \(1+e,Z',\mu'\) 范围、\(\nu'>0,\ \nu' p>\mu'\)，以及
+\[
+n^2 F_{Z',\mu'}(e,v_-)>0.0012,\qquad
+n^2 F_{Z',\mu'}(e,v_+)>0.0012,\qquad
+n^2 F_{Z',\mu'}(e,v_*)<0 .
+\tag{6}
+\]
+对每个分配的 \(\Phi>0\)，有
+\[
+1-\nu'\Phi=\frac{\Phi}{p^2}
+\left(F_{Z',\mu'}(e,v)-\frac1{1000n^2}\right).
+\]
+故势余量在两个合法相邻点严格为正，在其间的连续点严格为负。按临界比例稿第 3 节，余量与关于 \(y=4v(1-e-v)\) 的至多二次多项式同号。\(y\) 在排序区间严格递增，三处符号迫使多项式开口向上且两根都严格落在两个相邻点之间。全部合法网格点的余量均为正。压缩引理覆盖其余末轮分配，首轮势界再给出
+\[
+G\ge\nu'p^2+\mu'I_2-Z'-1=\frac1{1000n^2}>0 .
+\]
+这就排除了任何每轮只用 \(n+d\) 个槽的零错误算法。结合加一可行构造，得到全部 24 个严格例外。\par
+\sect{5. 例外清单和复算}
+下表中的分母 \(q_i\) 由第 3 节的 \(z\) 及递推唯一确定，编号从 \(q_0=1\) 开始。全部例外恰为下表所列的 \(n=lq_i\)。\par
+\begin{center}\begin{tabular}{rr}\toprule
+倍数 \(l\) & 取到的列号 \(i\)\\
+\midrule
+1 & 81, 123, 509, 539, 597, 709, 739, 777, 783, 1019,\\
+ & 1153, 1179, 1199, 1429, 1469, 1639, 1667, 1671, 1823, 1949\\
+2 & 597, 1179, 1949\\
+3 & 1179\\
+\bottomrule\end{tabular}\end{center}
+在本目录运行下列命令即可复算。程序使用 Python 标准库和相邻证明程序，不需要网络或第三方包，保留断言。\par
+python -B verify\_capacity\_census.py\par
+它先复核原临界根、至少 512 个位置时的充分条件和前 511 个小规模。随后重新生成高精度根盒、全部分数区间及候选，逐例认证，并比较整数表的全部字段。默认只读。若另需重建整数表，可运行同一命令并附加 \(\text{\cnsmall --write-table}\)。查询程序只读整数表，验证程序的结论不依赖先相信表里的数据。\par
+{\cb 交叉检验。} 另一组核验只取表中的相位和放大余量各 15 位小数，向外放宽末位，再应用\hyperlink{capacity-grid}{全范围判据}的式 (1)。扣除公式的误差后，全部 52 个有符号区间距零仍超过 \(0.000362\)，正负分类与上节直接构造和势界完全一致。两种方法共用临界根和候选清单。这项交叉检验只复核判定步骤，不另证候选清单的穷尽性。\par
+
+\end{document}

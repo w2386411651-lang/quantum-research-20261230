@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>允许查询大块，何时能省一次？ · 第二十六卷</title>
+<style>
+:root{
+  --ink:#172f49;--text:#435b72;--rule:#d1dce4;--paper:#fff;--quiet:#eef3f7;
+  --blue:#2b5483;--deep:#142f4b;--teal:#00695c;--mint:#dcf5ed;
+  --rust:#8d4228;--peach:#fce9df;--digits:"SFMono-Regular",Consolas,"Liberation Mono",monospace
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#f5f7f8;font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1080px,92%);margin:auto}
+header,nav,.brand,footer,.row,.choices,.tag,.compare,.line{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,footer,.row,.compare{justify-content:space-between}
+header{border-bottom:1px solid var(--rule);padding:18px 0}
+.brand{font-weight:780;letter-spacing:.025em}
+.mark{display:flex;gap:3px}.mark i{background:var(--teal);width:6px;height:21px;border-radius:2px}.mark i:nth-child(even){background:var(--deep)}
+a{font-weight:680;text-underline-offset:4px;color:var(--text)}a:hover{color:var(--teal)}
+nav{gap:21px}nav a{text-decoration:none;font-size:.9rem}nav a:hover{text-decoration:underline}
+h1,h2,h3,p,figcaption,figure,dl,dd{margin:0}
+h1,h2,h3{line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,3.8vw,2.9rem);letter-spacing:-.025em}
+h2{font-size:clamp(1.28rem,2.2vw,1.67rem)}
+h3{font-size:1.04rem}
+p,dt,figcaption,small,footer,.small{color:var(--text)}
+.small,dt,footer,figcaption{font-size:.87rem}
+.intro{padding:23px 0 8px}.intro p{max-width:56em;margin-top:9px;font-size:1.02rem}
+section,details{scroll-margin-top:15px}
+button,input,select{font:inherit;font-weight:660;border:1px solid #a5b9ca;border-radius:8px;min-height:43px;color:var(--ink);background:var(--paper)}
+button,select,summary,input[type=range]{cursor:pointer}
+button{padding:6px 12px;line-height:1.4}
+button:disabled{opacity:.42;cursor:default}
+button:hover:not(:disabled),select:hover{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:white}
+:focus-visible{outline:3px solid #3980d9;outline-offset:3px}
+code{font-family:var(--digits);font-size:.91em;overflow-wrap:anywhere}
+.section-title{padding:15px 0 12px}
+.tag{color:var(--teal);font-weight:740;font-size:.93rem;background:var(--mint);border-radius:5px;padding:3px 10px}
+.bench,.range-map,details{border:1px solid var(--rule);background:var(--paper);border-radius:15px;overflow:hidden}
+.bench{display:grid;grid-template-columns:38% 1fr;box-shadow:0 7px 22px #1a354b07}
+.controls,.result,.rules,.range-map,details{padding:21px 24px}
+.controls,.rules{display:flex;flex-direction:column;gap:15px}
+label,.label{display:block;font-size:.91rem;font-weight:720}
+.step{display:grid;grid-template-columns:44px 1fr 44px;gap:7px;margin:7px 0 3px}
+.step button{padding:0;font:700 1.2rem var(--digits)}
+select,input[type=text]{padding:6px 10px;width:100%;font:700 1.22rem var(--digits);text-align:center}
+input[type=range]{display:block;width:100%;min-height:24px;margin:10px 0 0;accent-color:var(--teal);padding:0}
+input[aria-invalid=true]{border-color:var(--rust);box-shadow:0 0 0 1px var(--rust)}
+dl,.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dl{border-top:1px solid var(--rule);padding-top:11px}
+dd{font:700 clamp(1.03rem,1.75vw,1.29rem)/1.6 var(--digits)}
+.choices{gap:6px}.choices button{font-size:.87rem;border-radius:18px;min-height:34px;padding:5px 10px}
+.result{color:white;background:var(--deep);display:flex;flex-direction:column;justify-content:space-between;gap:15px}
+.result .small{color:#cedeec}
+.result h3{font-size:1.3rem;color:#fff}
+.result .tag{background:#ffffff18;color:#dce7f3}
+.result[data-gain=yes] .tag{color:#a3ffe2;background:#165550}
+.result .pair{gap:12px}
+.card{padding:12px 17px;border-radius:10px;background:#ffffff0f;border:1px solid #ffffff2b}
+.card strong{font-weight:680;color:#e2edf7}
+.card output{display:block;font:750 clamp(2.05rem,3.6vw,2.7rem)/1.2 var(--digits);letter-spacing:-.03em;margin:3px 0}
+.card[data-q="7787"] output{color:#a3f3db}
+.card[data-q="7788"] output{color:#ffbf9e}
+.address{border-top:1px solid #ffffff3d;padding-top:11px}
+.address b{color:#fff;font:700 1.2rem var(--digits)}
+.range-map{margin-top:13px}
+.map{display:grid;grid-template-columns:104fr 39fr 216fr;height:19px;position:relative;margin:17px 0 14px}
+.map i:nth-child(1){background:#6286b7;border-radius:5px 0 0 5px}
+.map i:nth-child(2){background:#14927c}.map i:nth-child(3){background:#d89368;border-radius:0 5px 5px 0}
+#pin{position:absolute;top:-6px;bottom:-6px;left:33.57%;width:5px;background:var(--ink);border-radius:2px;box-shadow:0 0 0 2px white;transform:translateX(-50%)}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:11px}
+.legend button{display:block;text-align:left;white-space:normal;background:#f6f9fc;border:1px solid transparent}
+.legend button:before{content:"";display:inline-block;width:10px;height:10px;background:#6286b7;border-radius:2px;margin-right:7px}
+.legend button:nth-child(2):before{background:#14927c}.legend button:nth-child(3):before{background:#d89368}
+.legend button[aria-pressed=true]{background:#fff;border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);color:var(--ink)}
+.legend span{display:block;font-weight:520;font-size:.87rem;color:var(--text);margin:3px 0}
+#lengths{margin:16px 0 18px}
+#lengths .controls{border-right:1px solid var(--rule)}
+#lengths input{margin-top:6px}
+#lengths .line{gap:5px}
+#status{font-size:.92rem}#status[data-error=yes]{color:var(--rust)}
+#summary{font-size:1.14rem}
+.rules{gap:10px;background:#fbfcfd;justify-content:center}
+.rule{background:white;border:1px solid var(--rule);border-radius:10px;padding:10px 14px}
+.rule output{font-size:1.05rem;font-weight:750;padding:1px 8px;background:var(--quiet);border-radius:6px}
+.rule[data-q="7787"] output,.rule[data-q="7787"] .short{color:var(--teal);background:var(--mint)}
+.rule[data-q="7788"] output,.rule[data-q="7788"] .long{color:var(--rust);background:var(--peach)}
+.conditions{display:flex;gap:4px 8px;flex-wrap:wrap;margin-top:7px}
+.conditions span{padding:2px 6px;border-radius:4px}
+.rule[data-q]:not([data-q=""]) .conditions span:is(.long,.short)[data-hit=true]{font-weight:710}
+#example{border-top:1px solid var(--rule);padding-top:10px}
+summary{font-weight:720}
+details p{margin-top:9px;font-size:.92rem}
+footer{border-top:1px solid var(--rule);padding:17px 0 25px;margin-top:23px}
+noscript{display:block;padding:14px;color:var(--rust);background:#fff}
+@media(max-width:900px){
+  .controls,.result,.rules,.range-map,details{padding:17px}
+  .bench{grid-template-columns:40% 1fr}
+  .card{padding:10px}.legend{gap:8px}.legend button{font-size:.9rem}
+}
+@media(max-width:720px){
+  .bench{grid-template-columns:1fr}
+  .controls,.rules{gap:12px}
+  .controls,.result,.rules,.range-map,details{padding:16px}
+  .choices button{flex:auto;min-height:36px}
+  #lengths .controls{border-right:none;border-bottom:1px solid var(--rule)}
+  .legend{grid-template-columns:1fr;gap:7px}
+  .legend button{padding:7px 9px}.legend span{display:inline;margin-left:9px}
+  .range-map .row{gap:1px}
+  header{padding:13px 0}.intro{padding-top:19px}
+  .section-title{gap:6px}.result h3{font-size:1.12rem}
+}
+@media(max-width:400px){
+  .card{padding:9px 7px}.card strong{font-size:.92rem}.card .small{font-size:.81rem}.result .pair{gap:7px}
+  .controls,.result,.rules,.range-map,details{padding:13px}
+  .legend span{display:block;margin:3px 0 0 17px}
+}
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>量子查询研究 · 第二十六卷</div>
+  <nav aria-label="章节"><a href="#equal">等长小块</a><a href="#lengths">任意分拆</a><a href="#basis">判据依据</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>允许查询大块，何时能省一次？</h1>
+    <p>数据库中恰有一个标记。大块有 <b>147,452,400</b> 个地址，小侧有 <b>98,301,600</b> 个地址。把小侧分成若干块，要求每次都正确报出标记所在的块。比较每轮一次标准位查询时，最坏情况下需要的最少查询次数。</p>
+  </div>
+  <noscript>本页需启用 JavaScript 后才能交互。下方显示默认的 2,050 块示例和各段判据。</noscript>
+  <section id="equal" aria-labelledby="equalTitle">
+    <div class="row section-title">
+      <h2 id="equalTitle">把小侧分成 K 个等长块</h2>
+      <span class="tag">359 种等分中，39 种省一次</span>
+    </div>
+    <div class="bench">
+      <div class="controls">
+        <div>
+          <div class="row"><label for="count">小块数 K</label><span class="small" id="index">第 121 / 359 种</span></div>
+          <div class="step">
+            <button id="prev" type="button" aria-label="上一个可行等分">←</button>
+            <select id="count" aria-describedby="index"><option value="2050">2,050</option></select>
+            <button id="next" type="button" aria-label="下一个可行等分">→</button>
+          </div>
+          <input id="rank" type="range" min="1" max="359" step="1" value="121" aria-label="按小块数从小到大移动" aria-describedby="index">
+        </div>
+        <dl>
+          <div><dt>每个小块的地址数</dt><dd id="size">47,952</dd></div>
+          <div><dt>含大块的总块数</dt><dd id="total">2,051</dd></div>
+        </dl>
+        <div>
+          <p class="small">试试分界两端的小块数</p>
+          <div class="choices" id="edges" style="margin-top:6px">
+            <button id="k1312" type="button">1,312</button>
+            <button id="k1332" type="button">1,332</button>
+            <button id="k2050" type="button">2,050</button>
+            <button id="k3700" type="button">3,700</button>
+            <button id="k3936" type="button">3,936</button>
+          </div>
+        </div>
+      </div>
+      <div class="result" id="result" data-gain="yes" aria-live="polite" aria-atomic="true">
+        <div class="row"><h3 id="headline">小侧等分为 2,050 块</h3><span id="gain" class="tag">允许查大块可省 1 次</span></div>
+        <div class="pair">
+          <div class="card" id="closedCard" data-q="7788">
+            <strong>禁止查大块</strong>
+            <output id="closed" for="count rank">7788</output>
+            <p class="small">次查询 · 只能查小侧</p>
+          </div>
+          <div class="card" id="openCard" data-q="7787">
+            <strong>允许查大块</strong>
+            <output id="open" for="count rank">7787</output>
+            <p class="small">次查询 · 两侧都能查</p>
+          </div>
+        </div>
+        <div class="compare address"><span>若还要定位小侧的具体地址</span><b id="address">均为 7788 次</b></div>
+        <p class="small">标记在大块时，两种任务都只需报告大块。允许查大块时，可在同一轮中叠加查询两侧的地址。</p>
+      </div>
+    </div>
+    <figure class="range-map">
+      <div class="row"><h3>359 种等分的完整分布</h3><span class="small">每种等分占同样宽度，竖线标出当前选择</span></div>
+      <div class="map" aria-hidden="true"><i></i><i></i><i></i><b id="pin"></b></div>
+      <div class="legend" aria-label="选择一段等分">
+        <button id="left" type="button">K ≤ 1,312<span>104 种 · 两种方式均为 7787 次</span></button>
+        <button id="middle" type="button">1,332 ≤ K ≤ 3,700<span>39 种 · 允许查询可省 1 次</span></button>
+        <button id="right" type="button">K ≥ 3,936<span>216 种 · 两种方式均为 7788 次</span></button>
+      </div>
+      <figcaption>K 只取 98,301,600 的约数，且 K ≥ 2。1,312 与 1,332 之间、3,700 与 3,936 之间都没有其他可行的等分。</figcaption>
+    </figure>
+  </section>
+  <section id="lengths" aria-labelledby="irregularTitle">
+    <div class="section-title">
+      <h2 id="irregularTitle">块长不同时，只知道最短和最长够吗？</h2>
+      <p>输入小侧实际出现的最短、最长块长。命中下方某条条件时，结论对符合这两个长度的所有分拆成立。</p>
+    </div>
+    <div class="bench">
+      <div class="controls">
+        <div class="pair">
+          <div><label for="minBlock">最短块长 m</label><input id="minBlock" type="text" inputmode="numeric" autocomplete="off" value="46927" aria-describedby="status"></div>
+          <div><label for="maxBlock">最长块长 M</label><input id="maxBlock" type="text" inputmode="numeric" autocomplete="off" value="48977" aria-describedby="status"></div>
+        </div>
+        <div class="choices">
+          <button type="button" id="symmetric">2,050 块示例</button>
+          <button type="button" id="wide">两端取界</button>
+          <button type="button" id="coarse">大一些的块</button>
+          <button type="button" id="fine">小一些的块</button>
+          <button type="button" id="unsure">两种方式均未定</button>
+        </div>
+        <p id="status" aria-live="polite">可能的小块数为 2,008 至 2,094。</p>
+        <p id="example" class="small">例如，令 j 从 1 取到 1,025，每次取长度为 47,952 − j 和 47,952 + j 的块各一个。共 2,050 块，长度互不相同。</p>
+      </div>
+      <div class="rules" aria-live="polite" aria-atomic="true">
+        <h3 id="summary">允许查大块可省 1 次</h3>
+        <div class="rule" id="rule0" data-q="7788">
+          <div class="row"><strong>禁止查大块</strong><output id="q0" for="minBlock maxBlock">7788 次</output></div>
+          <div class="conditions small">
+            <span id="short0" class="short">m ≥ 73,906 → 7787 次</span>
+            <span id="long0" class="long">M ≤ 73,855 → 7788 次</span>
+          </div>
+        </div>
+        <div class="rule" id="rule1" data-q="7787">
+          <div class="row"><strong>允许查大块</strong><output id="q1" for="minBlock maxBlock">7787 次</output></div>
+          <div class="conditions small">
+            <span id="short1" class="short">m ≥ 26,148 → 7787 次</span>
+            <span id="long1" class="long">M ≤ 25,923 → 7788 次</span>
+          </div>
+        </div>
+        <p class="small">“未定”表示这两条判据无法区分 7787 和 7788 次。即使平均块长相同，也不能直接套用上方的等分结论。</p>
+      </div>
+    </div>
+    <p class="small" style="margin-top:10px">只要每个小块的长度都在 <b>26,148 至 73,855</b> 之间，允许查大块就能省一次。仅计 2,050 个块长互不相同的无序长度表，本卷已证明符合条件的分拆超过 <b>8.71 × 10<sup>3579</sup></b> 种。</p>
+  </section>
+  <details id="basis">
+    <summary>为什么只差一次？怎样核对这两个判据？</summary>
+    <p>只要分清标记在大块还是小侧，就需要 7787 次查询。另一方面，可以先按标记位于小侧来定位，再用一次查询核验候选地址。因此任何分拆的报块代价都在 7787 和 7788 之间。要求报出小侧具体地址时，等价于把小侧分成单地址块，取 K = 98,301,600。</p>
+    <p>令 S = 98,301,600。记录模型 D(R) 在 R 整除 S 时等于等分成 R 块的代价。对任意分拆，报块代价的下界是 D(⌊S/M⌋)，上界是 D(S/m)。把这两个量分别与已核验的判定点比较，便得到上方的四个条件。等分时，两组条件覆盖全部 359 个可选值。</p>
+    <p>输入也必须对应真实分拆。若 m &lt; M，先各留一块，余下 R = S − m − M 个地址还要分成若干块，每块长度在 m 和 M 之间。附加的块数可从 ⌈R/M⌉ 取到 ⌊R/m⌋，区间为空或 R 为负就不可行。若 m = M，要求 m 整除 S。</p>
+    <p>本卷的 <code>capacity-access-transfer.md</code> 给出转移证明。<code>capacity-access-windows.md</code> 给出有限判据和分拆计数证明。<code>verify_access_windows.py</code> 核验四个判定点和计数下界，<code>verify_access_upper.py</code> 和 <code>verify_access_lower.py</code> 另行复核允许查大块的等分上下界。</p>
+  </details>
+</main>
+<footer>
+ <span>RuoyuLiu · 结果限于理想查询模型，未测量硬件耗时。</span>
+  <a href="#top">返回顶部 ↑</a>
+</footer>
+<script id="data" type="application/json">
+{"small":98301600,"large":147452400,"depth":7787,"minima":[73906,26148],"maxima":[73855,25923]}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const show=(id,value)=>{$(id).textContent=String(value);};
+const attr=(id,k,v)=>$(id).setAttribute(k,String(v));
+const click=(id,fn)=>$(id).addEventListener("click",fn);
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",");
+const {small:S,depth:T,minima,maxima}=JSON.parse($("data").textContent);
+const keys=[];
+for(let d=1;d*d<=S;d++){
+  if(S%d!==0)continue;
+  if(d>1)keys.push(d);
+  if(d*d!==S)keys.push(S/d);
+}
+keys.sort((a,b)=>a-b);
+const edgeKeys=[1312,1332,2050,3700,3936];
+const segments=["left","middle","right"];
+const benefit="允许查大块可省 1 次";
+const same="两种方式次数相同";
+function classify(m,M,i){
+  if(m>=minima[i])return T;
+  if(M<=maxima[i])return T+1;
+  return null;
+}
+let index=0;
+function selectRank(pos){
+  index=Math.max(0,Math.min(keys.length-1,pos));
+  const K=keys[index],n=S/K;
+  const off=classify(n,n,0),on=classify(n,n,1);
+  if(off===null||on===null)throw Error("等分判据缺失");
+  $("count").value=String(K);
+  $("rank").value=String(index+1);
+  attr("rank","aria-valuetext","第 "+(index+1)+" 种，小侧分为 "+fmt(K)+" 块");
+  $("prev").disabled=index===0;
+  $("next").disabled=index===keys.length-1;
+  show("index","第 "+(index+1)+" / "+keys.length+" 种");
+  show("size",fmt(n));show("total",fmt(K+1));
+  show("headline","小侧等分为 "+fmt(K)+" 块");
+  show("closed",off);show("open",on);
+  attr("closedCard","data-q",off);attr("openCard","data-q",on);
+  show("address","均为 "+(T+1)+" 次");
+  show("gain",off>on?benefit:same);
+  attr("result","data-gain",off>on?"yes":"no");
+  $("pin").style.left=(100*(index+.5)/keys.length)+"%";
+  for(const k of edgeKeys)attr("k"+k,"aria-pressed",K===k);
+  const group=off===T?0:on===T?1:2;
+  segments.forEach((id,i)=>attr(id,"aria-pressed",i===group));
+}
+function selectCount(K){selectRank(keys.indexOf(K));}
+$("count").replaceChildren();
+for(const K of keys){
+  const item=document.createElement("option");
+  item.textContent=fmt(K);item.value=String(K);
+  $("count").appendChild(item);
+}
+$("count").addEventListener("change",()=>selectCount(Number($("count").value)));
+$("rank").addEventListener("input",()=>selectRank(Number($("rank").value)-1));
+click("prev",()=>selectRank(index-1));
+click("next",()=>selectRank(index+1));
+for(const K of edgeKeys)click("k"+K,()=>selectCount(K));
+segments.forEach((id,i)=>click(id,()=>selectCount([1312,2050,3936][i])));
+selectCount(2050);
+
+const examples={
+  symmetric:[46927,48977],wide:[26148,73855],coarse:[73906,80000],
+  fine:[25900,25923],unsure:[1,80000]
+};
+function readInteger(id){
+  const s=$(id).value.trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+  if(!/^[0-9]+$/.test(s))return null;
+  const n=Number(s);
+  return Number.isSafeInteger(n)&&n>0&&n<=S?n:null;
+}
+function updateLengths(){
+  const m=readInteger("minBlock"),M=readInteger("maxBlock");
+  let error="",lo,hi;
+  if(m===null||M===null)error="请输入 1 到 "+fmt(S)+" 之间的正整数，不加分隔符。";
+  else if(m>M)error="最短块长不能超过最长块长。";
+  else if(m===M){
+    if(S%m!==0)error="块长相同时，块长必须整除 "+fmt(S)+"。";
+    else lo=hi=S/m;
+  }else{
+    const r=S-m-M;
+    lo=2+Math.ceil(r/M);hi=2+Math.floor(r/m);
+    if(r<0||lo>hi)error="无法同时出现这两个端点并凑齐 "+fmt(S)+" 个地址。";
+  }
+  attr("minBlock","aria-invalid",m===null||M!==null&&!!error);
+  attr("maxBlock","aria-invalid",M===null||m!==null&&!!error);
+  attr("status","data-error",error?"yes":"no");
+  show("status",error||(lo===hi?"小块数为 "+fmt(lo)+"。":"可能的小块数为 "+fmt(lo)+" 至 "+fmt(hi)+"。"));
+  for(const [id,pair] of Object.entries(examples)){
+    const hit=m===pair[0]&&M===pair[1];
+    attr(id,"aria-pressed",hit);
+    if(id==="symmetric")$("example").hidden=!hit;
+  }
+  const answers=[0,1].map(i=>{
+    const q=error?null:classify(m,M,i);
+    attr("rule"+i,"data-q",q===null?"":q);
+    attr("short"+i,"data-hit",q===T);
+    attr("long"+i,"data-hit",q===T+1);
+    show("q"+i,error?"—":q===null?"未定":q+" 次");
+    return q;
+  });
+  const [off,on]=answers;
+  show("summary",error?"请检查输入":off===null||on===null?"能否省一次仍未定":off>on?benefit:same);
+}
+for(const id of ["minBlock","maxBlock"])$(id).addEventListener("input",updateLengths);
+for(const [id,pair] of Object.entries(examples))click(id,()=>{
+  $("minBlock").value=String(pair[0]);$("maxBlock").value=String(pair[1]);updateLengths();
+});
+updateLengths();
+</script>
+</body>
+</html>

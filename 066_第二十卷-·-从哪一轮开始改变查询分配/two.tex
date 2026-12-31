@@ -1,0 +1,1331 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=21mm,right=21mm,top=23mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,xcolor,fancyhdr,hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\definecolor{ink}{HTML}{163148}
+\definecolor{accent}{HTML}{006961}
+\definecolor{graytext}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={Exact classification of ceiling exceptions in two-round partial search},pdfsubject={Local research draft}}
+\font\cn="[localcn.ttc]" at 10.3pt
+\font\cnsmall="[localcn.ttc]" at 8.8pt
+\font\cb="[localbd.ttc]" at 10.3pt
+\font\cc="[localbd.ttc]" at 13pt
+\font\ct="[localbd.ttc]" at 18pt
+\font\cf="[localbd.ttc]" at 23pt
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 0.45pt minus 0.08pt
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\currentchapter}{研究摘要}
+\fancyhead[L]{\cnsmall\color{accent} 量子查询复杂度 \quad / \quad 两轮零错误搜索}
+\fancyhead[R]{\cnsmall\color{graytext}\currentchapter}
+\fancyfoot[L]{\cnsmall\color{graytext} 2026 年 12 月 29 日 \qquad 本地研究稿 \enspace / \enspace 未经独立同行复核}
+\fancyfoot[R]{\cb\color{accent}\thepage}
+\setlength{\parskip}{4pt plus 1.2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.2}
+\raggedbottom
+\newcommand{\sect}[1]{\par\addvspace{7pt}\penalty-200{\color{accent}\cc #1\par}\nobreak\smallskip\nobreak}
+\newcommand{\page}[3]{\clearpage\renewcommand{\currentchapter}{#1\quad #2}\pdfbookmark[1]{#1 #2}{ch#1}{\cb\color{accent} #1\quad #2\par}\medskip{\ct #3}\par\bigskip}
+\newcommand{\badge}[1]{{\cb\color{accent}#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\A}{\mathrm A}
+\newcommand{\B}{\mathrm B}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\qcc}[1]{\text{\cn #1}}
+\allowdisplaybreaks[2]
+\clubpenalty=7000
+\widowpenalty=7000
+\hypersetup{unicode=true}\newcommand{\rank}{\operatorname{rank}}\begin{document}
+\color{ink}\cn\baselineskip=16.7pt
+
+
+
+
+\vspace*{2mm}
+{\cb\color{accent} 量子算法 \quad / \quad 并行分块搜索 \quad / \quad 两轮零错误门槛}\par
+\vspace{5mm}
+{\cf 恰有五种块数会让上取整失效}\par
+\medskip
+{\cc\color{accent} 从 58 块起，对每个正整数块长都能直接上取整}\par
+\bigskip
+把一张表分成 \(K\) 个块，每块 \(n\) 个位置。只有一个位置带标记。用至多两轮并行量子查询，保证找到标记所在的块。先允许查询在每块内按实数比例分配，求出最低总比例 \(c_K\)。实际每一轮都只能使用整数个查询槽。将 \(n c_K\) 向上取整后，能否直接实现？\par
+\sect{全部块数的分类}
+对所有 \(K\ge2\)，只在下表的五种块数中，才存在块长使上取整仍少一个槽。其余每个块数的每个正整数块长都满足 \(M_K(n)=\lceil nc_K\rceil\)。\par
+\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrl@{}}
+\toprule
+{\cb 块数} & {\cb 示例块长的十进制位数} & {\cb 须再加的槽数} & {\cb 示例范围}\\
+\midrule
+11 & 41 & 1 & 已证为最小例\\
+19 & 3\,026 & 1 & 已认证实例\\
+27 & 6\,438 & 1 & 已认证实例\\
+42 & 5\,091 & 1 & 已认证实例\\
+57 & 327\,812 & 1 & 已认证实例\\
+\bottomrule
+\end{tabular*}\par
+\sect{为什么只差一个槽也难发现}
+57 块的临界算法需要混合两种分配，其中一种把查询均分到八个块。这个分支的质量只有约万分之 1.26。实际预算若不能被八整除，强行均分会遇到整数限制。但只有在上取整留下的余量也足够小时，这个限制才可能改变答案。\par
+\sect{如何证明没有漏掉其他块数}
+从 170 块起有统一的不等式。低于 170 的块数按参数区间逐项证明，每次检验都覆盖无穷多个块长。最后一章再以五份具体实例证明这五种块数都不能删去。\par
+\bigskip
+{\cnsmall\color{graytext} 在随附页面 two.html 可以查看和导出完整整数。表中后四项未证明是最小例。\\
+本卷结论只针对查询槽数，未包括物理量子比特、门分解、噪声及运行时间。}\par
+\vfill
+{\cnsmall\color{graytext} RuoyuLiu。具体人工贡献和终稿审阅待确认。\\
+本地理论稿，未经外部同行审查，未确认首创性，未在量子硬件上测试。}
+
+
+\page{00}{阅读指引}{先看分类，再核对两端的证据}
+\sect{模型和记号}
+标准位查询把所查位置的标记位异或到回答位上。每轮最多同时调用 \(m\) 次，允许叠加地址、任意辅助空间、闲置和轮间控制。轮数 \(T\) 取最坏分支，成功率目标 \(A\) 针对每一个合法输入。只输出标记所在的块。槽数衡量同时调用查询的能力，不计量子门数、物理比特、运行时间和硬件误差。\par
+固定块数 \(K\)、轮数和成功率时，记每块长度为 \(n\)，所需最少槽数为 \(M_A(n)\)。要求保证答对时简记 \(M(n)\)。连续模型允许每个块中变号的地址比例取实数，实际网格只允许 \(1/n\) 的整数倍。\(c\) 代表连续问题达到目标的最小总比例。\par
+\sect{按问题阅读}
+\begin{tabular}{@{}p{.32\linewidth}p{.63\linewidth}@{}}
+\toprule
+{\cb 点击进入} & {\cb 本章回答的问题}\\
+\midrule
+\hyperlink{capacity-two-large}{\cb 01\quad 从 170 块起} & 如何用同一条不等式，覆盖从 170 块起所有块长？\\[4pt]
+\hyperlink{capacity-two}{\cb 02\quad 有限范围的取整证明} & 下调到 58 的过程如何补齐 154 个块数，且不必枚举每一个块长？\\[4pt]
+\hyperlink{capacity-108}{\cb 03\quad 79 与 108 块} & 为何要重新优化势函数中的辅助参数？\\[4pt]
+\hyperlink{capacity-57}{\cb 04\quad 57 块的混合最优解} & 连续最优解为何必须用两种分配？\\[4pt]
+\hyperlink{capacity-57-grid}{\cb 05\quad 57 块的网格比较} & 怎样证明接近临界值时，整数分配只需看两个候选？\\[4pt]
+\hyperlink{capacity-mixed}{\cb 06\quad 19、27、42 块} & 另外三组混合解怎样证明全局最优和取整损失？\\[4pt]
+\hyperlink{capacity-exceptions}{\cb 07\quad 完整分类与整数反例} & 哪些块数确实需要再加一个槽？如何复算四个新例？\\[4pt]
+\bottomrule
+\end{tabular}\par
+\sect{复算与文献}
+第七章汇总分类证明。十一块首例见前卷 capacity.pdf，固定轮数的普遍理论见 many.pdf。包内有程序、全部整数、证明原文和研究计划。各章独立编号，首次阅读可从第七章第 1 节开始。\par
+\href{https://arxiv.org/abs/quant-ph/0407122}{Grover 与 Radhakrishnan}提出了找出目标地址所在部分的问题。
+\href{https://arxiv.org/abs/1309.6116}{Jeffery、Magniez 与 de Wolf}研究了并行查询复杂度。
+\href{https://arxiv.org/abs/quant-ph/0703141}{Barnum}用半正定规划刻画了量子查询算法的存在性。
+\href{https://journals.aps.org/pra/abstract/10.1103/jlsp-78n7}{Jiang 等人}研究全局与局部操作在部分搜索及并行方案中的作用。
+\href{https://hexagonmath.org/pdf/2612.04929v1}{Senge 的预印本}与
+\href{https://zenodo.org/records/25481936/files/Moenius\_partial\_search\_supplement.pdf\#page=3}{Moenius 的补充材料}提供单槽渐近和并行分组背景。\par
+上述文献供核对问题背景。尚未独立确认本卷结果的优先权。\par
+\page{01}{从 170 块起}{两轮保证正确时，170 块起对所有块长都可直接向上取整}\hypertarget{capacity-two-large}{}
+\sect{1. 定理与预算范围}
+唯一标记，\(K\) 个等长块，每块 \(n\) 个地址。每轮至多同时调用 \(m\) 个标准位查询，允许闲置、辅助空间和任意轮间控制。至多两轮，要求在每个输入上都正确输出标记所在的块。记 \(M_1(n)\) 为最少的 \(m\)，\(c=c_1(K,2)\) 为连续模型的临界比例。在连续模型内，一个变号扇区可在每块选任意比例，总和不超过 \(\rho\)。真实模型另要求各分量为 \(1/n\) 的整数倍。\par
+{\cb 定理。} 对每个整数 \(K\ge170\) 及每个整数 \(n\ge1\)，有
+\[
+M_1(n)=\lceil n c\rceil . \tag{1}
+\]
+这里给出一个充分起点。\hyperlink{capacity-two}{有限范围证明}将把起点降到 58。\par
+记
+\[
+h=1/\sqrt K,\quad \omega=\arcsin h,\qquad
+a_0=K\sin^2\frac{\pi/2-\omega}{4},\qquad J_0=\frac1{2\sqrt{K-1}} .
+\]
+由多块稿式 (13)，\(a_0\le c\le a_0+J_0\) 且 \(M_1(n)\le\lceil n(a_0+J_0)\rceil\)。下文证明对任意
+\[
+a_0\le\rho\le a_0+J_0,\qquad n\rho\in\mathbb Z, \tag{2}
+\]
+连续模型与实际网格的零错误可行性相同。取 \(\rho=\lceil nc\rceil/n\)，若超出 (2) 的上端，已有的槽数上界就够用。否则连续模型在该处可行，故网格也可行。反向由网格包含于连续模型，得 (1)。\par
+沿用一般轮数稿的三层质量 \(u_0,u_1,u_2\)，依次对应全体均匀、块间零和、块内零和三个投影 \(\Pi_0,\Pi_1,\Pi_2\)。存在零错误算法等价于存在终点满足
+\[
+K u_0+u_2\le1 . \tag{3}
+\]
+这是因为 (3) 等价于 \((K-1)u_0\le u_1\)。严格小于时，与全程闲置混合到等号，按三层读出即可。以下直接比较 (3) 左端。\par
+\sect{2. 两轮问题与可达构造}
+固定 (2) 中的预算，写
+\[
+\begin{gathered}
+p=1-2\rho/K,\quad v=\sqrt{1-p^2},\quad p_a=\sqrt{(1+h)/2},\quad P_f=2p^2-1,\\
+f=\{\rho\},\quad t=1-2f,\qquad q=r^2=4h^2 f(1-f)/v^2,\quad r\ge0 .
+\end{gathered}
+\]
+所有有限小数均表示精确有理数。由 \(h<0.0767,\ J_0<0.502h,\ p_a-p\le2J_0/K<1.004h^3\)，得
+\[
+\begin{gathered}
+0.707<p\le p_a<0.734,\quad 0.461<v^2<0.5,\quad
+0.982h<h(1-3h^2)\le P_f\le h,\\
+q<0.013,\qquad q\le0.052 f,\qquad \rho/K<1/4 .
+\end{gathered} \tag{4}
+\]
+其中 \(h-P_f=2(p_a+p)(p_a-p)\)。取集中分配 \(E\)，即 \(\lfloor\rho\rfloor\) 个整块和至多一个比例为 \(f\) 的部分块。全局最快两轮用 \(E\) 可达
+\[
+H_0=K P_f^2+4v^2p^2 q\le1+q .
+\]
+如果 \(H_0\le1\)，包括 \(f=0\)，网格直接可行。下文只需处理
+\[
+0<f<1,\qquad H_0>1,\qquad P_f>h\sqrt{1-q}\ge h(1-q). \tag{5}
+\]
+记 \(D\) 为 \(E\) 的变号反射，\(e\) 为全体均匀单位向量。取
+\[
+b_0=(De-pe)/v,\qquad \Pi_2 b_0=r d,\qquad
+g=d-r b_0,\quad g'=Dg,\quad W=\operatorname{span}(g,g').
+\]
+这里 \(d\) 是部分块的有效块内单位方向。由一般轮数稿式 (3)、(4)，\(W\perp e,b_0\)，\(DW=W\)，且
+\[
+\|g\|^2=\|g'\|^2=G=1-q,\qquad
+\langle g,g'\rangle=-J,\quad J=t-pq,\quad |J|\le G .
+\]
+第二轮取实向量
+\[
+\begin{aligned}
+&Y\in W,\quad \|Y\|\le v,\qquad b=\sqrt{1-\|Y\|^2/v^2},\\
+&\zeta=p e-vb b_0+Y,\qquad D\zeta=P e+pv(1+b)b_0+DY,\quad P=p^2-v^2 b,\\
+&i=b-\langle g,Y\rangle/(rv),\qquad o=p(1+b)+\langle g',Y\rangle/(rv).
+\end{aligned}
+\]
+于是 \(\Pi_2\zeta=-rv i\,d,\ \Pi_2D\zeta=rv o\,d\)。考虑紧集上的极小值
+\[
+\min_{Y:\,\|Y\|\le v,\ i\ge1} H(Y),
+\qquad H(Y)=K P^2+v^2 q\,o^2 . \tag{6}
+\]
+\(Y=0\) 给出 \(H_0\)。先单独研究 (6)，随后以可达构造和对所有扇区成立的下界证明两模型均取到该极小值。无需预先断言这种向量形式或 \(i\ge1\) 对任意算法成立。\par
+在任一极小点，\(H\le H_0\) 且 \(P\ge P_f\)，故
+\[
+|o|\le2p,\quad P\le h\sqrt{1+q}<1.007h,\qquad
+1-b=\frac{P-P_f}{v^2}\le\frac{4p^2 q}{K(P+P_f)}<1.10h q .
+\]
+利用 (4) 进一步有
+\[
+b>0.9988,\qquad
+\frac{\|Y\|}{rv}=\frac{\sqrt{1-b^2}}r<\sqrt{2.2h}<0.412,\quad
+1\le i<1.412,\quad 0<o\le2p. \tag{7}
+\]
+要实现这一极小点，第一轮需输出第一层质量 \(p^2\) 和第三层质量 \(v^2q i^2\)。集中分配给出第三层比例 \(q\)，所需比例满足 \(q\le q i^2<1/4\)。因 \(f>0\)，必有 \(n\ge2\)。把 \(n\rho\) 个位置尽量均衡地分给 \(K\) 个块，块比例 \(x_j\le\rho/K+1/n<3/4\)。此时第一层质量仍为 \(p^2\)，第三层比例
+\[
+\frac{4\sum_j x_j(1-x_j)}{K v^2}
+\ge \frac1{4(1-\rho/K)}\ge\frac14 .
+\]
+混合两种首轮方案，能取到所需比例。按置换平均后的 Gram 等距拼接，即可接上第二轮的 \(\zeta\)。连续模型也允许相同构造。此处的网格构造仅需一次混合。\par
+\sect{3. 乘子方程和一致常数}
+由 (7)，球约束不活跃。\(rv i\) 的梯度为 \(-g-rY/(vb)\)，范数至少为 \(\sqrt G-0.412q/b>0\)。在 \(i>0\) 邻域内把约束写作 \(i^2\ge1\)，对 \(H/2+\mu v^2 q(1-i^2)/2\) 取一阶必要条件，得到
+\[
+\begin{gathered}
+S=KP,\qquad \mu\ge0,\quad \mu(i-1)=0,\\
+Z b=S+q(\mu-p o),\qquad ZY+rv(\mu g+o g')=0,\\
+\nu p=p(Z+S)+v^2q o,\qquad \gamma=S/(\nu p) .
+\end{gathered} \tag{8}
+\]
+这里使用 \(\mu i=\mu\)。按 \(e,b_0,W\) 三个方向合并，(8) 给出整个空间中的等式
+\[
+\big[ZI+D(K\Pi_0+\Pi_2)D-\nu\Pi_0-\mu\Pi_2\big]\zeta=0 . \tag{9}
+\]
+由 (4)、(5)、(7)、(8)，
+\[
+Z\ge S-2p^2q\ge(1-1.1q)/h>0.980/h>12.7,
+\qquad
+Z(1-b)<\frac{1.10(1.007+h q\mu)}{0.9988}q
+<(1.11+0.0012\mu)q .
+\]
+若 \(\mu>0\)，由 \(i=1\) 和 (8) 得 \(G\mu=Z(1-b)+J o\)。故无论约束是否活跃，都有
+\[
+G\mu\le(1.11+0.0012\mu)q+2pG.
+\]
+以 \(G>0.987,\ q<0.013\) 移项即得 \(\mu<1.5\)，进而 \(Z(1-b)<1.12q,\ Z<1.01/h\)。又
+\[
+\frac JG=t+\frac{(t-p)q}G\le1-2f+0.30q,\quad
+\frac{\mu}{2p}\le0.81q+\max(0,J/G)
+\le\max(0.011,\,1-1.94f). \tag{10}
+\]
+由 (8) 可得
+\[
+\nu p-2pS=\frac{p S(1-b)+q(p\mu-P o)}{b}
+\ge-\frac{2pP q}{b}.
+\]
+利用 \(0.982/h<S<1.007/h,\ Z<1.01/h\) 和 (7)，从而
+\[
+\nu p>\mu,\qquad
+0.65<\gamma\le\frac{1}{2p(1-q/(Kb))}
+\le\frac{1+0.007q}{2p}<0.71 . \tag{11}
+\]
+以上界限对 \(f\) 任意接近零或一都成立。\par
+\sect{4. 适合集中分配的折线界}
+令
+\[
+a=(Z-\mu)(Z+1),\quad L=Z+1-\mu,\qquad Q=Z-\mu-\mu(Z+1)\gamma^2 .
+\]
+由 \(Z>12.7,\ \mu<1.5\) 得 \(a>150,\ a>3\mu\)，且 \(\gamma(a-\mu)>Z\ge Q\)。下面证明
+\[
+Q>2\gamma\mu\left(1+2f+
+\frac{8\mu f^2}{a+\mu(1-4f)}\right). \tag{12}
+\]
+括号内最后一项至多 \(0.09f^2\)。若 \(\mu/(2p)\le0.011\)，则 \(\mu<0.017\)，用 \(Z>12.7,\ \gamma<0.71\) 得 \(Q>12\)，而右边小于 \(0.1\)。\par
+其余情形由 (10) 得 \(\mu/(2p)\le1-1.94f\)。由 (5)，\(p_a^2-p^2\le h q/2\)，故 \(p_a/p\le1+0.1q\)。结合 (11)，
+\[
+\begin{aligned}
+\mu&\le2p_a(1-1.93 f),\qquad \gamma\mu\le1-1.93 f,\\
+\mu\gamma^2
+&\le \frac{(1-1.94 f)(1+0.007q)^2(1+0.1q)}{2p_a}
+\le\frac{1-1.93 f}{2p_a}.
+\end{aligned} \tag{13}
+\]
+最后用了 \((1+0.007q)^2(1+0.1q)\le1+0.12q\) 及 \(q\le0.052f\)。因 \(1.1q<0.058 f\)，有
+\[
+Z(1-\mu\gamma^2)
+\ge\frac{1-1.1q}{h}\left(1-\frac{1-1.93f}{2p_a}\right)
+\ge\frac{1-1/(2p_a)}h .
+\]
+另有 \(2\gamma\mu(1+2f+0.09f^2)\le2(1-1.93 f)(1+2.09 f)\le2+0.32 f\)。将以上界代入 \(Q=Z(1-\mu\gamma^2)-\mu-\mu\gamma^2\)，由于 \(2p_a\cdot1.93>0.32\)，得到
+\[
+Q-2\gamma\mu(1+2f+0.09f^2)
+\ge\frac{1-1/(2p_a)}h-2p_a-\frac1{2p_a}-2
+=\frac{1-p_a}h-2p_a-2>0.
+\]
+末个严格不等式等价于 \(p_a(1+2h)<1-2h\)，平方后即\par
+\(1-13h-4h^3>0\)，可直接代入 \(h\le0.0767\) 核对。这证明 (12)。\par
+对 \(0\le x\le1,\ y=1-2x\)，考虑相邻势的单块函数
+\[
+\varphi(x)=\frac{Z-\mu+y^2-2\gamma L y+\gamma^2(Z+1-\mu y^2)}{a+\mu y^2}.
+\]
+它严格递增，因为
+\[
+\varphi'(x)=4L\frac{\gamma(a-\mu y^2)-Qy}{(a+\mu y^2)^2}>0.
+\]
+本章只需一条凸折线作为上界。取 \(\ell\) 为连接 \(\varphi\) 在 \(0,f,1\) 三点函数值的分段线性插值。直接通分得到整段弦与函数之差
+\[
+D_*(x)=(1-x)\varphi(0)+x\varphi(1)-\varphi(x)
+=\frac{4x(1-x)(Q+2\gamma\mu y)}{Z(a+\mu y^2)} . \tag{14}
+\]
+由 (12)，差在开区间为正，故 \(\ell\) 递增且凸。进一步有 \(\varphi\le\ell\)。\par
+\(\bullet\) 当 \(0<x\le f\)，比较 \(D_*(x)/x\) 和 \(D_*(f)/f\)。前者不小于后者，因为 \((1+y)/(a+\mu y^2)\) 在 \([-1,1]\) 递增，\(Q+2\gamma\mu y\) 为正且不减。\par
+\(\bullet\) 当 \(f\le x<1\)，需 \(D_*(x)/(1-x)\ge D_*(f)/(1-f)\)。令
+\[
+\alpha=\frac{(1-t)(Q+2\gamma\mu t)}{a+\mu t^2}>0 .
+\]
+所需即 \((1-y)(Q+2\gamma\mu y)-\alpha(a+\mu y^2)\ge0\)。左端关于 \(y\) 凹，在 \(t\) 为零。在 \(-1\) 非负等价于
+\[
+Q[a+\mu(1-4f)]\ge2\gamma\mu[a(1+2f)+\mu(1-2f)],
+\]
+这正由 (12) 保证，故整个 \([-1,t]\) 上成立。\par
+对于任一分配 \(F=(x_j)\)，先把总量增至 \(\rho\)，再不断将两个内点中较小者的量向较大者转移，直至有一个成为端点。因 \(\ell\) 递增且凸，这些操作不会减小其和，最终恰为 \(E\) 的置换。因此
+\[
+\sum_j\varphi(x_j)\le\sum_j\ell(x_j)
+\le\sum_j\ell(E_j)=\sum_j\varphi(E_j). \tag{15}
+\]
+\sect{5. 对所有扇区的下界}
+取任一连续分配 \(F\) 的反射 \(D_F\)，置
+\[
+M=ZI+D_F\Pi_2D_F-\mu\Pi_2,\qquad u=D_F e .
+\]
+由 \(Z>\mu\) 知 \(M\) 正定。所需的相邻势不等式
+\[
+ZI+D_F(K\Pi_0+\Pi_2)D_F-\nu\Pi_0-\mu\Pi_2\succeq0 \tag{16}
+\]
+等价于 \(\nu\Phi(F)\le1\)，其中配方给出
+\[
+\Phi(F)=\langle e,(M+Kuu^\top)^{-1}e\rangle
+=\min_s \left(\langle e-su,M^{-1}(e-su)\rangle+s^2/K\right).
+\]
+在 \(F=E\) 时，由 (9) 得 \((M+Kuu^\top)\zeta=\nu p e\)，\par
+\(\langle e,\zeta\rangle=p,\ \langle u,\zeta\rangle=P\)。故 \(\nu\Phi(E)=1\)，且取极小的 \(s\) 为 \(KP/(\nu p)=\gamma\)。\par
+对所有分配均固定 \(s=\gamma\)。按块求逆，得
+\[
+\Phi(F)\le\gamma^2/K+\frac1K\sum_j\varphi(x_j).
+\]
+具体地，在每块均匀方向与有效块内方向上，取反射为\par
+\(\left(\begin{smallmatrix}y&\sqrt{1-y^2}\\\sqrt{1-y^2}&-y\end{smallmatrix}\right)\)，\par
+\(\Pi_2=\operatorname{diag}(0,1)\)。该块 \(M\) 的行列式为 \(a+\mu y^2\)，对向量\par
+\((1-\gamma y,-\gamma\sqrt{1-y^2})\) 的逆二次型即 \(\varphi(x_j)\)。端点只需均匀方向，公式不变。其余块内方向与该向量正交且不耦合。由 (15) 和 \(E\) 处取等得 \(\Phi(F)\le\Phi(E)\)，证毕 (16)。\par
+第一轮后，单个扇区的势为
+\[
+\nu\left(1-\frac{2\sum_j x_j}{K}\right)^2+
+\frac{4\mu}K\sum_j x_j(1-x_j).
+\]
+每个偏导至多 \(4(-\nu p+\mu)/K<0\)。用满预算后，集中分配使平方和最大，故首轮势至少 \(\nu p^2+\mu v^2q\)。将 (16) 对第二轮各扇区的输入 Gram 求迹并相加，由层质量拼接，任意算法的终点均满足
+\[
+\begin{aligned}
+K u_0+u_2 &\ge \nu p^2+\mu v^2q-Z\\
+&= \nu p^2+\mu v^2q i^2-Z
+= K P^2+v^2 q o^2 .
+\end{aligned}
+\]
+两处等号分别由互补性及 (9) 给出。此处可先做块和块内置换平均，故对原始非对称算法的零错误可行性也有效。第 2 节已经在两模型中构造出右端。于是 (6) 的极小值和 1 比较即可判定 (5) 中任一预算，(2) 的其余预算已由 \(H_0\) 判定，定理得证。\par
+这里仅证明两轮保证正确的门槛及相应区间内的可行性判定。没有把 (6) 解释成任意成功率的优化公式，也没有假设连续门槛 \(c\) 为有理数或网格点。\par
+\page{02}{有限范围的取整证明}{两轮保证正确时，从 58 块起所有块长都能直接上取整}\hypertarget{capacity-two}{}
+\sect{1. 定理及证明范围}
+唯一标记，地址分成 \(K\) 个等长块，每块 \(n\) 个地址。每轮至多同时使用 \(m\) 个标准位查询，允许辅助空间、相干闲置和任意轮间控制。至多两轮，要求对每个输入都正确输出标记所在的块。记最少的 \(m\) 为 \(M_1(n)\)，连续分配模型的临界比例为 \(c=c_1(K,2)\)。在该模型中，每个变号扇区可以在各块选择实比例 \(\alpha_j\in[0,1]\)，满足 \(\sum_j\alpha_j\le\rho\)。有限模型取 \(\rho=m/n\)，另要求 \(n\alpha_j\) 都是整数。\par
+{\cb 定理。} 对每个正整数 \(n\)，有
+\[
+\boxed{\displaystyle M_1(n)=\lceil n c\rceil
+\quad\qcc{当}\quad K\in[12,18]\cup[20,26]\cup[28,41]\cup[43,56]\cup[58,\infty)
+\quad(K\in\mathbb Z).} \tag{1}
+\]
+本章给出充分起点 58。此处不判定 \(K=19,27,42,57\) 或 \(K<12\) 的情形。\par
+\hyperlink{capacity-two-large}{大块数证明}已经覆盖 \(K\ge170\)。下面通过有限次区间核验补足其余 154 个块数，每次核验同时覆盖所有块长。采用
+\[
+a=\frac K2\left(1-\sqrt{\frac{1+1/\sqrt K}{2}}\right),\qquad
+J_0=\frac1{2\sqrt{K-1}}.
+\]
+由多块稿式 (13)，
+\[
+a\le c\le a+J_0,\qquad \lceil nc\rceil\le M_1(n)\le\lceil n(a+J_0)\rceil . \tag{2}
+\]
+若 \(a\) 为整数，集中选择 \(a\) 个整块，两轮全局最快转动可达零错误，故 \(c=a,\ M_1(n)=na\)。核验程序对这条捷径要求 \(K=k^2\)、\(0<2L<K\) 且 \(2k(K-2L)^2=K^2(k+1)\)，这就精确证明 \(L=a\)。在上述 154 个块数内，\(K=64,\ L=8\) 由此解决。\par
+其余情况先找一个根 \((\rho_*,y_*)\)。第 2、3 节构造根以及可行轨道，第 4、5 节用势证明任何更小的比例都不可行，因此 \(\rho_*=c\)。第 6 节固定 \(y_*\) 并增大预算，把该轨道接到上取整后的网格上。整段证明无须假设根是有理数。\par
+\sect{2. 二元方程与两条分支}
+沿用三层表示。\(\Pi_0,\Pi_1,\Pi_2\) 分别投影到全体均匀、块间零和、块内零和三个空间，\(u_j\) 是对应质量。末态满足 \(K u_0+u_2=1\) 时可零错误读出。若该量小于一，与全程闲置方案取加权直和得到等号，再作置换平均即可。若所有算法的该量均大于一，则不能零错误读出。\par
+固定正整数 \(L\) 使 \(2(L+1)<K\)。对 \(L<\rho\le L+1\)，令
+\[
+\begin{gathered}
+f=\rho-L,\qquad p=1-2\rho/K,\quad V=v^2=1-p^2,\quad v>0,\\
+q=r^2=\frac{4f(1-f)}{KV},\quad r\ge0,\qquad
+G=1-q,\qquad J=1-2f-pq .
+\end{gathered} \tag{3}
+\]
+程序的变量 r 存放 \(q=r^2\)。约定右端点用 \(f=1\) 以便连续延伸。先设 \(0<f<1\)，令 \(E\) 为选满 \(L\) 块、另一块选比例 \(f\) 的集中分配，\(D\) 为对应反射。以全体均匀单位向量 \(e\) 定义
+\[
+b_0=(De-pe)/v,\qquad \Pi_2 b_0=r d,\qquad
+g=d-r b_0,\qquad g'=Dg .
+\]
+其中 \(d\) 是部分块的有效块内单位向量。由集中分配的坐标公式，\(g,g'\) 都垂直于 \(e,b_0\)，平方范数均为 \(G\)，内积为 \(-J\)，故 \(|J|\le G\)。又 \(q=f(1-f)/(\rho(1-\rho/K))<1/2\)。\par
+选择 \(0<y<1\)，令第二轮的向量为
+\[
+Y_2=-rv(xg+yg'),\qquad B_2=vb,\qquad
+\zeta=pe-vb\,b_0+Y_2.
+\]
+归一化及反射后的坐标满足
+\[
+\begin{gathered}
+b^2+q[G(x^2+y^2)-2Jxy]=1,\\
+P=p^2-Vb,\qquad i=b+Gx-Jy,\qquad o=p(1+b)+Jx-Gy,\\
+\langle e,D\zeta\rangle=P,\qquad
+\Pi_2\zeta=-rv i\,d,\qquad \Pi_2D\zeta=rv o\,d .
+\end{gathered} \tag{4}
+\]
+这里 \(i,o\) 分别是一般轮数稿的 \(i_2,o_2\) 除以 \(rv\) 后的值。选择 \(i\ge1\) 为首轮拼接留出余量。\par
+{\cb 分支选取。} 令 \(b_f=\sqrt{1-qGy^2}\)，\(i_f=b_f-Jy\)。若 \(i_f\ge1\)，取自由分支 \(x=0,\ b=b_f\)。若 \(i_f<1\)，取活跃分支
+\[
+\delta=G-\sqrt{G^2-q(G^2-J^2)y^2},\qquad
+x=\frac{\delta+Jy}{G},\qquad b=1-\delta . \tag{5}
+\]
+此时 \(i=1\)。用 \(2G\delta-\delta^2=q(G^2-J^2)y^2\) 代入可证 (4) 的归一化等式。两个根号下的量均严格为正。因 \(G+Jy>0,\ 1+Jy>0\)，恒等式
+\[
+(G+Jy)^2-\bigl[G^2-q(G^2-J^2)y^2\bigr]
+=G\bigl[(1+Jy)^2-b_f^2\bigr]
+\]
+证明 (5) 中 \(x\) 的符号与 \(1-i_f\) 相同。切换点 \(i_f=1\) 处两式给出同一个 \(x=0,\ b=b_f\)。两条分支按上述规则连续拼接，满足 \(x\ge0,\ i\ge1,\ x(i-1)=0\)。\par
+{\cb 求根。} 对选定分支取函数
+\[
+\begin{aligned}
+F(\rho,y)&=K P^2+Vq o^2-1,\\
+E_0(\rho,y)&=o(b-qx+pqy)-yK P .
+\end{aligned} \tag{6}
+\]
+下文寻找 \(F=E_0=0\)。第一式是末态零错误条件，第二式在第 4 节用于构造取等势。\par
+\sect{3. 根存在及首轮拼接}
+核验程序先用浮点迭代猜测 \(L\)、分支和中心。猜测只决定接下来核验哪一个有理闭矩形 \(X\times Y\)，其中 \(X\) 是 \(\rho\) 的区间，\(Y\) 是标量 \(y\) 的区间。程序核验 \(L<X<L+1,\ 0<Y<1\)，此处的区间不等式对全体元素成立。还核验 \(F\) 在左边界严格为正，在右边界严格为负，\(E_0\) 在下边界严格为正，在上边界严格为负。边界检查对另一变量取整个区间。\par
+{\cb 二维介值论证。} 将矩形细分为小三角形。顶点在 \(F<0\) 时染色 0，在 \(F\ge0,\ E_0<0\) 时染色 1，其余染色 2。边界上，颜色为 1、2 的双色边只可能在左边界出现。左边界从下端的 2 变到上端的 1，且没有 0，所以这种边的个数为奇数。把每个三角形中的此类边数相加，内部边贡献偶数，故至少有一个三角形含奇数条此类边，必有三种颜色。令网格直径趋于零，取这些三色三角形的收敛子列。三色顶点趋向同一点，由连续性，该点的 \(F,E_0\) 同时为零。这给出本章所需的 Poincaré–Miranda 结论。\par
+对整个根盒再核验 \(p,P,b,o>0\)，自由分支核验 \(i>1\)，活跃分支核验 \(x>0\)。因此根 \((\rho_*,y_*)\) 一定符合第 2 节的选取规则，活跃分支的 \(i=1\) 由 (5) 保证。这里不要求证明 \(y_*\) 唯一。\par
+{\cb 首轮拼接。} 根处与第 6 节的延伸都使用同一个条件
+\[
+Vq i^2<4\frac{\rho}{K}\left(\frac12-\frac{\rho}{K}\right). \tag{7}
+\]
+第 6 节给出它的区间核验。首轮用集中分配时，第一层质量为 \(p^2\)，第三层质量为 \(Vq\)。要接上 \(\zeta\)，第一层不变，第三层需提高到 \(Vq i^2\)。连续模型可在各块均分 \(\rho\)。在网格上若 \(0<f<1\) 且 \(n\rho\) 为整数，必有 \(n\ge2\)，将 \(n\rho\) 个位置尽量均衡地放在 \(K\) 块，得到 \(\alpha_j\le\rho/K+1/n\le\rho/K+1/2\)。两种模型的均衡分配给出的第三层质量都满足
+\[
+\frac4K\sum_j\alpha_j(1-\alpha_j)
+\ge4\frac{\rho}{K}\left(\frac12-\frac{\rho}{K}\right).
+\]
+同时第一层仍为 \(p^2\)。由 \(i\ge1\) 和 (7)，混合两种首轮分配即可达到目标三层质量。置换平均后，层质量相等即给出相同的 Gram 矩阵，因而可用输入无关的等距映射接上第二轮。由 (6) 第一式，根处连续模型可行。\par
+\sect{4. 取等势及普通分配的全域检验}
+本节固定根 \((\rho_*,y_*)\)，各量在根处取值。置
+\[
+Z=o/y,\qquad \mu=Zx/i,\qquad
+\nu=\frac{p(Z+KP)+Vqo}{p},\qquad \gamma=\frac{KP}{\nu p}.
+\tag{8}
+\]
+程序证明 \(Z>\mu\ge0,\ \nu p>\mu\)。由 \(x(i-1)=0\) 可得 \(\mu i=Zx=\mu\)。按 \(e,b_0,g,g'\) 展开，有
+\[
+[ZI+D(K\Pi_0+\Pi_2)D-\nu\Pi_0-\mu\Pi_2]\zeta=0 . \tag{9}
+\]
+其中 \(g,g'\) 的系数由 \(\mu i=Zx,\ o=Zy\) 消去，\(e\) 的系数由 (8) 消去，\(b_0\) 的系数由 \(Zb=KP+q(\mu i-po)\) 消去，最后一个等式即 (6) 第二式。\par
+对任意其他分配 \(\alpha\) 的反射 \(D_\alpha\)，需证明
+\[
+ZI+D_\alpha(K\Pi_0+\Pi_2)D_\alpha-\nu\Pi_0-\mu\Pi_2
+\succeq0 . \tag{10}
+\]
+简述\hyperlink{capacity-two-large}{大块数稿第 5 节}的秩一判据。令 \(M=ZI+D_\alpha\Pi_2D_\alpha-\mu\Pi_2\succ0,\ u=D_\alpha e\)。则 (10) 等价于 \(\nu\Phi(\alpha)\le1\)，其中
+\[
+\Phi(\alpha)=\langle e,(M+Kuu^\top)^{-1} e\rangle
+=\min_s\big[\langle e-su,M^{-1}(e-su)\rangle+s^2/K\big].
+\]
+由 (9)，在 \(\alpha=E\) 时有 \(\nu\Phi(E)=1\)，且极小参数正是 \(\gamma\)。对 \(K=79,108\)，\hyperlink{capacity-108}{专门的全局证明}已经在同一方程的隔离根处证明 (10)。本章的 \(X\times Y\) 包含在该稿第 4 节的唯一根盒中，故两处使用同一个根，详见第 7 节。其余情形在上式取固定参数 \(s=\gamma\)，按块求逆得到
+\[
+\begin{gathered}
+A=(Z-\mu)(Z+1),\qquad H=Z-\mu-\mu(Z+1)\gamma^2,\qquad C=2\gamma\mu,\\
+\Phi(\alpha)\le\gamma^2/K+\frac1K\sum_j\varphi(\alpha_j),\\
+\varphi(u)=\frac{Z-\mu+t^2-2\gamma(Z+1-\mu)t+\gamma^2(Z+1-\mu t^2)}
+{A+\mu t^2},\qquad t=1-2u .
+\end{gathered}
+\]
+上界在 \(E\) 取等。程序证明 \(H>0,\ A>3\mu,\ \gamma(A-\mu)>H\)，因而
+\[
+\varphi'(u)=4(Z+1-\mu)
+\frac{\gamma(A-\mu t^2)-Ht}{(A+\mu t^2)^2}>0 .
+\]
+只需考虑分配用满预算。令
+\[
+\mathcal D(u)=\frac{u(1-u)(H+C t)}{1+(\mu/A)t^2},\qquad
+(1-u)\varphi(0)+u\varphi(1)-\varphi(u)=\frac{4}{ZA}\mathcal D(u) . \tag{11}
+\]
+故只要 \(\sum_j\mathcal D(\alpha_j)\ge\mathcal D(f)\)，就有 \(\Phi(\alpha)\le\Phi(E)\)。\par
+{\cb 折线检验。} 除 \(K=79,108,144\) 及已解决的整数情形，程序验证
+\[
+H>C,\qquad (H-C)(A+\mu w^2)>f(H+Cw)(A+\mu),\qquad w=1-2f . \tag{12}
+\]
+连接 \(\varphi\) 在 \(0,f,1\) 三点的折线是递增凸函数，因为 \(\varphi\) 递增且 \(\mathcal D(f)>0\)。折线还处处不低于 \(\varphi\)。具体地，\(0<u\le f\) 时，\(\mathcal D(u)/u\ge\mathcal D(f)/f\)，这是因为 \((1+t)/(A+\mu t^2)\) 对 \(t\in[-1,1]\) 递增，且 \(H+Ct\) 为正且不减。若 \(f\le u<1\)，欲证 \(\mathcal D(u)/(1-u)\ge\mathcal D(f)/(1-f)\)，等价于
+\[
+(1-t)(H+Ct)-\frac{(1-w)(H+Cw)}{A+\mu w^2}(A+\mu t^2)\ge0 .
+\]
+左侧关于 \(t\) 凹，在 \(w\) 为零，在 \(-1\) 由 (12) 为正，故在 \([-1,w]\) 上非负。按 (11) 即得折线上界。对折线之和，反复从两个内点中较小的向较大的转移，直至出现端点，凸性保证和不减。最后恰为 \(E\) 的置换，故 (10) 成立。\par
+\sect{5. 144 块的特别检验及排除更小预算}
+\(K=144\) 时，程序在根盒上证明
+\[
+L=19,\quad 0<f<0.011,\quad 1.9<H,C<2,\quad H-C>-0.021,\quad
+0\le\mu/A<1/90 .
+\]
+本节有限小数均表示精确有理数。由 (11)，\(0<\mathcal D(f)<4f<0.044\)。\par
+先把任意两个不超过 \(1/2\) 的正坐标合并。这不会增大 \(\mathcal D\) 之和。事实上，\(\mathcal D(u)/u\) 在 \(0<u\le1/2\) 上递减，理由与第 4 节相同。在 \(1/2\le u\le1\) 上，该商不超过 \(H/2\)，即半点值。因此若 \(x,y\in(0,1/2]\)，合并后的商不大于两者合并前的商。\par
+合并结束后，至多剩一个小坐标 \(u\in[0,1/2]\)，没有时取零。其余正坐标为 \(1-y_j\)，共 \(\ell\) 个，\(0\le y_j<1/2\)。因总量为 \(19+f\)，有
+\[
+\ell\ge19,\qquad S=\sum_j y_j=\ell-19+u-f .
+\]
+将 (11) 的分子写成 \(y(1-y)(H-C+2Cy)\)，得
+\[
+\mathcal D(1-y)\ \ge\ -0.021 y+1.85 y^2 .
+\]
+其中二次项的下界来自 \(2C(1-y)/(1+\mu/A)\ge1.9\cdot90/91>1.85\)。\par
+若 \(\ell\ge20\)，则 \(S>\ell-19.011\) 且 \(S/\ell>0.989/20\)。因此
+\[
+\sum_j\mathcal D(1-y_j)
+\ \ge\ 1.85 S^2/\ell-0.021 S
+\ >\ 0.989\bigl(1.85\cdot0.989/20-0.021\bigr)>0.069 .
+\]
+加上 \(\mathcal D(u)\ge0\) 后严格超过 \(\mathcal D(f)\)。若 \(\ell=19\)，有 \(S=u-f\ge0\)。当 \(f\le u\le0.1\)，(11) 的分子求导至少为 \(0.8\cdot1.9-4\cdot0.1=1.12\)，分母不增且至多 \(91/90\)。故 \(\mathcal D'(u)>0.021\)。当 \(0.1\le u\le1/2\)，有
+\[
+\mathcal D(u)\ge0.1\cdot0.5\cdot1.9\cdot90/91
+>0.044+0.021/2 .
+\]
+两段都给出 \(\mathcal D(u)-\mathcal D(f)\ge0.021(u-f)\)，足以补偿大坐标可能产生的负项。于是 144 块也满足 (10)。\par
+{\cb 临界比例的下界。} 对首轮总量 \(s\le\rho_*\) 的任一分配，首轮输出势为
+\[
+\nu(1-2s/K)^2+\frac{4\mu}K\sum_j\alpha_j(1-\alpha_j).
+\]
+每个偏导至多为 \(-4(\nu p-\mu)/K<0\)。补足到 \(\rho_*\) 后使平方和最大的集中分配给出最小势。对所有首轮扇区求平均，再把 (10) 对末轮各扇区的输入 Gram 矩阵取迹相加。若两轮预算均不超过 \(\rho'\le\rho_*\)，得到
+\[
+\begin{aligned}
+K u_0+u_2
+&\ge \nu p^2+\mu Vq-Z+\frac4K(\nu p-\mu)(\rho_*-\rho')\\
+&= 1+\frac4K(\nu p-\mu)(\rho_*-\rho') .
+\end{aligned}
+\]
+等号用到了 \(\mu i^2=\mu\)、(9) 对 \(\zeta\) 的二次型和 (6) 第一式。推导逐扇区成立，也覆盖相干使用不同分配的算法。故任何更小预算都不能保证正确，结合第 3 节得到 \(c=\rho_*\)。\par
+\sect{6. 上取整后的可行轨道}
+令 \(\rho=\lceil n c\rceil/n\)。若 \(\rho>a+J_0\)，直接用 (2) 即可。又因 \(c<L+1\)，总有 \(\rho\le L+1\)。因此只需在
+\[
+\rho_*\le t\le\min(L+1,a+J_0) \tag{13}
+\]
+把预算从根连续延伸到所需网格点。中间实数仅用于分析，不要求每个中间点都可在同一个网格实现。\par
+在 (3) 至 (6) 中把 \(\rho\) 换成 \(t\)，固定 \(y=y_*\)，依第 2 节规则选取分支。程序对两条分支分别验证
+\[
+P>0,\qquad b>0,\qquad
+4(t/K)(1/2-t/K)-Vq i^2>0,\qquad
+\partial_t F(t,y)<0 . \tag{14}
+\]
+验证范围包含整个 \(X\) 并覆盖 (13)，同时允许 \(y\) 在整个 \(Y\) 中取值。由此尤其得到第 3 节使用的 (7)。\par
+固定 \(y=y_*\) 的切换点只有有限多个。它们满足
+\[
+2Jy+(J^2+qG)y^2=0 .
+\]
+左边是 \(t\) 的有理函数，分母不为零。在 \(t=L+1\) 时其值为 \(-2y+y^2<0\)，故分子不恒为零。由第 2 节的连续性和 (14)，所选分支的 \(F\) 随预算严格递减，从根的零值降至非正值。\par
+若网格点满足 \(0<f<1\)，两种首轮分配及末轮的集中分配均可用 \(n\rho\) 个槽实现。由第 3 节拼接后，末态 \(K u_0+u_2=1+F\le1\)。若网格点为 \(L+1\)，则 \(q=0,\ b=1\)，直接用整块分配作最快两轮转动，得 \(K u_0+u_2=K(2p^2-1)^2=1+F\)。该端点无需块内向量 \(d\)，也覆盖 \(n=1\)。必要时混入闲置，得到零错误算法。结合网格下界，证明 (1)。\par
+\clearpage\sect{7. 区间证书的复核}
+在本目录依次执行 python -B verify\_capacity\_two.py 和 python -B verify\_capacity\_108.py。需同目录的区间算术模块，只调用 Python 标准库，须保持断言开启。\par
+\(\bullet\) 核验器以 \(10^{-110}\) 为步长保存闭区间，乘、除向外取整。平方根下端用整数平方根向下取整，上端再加一个单位。自动微分同步传播导数区间。区间求逆前要求不含零。\par
+\(\bullet\) 每个非整数分支的根盒中心取分母 \(10^{13}\) 的有理数。\(X\) 的半径为 \(10^{-9}\)。\(Y\) 的半径在 \(K=12\) 时为 \(7\cdot10^{-9}\)，其余 \(K<40\) 时为 \(4\cdot10^{-9}\)，其余为 \(10^{-9}\)。所有决定结论的符号均用有理区间复核。\par
+\(\bullet\) 79、108 块另需全域势证书。本次核验中两盒的中心乘 \(10^{13}\) 后依次为
+\[
+ (100433466050921,1651132824314),\qquad (140228843515570,1413878095729).
+\]
+与\hyperlink{capacity-108}{专稿第 4 节}的外盒中心相比，每坐标的差都小于 \(10^{-10}\)。加上半径 \(10^{-9}\) 仍小于外盒半径 \(10^{-8}\)，证明所需包含关系。\par
+\(\bullet\) 延伸核验从 \(X\) 的左端开始。取 \(a+J_0\) 的区间上端与 \(L+1\) 中较小者，再与 \(X\) 的右端取较大者作为终点。程序将预算导数置一、把 \(Y\) 作为常区间，验证 (14)。若同一段的区间界不够紧，则二分该段并分别验证。只有两条分支都通过才接受。分段深度达到限制仍未通过会触发断言。\par
+\begin{center}\small\cnsmall\setlength{\tabcolsep}{3pt}\begin{tabular}{rrrrr}\toprule
+块数范围，均去掉 \(19,27,42,57\) & 活跃分支 & 自由分支 & 整数角界 & 合计\\
+\midrule
+\(12\le K\le169\) & 68 & 85 & 1 & 154\\
+程序实际复核的 \(12\le K\le4096\) & 2034 & 2045 & 2 & 4081\\
+\bottomrule\end{tabular}\end{center}
+只有 \(K=12,13\) 各需一次二分。较大范围内直接达到整数角界的是 \(K=64,2401\)。定理的无穷尾部依靠\hyperlink{capacity-two-large}{从 170 块起的统一证明}，不依赖有限枚举的外推。\par
+\page{03}{79 与 108 块}{两轮零错误搜索中 79 块与 108 块的全局最优性证明}\hypertarget{capacity-108}{}
+\sect{1. 结论}
+采用连续模型。唯一标记，任务是识别标记所在的等长块。每轮并行调用标准位查询，允许相干闲置，共两轮。用 \(\rho\) 表示每轮槽数与块长之比。连续模型允许每块被变号的比例为任意实数，要求各块比例之和不超过 \(\rho\)。\par
+{\cb 定理。} 达到最坏输入成功率一的临界比例 \(c\) 如下。小数均为截断值，精确定义见第 4 节的隔离方程。\par
+\begin{center}\begin{tabular}{rrr}\toprule
+块数 \(K\) & \(c\) & 取等分配中的整块数 \(L\)\\
+\midrule
+79 & \(10.0433466050920744574153507763301363221156\ldots\) & 10\\
+108 & \(14.0228843515569736459820338572098755455683\ldots\) & 14\\
+\bottomrule\end{tabular}\end{center}
+两轮均用集中分配 \(E=(1,\ldots,1,c-L,0,\ldots,0)\) 即可达到临界点。两轮最优方案在该点使用的每个正权重扇区，其分配都只能是 \(E\) 的置换。任意有限块长 \(n\) 因此至少需要 \(\lceil nc\rceil\) 个槽。非整数 \(nc\) 时上取整后的构造另见统一核验，本章仅用临界点的等式与全域势界。\par
+这两组参数有同一困难。把集中分配对应的辅助参数固定，再改成 \(L+1\) 块均分，目标函数反而变大。第 3 节分析重新极小化辅助参数后的函数，保留由此产生的二阶修正。第 5 节给出反向变化的数值和证书。\par
+\sect{2. 势与待证明的最大值}
+沿用十一块稿第 2 节的三层投影 \(\Pi_0,\Pi_1,\Pi_2\)，依次对应全体均匀、块间零和与块内零和。设 \(e\) 为全体均匀单位向量。对末态各层质量 \(u\)，零错误读出要求
+\[
+(K-1)u_0-u_1=K u_0+u_2-1=0 .
+\]
+通过块置换和块内置换平均，此条件也充分。记任意分配为 \(\alpha=(\alpha_i)_{1\le i\le K}\)，对应反射为 \(T_\alpha\)。以横线表示在全部 \(K\) 个块上取算术平均。取 \(Z>\mu>0,\ \nu>0\)，记
+\[
+\mathcal D=\nu\Pi_0+\mu\Pi_2-(Z+1)I,\qquad
+\mathcal D'=K\Pi_0+\Pi_2-I.
+\]
+对第二轮，在每个扇区需检验
+\[
+\mathcal Q_\alpha=T_\alpha\mathcal D'T_\alpha-\mathcal D
+=ZI-\mu\Pi_2+T_\alpha\Pi_2T_\alpha+K T_\alpha\Pi_0T_\alpha-\nu\Pi_0
+\succeq0 . \tag{1}
+\]
+在减去 \(\nu\Pi_0\) 前其余各项的和正定。令
+\[
+\begin{gathered}
+a=(Z-\mu)(Z+1),\qquad D=Z+1-\mu,\qquad
+t_i=1-2\alpha_i,\qquad \Delta_i=a+\mu t_i^2,\\
+F=\overline{(Z-\mu+t_i^2)/\Delta_i},\qquad
+G=\overline{(Z+1-\mu t_i^2)/\Delta_i},\qquad
+H=\overline{D t_i/\Delta_i},\\
+\gamma=H/(G+1/K),\qquad
+\Phi(\alpha)= F-\gamma H .
+\end{gathered}
+\]
+由秩一检验，(1) 等价于 \(\nu\Phi(\alpha)\le1\)。等号对应一维核，严格不等式对应正定。分解查询扇区并逐扇区求和，故此检验也覆盖相干混合的分配。\par
+给定 \(L<\rho<L+1\)，写 \(f=\rho-L,\ p=1-2\rho/K\)。若 \(\nu p>\mu\)，首轮分配总和为 \(s\le\rho\) 时，首轮后势为
+\[
+\nu(1-2s/K)^2+\frac{4\mu}K\sum_i\alpha_i(1-\alpha_i)-Z-1
+\ \ge\
+\nu p^2+\frac{4\mu}K f(1-f)-Z-1
++\frac4K(\nu p-\mu)(\rho-s). \tag{2}
+\]
+这是因为按任一坐标增加时，导数不超过 \(-4(\nu p-\mu)/K\)。补到满额后，最大化平方和的分配恰是集中分配及其置换。只要第 4 节给出的集中分配在两侧取等且末态满足零错误，(2) 中的常数项就为零。由此可排除更小的预算。关键是检验 (1) 对全部分配成立。\par
+\sect{3. 从任意分配缩减到有限个候选}
+{\cb 引理。} 设 \(1\le L=\lfloor\rho\rfloor<K\)，\(\rho\) 非整数，\(Z>\mu>0,\ a>6\mu\)。下面给出一组可直接检验的充分条件。定义
+\[
+\begin{gathered}
+B_0=\frac{4\mu\rho}{Ka},\qquad
+l=\frac{p-B_0}{1+Z/K+(Z+1)B_0},\qquad h=\frac{p+B_0}{1+Z/K},\\
+Q(g)=Z-\mu-\mu(Z+1)g^2,\qquad q=\max(|Q(l)|,|Q(h)|),\\
+m=\frac{96D\mu}{(a+\mu)^4}\,[l(a^2-6a\mu)-2qa],\qquad
+M=\frac{96D\mu}{a^4}\,[h(a^2+\mu^2)+2qa],\\
+C=\frac{8\mu}{a^3}\,[3Da+h(a+Z+1)a].
+\end{gathered}
+\]
+这里 \(m\) 仅表示导数界。若
+\[
+\begin{gathered}
+0<l<h<1,\qquad l(a-\mu)>\max(|Q(l)|,|Q(1)|),\\
+\eta:=\frac m2-\frac M{2L}-\frac{2C^2}{1+K/Z}>0, \tag{3}
+\end{gathered}
+\]
+则 \(\Phi\) 在 \(\sum_i\alpha_i\le\rho\) 上的任一最大值点，忽略置换后，必为 \(E\) 或
+\[
+U_j=(\underbrace{\rho/j,\ldots,\rho/j}_{j},0,\ldots,0),
+\qquad L+1\le j\le K .
+\]
+{\cb 证明。} 以后每处偏导均按比例 \(x\) 求，令 \(t=1-2x,\ \Delta=a+\mu t^2\)。定义
+\[
+h_g(x)=\frac{Z-\mu+t^2-2gDt+g^2(Z+1-\mu t^2)}{\Delta},
+\qquad
+C_g(x)=\frac{Dt-g(Z+1-\mu t^2)}{\Delta}.
+\]
+则
+\[
+\Phi(\alpha)=\min_g\left[\frac1K\sum_i h_g(\alpha_i)+\frac{g^2}K\right],
+\qquad g_{\min}=\gamma.
+\]
+辅助参数的极小值唯一，且光滑依赖于分配。令
+\[
+B=\mu\overline{(1-t_i^2)/\Delta_i},\qquad
+B_1=\mu\overline{t_i(1-t_i^2)/\Delta_i}.
+\]
+有 \(|B_1|\le B\le B_0\)，因为 \(1-t_i^2\le4\alpha_i\)。由 \(ZG=1+(Z+1)B,\ ZH=1-2s/K+B_1\)，得
+\[
+\gamma=\frac{1-2s/K+B_1}{1+Z/K+(Z+1)B},\qquad l\le\gamma<1 .
+\]
+在 \(s=\rho\) 时还可用 \(\gamma\le h\)。一阶偏导满足
+\[
+K\partial_{\alpha_i}\Phi=h'_\gamma(\alpha_i),\qquad
+h'_g(x)=\frac{4D}{\Delta^2}
+\bigl[g(a-\mu t^2)-Q(g)t\bigr].
+\]
+由 (3) 和 \(Q\) 的单调性知该偏导严格为正。因此极大值点用满预算。\par
+对固定 \(g\in[l,h]\)，直接求导得
+\[
+\begin{aligned}
+-h'''_g(x)&=\frac{96D\mu}{\Delta^4}
+[g(a^2-6a\mu t^2+\mu^2 t^4)-2Q(g)t(a-\mu t^2)],\\
+C''_g(x)&=\frac{8\mu}{\Delta^3}
+[-Dt(3a-\mu t^2)+g(a+Z+1)(a-3\mu t^2)] .
+\end{aligned}
+\]
+故 \(0<m\le-h'''_g\le M,\ |C''_g|\le C\)。对实际函数 \(\Phi\)，沿任一方向 \(v\) 的二阶导为
+\[
+K\partial_v^2\Phi=
+\sum_i h''_\gamma(\alpha_i)v_i^2
+-\frac{2}{K(G+1/K)}
+\left(\sum_i C'_\gamma(\alpha_i)v_i\right)^2. \tag{4}
+\]
+事实上 \(\partial_g h_g=-2C_g\)，极小化前的函数关于 \(g\) 的二阶导为 \(2(G+1/K)\)，对极小点条件求导即得 (4)。\par
+在最大值点，所有内点坐标必须有相同的 \(h'_\gamma\)，因为可在任意两个之间双向转移。由于 \(h'_\gamma\) 严格凹，内点坐标至多有两个不同值。若某个内点值 \(x\) 有 \(h''_\gamma(x)>0\)，则该值不能重复。否则在两个相等坐标上取方向 \((1,-1)\)，(4) 的第二项消失，第一项为正，与极大性矛盾。\par
+若存在值为一的坐标，则从该坐标向任一内点 \(y\) 转移可得 \(h'_\gamma(y)\le h'_\gamma(1)\)。严格凹性给出 \(h''_\gamma(y)>0\)。两个不同内点不可能同时满足这个条件且有相同的一阶偏导，因为 \(h''_\gamma\) 严格递减。故只有一个内点，分配为 \(E\)。\par
+若无整块，假设有两个不同内点 \(x<y\)。设 \(\delta=y-x\)，利用 \(h'_\gamma(x)=h'_\gamma(y)\) 和 \(-h'''_\gamma\) 的上下界，对 \(h''_\gamma\) 在该区间积分，得到
+\[
+h''_\gamma(x)\ge m\delta/2,\qquad
+h''_\gamma(y)\ge-M\delta/2 .
+\]
+于是 \(x\) 只出现一次，\(y\) 的重数 \(r\) 至少为 \(L\)。沿 \(x\) 坐标增加一份、每个 \(y\) 坐标各减 \(1/r\) 份的方向，用 \(|C'_\gamma(x)-C'_\gamma(y)|\le C\delta\)、\(G\ge1/Z\) 代入 (4) 得
+\[
+K\partial_v^2\Phi\ \ge\
+\delta\left(\frac m2-\frac M{2r}\right)
+-\frac{2C^2\delta^2}{1+K/Z}\ \ge\ \eta\delta>0 .
+\]
+这又与极大性矛盾。余下分配只有一种正坐标值，必为 \(U_j\)。证毕。\par
+\sect{4. 连续根、可行轨道与取等势}
+以下给出与两轮核验的活跃分支相同的二元方程。令
+\[
+\begin{gathered}
+V=1-p^2,\qquad v=\sqrt V,\qquad R=\frac{4f(1-f)}{KV},\qquad
+G_0=1-R,\qquad J_0=1-2f-pR,\\
+d_0=G_0-\sqrt{G_0^2-R(G_0^2-J_0^2)y^2},\qquad
+x=(d_0+J_0 y)/G_0,\qquad b=1-d_0,\\
+P=p^2-V b,\qquad o=p(1+b)+J_0x-G_0 y .
+\end{gathered}
+\]
+取正平方根，以 \((\rho,y)\) 为未知数，求解
+\[
+K P^2+VRo^2-1=0,\qquad
+o(b-Rx+pR y)-yK P=0 . \tag{5}
+\]
+每一行的隔离盒是以表中点为中心、两坐标半径均为 \(10^{-8}\) 的闭正方形。\par
+\begin{center}\begin{tabular}{rrr}\toprule
+\(K\) & \(\rho_0\) & \(y_0\)\\
+\midrule
+79 & 10.0433466051 & 0.1651132824\\
+108 & 14.0228843516 & 0.1413878096\\
+\bottomrule\end{tabular}\end{center}
+第 5 节证明每盒有唯一根。取该根，令
+\[
+c=\rho,\qquad Z=o/y,\qquad \mu=Zx,\qquad
+\nu=\frac{Zp+pKP+VRo}{p} . \tag{6}
+\]
+为说明 (5) 如何保证可行，取 \(T=T_E\) 并写 \(Te=pe+v\beta\)。则 \(\beta\) 是与 \(e\) 垂直的单位向量，\(T\beta=ve-p\beta\)。取唯一部分变号块的块内方向 \(d\) 使 \(\Pi_2\beta=\sqrt R\,d\)。如集中分配的四个坐标所示，设 \(w=d-\sqrt R\,\beta,\ w'=Tw\)，这两个向量正交于 \(e,\beta\)，并有
+\[
+\|w\|^2=\|w'\|^2=G_0,\qquad \langle w,w'\rangle=-J_0 .
+\]
+第一轮取 \(e\) 经 \(T\) 反射。第二轮前用向量
+\[
+z=p e-v b\,\beta-v\sqrt R(xw+yw') .
+\]
+由 \(b^2+R[G_0(x^2+y^2)-2J_0xy]=1\) 及 \(b+G_0x-J_0y=1\)，有
+\[
+\|z\|=1,\quad \langle e,z\rangle=p,\quad
+\Pi_2 z=-v\sqrt R\,d .
+\]
+这里第一个恒等式由 \(2G_0d_0-d_0^2=R(G_0^2-J_0^2)y^2\) 得到。故第二轮前的三层质量恰能与首轮输出拼接。反射后 \(\langle e,Tz\rangle=P,\ \Pi_2Tz=v\sqrt R\,o d\)。由 (5) 第一式，末态满足零错误读出条件。\par
+代入 (1)，有
+\[
+\mathcal Q_E z=Zz+v\sqrt R\,o T d+\mu v\sqrt R\,d+KP Te-\nu p e=0 .
+\]
+沿 \(w,w'\) 的系数由 \(\mu=Zx,\ o=Zy\) 消去。沿 \(e\) 的系数由 (6) 消去，沿 \(\beta\) 的系数由 (5) 第二式消去。因此 \(\nu\Phi(E)=1\) 严格成立，且 (2) 的常数项为零。第 5 节对所有 \(U_j\) 得到 \(\nu\Phi(U_j)<1\)，故 (1) 成立且仅 \(E\) 的置换能够取等。这与 (2) 一同证明定理。\par
+\sect{5. 可复核数值}
+在本目录运行 python -B verify\_capacity\_108.py，依赖同目录的区间算术和两轮方程，仅需 Python 标准库并保持断言开启。\par
+记 (5) 左边组成的向量为 \(F_0\)。对中心 \(u\)、半径 \(r\) 的盒 \(\mathcal B\)，取矩阵 \(N\) 近似 \(F_0'(u)^{-1}\)。程序用向外舍入的有理区间和自动微分验证
+\[
+\|N F_0(u)\|_\infty<r/100,\qquad
+\sup_{\mathcal B}\|I-N F_0'\|_\infty<1/100 .
+\]
+矩阵范数取最大行绝对和。于是 \(u'\mapsto u'-NF_0(u')\) 是盒内自映射和压缩映射，且 \(N\) 可逆。这证明存在唯一根。在上述外盒内，用四次更新选出中心，再以 \(10^{-80}\) 为半径独立重做压缩检验，验证小盒包含于外盒。后续全用小盒做区间运算。以下是部分截断值。\par
+\begin{center}\small\cnsmall\setlength{\tabcolsep}{3pt}\begin{tabular}{rrrrr}\toprule
+\(K\) & \(Z\) & \(\mu\) & \(\nu\) & (3) 的 \(\eta\)\\
+\midrule
+79 & 8.8694206221 & 1.3387608184 & 17.7417041050 & 0.0314526317\\
+108 & 10.3836189156 & 1.4015167474 & 20.7682867434 & 0.0257385680\\
+\bottomrule\end{tabular}\end{center}
+两例都通过 (3) 及 \(\nu p>\mu\)，且 \(\eta>1/40\)。分别检查 69 和 94 个均分分配。两例最接近 \(E\) 的均为 \(U=U_{L+1}\)。设
+\[
+\Delta_*=\Phi(E)-\Phi(U),\qquad
+\Delta_{\rm fix}=\Phi(U)+(G(U)+1/K)(\gamma(U)-\gamma(E))^2-\Phi(E).
+\]
+\begin{center}\begin{tabular}{rrr}\toprule
+\(K\) & \(10^6\Delta_*\) & \(10^6\Delta_{\rm fix}\)\\
+\midrule
+79 & 0.48731674653533 & 2.71865620735959\\
+108 & 0.47867805490158 & 0.81881284862975\\
+\bottomrule\end{tabular}\end{center}
+程序严格核验每个 \(j\) 都满足 \(\Phi(E)-\Phi(U_j)>4.7\times10^{-7}\)。同时 \(\Delta_{\rm fix}>0\) 说明若把 \(g\) 固定在 \(\gamma(E)\)，其辅助目标在 \(U\) 会超过 \(E\)。重新求出各分配的极小参数后，这两个块数都无需混合末轮扇区。\par
+\page{04}{57 块的混合最优解}{五十七块两轮零错误门槛的混合解}\hypertarget{capacity-57}{}
+\sect{1. 结论}
+将地址等分成 \(K=57\) 个块，其中恰有一个标记，允许两轮并行位查询，要求一定报告正确的块。沿用连续分配模型，每个变号扇区在各块选中的比例可取实数，总和不超过 \(\rho\)。记最小可行预算比例为 \(c\)。\par
+{\cb 定理。} 连续门槛为
+\[
+\boxed{\quad c=7.059761590669170093914945576201198000365028955326211012067971\ldots .\quad}
+\]
+精确定义为第 2 节隔离方程的 \(7+f\)。设 \(q=c/8\)，定义
+\[
+E=(\underbrace{1,\ldots,1}_{7},f,0,\ldots,0),\qquad
+F=(\underbrace{q,\ldots,q}_{8},0,\ldots,0).
+\]
+临界点的首轮只用 \(E\)，第二轮必须同时使用 \(E,F\)。这里同类分配合并其所有置换，并保留正交标签。第二轮中 \(F\) 扇区的总质量恰为
+\[
+\theta=0.0001259309562252357939697714422997111407872314276\ldots .
+\]
+尽管此质量仅约 \(0.0126\%\)，删去这一类会失去临界点的零错误性质。\par
+因此，若有限块长 \(n\) 满足 \(nc\) 为整数，要在恰好 \(nc\) 个槽内达到零错误，当且仅当 \(8\mid nc\)。这条条件推论不预设存在这样的 \(n\)。对非整数 \(nc\)，靠近门槛时的定量网格估计见\hyperlink{capacity-57-grid}{网格势界}。\par
+\sect{2. 第二轮的两个核向量}
+用 \(\Pi_0,\Pi_1,\Pi_2\) 表示全体均匀、块间零和及块内零和三个投影，\(e\) 为全体均匀单位向量。令 \(T_\alpha\) 为分配 \(\alpha=(\alpha_i)\) 的反射。取
+\[
+Z>\mu>0,\quad \nu>0,\qquad
+\mathcal D=\nu\Pi_0+\mu\Pi_2-(Z+1)I,\qquad
+\mathcal D'=K\Pi_0+\Pi_2-I .
+\]
+横线表示对 \(K\) 个块取算术平均。沿用\hyperlink{capacity-108}{全域压缩引理}中的符号，定义
+\[
+\begin{gathered}
+D=Z+1-\mu,\quad a=(Z-\mu)(Z+1),\quad
+t_i=1-2\alpha_i,\quad d_i=1-t_i^2,\quad \Delta_i=a+\mu t_i^2,\\
+F_0=\overline{(Z-\mu+t_i^2)/\Delta_i},\quad
+G=\overline{(Z+1-\mu t_i^2)/\Delta_i},\quad H=\overline{Dt_i/\Delta_i},\\
+\gamma=\frac{H}{G+1/K},\qquad \Phi(\alpha)=F_0-\gamma H.
+\end{gathered}
+\]
+由秩一矩阵检验，
+\[
+T_\alpha\mathcal D'T_\alpha-\mathcal D\succeq0
+\quad\Longleftrightarrow\quad \nu\Phi(\alpha)\le1 . \tag{1}
+\]
+确实，左端矩阵为 \(M_\alpha-\nu ee^\top\)，其中
+\[
+M_\alpha=ZI-\mu\Pi_2+T_\alpha\Pi_2T_\alpha+K T_\alpha ee^\top T_\alpha
+\]
+正定，且 \(\Phi(\alpha)=\langle e,M_\alpha^{-1}e\rangle\)。取等时核为一维，方向为 \(M_\alpha^{-1}e\)。在各块的均匀及有效块内坐标下，此向量的两坐标同乘 \(\sqrt K\) 后为 \(x_i,\sqrt{d_i}\,y_i\)，其中
+\[
+x_i=\frac{Z-\mu+t_i^2-\gamma t_iD}{\Delta_i},\qquad
+y_i=\frac{t_i-\gamma(Z+1)}{\Delta_i}.
+\]
+这可将反射的二阶矩阵直接代入 \(M_\alpha z=e\) 检验。置
+\[
+z_i=t_i x_i+d_i y_i,\qquad N=\overline{x_i^2+d_i y_i^2},
+\]
+并定义四个归一化质量
+\[
+X=\frac{\bar x^2}{N},\qquad R=\frac{\overline{d_i y_i^2}}{N},
+\qquad S=\frac{\bar z^2}{N},\qquad
+Y=\frac{\overline{z_i^2}-\bar z^2}{N}.
+\]
+于是核向量归一化后，输入三层质量为 \((X,1-X-R,R)\)，输出为 \((S,Y,1-S-Y)\)。\par
+令 \(c=7+f,\ p=1-2c/K,\ r=4f(1-f)/K\)。对任一上述质量记\par
+\(\widetilde X=(1-\theta)X_E+\theta X_F\)，其余同理。求五个未知数 \(Z,\mu,\nu,f,\theta\) 使
+\[
+\boxed{\begin{aligned}
+1-\nu\Phi(E)&=1-\nu\Phi(F)=0,\\
+\widetilde X&=p^2,\qquad \widetilde R=r,\qquad
+\widetilde Y=(K-1)\widetilde S .
+\end{aligned}} \tag{2}
+\]
+限定在核验程序给出的闭盒内。其中心按上述顺序为整数表 CENTER 各项除以 \(10^{100}\)，每个坐标半径为 \(10^{-95}\)。下表为截断值。\par
+\begin{center}\begin{tabular}{rr}\toprule
+量 & 数值\\
+\midrule
+\(Z\) & \(7.51990530146902970613989460825616\ldots\)\\
+\(\mu\) & \(1.27783955276242911929671577410010\ldots\)\\
+\(\nu\) & \(15.04555962395705675925366859287528\ldots\)\\
+\(\gamma_E\) & \(0.66421582388028296340952935629630\ldots\)\\
+\(\gamma_F\) & \(0.65685497178235513444840101712759\ldots\)\\
+\(R_E\) & \(0.00393072604366556261742570281549\ldots\)\\
+\(r\) & \(0.00394316792630601093905572047835\ldots\)\\
+\(R_F\) & \(0.10272996503455511476452013377637\ldots\)\\
+\bottomrule\end{tabular}\end{center}
+\sect{3. 可行性、全域势界与必需的混合}
+首轮用 \(E\) 后得到质量 \((p^2,1-p^2-r,r)\)。第二轮分别取两个归一化核向量，按权重 \(1-\theta,\theta\) 作直和。式 (2) 的中间两项保证第二轮输入三层质量与首轮输出相同，故可以用已知等距映射接合。末项为零错误读出条件。由于两个向量都在 (1) 的取等核中，首轮后势等于末轮后势，因而有精确等式
+\[
+\nu p^2+\mu r-Z-1=0 . \tag{3}
+\]
+这里的零来自 (2)，无需从接近零的小数推断。\par
+接着检验 (1) 对所有合法分配成立。\hyperlink{capacity-108}{压缩引理第 3 节}的假设在本例取 \(L=7,\rho=c\) 时成立，导数余量 \(\eta>0.03\)。因此 \(\Phi\) 的任何最大值点只能是 \(E\) 或
+\[
+U_j=(\underbrace{c/j,\ldots,c/j}_{j},0,\ldots,0),
+\qquad 8\le j\le57 .
+\]
+其中 \(U_8=F\)。余下 49 个值逐项检验有
+\[
+1-\nu\Phi(U_j)>0.0018\quad(9\le j\le57).
+\]
+最小者在 \(j=9\)，为 \(0.00187183855050055646\ldots\)。这给出 (1)，且等号扇区仅为 \(E,F\) 的置换。\par
+对首轮任一分配，设其总和为 \(s\le c\)。由 \(\nu p-\mu>10\)，其输出势满足
+\[
+\begin{aligned}
+\nu(1-2s/K)^2+\frac{4\mu}{K}\sum_i\alpha_i(1-\alpha_i)-Z-1
+&\ge \nu p^2+\mu r-Z-1+\frac{4}{K}(\nu p-\mu)(c-s)\\
+&=\frac{4}{K}(\nu p-\mu)(c-s).
+\end{aligned}
+\]
+这是因为增加任一坐标的导数至多为 \(-4(\nu p-\mu)/K\)，总和为 \(c\) 时集中分配唯一最大化平方和，忽略置换。若预算低于 \(c\)，则首轮后势严格为正。由 (1) 第二轮后势仍严格为正，不能零错误。因此 (2) 确实给出门槛。\par
+临界点的零错误算法必须使所有正质量项逐一取等。第一轮必须用 \(E\)，第二轮只能使用上述两类核向量。由
+\[
+R_E<r<R_F,\qquad
+\theta=\frac{r-R_E}{R_F-R_E}
+\]
+知两类都必需，权重唯一。此论证也适用于有限网格。若 \(nc\) 为整数，\(E\) 已在网格上，而 \(F\) 在网格上恰好还要求 \(8\mid nc\)，得到第 1 节的推论。\par
+\sect{4. 严格复算}
+在本目录运行 python -B verify\_capacity\_57.py，使用 Python 标准库及相邻的区间运算、压缩引理核验等文件，须保持断言开启。所有判定采用有理数或端点分母为 \(10^{110}\) 的向外舍入区间。\par
+具体地，把 (2) 的五个残差写成 \(H_0\)。在隔离盒 \(\mathcal X\) 上用自动微分包住 Jacobian，取其区间中点矩阵的逆并向外舍入，以区间中的一个常矩阵 \(N_0\) 为预条件矩阵。对中心 \(u\)、半径 \(b=10^{-95}\)，逐行验证
+\[
+\|N_0H_0(u)\|_\infty<b/100,\qquad
+\sup_{x\in\mathcal X}\|I-N_0H_0'(x)\|_\infty<1/100 .
+\]
+因此 \(x\mapsto x-N_0H_0(x)\) 是闭盒内的压缩自映射，第二式还保证 \(N_0\) 可逆，故存在唯一根。再用整盒分别检查正性、质量次序、压缩引理条件以及所有未选扇区的严格余量。本文仅主张该盒内的根唯一，全局门槛由第 3 节的势界确定。\par
+\page{05}{57 块的网格比较}{五十七块混合解附近的精确网格势界}\hypertarget{capacity-57-grid}{}
+\sect{1. 两个网格候选与二次损失}
+固定 \(K=57\)。沿用\hyperlink{capacity-57}{混合解第 2 节}的 \(\Phi\)，令 \(Z_*,\mu_*,f_*\) 为该稿隔离根中的三个参数。允许 \(Z,\mu,f\) 在根附近变动。写
+\[
+\rho=7+f,\qquad q=\rho/8,\qquad
+E=(1,\ldots,1,f,0,\ldots,0),\quad F=(q,\ldots,q,0,\ldots,0),
+\]
+其中 \(E\) 含七个整块，\(F\) 含八个 \(q\)。设 \(n\rho\) 为整数，作带余除法
+\[
+n\rho=8b+j,\qquad 0\le j<8.
+\]
+记 \(F_n\) 的八个正坐标中有 \(j\) 个为 \((b+1)/n\)，余下 \(8-j\) 个为 \(b/n\)。其余坐标为零。定义
+\[
+\Phi_n^{\max}=\max_{\substack{\alpha_i\in[0,1]\cap n^{-1}\mathbb Z\\
+\sum_i\alpha_i\le\rho}}\Phi(\alpha),\qquad
+d_*=\max\{|Z-Z_*|,|\mu-\mu_*|,|f-f_*|\}.
+\]
+{\cb 定理。} 若 \(d_*\le10^{-12},\ n\ge10^{15}\)，则
+\[
+\boxed{\quad\Phi_n^{\max}=\max\{\Phi(E),\Phi(F_n)\}.\quad} \tag{1}
+\]
+任何最大值点都属于这两类的置换。若进一步有 \(d_*\le10^{-27},\ n\ge10^{40}\)，则
+\[
+\boxed{\quad
+\Phi_n^{\max}\le\max\left\{\Phi(E),\
+\Phi(F)-\kappa\,\frac{j(8-j)}{8n^2}\right\},\qquad
+\kappa=0.00040575677600652512756139 .
+\quad} \tag{2}
+\]
+式 (2) 的系数作用在 \(\Phi\) 上。若要写成势的非负余量 \(1-\nu\Phi\)，对应的正向修正应乘以 \(\nu\)。式 (1) 可以直接用有理数检验两个网格候选，在需要比较非常接近的量时不必截断系数。以上规模只给出充分条件。\par
+\sect{2. 给连续目标加一个非负项}
+使用\hyperlink{capacity-108}{全域压缩引理第 3 节}。其辅助函数满足
+\[
+\Phi(\alpha)=\min_g\left(\frac1K\sum_i h_g(\alpha_i)+\frac{g^2}K\right),
+\qquad
+h_g(x)=\frac{Z-\mu+t^2-2gDt+g^2(Z+1-\mu t^2)}{a+\mu t^2},
+\]
+其中 \(t=1-2x,\ a=(Z-\mu)(Z+1),\ D=Z+1-\mu\)。极小参数记为 \(\gamma(\alpha)\)。取
+\[
+\psi(x)=x(1-x)(x-f)^2(x-q)^2,\qquad \lambda=10^{-5},\qquad
+\Phi^+(\alpha)=\Phi(\alpha)+\frac{\lambda}{K}\sum_i\psi(\alpha_i).
+\]
+在 \([0,1]\) 上 \(0\le\psi\le1\)，且 \(\psi\) 在 \(E,F\) 的所有坐标处为零。将乘积看成六个绝对值不超过一的线性因子，可得
+\[
+|\psi'|\le6,\qquad |\psi'''|\le120 .
+\]
+对 \(\Phi^+\) 可照用压缩引理的证明。用 \(h_g+\lambda\psi\) 代替 \(h_g\) 时，极小参数 \(g\) 及关于 \(g\) 的导数不变。以下 \(l,h,m,M,C,Q\) 采用该引理记号。区间核验在整个 \(10^{-12}\) 参数盒上得到
+\[
+\begin{gathered}
+\frac{4D}{(a+\mu)^2}
+\left[l(a-\mu)-\max\{|Q(l)|,|Q(1)|\}\right]>6\lambda ,\\
+\frac{m-120\lambda}{2}-\frac{M+120\lambda}{14}
+-\frac{2 C^2}{1+K/Z}>0.03 .
+\end{gathered}
+\]
+第一行使 \(\Phi,\Phi^+\) 对单个坐标均严格递增。第二行正是替换三阶导数界后的压缩余量。故 \(\Phi^+\) 在连续模型下的任一最大值点只可能是 \(E\) 或 \(s\) 个非空块均分的 \(U_s\)，\(8\le s\le57\)。对 \(9\le s\le57\) 逐一验得
+\[
+\Phi(F)-\Phi(U_s)-\lambda>10^{-4}.
+\]
+于是对预算内任意分配 \(\alpha\) 都有
+\[
+\Phi(\alpha)+\frac{\lambda}K\sum_i\psi(\alpha_i)
+\le\max\{\Phi(E),\Phi(F)\}. \tag{3}
+\]
+该不等式把接近全局最优的任意分配限制在四个坐标值的邻域内。\par
+\sect{3. 网格最大值点的形状}
+在总量恰为 \(\rho\) 时，压缩引理给出 \(0.60<\gamma(\alpha)<0.68\)。定义
+\[
+\mathcal C(g,x)=-\frac{h_g''(x)}{2K}
+=-\frac{4D}{K(a+\mu t^2)^3}
+\left[2g\mu t(3a-\mu t^2)+Q(g)(a-3\mu t^2)\right],
+\quad Q(g)=Z-\mu-\mu(Z+1)g^2 .
+\]
+对 \(0.60\le g\le0.68\) 和 \(|x-q|\le10^{-9}\)，区间运算给出
+\[
+0.0002<\mathcal C(g,x)<0.0005 . \tag{4}
+\]
+把 \(g\) 固定为 \(\gamma(F_n)\)，在 \(q\) 处作 Taylor 展开。八个正坐标的一次偏差之和为零，平方偏差之和为
+\[
+j\left(\frac{8-j}{8n}\right)^2+(8-j)\left(\frac{j}{8n}\right)^2
+=\frac{j(8-j)}{8n^2}\le\frac{2}{n^2}.
+\]
+固定参数时在 \(F\) 处的值不小于 \(\Phi(F)\)，由此
+\[
+\Phi(F_n)\ge\Phi(F)-10^{-3}/n^2 .
+\]
+取网格上的任一最大值点 \(\alpha\)。坐标单调性与 \(n\rho\) 为整数保证总量恰为 \(\rho\)。因 \(E,F_n\) 均可行，由 (3) 得每个坐标 \(x\) 都满足
+\[
+0\le\psi(x)\le\sum_i\psi(\alpha_i)\le 5700/n^2 .
+\]
+四点 \(0,f,q,1\) 的两两距离均大于 \(0.02\)。对 \(n\ge10^{15}\) 可作如下分类。\par
+\(\bullet\) 若距离四点都至少 \(0.01\)，则 \(\psi(x)\ge10^{-12}\)，矛盾。\par
+\(\bullet\) 若靠近 \(0\) 或 \(1\)，其余五个因子的绝对值都至少 \(0.01\)。因此到端点的距离至多 \(5700\cdot10^{10}/n^2<1/n\)，即该坐标恰为端点。\par
+\(\bullet\) 若靠近 \(f\) 或 \(q\)，其余四个因子的绝对值都至少 \(0.01\)。故到相应点的距离小于 \(10^6/n\le10^{-9}\)。\par
+把各坐标换成最近的四点之一。设 \(1,f,q\) 的计数依次为 \(u,v,w\)。则
+\[
+|u+vf+wq-\rho|\le57\cdot10^6/n<10^{-3}.
+\]
+在 \(0\le u\le7,\ v,w\ge0,\ u+v+w\le57\) 的整数范围内逐项核验，除 \((7,1,0)\)、\((0,0,8)\) 外，上式左端均大于 \(0.00199\)。前一种情形由总量固定只能给出 \(E\)。\par
+后一种情形仅有八个正坐标，都在 (4) 的区间内。若两个坐标相差至少 \(2/n\)，从较大者转移 \(1/n\) 到较小者。固定 \(g\) 为转移后分配的极小参数。由 (4)，\(h_g\) 在该邻域严格凹，故这个固定参数下的目标严格增大。转移前的真实目标又不高于转移前的固定参数值。因此真实目标也严格增大，与极大性矛盾。八个坐标只能尽量均分，故为 \(F_n\)，式 (1) 得证。\par
+\sect{4. 接近极限的二次系数}
+对 \(d_*\le10^{-27},\ n\ge10^{40}\)，固定 \(g=\gamma(F)\)，在 \(q\) 处展开至二阶。与第 3 节的估计方向相反，这次在 \(F\) 处恰取等，固定参数在 \(F_n\) 处给出上界。程序直接验证
+\[
+\mathcal C(\gamma(F),x)>\kappa
+\qquad(|x-q|\le10^{-40}).
+\]
+由平方偏差之和立即得到 (2)，包括 \(j=0\) 时 \(F=F_n\) 的退化情况。\par
+对参数趋于隔离根且 \(n\to\infty,\ j\ne0\) 的序列，把两次展开合用。因 \(\gamma(F_n)-\gamma(F)\to0\)，由连续性
+\[
+\frac{\Phi(F)-\Phi(F_n)}{j(8-j)/(8n^2)}
+\longrightarrow \kappa_*=\mathcal C(\gamma(F_*),q_*)
+=0.00040575677600652512756139003319966997636\ldots .
+\]
+这里星号表示代入混合根的全部参数。若采用 \(p_*=1-2(7+f_*)/K\) 及首轮势系数 \(\nu_*\)，则
+\[
+p_*^2\nu_*^2\,\kappa_*
+=0.05198187898366079402589094386401122162064\ldots .
+\]
+这个极限针对八块均分分配的损失。最大值还需与 \(E\) 比较，不保证每个网格都发生同样的损失。\par
+\sect{5. 复算}
+在本目录运行 python -B verify\_capacity\_57\_grid.py。程序调用连续根核验和压缩引理核验，只使用 Python 标准库及同目录模块，须保持断言开启。参数盒从已证的隔离区间向两侧扩张，数值判断均为有理数或向外舍入区间。核验覆盖盒内全部参数，未逐个遍历可能极大的 \(n\)。\par
+\page{06}{19、27、42 块}{十九、二十七与四十二块的两轮混合解}\hypertarget{capacity-mixed}{}
+\sect{1. 临界比例与末轮分配}
+唯一标记位于 \(K\) 个等长块之一，允许两轮并行位查询，要求保证答对标记所在的块。采用连续分配模型，每个变号扇区在各块所选比例均可为实数，总和至多为 \(\rho\)。\par
+{\cb 定理 1。} 记最小可行的连续比例为 \(c\)，令 \(L=\lfloor c\rfloor\)。在下表三种块数中，首轮均必须取集中分配 \(E\)，末轮均必须同时使用 \(E\) 和 \(L+1\) 块均分 \(F\)。分配按块置换归类。表中为截断值，精确定义见第 2 节。\par
+\begin{center}\begin{tabular}{rrrr}\toprule
+\(K\) & \(L\) & \(c\) & 末轮 \(F\) 的总质量 \(\theta\)\\
+\midrule
+19 & 2 & \(2.06161159076128985422615173905755506282\ldots\) & \(0.00326914752940284223713153\ldots\)\\
+27 & 3 & \(3.08709773759769989582183064275839884670\ldots\) & \(0.00109233415361460177207055\ldots\)\\
+42 & 5 & \(5.05179518686087617798542685179722243064\ldots\) & \(0.00094578040202188591885160\ldots\)\\
+\bottomrule\end{tabular}\end{center}
+为兼顾门槛附近的网格，暂令 \(f\) 为可变参数，写
+\[
+\rho=L+f,\qquad s=L+1,\qquad q=\rho/s,\qquad
+E=(\underbrace{1,\ldots,1}_{L},f,0,\ldots,0),\quad
+F=(\underbrace{q,\ldots,q}_{s},0,\ldots,0).
+\]
+令 \(Z_*,\mu_*,f_*\) 为第 2 节隔离根中的相应坐标，\(c=L+f_*\)。以下 \(\Phi\) 是第二轮势检验的标量函数。\par
+{\cb 定理 2。} 设
+\[
+\max\{|Z-Z_*|,|\mu-\mu_*|,|f-f_*|\}\le10^{-12}. \tag{1}
+\]
+连续模型的 \(\Phi\) 最大值为 \(\max\{\Phi(E),\Phi(F)\}\)。在块长 \(n\ge10^{15}\)、\(n\rho\) 为整数时，将 \(n\rho\) 个地址在 \(s\) 块中尽量均分，所得分配记为 \(F_n\)。则
+\[
+\boxed{\quad
+\max_{\substack{\alpha_i\in[0,1]\cap n^{-1}\mathbb Z\\ \sum_i\alpha_i\le\rho}}
+\Phi(\alpha)=\max\{\Phi(E),\Phi(F_n)\}.
+\quad} \tag{2}
+\]
+两种情形的最大值点均限于各自列出的两类及其置换。此处 \(10^{15}\) 仅为充分下限。式 (2) 给出势函数的精确最大值，具体整数预算能否成功还需检验势界或给出可行路径。\par
+\sect{2. 隔离方程和势证书}
+沿用\hyperlink{capacity-57}{五十七块稿第 2 节}的秩一判据。为便于复算，将所需公式重列如下。记
+\[
+\begin{gathered}
+Z>\mu>0,\quad \nu>0,\quad D=Z+1-\mu,\quad a=(Z-\mu)(Z+1),\\
+t_i=1-2\alpha_i,\qquad d_i=1-t_i^2,\qquad \Delta_i=a+\mu t_i^2,\\
+F_0=\overline{(Z-\mu+t_i^2)/\Delta_i},\quad
+G=\overline{(Z+1-\mu t_i^2)/\Delta_i},\quad H=\overline{Dt_i/\Delta_i},\\
+\gamma=\frac H{G+1/K},\qquad \Phi=F_0-\gamma H ,
+\end{gathered}
+\]
+横线表示对所有 \(K\) 个块取算术平均。第二轮分配 \(\alpha\) 的势不降当且仅当 \(1-\nu\Phi(\alpha)\ge0\)。这里输入势、输出势在三层质量 \(u\) 上分别为
+\[
+\nu u_0+\mu u_2-Z-1,\qquad K u_0+u_2-1 .
+\]
+若 \(1-\nu\Phi=0\)，相应半正定矩阵的核为一维。由
+\[
+\begin{gathered}
+x_i=\frac{Z-\mu+t_i^2-\gamma t_iD}{\Delta_i},\qquad
+y_i=\frac{t_i-\gamma(Z+1)}{\Delta_i},\qquad
+z_i=t_i x_i+d_i y_i,\qquad N=\overline{x_i^2+d_i y_i^2},\\
+X=\bar x^2/N,\qquad R=\overline{d_i y_i^2}/N,\qquad
+S=\bar z^2/N,\qquad Y=(\overline{z_i^2}-\bar z^2)/N
+\end{gathered}
+\]
+算得归一化核向量的输入质量 \((X,1-X-R,R)\) 及输出质量 \((S,Y,1-S-Y)\)。\par
+置 \(p=1-2\rho/K,\ r=4f(1-f)/K\)，以 \(\widetilde X=(1-\theta)X_E+\theta X_F\) 表示两类核向量的混合，其他量同理。求五元组 \((Z,\mu,\nu,f,\theta)\) 使
+\[
+1-\nu\Phi(E)=1-\nu\Phi(F)=0,\qquad
+\widetilde X=p^2,\qquad\widetilde R=r,\qquad
+\widetilde Y=(K-1)\widetilde S . \tag{3}
+\]
+核验程序的整数表 DATA[K] 给出 \(L\) 和五个整数。各整数除以 \(10^{100}\) 得到隔离盒中心，半径 \(10^{-95}\)。依第 6 节，每盒恰有唯一根。所有根都满足
+\[
+Z-\mu>3,\quad \mu,\nu>0,\quad \nu p-\mu>5,\quad
+0<\theta<1,\qquad R_E<r<R_F .
+\]
+先假定定理 2 的连续部分。由 (3)，首轮取 \(E\) 后的三层质量与第二轮混合输入恰好相等，故可用已知等距映射拼接。第二轮输出满足零错误读出条件。两个扇区均为核向量，两轮交界的势因而恰为零，即 \(\nu p^2+\mu r-Z-1=0\)。由定理 2，第二轮任意合法扇区均使势不降，且仅 \(E,F\) 的置换可能取等。对于首轮总量 \(u\le c\) 的任一分配，输出势至少为 \(4(\nu p-\mu)(c-u)/K\)，因为对单个坐标的偏导至多是 \(-4(\nu p-\mu)/K\)，满额时平方和只在集中分配最大。因此更小预算不能零错误，临界点第一轮唯有 \(E\) 可行。第二轮各正质量扇区必须逐一取等，由\par
+\(\theta=(r-R_E)/(R_F-R_E)\) 知两类均必需且总质量唯一。这证明定理 1。\par
+\sect{3. 将任意分配缩减为若干条线段}
+给定 (1) 中的参数，定义
+\[
+\psi(x)=x(1-x)(x-f)^2(x-q)^2,\qquad
+\epsilon=10^{-5},\qquad
+\Phi^+(\alpha)=\Phi(\alpha)+\frac{\epsilon}{K}\sum_i\psi(\alpha_i).
+\]
+扰动在 \(E,F\) 上消失，其他分配上非负。因六个线性因子的绝对值和各自斜率的绝对值均不超过一，故 \(|\psi'|\le6,\ |\psi'''|\le120\)。\par
+沿用\hyperlink{capacity-108}{压缩引理第 3 节}的求导公式。令 \(t=1-2x,\ \Delta=a+\mu t^2,\ Q(g)=Z-\mu-\mu(Z+1)g^2\)，
+\[
+h_g(x)=\frac{Z-\mu+t^2-2gDt+g^2(Z+1-\mu t^2)}{\Delta},\qquad
+H_g(x)=h_g(x)+\epsilon\psi(x).
+\]
+于是 \(\Phi^+(\alpha)=\min_g(\sum_i H_g(\alpha_i)+g^2)/K\)，极小参数仍为 \(\gamma\)。记
+\[
+B_0=\frac{4\mu\rho}{Ka},\qquad l=\frac{p-B_0}{1+Z/K+(Z+1)B_0},
+\qquad h=\frac{p+B_0}{1+Z/K}.
+\]
+有 \(l\le\gamma<1\)，用满预算时 \(l\le\gamma\le h\)。在整个参数盒内，核验程序利用该稿的一阶、三阶导数界，验证
+\[
+h'_g(x)>6\epsilon\quad(l\le g\le1),\qquad
+-h'''_g(x)>0.15+120\epsilon\quad(l\le g\le h)
+\qquad(0\le x\le1).
+\]
+故 \(\Phi^+\) 与 \(\Phi\) 对单坐标均严格递增。极大值点用满预算，此时 \(H'_\gamma\) 严格凹。\par
+在 \(\Phi^+\) 最大值点，所有内点坐标的 \(H'_\gamma\) 相同，故至多有两个不同内点值。若某内点 \(x\) 满足 \(H''_\gamma(x)>0\)，则不能有两个坐标都取 \(x\)。否则在这两个坐标上沿 \((1,-1)\) 移动，极小参数因对称性在零处的一阶导数为零，故目标沿此方向的二阶导数为 \(2H''_\gamma(x)/K>0\)，矛盾。\par
+如果有坐标为一，则从它向任一内点 \(y\) 转移给出 \(H'_\gamma(y)\le H'_\gamma(1)\)。严格凹性迫使 \(H''_\gamma(y)>0\)，这样的内点只能有一个，得到 \(E\)。若无整块，有两个不同内点 \(x<y\)，则 \(H''_\gamma(x)>0\)，故 \(x\) 只出现一次。把所有正坐标相同的情形也计入，剩余候选都落在下列线段上，忽略置换，
+\[
+\alpha=(x,\underbrace{y,\ldots,y}_{m},0,\ldots,0),\qquad
+y=\frac{\rho-x}{m},\quad \max(0,\rho-m)\le x\le\frac{\rho}{m+1},
+\quad L\le m\le K-1 . \tag{4}
+\]
+这里保留一个可变的较小坐标，直接在每条线段上证界，因而无需对第二方向导数作统一的正性估计。\par
+\sect{4. 线段上的 Bernstein 系数证书}
+将 \(x\) 的区间线性参数化为 \(z\in[0,1]\)，左端对应 \(z=0\)。定义比较函数
+\[
+B(z)=\begin{cases}
+\Phi(F)+(1-z)^2(\Phi(E)-\Phi(F)),&m=L,\\
+\Phi(F),&m>L .
+\end{cases}
+\]
+它不超过 \(\max\{\Phi(E),\Phi(F)\}\)。以下验证 \(\Phi^+(\alpha)\le B(z)\)。\par
+记 \(\Delta_x=a+\mu(1-2x)^2\)，类似定义 \(\Delta_y\)。令 \(P=\Delta_x\Delta_y\)，并设
+\[
+(A_1,A_2,A_3)=P K(F_0,G,H).
+\]
+这些都是关于 \(z\) 的至多四次多项式。具体地，写\par
+\(b(x)=(Z-\mu+t^2,Z+1-\mu t^2,Dt)\)，有
+\[
+(A_1,A_2,A_3)=\Delta_y b(x)+m\Delta_x b(y)
++\frac{K-m-1}{Z}P(1,1,1).
+\]
+因为 \(P(A_2+P)>0\)，只需检验如下至多十四次的多项式非负，
+\[
+W(z)=\left[K B(z)-\epsilon(\psi(x)+m\psi(y))\right]P(A_2+P)
+-A_1(A_2+P)+A_3^2 .
+\tag{5}
+\]
+这正是 \(K(B-\Phi^+)P(A_2+P)\)。若 \(W(z)=\sum_{i=0}^{14}a_i z^i\)，则
+\[
+W(z)=\sum_{k=0}^{14} b_k\binom{14}k z^k(1-z)^{14-k},
+\qquad b_k=\sum_{i=0}^k a_i\binom{k}{i}\big/\binom{14}{i}.
+\]
+以下零系数由恒等式保证。\par
+\(\bullet\) \(m=L\) 时，两个端点分别为 \(E,F\)，故 \(b_0=b_{14}=0\)。右端点所有正坐标相等，导数方向总和为零，因此 \(\Phi^+\) 沿线段的导数为零。又 \(B'(1)=0\)，故 \(14(b_{14}-b_{13})=W'(1)=0\)。\par
+\(\bullet\) \(m=L+1\) 时，左端点为 \(F\)，故 \(b_0=0\)。\par
+其余系数逐项用向外舍入区间检验，均大于 \(100\)。因此 (5) 的取等点只能是所列端点。下表给出整个 (1) 参数盒内的核验计数与严格下界，数值对应未归一化的 (5)。\par
+\begin{center}\begin{tabular}{rrrr}\toprule
+\(K\) & 线段数 & 正系数个数 & 正系数统一下界\\
+\midrule
+19 & 17 & 251 & \(135.21\)\\
+27 & 24 & 356 & \(680.76\)\\
+42 & 37 & 551 & \(4766.44\)\\
+\bottomrule\end{tabular}\end{center}
+由第 3 节，连续模型的任意分配满足
+\[
+\Phi(\alpha)+\frac{\epsilon}K\sum_i\psi(\alpha_i)
+\le\max\{\Phi(E),\Phi(F)\}. \tag{6}
+\]
+最大值点仅可能是 \(E,F\) 的置换，得到定理 2 的连续部分。\par
+\sect{5. 从连续界到网格精确最大值}
+采用\hyperlink{capacity-57-grid}{五十七块网格稿}的定位方法。对所有 (1) 中的参数、\(g\in[l,h]\) 和 \(|x-q|\le10^{-8}\)，核验程序直接验证
+\[
+0.0003<
+-\frac{h''_g(x)}{2K}
+=-\frac{4D\bigl[2g\mu t(3a-\mu t^2)+Q(g)(a-3\mu t^2)\bigr]}
+{K(a+\mu t^2)^3}
+<0.005 . \tag{7}
+\]
+固定 \(g=\gamma(F_n)\)，把 \(s\) 个正坐标的 \(h_g\) 在 \(q\) 处展开。一次偏差相消，平方偏差之和为 \(j(s-j)/(s n^2)\le s/(4n^2)\)，其中 \(j=n\rho\bmod s\)。因 \(s\le6\)，由 (7) 得
+\[
+\Phi(F_n)\ge\Phi(F)-0.01/n^2.
+\]
+取网格上的任一最大值点。由单调性与总量在网格上，它必用满预算。因 \(E,F_n\) 可行，代回 (6)，每个坐标 \(x\) 满足
+\[
+0\le\psi(x)\le42000/n^2.
+\]
+四点 \(0,f,q,1\) 两两距离大于 \(0.02\)。若 \(x\) 与四点的距离都不小于 \(0.01\)，则 \(\psi(x)\ge10^{-12}\)，矛盾。若靠近端点，其余五个因子的绝对值至少 \(0.01\)，到端点距离至多 \(42000\cdot10^{10}/n^2<1/n\)，故必取该端点。若靠近 \(f\) 或 \(q\)，其余四个因子的绝对值至少 \(0.01\)，故距离小于 \(3\cdot10^6/n<10^{-8}\)。\par
+将各坐标换成最近的四点之一，设 \(1,f,q\) 的个数分别为 \(u,v,w\)。则
+\[
+|u+vf+wq-\rho|\le K\cdot3\cdot10^6/n<10^{-3}.
+\]
+在 \(0\le u\le L,\ v,w\ge0,\ u+v+w\le K\) 的整数范围逐项检验，除 \((L,1,0),(0,0,s)\) 外，整个参数盒内左端均大于 \(0.002\)。前一种情况由总量固定只能给出 \(E\)。后一种情况中，若两个正坐标相差至少 \(2/n\)，从较大者向较小者转移 \(1/n\)。固定转移后分配的极小参数 \(g\)，由 (7) 的严格凹性，固定参数下的目标严格增加。写 \(\alpha'\) 为转移后分配，\(\Xi(\alpha,g)=(\sum_i h_g(\alpha_i)+g^2)/K\)，则
+\[
+\Phi(\alpha)\le\Xi(\alpha,g)
+<\Xi(\alpha',g)=\Phi(\alpha').
+\]
+这与极大性矛盾。因此正坐标必须尽量均分，得到 \(F_n\)。式 (2) 得证。\par
+\sect{6. 复核方法}
+在本目录运行 python -B verify\_capacity\_mixed.py，使用 Python 标准库与相邻的区间基础代码，保持断言开启。程序对 (3) 的五个残差用自动微分求 Jacobian 的区间包围。设残差向量为 \(J_0\)，隔离盒中心为 \(u\)，半径为 \(b=10^{-95}\)。取区间 Jacobian 的中点矩阵的逆，向外舍入后选取其中任一固定矩阵 \(N_0\)，逐行核验
+\[
+\|N_0J_0(u)\|_\infty<b/100,\qquad
+\sup_{\qcc{隔离盒}}\|I-N_0J_0'\|_\infty<1/100 .
+\]
+于是 \(x\mapsto x-N_0J_0(x)\) 是盒内压缩自映射，第二式还保证 \(N_0\) 可逆。故 (3) 在各盒内恰有唯一根。全局性由势证书给出。邻域检验从已隔离的 \(Z,\mu,f\) 区间向两侧各扩张 \(10^{-12}\)，所有系数及导数的比较均用整数区间，端点分母为 \(10^{110}\)。\par
+程序的 certify(K) 返回依次包住 \(Z,\mu,\nu,f,\theta\) 的五个区间。grid(K) 还检查整个邻域的网格结论并返回所用的 \(Z,\mu,f\) 区间。这一步未枚举块长 \(n\)，故覆盖任意大的合法整数网格。\par
+\page{07}{完整分类与整数反例}{两轮保证正确时，上取整失效的块数恰有五个}\hypertarget{capacity-exceptions}{}
+\sect{1. 完整分类}
+把 \(Kn\) 个位置等分成 \(K\ge2\) 个块，每块 \(n\ge1\) 个位置，恰有一个标记。每轮至多同时使用 \(m\) 个标准位查询，允许任意辅助空间、相干闲置和轮间控制。最多两轮，要求对每个标记位置都保证答对所在块。记每轮的最少槽数为 \(M_K(n)\)。在连续模型中允许一个扇区在每块选中的比例取实数，记达到同一目标的最小总比例为 \(c_K\)。每个整数网格都包含于连续模型，故 \(M_K(n)\ge\lceil nc_K\rceil\)。\par
+{\cb 分类定理。}
+\[
+\boxed{\ \{K\ge2:\ \exists n\ge1,\quad M_K(n)>\lceil nc_K\rceil\}
+=\{11,19,27,42,57\}.\ } \tag{1}
+\]
+每个所列 \(K\) 都有明确的 \(n\) 使 \(M_K(n)=\lceil nc_K\rceil+1\)。特别地，保证所有更大或相等的块数、所有块长都可直接上取整的最小起点为 58。\par
+\(\bullet\) \(2\le K\le10\) 由一轮与窄槽稿得到，因 \(10\sin^2(\pi/10)<1\)。\par
+\(\bullet\) \(K\ge12\) 且不在表列的四个较大例子中，由\hyperlink{capacity-two}{集中分配证书}、\hyperlink{capacity-108}{两个补充比较}与\hyperlink{capacity-two-large}{解析尾部}得到。\par
+\(\bullet\) \(K=11\) 由首个例外证书得到，对应 \(n\) 有 41 位。下文补足另四个例子。\par
+\begin{center}\small\cnsmall\setlength{\tabcolsep}{3pt}\begin{tabular}{rrrrrr}\toprule
+块数 \(K\) & \(L=\lfloor c_K\rfloor\) & 块长位数 & 前 12 位 & 后 12 位 & 余数 \(j\)\\
+\midrule
+19 & 2 & 3026 & 476228798978 & 147411401203 & 1\\
+27 & 3 & 6438 & 166018434707 & 308159979083 & 3\\
+42 & 5 & 5091 & 399847113310 & 064985143755 & 3\\
+57 & 7 & 327812 & 756866157529 & 446189305723 & 5\\
+\bottomrule\end{tabular}\end{center}
+这四个块长用于证明存在性，未断言是各自最小的例子。对同一块数是否有无穷多个取整例外也未解决。表中前后数字便于辨认，严格定义以随附的十九块、二十七块、四十二块和五十七块整数文件为准。\par
+\sect{2. 复算所用的整数和两类分配}
+每个文件有七行十进制正整数，依次为 \(K\)、搜索时用的分数编号、精确块长 \(n\)、额外槽数 \(d\) 和三个整数 \(z,m_0,u\)。记 \(P\) 为 \(n\) 的十进制位数。定义
+\[
+\begin{gathered}
+m=Ln+d,\qquad e=d/n,\qquad j=m\bmod(L+1),\\
+Z=z/10^{2P+70},\qquad
+\mu=m_0/10^{2P+70},\qquad \alpha=u/10^{P+70}.
+\end{gathered}
+\]
+第二行对验证没有作用。证明将直接验证
+\[
+m-1<nc_K\le m,\qquad M_K(n)=m+1. \tag{2}
+\]
+对 \(0<f<1\) 写 \(\rho=L+f,\ q=L+1\)。记 \(E\) 为 \(L\) 个整块、一个比例为 \(f\) 的块。记 \(F\) 为 \(q\) 个块都取比例 \(\rho/q\)。对任意 \(0\le j<q\)，再记
+\[
+F(j,s)=
+\left(
+\underbrace{\tfrac{\rho+(q-j)s}{q},\ldots}_{j\ \qcc{项}},
+\underbrace{\tfrac{\rho-js}{q},\ldots}_{q-j\ \qcc{项}},
+0,\ldots,0\right).
+\]
+\(F(j,0)=F\)。若 \(n\rho\) 为整数且余数为 \(j\)，则 \(F(j,1/n)\) 为网格上在这 \(q\) 个块中尽量均分的分配，记为 \(F_n\)。以上分配均省略不变号的块及置换。\par
+\hyperlink{capacity-mixed}{三组混合稿}和\hyperlink{capacity-57-grid}{五十七块的网格证明}适用于本章参数。具体地，\(Z,\mu,e\) 各自距对应混合根小于 \(10^{-29}\)，且 \(n>10^{40}\)。故在 \(f=e,e\pm1/n\) 时，网格上只需比较 \(E,F_n\) 两个分配。连续模型只需比较 \(E,F\)。后一点也可由网格结论推出，在 \(qn\) 的任意整数倍网格中 \(F\) 已经精确可用，对任意连续分配逐项向下取整再过极限即可。\par
+\sect{3. 同一组参数给出上下界}
+定义
+\[
+p=1-2\rho/K,\qquad I_2=4f(1-f)/K,\qquad I_1=1-p^2-I_2 .
+\]
+这是第一轮集中查询后的三个质量 \(p^2,I_1,I_2\)。沿用两轮势的秩一检验。对任意末轮分配 \(B=(x_i)\)，令
+\[
+\begin{gathered}
+t_i=1-2x_i,\quad b_i=1-t_i^2,\quad V=Z+1-\mu,\quad
+D_i=ZV-\mu b_i,\\
+A_i=(V-b_i)/D_i,\qquad B_i=(V+\mu b_i)/D_i,\qquad C_i=t_i V/D_i,\\
+\gamma=\frac{\sum_i C_i}{1+\sum_i B_i},\qquad
+\Phi(B)=\frac1K\sum_i(A_i-\gamma C_i),\\
+W(B)=p^2/\Phi(B)-Z-1+\mu I_2 .
+\end{gathered}
+\]
+\(Z>\mu>0\) 保证正定性及 \(\Phi>0\)。对末态质量 \(u_0,u_1,u_2\)，记 \(G=K u_0+u_2-1\)。达标等价于存在 \(G\le0\) 的算法。\par
+{\cb 下界。} 取 \(\nu\) 为两个待比较分配上 \(1/\Phi\) 的较小值，则对所有合法分配 \(1-\nu\Phi\ge0\)。核验程序还检查 \(\nu p>\mu\)。由首轮支撑不等式，首轮势在集中分配取到最小值。具体地，若用量为 \(y\le\rho\)，首轮第一层质量比 \(p^2\) 至少多 \(4p(\rho-y)/K\)，第三层质量比 \(I_2\) 至多少 \(4(\rho-y)/K\)，因为 \(w(y)=\{y\}(1-\{y\})\) 的变化率绝对值至多一。于是
+\[
+G\ \ge\ \nu p^2-Z-1+\mu I_2
+=\min_B W(B). \tag{3}
+\]
+{\cb 可行构造。} 记 \(a_0\) 为全体均匀单位向量，\(D_B\) 为末轮反射。用 \(\Pi_i\) 表示全体均匀、块间零和与块内零和三层投影，按顺序编号为 0、1、2。置
+\[
+\begin{gathered}
+H_B=Z I-\mu\Pi_2+D_B(K\Pi_0+\Pi_2)D_B,\quad
+U_B=\frac{p H_B^{-1}a_0}{\Phi(B)},\\
+E_j(B)=\|\Pi_j U_B\|^2-I_j\qquad(j=1,2).
+\end{gathered}
+\]
+这里 \(\Phi(B)=\langle a_0,H_B^{-1}a_0\rangle\)，\(H_B\) 的谱落在 \([Z-\mu,Z+K]\subset(0,100)\)。分块求逆得到
+\[
+\begin{aligned}
+E_1(B)&=\frac1K\sum_i
+\left(\frac{p(A_i-\gamma C_i)}{\Phi(B)}-p\right)^2-I_1,\\
+E_2(B)&=\frac1K\sum_i b_i
+\left(\frac{p(t_i-\gamma(Z+1))}{D_i\Phi(B)}\right)^2-I_2 .
+\end{aligned}
+\]
+取两个合法扇区，按 \(1-\alpha,\alpha\) 加权，平均值记横线。按十一块首例稿的质量修正，把 \(U_B\) 各乘权重的平方根后作直和，再逐层把第二、三层长度调到 \(\sqrt{I_1},\sqrt{I_2}\)。由于 \(H_BU_B\) 平行于第一层，修正向量只产生二次误差，故可行上界为
+\[
+G\le\bar W+100(\bar E_1^2/I_1+\bar E_2^2/I_2).
+\tag{4}
+\]
+修正前后的质量都为正，核验见下节。这里的 \(\alpha\) 是归一化之前的系数，和各混合稿中的实际分支质量有区别。\par
+\sect{4. 原预算与相邻两个整数预算的判定}
+先取 \(f=e\)。核验程序用附带的四份整数数据逐项得到
+\[
+\begin{gathered}
+10^{-7}<n^2W(E)<2,\qquad -2<n^2W(F)<0,\qquad
+10^{-7}<n^2W(F_n)<2,\\
+-2<n^2\bar W<-10^{-8},\qquad
+n|\bar E_i|<10^{-10}\quad (i=1,2).
+\end{gathered}\tag{5}
+\]
+第二行的平均用 \(E,F\)。作为便于核对的记录，下表列出乘 \(n^2\) 的近似值，严格符号以 (5) 为准。\par
+\begin{center}\small\cnsmall\setlength{\tabcolsep}{3pt}\begin{tabular}{rrrrr}\toprule
+\(K\) & \(W(E)\) & \(W(F)\) & \(W(F_n)\) & \(\bar W\)\\
+\midrule
+19 & 0.000048642 & \(-0.04409150\) & 0.03102907 & \(-0.000087851\)\\
+27 & 0.000043323 & \(-0.04345478\) & 0.02913737 & \(-0.000002693\)\\
+42 & 0.000036453 & \(-0.06486877\) & 0.04338297 & \(-0.000023889\)\\
+57 & 0.000004326 & \(-0.05791281\) & 0.03955322 & \(-0.000002894\)\\
+\bottomrule\end{tabular}\end{center}
+整个邻域内 \(I_i>10^{-3}\)。在实际网格，(3) 对 \(E,F_n\) 给出 \(G>0\)，故 \(m\) 个槽不够。在连续域，(4) 对 \(E,F\) 给出
+\[
+n^2G<-10^{-8}+2\cdot100\cdot10^3\cdot10^{-20}<0 .
+\]
+这就证明 \(nc_K\le m<M_K(n)\)。\par
+{\cb 相邻预算。} 令 \(f=e+s,\ |s|\le10^{-40}\)。程序对 \(E\) 及每个 \(j'=0,\ldots,q-1\) 对应的 \(F(j',s)\) 作一阶区间自动微分，检验
+\[
+W'(s)<-1,\qquad |E_i'(s)|<100 .
+\tag{6}
+\]
+这里 \(F(j',0)=F\) 与 \(j'\) 无关。\(Z,\mu\) 保持原值，\(f\) 的变化同时计入第一轮及末轮。对所有实际用到的分配也检验 \(p/\Phi>\mu\)。区间计算取 \(Z,\mu,e,\alpha\) 各自小数点后 50 位向下取整并放宽末位两个单位，再将变量 \(f\) 向外扩 \(10^{-40}\)。\par
+取 \(s=-1/n,\ j'=0\)，用 \(E,F\) 判连续问题。由 (5)、(6)，这两个值的 \(W\) 都大于 \(1/n-2/n^2>0\)，故 \(nc_K>m-1\)。取 \(s=1/n\)，令 \(j'=(m+1)\bmod q\)。使用 \(E\) 和 \(F(j',1/n)\) 两个整数网格分配，(5)、(6) 得
+\[
+\bar W<-1/n,\qquad |\bar E_i|<101/n .
+\]
+两种构造中的 \(I_i+\bar E_i>0\)，且后一种的 (4) 右边小于
+\[
+-1/n+2\cdot100\cdot10^3\cdot101^2/n^2<0 .
+\]
+于是 \(m+1\) 个槽足够，完成 (2) 的证明。\par
+\sect{5. 大整数证书的舍入控制与复算}
+复算程序对 (5) 使用 \href{https://docs.python.org/3/library/decimal.html}{Python 十进制算术}，有效位数设为 \(2P+3400\)，最近舍入，等距取偶。只做加、减、乘、除及取负。整数读入与十进制移位都是精确的，读入后 \(e=d/n,\ 1/n\) 的除法计为第一层。下文的深度按算式依赖链计，和前面的查询轮数无关。\par
+{\cb 误差归纳。} 由 Number 包装的每个十进制中间结果的绝对值须小于 \(10^8\)，每个除数的绝对值大于 \(10^{-8}\)，程序逐项检查。深度为 \(d_0\) 的中间量，其真值与十进制计算值之差至多为
+\[
+10^{30d_0-2P-3380},\qquad d_0\le100 .
+\]
+确实，设前一层误差界为 \(\epsilon\)，则精确除数的绝对值至少为 \(10^{-8}/2\)。减去两个商，将分子变化和分母变化分开估计，传播误差不超过
+\[
+(2\cdot10^8+2\cdot10^{24})\epsilon .
+\]
+乘法传播系数可取 \(3\cdot10^8\)，加减法可取 2，取负精确。单次新舍入的绝对误差至多 \(10^{10-2P-3400}\)。由此归纳得到上述界，程序同时检查深度。最终乘上精确整数 \(n\) 或 \(n^2\) 后，含最后舍入在内的绝对误差仍小于 \(10^{-200}\)。程序为 (5) 预留了宽松余量，\(W(F)<0\) 也可由 \(W(E)>0>\bar W\) 和 \(0<\alpha<1\) 直接推出。\par
+{\cb 数据如何找到。} 先在两种分配上解出势取等与质量匹配的混合根。令 \(e_*=c_K-L\)，在其连分数的上侧收敛分数 \(d/n\) 中，找 \(n(d-ne_*)\) 小、同时 \(Ln+d\) 不被 \(q\) 整除的项。分别使用编号 5741、12569、9883、635573，首个 \(0/1\) 计为编号零。调节 \(\mu\) 的量级为 \(1/n^2\)，使两个网格余量都为正，同时连续加权值仍为负。搜索时使用过多精度数值计算，最终核验不需重建搜索过程，也不使用分数编号、最小性或任何随机假设。\par
+把完整研究包解压到一个目录，在本目录运行下式，保留断言。计算只用标准库和同目录的文件。\par
+python -B verify\_capacity\_exceptions.py\par
+python -B verify\_capacity\_exceptions.py 57\par
+第一行验证四个例子，第二行只验证位数最多的一个。若只看完整块长与槽数，可在随附的离线页面 two.html 选择对应块数并导出整数。数字描述理论问题的规模，没有构造同等规模的物理设备。\par
+
+\end{document}

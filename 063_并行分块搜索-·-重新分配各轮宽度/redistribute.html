@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>五组精确最小总数 · 分块量子搜索</title>
+<style>
+:root{
+  --ink:#14332e;--text:#395650;--green:#006451;--deep:#0e3933;--mint:#b3efd0;
+  --light:#f7f6ef;--paper:#fffef9;--line:#cad7cd;--clay:#944213;--orange:#ffc48b;
+  --digits:"Cascadia Mono","SFMono-Regular",Consolas,monospace;
+  --serif:"Songti SC","Noto Serif CJK SC","STSong","SimSun",serif;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--light);color:var(--ink);font:16px/1.68 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1160px,92%);margin:auto}
+header,nav,footer,.row,.quick,.brand,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,footer,.row{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding:19px 0}
+.brand{font-size:.97rem;font-weight:750;letter-spacing:.04em}
+.logo{display:flex;gap:3px;align-items:end;height:25px}
+.logo i{display:block;width:6px;height:13px;background:var(--green)}
+.logo i:last-child{background:var(--clay);height:24px}
+nav{gap:clamp(12px,2vw,25px)}
+a,summary{color:var(--green);font-weight:700;cursor:pointer;text-underline-offset:4px}
+nav a{font-size:.91rem;text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1,h2{font-family:var(--serif);line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(2rem,4.1vw,3.25rem);letter-spacing:.015em}
+h2{font-size:clamp(1.45rem,2.45vw,1.95rem)}
+h3{font-size:1.08rem}
+p,small,dt,footer{color:var(--text)}
+small,.small,dt,footer,figcaption{font-size:.88rem}
+.intro{padding:22px 0 17px}
+.intro p{font-size:clamp(1rem,1.6vw,1.12rem);margin:9px 0 0;max-width:54em}
+.kicker{font-size:.84rem;font-weight:770;color:var(--green);letter-spacing:.09em;margin-bottom:8px}
+.kicker:before{display:inline-block;content:"";width:30px;border-top:3px solid;margin-right:10px;vertical-align:4px}
+button,input{color:inherit;font:inherit;cursor:pointer;min-height:43px;border:1px solid #a8bdb2;background:var(--paper);border-radius:7px}
+button{font-weight:680;line-height:1.35}
+button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled){background:#e1f2e7;border-color:var(--green)}
+button[aria-pressed=true],button[aria-pressed=true]:hover{color:white;background:var(--green);border-color:var(--green)}
+:focus-visible{outline:3px solid #d36322;outline-offset:3px}
+input{width:100%;background:white;font:650 1.07rem/1.45 var(--digits);text-align:center;cursor:text;padding:8px 4px}
+input[aria-invalid=true]{border:2px solid #a6381b}
+button.link{border:0;color:var(--green);font-size:.89rem;text-decoration:underline;text-underline-offset:4px;min-height:35px;padding:0}
+
+.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+button{padding:5px 10px}
+.buttons button{font-size:.88rem;min-height:37px}
+dd,output,.num,.pair,.bar span,.choice strong{font:680 1.12rem/1.37 var(--digits);letter-spacing:-.025em;overflow-wrap:anywhere}
+.cases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.choice{display:grid;gap:4px;text-align:left;font-size:.85rem;padding:11px 12px}
+.choice strong{font-size:1rem}
+.choice small{font-size:.82rem;font-weight:550;color:inherit}
+.board{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--paper)}
+.headline{background:var(--deep);color:white;padding:19px 23px;display:grid;grid-template-columns:minmax(240px,1.1fr) 1fr 1fr;gap:16px;align-items:center}
+.headline dt,.headline p{color:#cfebdf}
+.headline dd{font-size:clamp(1.25rem,2.5vw,1.95rem);margin-top:3px}
+.headline output{font-size:clamp(1.9rem,3.5vw,2.6rem);color:var(--mint);line-height:1.3}
+.headline .small{margin-top:3px}
+.proof{padding:12px 23px;background:#e6f2e8;font-size:.94rem}
+.proof p{color:var(--ink)}
+.topline{padding:17px 23px 0}
+#compare{margin-top:8px}
+.pane{padding:17px 23px;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:20px}
+.legend{font-size:.86rem;color:var(--text);margin-top:8px;gap:14px}
+.legend span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:2px;background:#509c7e;margin-right:6px}
+.legend span+span:before{background:#cb7541}
+.legend span:last-child:before{width:19px;height:0;border-top:2px dashed #48695d;border-radius:0;vertical-align:4px}
+.scroller{overflow-x:auto;padding:6px 3px;overscroll-behavior-x:contain}
+.chart{display:flex;position:relative;height:240px;gap:3px}
+#baseline{position:absolute;left:0;right:0;border-top:1px dashed var(--ink);pointer-events:none;z-index:2}
+#bars{display:flex;width:100%;gap:3px}
+.bar{position:relative;flex:1;border:1px solid transparent;background:transparent;padding:0;border-radius:5px}
+.bar:hover:not(:disabled){border-color:#92baad;background:#f7f8f3}
+.bar[aria-pressed=true],.bar[aria-pressed=true]:hover{color:var(--ink);border-color:#9fc7b6;background:#edf6ef}
+.bar i{display:block;position:absolute;left:15%;width:70%;background:#489879;border-radius:2px}
+.bar[data-sign=negative] i{background:#c66c37}
+.bar[aria-pressed=true] i{background:var(--green)}
+.bar[aria-pressed=true][data-sign=negative] i{background:var(--clay)}
+.bar span{position:absolute;left:0;width:100%;text-align:center;font-size:.86rem}
+.bar span:last-child{font-size:.82rem;bottom:2px;color:var(--text)}
+.bar[aria-pressed=true] span:last-child{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+
+.round{border-left:1px solid var(--line);padding-left:19px}
+.round .num{margin:11px 0 4px;font-size:1.34rem}
+#kind{font-weight:690}
+#split{margin:12px 0 0;color:var(--green);font-size:1.25rem}
+#weights{margin-top:10px}
+.branch{padding:5px 0;border-top:1px solid var(--line)}
+.branch span{display:block;font-family:var(--digits);font-size:.96rem;font-weight:700}
+.branch span+span{font-size:.87rem;font-weight:540;color:var(--text)}
+#why,#shortcuts{margin-top:9px}
+.bounds{border-top:1px solid var(--line);padding:14px 23px;font-size:.94rem;color:var(--text);overflow-wrap:anywhere}
+.bounds p+p{margin-top:5px}
+#proof{font-weight:710;color:var(--green)}
+#proof[data-state=range]{color:var(--clay)}
+.block{display:grid;grid-template-columns:minmax(220px,.46fr) minmax(0,1fr);gap:20px;border-top:1px solid var(--line);margin-top:26px;padding-top:23px;scroll-margin-top:10px}
+.block p{max-width:48em;margin-top:7px}
+table{width:100%;border-collapse:collapse;font-size:.95rem;font-variant-numeric:tabular-nums}
+td,th{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+td{font-family:var(--digits);font-weight:650}
+td:first-child,th:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:0}
+#peakRows td:last-child{color:var(--clay)}
+.bright{border-left:3px solid var(--green);background:#e1f2e6;padding:10px 14px}
+.calc{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin:14px 0}
+label{font-weight:720;font-size:.94rem}
+input{display:block;margin-top:4px}
+#examples{margin-top:13px}
+#error{font-weight:650;color:#9d3212}
+.compare{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px 18px}
+.compare dl div{display:grid;grid-template-columns:minmax(132px,.55fr) minmax(0,1fr);gap:12px;padding:8px 0}
+.compare dl div+div{border-top:1px solid var(--line)}
+.compare dd{text-align:right;max-height:6em;overflow:auto}
+#saving{color:var(--green)}
+#formula{overflow-wrap:anywhere;font-size:.95rem}
+#exampleNote,#distribution{overflow-wrap:anywhere;max-height:6em;overflow:auto}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 28px}
+@media(max-width:890px){
+ .pane,.block{grid-template-columns:1fr}
+ .round{padding:15px 0 0;border:0;border-top:1px solid var(--line)}
+ .choice strong{font-size:.91rem}
+ .choice{padding:9px}
+ .headline{grid-template-columns:1fr 1fr}
+ .headline>div:first-child{grid-column:1/-1}
+ .block{gap:12px}
+}
+@media(max-width:650px){
+ .cases{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:4px;margin-inline:-4px}
+ .choice{flex:0 0 141px;scroll-snap-align:start}
+ .headline,.pane,.bounds,.proof{padding:15px}
+ .topline{padding:15px 15px 0}
+ .headline{gap:13px}
+ .intro{padding:17px 0 10px}
+ .intro p{font-size:.93rem}
+ .calc{grid-template-columns:1fr}
+ .legend{gap:10px;font-size:.8rem}
+ th,td{font-size:.85rem;padding:7px 4px}
+ nav{gap:14px}
+ .compare{padding:10px 13px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>分块量子搜索 · 第二十三卷</div>
+  <nav aria-label="页内导航"><a href="#explore">逐轮重排</a><a href="#peaks">峰值限制</a><a href="#long">万轮以上</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>轮数不变，五组实例各能省多少查询槽？</h1>
+    <p>五组都已求得全局最小总数。每轮宽度提前选定，允许有宽有窄。目标始终是找出唯一标记所在的块，并保证答对。选择实例，比较两套逐轮安排和等宽方案。</p>
+  </div>
+  <noscript>请启用 JavaScript，并使用支持 BigInt 的浏览器打开此离线文件。</noscript>
+  <section id="explore" aria-label="五组实例">
+    <div class="cases" id="cases" role="group" aria-label="选择块数和块长"></div>
+    <article class="board">
+      <dl class="headline" aria-live="polite">
+        <div><dt id="resultName"></dt><dd><output id="answer"></output></dd><dt id="savingRange"></dt></div>
+        <div><dt>等宽最少总数</dt><dd id="equal"></dd><dt id="equalFormula"></dt></div>
+        <div><dt>所选方案的峰值</dt><dd id="maximum"></dd><dt id="premium"></dt></div>
+      </dl>
+      <div class="proof"><p id="proof"></p></div>
+
+      <div class="topline">
+        <div class="row">
+          <h2 id="schedule"></h2>
+          <div class="buttons" role="group" aria-label="选择中间轮的构造方式">
+            <button id="single">中间轮单一分配</button><button id="mixed">中间轮相干混合</button>
+          </div>
+        </div>
+        <p id="compare" class="small"></p>
+      </div>
+      <div class="pane">
+        <figure>
+          <div class="row">
+            <h3>逐轮查询槽</h3>
+            <div class="buttons" role="group" aria-label="选择纵轴">
+              <button id="change">相对等宽增减</button><button id="absolute">实际预留数</button>
+            </div>
+          </div>
+          <div class="legend"><span>多留</span><span>少留</span><span id="baselineText"></span></div>
+          <div class="scroller" id="scroller">
+            <div class="chart" id="chart">
+              <div id="baseline" aria-hidden="true"></div>
+              <div id="bars" role="group" aria-label="逐轮预留数，选择一轮查看分配"></div>
+            </div>
+          </div>
+          <figcaption class="small" id="summary"></figcaption>
+        </figure>
+        <section class="round" aria-label="所选轮的实际查询分配">
+          <div class="row">
+            <h3 id="round"></h3>
+            <div class="buttons">
+              <button id="prev" aria-label="上一轮">←</button><button id="next" aria-label="下一轮">→</button>
+            </div>
+          </div>
+          <div aria-live="polite">
+            <div class="num" id="slots"></div>
+            <p id="kind"></p>
+            <div class="pair" id="split"></div>
+            <div id="weights"></div>
+            <p id="why" class="small"></p>
+          </div>
+          <div class="buttons" id="shortcuts">
+            <button id="start">首轮</button><button id="penultimate">倒数第二轮</button><button id="end">末轮</button>
+          </div>
+        </section>
+      </div>
+      <div class="bounds">
+        <p id="bounds"></p>
+        <p id="certificate" class="small"></p>
+        <p>每个加号分隔不同块内的地址数。相干混合保留各分支的标签和振幅，允许后续干涉。总成本按预留上限相加，闲置的槽也计入。</p>
+      </div>
+    </article>
+  </section>
+  <section class="block" id="peaks">
+    <div><div class="kicker">同一实例 · 额外限制</div><h2>每轮最多加两个槽，能省多少？</h2><p id="peakNote"></p></div>
+    <div>
+      <table aria-label="三种峰值上限下的最优安排">
+        <thead><tr><th>每轮上限</th><th>前缀每轮</th><th>末轮</th><th>最小总数</th><th>净省</th></tr></thead>
+        <tbody id="peakRows"></tbody>
+      </table>
+      <p id="minimumPeak" class="bright"></p>
+      <p class="small">表内给出一种最省的安排。把末轮以前的每一轮都给到上限，再从末轮扣减。此处改变了允许的峰值，和上图的自由重排分开比较。</p>
+    </div>
+  </section>
+  <section class="block" id="long">
+    <div>
+      <div class="kicker">另一组问题 · 任意大轮数</div><h2>只收窄最后一轮</h2>
+      <p>对整数 J ≥ 10000、q ≥ 1，每块 200q 个地址。块数 K 必须按下式选择。</p>
+      <p id="formula">K = ⌊(4 / π²) × (2√1.1 × J + 0.8528)²⌋</p>
+      <p class="small">页面只列三组已严格验证的 K，其他轮数保留公式，以免浮点取整出错。</p>
+    </div>
+    <div>
+      <h3>等宽与变宽的总数比较</h3>
+      <div class="buttons" id="examples" role="group" aria-label="代入三组一倍样例"></div>
+      <div class="calc">
+        <label for="J">轮数 J<input id="J" type="text" inputmode="numeric" autocomplete="off" value="10000" aria-describedby="error"></label>
+        <label for="q">放大倍数 q<input id="q" type="text" inputmode="numeric" autocomplete="off" value="1" aria-describedby="error"></label>
+      </div>
+      <p id="error" role="alert" hidden>请用十进制整数输入至少 10000 轮和至少 1 倍。可点上方样例恢复。</p>
+      <div class="compare" id="calculation" aria-live="polite">
+        <dl>
+          <div><dt>块数 K</dt><dd id="blocks"></dd></div>
+          <div><dt>变宽可行总数</dt><dd id="variable"></dd></div>
+          <div><dt id="eqTitle"></dt><dd id="constant"></dd></div>
+          <div><dt>比最优等宽至少省</dt><dd id="saving"></dd></div>
+        </dl>
+        <p id="distribution" class="small"></p>
+      </div>
+      <p>变宽方案给前 J − 1 轮各 220q 个槽，末轮 193q 个，总数为 (220J − 27)q。这是可行上界。等宽最小总数严格大于 (220J − 25)q，至多 220Jq，并且是 J 的整数倍。</p>
+      <p class="small">当 25q ≤ J，等宽最小总数恰为 220Jq。若总数不超过 220Jq，两类方案都无法提前一轮保证答对。</p>
+    </div>
+  </section>
+</main>
+<footer><div>RuoyuLiu，<br>本地理论研究稿，待独立复核。只比较理想查询模型下的预留槽数。</div><a href="#explore">回到实例</a></footer>
+<script id="data" type="application/json">
+{"limits":{"99":"7.63134595665","894":"24.01500358355","1336":"29.47472371593"},"cases":[
+{"K":99,"n":3434,"m":3751,"jensen":26145,"low":26207,"w":[3855,3847,3831,3809,3781,3748,3336],"weights":["0.0010047796515","0.9851993163048","0.0137959040436"],"save":[0,0,1],"alt":[3869,3862,3846,3822,3793,3672,3343],"mix":[6],"weightsB":["0.0017605575596","0.9947509138794","0.0034885285608"]},
+{"K":99,"n":3499,"m":3822,"jensen":26640,"low":26703,"w":[3928,3920,3904,3881,3852,3819,3399],"weights":["0.0008754315042","0.9867964185141","0.0123281499815"],"save":[0,0,1],"alt":[3942,3934,3918,3895,3865,3742,3407],"mix":[6],"weightsB":["0.0016408779341","0.9951086245242","0.0032504975416"]},
+{"K":894,"n":6332,"m":6917,"jensen":151972,"low":152050,"w":[7013,7013,7012,7011,7009,7007,7005,7001,6997,6991,6983,6974,6962,6948,6931,6910,6885,6857,6825,6791,6754,6188],"weights":["0.0009212660895","0.9843417650714","0.0147369688390"],"save":[0,2,5],"alt":[7024,7024,7022,7021,7020,7019,7016,7013,7009,7005,6998,6990,6980,6967,6952,6933,6910,6884,6854,6758,6432,6233],"mix":[20,21],"weightsB":["0.0011733162355","0.9964791648130","0.0023475189514"]},
+{"K":1336,"n":26843,"m":29321,"jensen":790810,"low":791129,"w":[29659,29659,29658,29656,29655,29652,29648,29644,29638,29630,29620,29607,29591,29571,29545,29513,29473,29423,29363,29291,29205,29105,28990,28863,28723,28575,26249],"weights":["0.0003005511625","0.9969761313214","0.0027233175159"],"save":[0,3,6],"alt":[29693,29693,29692,29691,29690,29688,29685,29681,29676,29670,29661,29651,29638,29621,29599,29572,29537,29495,29442,29378,29300,29209,29103,28982,28536,27158,26450],"mix":[25,26],"weightsB":["0.0001738529048","0.9994598758143","0.0003662712807"]},
+{"K":1336,"n":38033,"m":41544,"jensen":1120473,"low":1120925,"w":[42023,42023,42021,42019,42017,42013,42008,42001,41993,41982,41968,41950,41927,41898,41861,41816,41759,41689,41604,41501,41379,41238,41075,40894,40697,40487,37191],"weights":["0.0000938911517","0.9961027592078","0.0038033496404"],"save":[0,3,6],"alt":[42073,42072,42071,42069,42066,42063,42059,42054,42047,42038,42026,42012,41993,41968,41938,41899,41850,41790,41715,41624,41515,41385,41235,41063,40432,38480,37476],"mix":[25,26],"weightsB":["0.0000323100752","0.9999049072867","0.0000627826379"]}],
+"samples":[["10000","178339783","2200000","2199973"],["100000","17832673319","22000000","21999973"],["1000000","1783254282091","220000000","219999973"]]}
+</script>
+<script>
+"use strict";
+const $ = id=>document.getElementById(id);
+const show = (id,value)=>{$(id).textContent=String(value);};
+const {cases,samples,limits}=JSON.parse($("data").textContent);
+const total = numbers=>numbers.reduce((a,b)=>a+b,0);
+function certificate(row){
+  const W=limits[row.K], places=W.split(".")[1].length;
+  const numerator=BigInt(row.n)*BigInt(W.replace(".","")), unit=10n**BigInt(places);
+  const product=(numerator/unit)+"."+String(numerator%unit).padStart(places,"0");
+  const source=row.K===99?"capacity-redistribute-bound.md":"capacity-redistribute-sharp.md";
+  return {W,product,source,minimum:numerator/unit+1n};
+}
+const signed = x=>x>0?"+"+x:x<0?"−"+(-x):"0";
+const pressed = (el,on)=>el.setAttribute("aria-pressed",String(on));
+const el = (tag,value)=>{const node=document.createElement(tag);node.textContent=String(value);return node;};
+const state={index:0,round:0,mixed:false,delta:true};
+const current=()=>cases[state.index];
+const widths=()=>state.mixed?current().alt:current().w;
+const selectors=[];
+function selectRound(i,scroll=false){
+  const row=current(), data=widths(), n=row.n, j=data.length, w=data[i], diff=w-row.m;
+  state.round=i;
+  const group=$("bars");
+  Array.from(group.children).forEach((b,k)=>pressed(b,k===i));
+  const bar=group.children[i];
+  if(scroll){
+    const pane=$("scroller");
+    pane.scrollLeft=Math.max(0,bar.offsetLeft+(bar.offsetWidth-pane.clientWidth)/2);
+  }
+  show("round","第 "+(i+1)+" / "+j+" 轮");
+  show("slots",w+" 槽 · "+signed(diff));
+  $("prev").disabled=i===0;
+  $("next").disabled=i===j-1;
+  $("weights").replaceChildren();
+  $("weights").hidden=i!==0;
+  $("split").hidden=i===0;
+  show("split","");
+  if(i===0){
+    const rem=w-n, half=Math.floor(rem/2), probs=state.mixed?row.weightsB:row.weights;
+    show("kind","首轮三个相干分支");
+    [String(n),n+" + "+rem,n+" + "+half+" + "+(rem-half)].forEach((pair,k)=>{
+      const branch=el("div","");
+      branch.className="branch";
+      branch.appendChild(el("span",pair+(k===0?"  ·  闲置 "+rem+" 槽":"")));
+      branch.appendChild(el("span","平方权重 > "+probs[k]));
+      $("weights").appendChild(branch);
+    });
+    show("why","每个所列下界加 10⁻¹³ 即为严格上界。精确权重之和为 1，描述分支质量，不代表成功概率。");
+  }else if(i===j-1){
+    show("kind","末轮只查一个块");
+    show("split",w+" 个地址");
+    show("why","最后一轮从一个块取 "+w+" 个不同地址，比整块少 "+(n-w)+" 个。所有轮次共同保证零错误读出。");
+  }else if(state.mixed&&row.mix.includes(i+1)){
+    show("kind","本轮相干混合两种分配");
+    show("split",n+" + "+(w-n)+"  与  "+w/2+" + "+w/2);
+    show("why","一支查满一块再用掉余额，另一支平分给两个块。每一支都用 "+w+" 个槽。");
+  }else{
+    show("kind","查满一块，再查第二块");
+    show("split",n+" + "+(w-n));
+    show("why","在一个完整块外，再选另一块中的 "+(w-n)+" 个不同地址。允许对块号和块内地址作置换。");
+  }
+}
+function draw(){
+  const row=current(), data=widths(), hi=Math.max(...data), lo=Math.min(...data);
+  const area=$("bars"), d=state.delta;
+  area.replaceChildren();
+  pressed($("change"),d);pressed($("absolute"),!d);
+  const scale=158/(d?hi-lo:hi),zero=29+(d?(hi-row.m)*scale:158);
+  $("chart").style.minWidth=(data.length*(data.length>7?53:45))+"px";
+  $("baseline").style.top=(d?zero:zero-row.m*scale)+"px";
+  show("baselineText","等宽 "+row.m);
+  data.forEach((w,i)=>{
+    const diff=w-row.m, y=d?diff:w, top=zero-Math.max(y,0)*scale, height=Math.abs(y)*scale;
+    const b=el("button","");b.className="bar";
+    b.setAttribute("aria-label","第 "+(i+1)+" 轮，预留 "+w+"，增减 "+signed(diff));
+    b.setAttribute("data-sign",diff<0?"negative":"positive");
+    const mark=el("i","");mark.style.top=top+"px";mark.style.height=height+"px";
+    const value=el("span",d?signed(y):w);
+    value.style.top=(y<0?top+height+2:top-22)+"px";
+    b.appendChild(mark);b.appendChild(value);b.appendChild(el("span",i+1));
+    b.addEventListener("click",()=>selectRound(i));
+    area.appendChild(b);
+  });
+  selectRound(state.round,true);
+}
+
+function update(){
+  const row=current(), w=widths(), j=w.length, eq=row.m*j;
+  const a=total(row.w), b=total(row.alt), sum=total(w), peak=Math.max(...w);
+  const {W,product,source,minimum}=certificate(row);
+  if(BigInt(b)!==minimum)throw new Error("构造总数与下界不一致");
+  selectors.forEach((node,i)=>pressed(node,i===state.index));
+  pressed($("mixed"),state.mixed);pressed($("single"),!state.mixed);
+  show("resultName","变宽全局最小总数");
+  show("answer",minimum);
+  show("savingRange","最多节省 "+(eq-b)+" 槽");
+  show("equal",eq);show("equalFormula",j+" 轮 × "+row.m+" 槽");
+  show("maximum",peak);show("premium","比等宽每轮多 "+(peak-row.m)+" 槽");
+  show("proof",a===b?"两套逐轮安排都达到全局下界，最优方案不唯一。":
+      "在展示的两套方案中，只有中间轮相干混合的方案达到全局下界。它把总数从 "+a+" 降至 "+b+"，再省 "+(a-b)+" 槽。");
+  show("schedule","所选方案共 "+sum+" 槽"+(sum===b?" · 全局最优":" · 比最优多 "+(sum-b)+" 槽"));
+  show("compare","与等宽相比，"+(state.mixed?"第 "+row.mix.join("、")+" 轮相干混合的方案":"中间轮单一分配的方案")+"净省 "+(eq-sum)+" 槽。点选柱条查看实际分配。");
+  const inc=total(w.map(v=>Math.max(0,v-row.m))), dec=total(w.map(v=>Math.max(0,row.m-v)));
+  show("summary","增加 "+inc+" 槽，减少 "+dec+" 槽，合计少 "+(dec-inc)+" 槽。可横向滚动查看全部轮次。");
+  show("bounds","角度法给出 "+row.jensen+" 槽的下界。计入各轮之间的三层质量匹配，初始下界提高到 "+row.low+" 槽。"+
+    (row.low===b?"该界已达到。":"再按两至三轮宽度分区，把下界提高到 "+b+" 槽。"));
+  show("certificate","下界证书见 "+source+"。按原块长，总数必须严格大于 "+row.n+" × "+W+" = "+product+"，因此至少要 "+minimum+" 槽。");
+  draw();
+  const firstPositive=row.save.findIndex(v=>v>0);
+  show("peakNote",row.K+" 块，每块 "+row.n+" 个地址。以下三行均要求 "+j+" 轮保证正确。");
+  show("minimumPeak","要比等宽总数少用至少一个槽，峰值最低为 "+(row.m+firstPositive)+"，比 "+row.m+" 多 "+firstPositive+"。");
+  $("peakRows").replaceChildren();
+  row.save.forEach((saving,h)=>{
+    const cap=row.m+h, value=eq-saving, terminal=value-(j-1)*cap;
+    const tr=el("tr","");
+    for(const n of [cap,cap,terminal,value,saving])tr.appendChild(el("td",n));
+    $("peakRows").appendChild(tr);
+  });
+}
+cases.forEach((row,i)=>{
+  const button=el("button","");
+  button.className="choice";
+  button.appendChild(el("span",row.K+" 块 · "+row.w.length+" 轮"));
+  button.appendChild(el("strong","块长 "+row.n));
+  button.appendChild(el("small","最多节省 "+(BigInt(row.m*row.w.length)-certificate(row).minimum)+" 槽"));
+  button.addEventListener("click",()=>{
+    state.index=i;state.mixed=i>=2;state.round=0;update();
+  });
+  selectors.push(button);$("cases").appendChild(button);
+});
+$("single").addEventListener("click",()=>{state.mixed=false;update();});
+$("mixed").addEventListener("click",()=>{state.mixed=true;update();});
+$("change").addEventListener("click",()=>{state.delta=true;draw();});
+$("absolute").addEventListener("click",()=>{state.delta=false;draw();});
+$("prev").addEventListener("click",()=>selectRound(state.round-1,true));
+$("next").addEventListener("click",()=>selectRound(state.round+1,true));
+$("start").addEventListener("click",()=>selectRound(0,true));
+$("penultimate").addEventListener("click",()=>selectRound(widths().length-2,true));
+$("end").addEventListener("click",()=>selectRound(widths().length-1,true));
+update();
+
+function readInteger(id){
+  const raw=$(id).value.trim().replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-65248));
+  if(!/^[0-9]+$/.test(raw))return 0n;
+  try{return BigInt(raw);}catch{return 0n;}
+}
+function calculate(){
+  const j=readInteger("J"), q=readInteger("q"), valid=j>=10000n&&q>0n;
+  $("J").setAttribute("aria-invalid",String(j<10000n));
+  $("q").setAttribute("aria-invalid",String(q===0n));
+  $("error").hidden=valid;
+  $("calculation").hidden=!valid;
+  if(!valid)return;
+  const known=samples.find(sample=>sample[0]===String(j));
+  const cap=220n*q, limit=cap*j, feasible=limit-27n*q;
+  const equalLow=((limit-25n*q)/j+1n)*j;
+  const exact=equalLow===limit;
+  show("blocks",known?known[1]:"按 K 公式取整");
+  show("variable",feasible);
+  show("eqTitle",exact?"等宽最小总数":"等宽最小总数范围");
+  show("constant",exact?limit:"["+equalLow+", "+limit+"]");
+  show("saving",equalLow-feasible);
+  show("distribution","每块 "+200n*q+" 个地址。前 "+(j-1n)+" 轮各 "+cap+" 槽，末轮 "+193n*q+" 槽。");
+}
+samples.forEach(([j])=>{
+  const button=el("button",j+" 轮");
+  button.addEventListener("click",()=>{$("J").value=j;$("q").value="1";calculate();});
+  $("examples").appendChild(button);
+});
+$("J").addEventListener("input",calculate);
+$("q").addEventListener("input",calculate);
+calculate();
+</script>
+</body>
+</html>

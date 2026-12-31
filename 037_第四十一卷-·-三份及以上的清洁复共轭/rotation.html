@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>旋转门的四种答案 · 量子查询手记</title>
+<style>
+:root{--bg:#f6f6f0;--paper:#fff;--ink:#102f31;--soft:#4e6667;--deep:#103b3d;--accent:#066853;--stem:#75d4af;--line:#d3ddd6;--tint:#e7f3ed;--warm:#aa4326;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--serif:Georgia,"Songti SC","STSong","SimSun",serif}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+html{scroll-padding-top:16px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{line-height:1.36;letter-spacing:-.02em}
+h1{font:700 clamp(32px,4.4vw,54px)/1.3 var(--serif);margin-bottom:10px}
+h1 span{color:var(--accent)}
+h2{font-size:clamp(23px,2.5vw,30px)}
+h3{font-size:17px}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+button,select{cursor:pointer;color:inherit;font:inherit;border:0;padding:0;background:none;border-radius:8px}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #e98439;outline-offset:3px;z-index:3}
+i,.math,sub,sup{font-family:var(--serif)}
+sub,sup{line-height:0}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+small,.note,figcaption{font-size:13px;color:var(--soft)}
+.wrap{width:min(1120px,92%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.bar,.signature,nav,.line,.eyebrow,.badge,.pick,footer,.actions,.rank,.stamp,.duo{display:flex;align-items:center}
+.bar,footer,.line{justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar{min-height:66px}
+.signature{font-size:17px;font-weight:bold;gap:10px}
+.signature svg{width:35px;height:35px}
+.signature span{font-size:13px;font-weight:500;border-left:1px solid #b0c4bb;padding-left:13px;color:var(--soft)}
+nav{gap:23px;font-size:14px;color:var(--soft)}
+.intro{padding:33px 0 22px}
+.lead{color:#425f60;max-width:830px;margin-top:8px}
+.lead strong{font-weight:650;color:var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:15px}
+.pick{background:var(--paper);padding:13px 17px;gap:14px;border:1px solid var(--line);text-align:left;border-radius:12px;min-width:0}
+.pick:hover,.examples button:hover,.root-choice:hover:enabled{border-color:#589c88}
+.pick[aria-pressed=true]{background:#e1f2e8;border-color:#287b65;box-shadow:inset 0 0 0 .5px #287b65}
+.pick b{font:600 32px/1.1 var(--serif);color:var(--accent);min-width:38px;text-align:center}
+.pick b small{font-size:13px;color:inherit;margin-left:3px}
+.pick span{font-size:14px;font-weight:600}
+.pick span small{display:block;font-size:12px;font-weight:400}
+.pick:last-child b{font-size:36px}
+.frame,.demo{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);border-radius:18px;background:var(--paper);border:1px solid var(--line);overflow:hidden;box-shadow:0 10px 24px #15342f05}
+.chart{padding:24px 26px;min-width:0}
+.eyebrow{font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.04em;gap:9px}
+.eyebrow:before{content:"";background:currentColor;height:2px;width:25px}
+.selectwrap{font-size:13px;color:var(--soft)}
+select{padding:6px 8px;margin-left:4px;border:1px solid #b9cdc3;color:var(--ink);font-weight:500;background:#fcfdfb;max-width:100%}
+#poly{font:600 clamp(25px,3.3vw,37px)/1.4 var(--serif);margin:10px 0 2px}
+#chartInfo{font-size:14px;color:var(--soft)}
+.axis{position:relative;background:#f7f2ea;height:66px;margin:22px 0 34px;border-radius:8px;isolation:isolate}
+#zone{position:absolute;inset-block:0;background:#e7f4e9;border:1px solid #c3dfce}
+.rail{position:absolute;height:2px;left:0;right:0;bottom:15px;background:#819991}
+.axis-label{position:absolute;top:100%;font:13px/1.8 var(--mono);color:#506665;transform:translateX(-50%);white-space:nowrap}
+.axis-label:before{content:"";width:1px;height:11px;background:#829e92;position:absolute;top:-21px;left:50%}
+.pin{position:absolute;display:grid;place-items:center;top:7px;margin-left:-14px;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--accent);box-shadow:0 0 0 2px currentColor;font:bold 15px/1 var(--mono)}
+.pin:before,.pin:after{content:"";position:absolute;top:28px;left:50%;transform:translateX(-50%);background:var(--accent);width:2px;height:16px}
+.pin:after{height:9px;width:9px;top:38px;border-radius:50%;box-shadow:0 0 0 2px white}
+.pin.chosen{color:white;background:var(--deep);box-shadow:none}
+.pin.chosen:before,.pin.chosen:after{background:var(--deep)}
+.pin.blocked{color:var(--warm)}
+.pin.blocked:before,.pin.blocked:after{background:var(--warm)}
+.root-list{display:flex;gap:9px;margin-bottom:10px}
+.root-choice{flex:1;min-width:0;background:#fcfdfc;padding:11px 13px;border:1px solid var(--line);display:flex;align-items:center;gap:11px;text-align:left}
+.root-choice[aria-pressed=true]{border-color:#6ba18e;background:#edf7f1}
+.root-choice:disabled{background:#fff6ee;color:var(--warm);cursor:default}
+.root-choice strong{display:block;font:600 18px/1.6 var(--serif)}
+.root-choice small{display:block;line-height:1.6}
+.rank{align-self:flex-start;justify-content:center;font:600 14px/1 var(--mono);border-radius:50%;border:1px solid currentColor;width:23px;height:23px;flex:none;margin-top:4px}
+.root-choice[aria-pressed=true] .rank{color:white;background:var(--deep)}
+#axisCaption{font-size:14px}
+.result{background:var(--deep);color:white;display:flex;flex-direction:column;gap:14px;padding:26px;min-width:0}
+.switch,.toggle{display:flex;gap:4px;padding:4px;border-radius:10px;font-size:14px;font-weight:650;background:#082d30}
+.switch button,.toggle button{flex:1;padding:8px 5px;color:#d9ebe6;min-height:40px}
+.switch button[aria-pressed=true]{background:#d5efdf;color:var(--deep)}
+.switch button:hover:not([aria-pressed=true]){background:#275458}
+.result .label{font-size:14px;color:#c5dfd6}
+.big{font:600 clamp(40px,5vw,63px)/1.15 var(--serif);color:#aaf0c9;margin:5px 0 10px;letter-spacing:-.01em}
+#decision{font-size:15px;line-height:1.68}
+#meaning{margin-top:auto;font-size:13px;padding-top:12px;color:#c5dfd6;border-top:1px solid #4c7573}
+.section{margin:34px 0 16px}
+.section h2{margin-top:5px}
+.section .lead{font-size:15px}
+.steps{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.step{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1.4fr);padding:15px 21px;align-items:center;gap:16px;font-size:14px}
+.step+.step{border-top:1px solid #e2e8e3}
+.step p{color:var(--soft);overflow-wrap:anywhere}
+.step .math{font-size:17px}
+.badge{gap:8px;font-weight:700;color:var(--accent)}
+.badge:before{content:"";width:10px;height:10px;border:2px solid currentColor;border-radius:50%;flex:none}
+.step.hit{background:#fff1df}
+.step.hit .badge{color:#9b431f}
+.step.hit .badge:before{background:currentColor}
+.step.later{background:#f8f9f7}
+.step.later .badge{color:#566c6d}
+.step.later .badge:before{border-radius:0;border-width:1px 0 0;height:1px;width:12px}
+summary{color:var(--accent);padding:14px 0;font-weight:600;font-size:15px;cursor:pointer}
+details{border-bottom:1px solid var(--line);padding:0 3px}
+details p{max-width:970px;font-size:14px;padding-bottom:12px;line-height:1.8}
+details .num{overflow-wrap:anywhere}
+.demo{grid-template-columns:1fr 1fr;min-width:0}
+.inputs,.outputs{padding:23px;min-width:0}
+.outputs{background:#edf3ed;border-left:1px solid var(--line)}
+.mini{font-size:13px;color:var(--soft);margin:5px 0 14px}
+.actions{flex-wrap:wrap;gap:6px}
+.actions button{padding:8px 13px;background:#f0f4ef;font-size:14px;font-weight:650;color:var(--accent);border:1px solid #d6e0d8;min-height:40px}
+.actions button:hover{border-color:var(--accent)}
+.bits,.tiles{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px}
+.bits button,.tiles button{border-radius:5px;min-width:0;min-height:27px;aspect-ratio:1;display:grid;place-items:center;font:600 13px/1.1 var(--mono);background:#f1f4f0;color:#516961;border:1px solid #dbe4dc}
+.bits button[aria-pressed=true]{background:#15665a;color:#fff;border-color:transparent}
+#yBits button[aria-pressed=true]{background:#3d6392}
+.bits button:hover,.tiles button:hover{box-shadow:0 0 0 1.5px var(--ink)}
+.duo{gap:8px;font-size:14px;font-weight:600;margin:16px 0 9px}
+.duo span{color:var(--soft);font-size:13px;font-weight:400}
+.stamp{gap:11px}
+.stamp b{font-size:20px;color:var(--accent);letter-spacing:-.02em}
+.toggle{background:#dae7de;padding:3px;font-size:13px;gap:3px}
+.toggle button{color:var(--deep);font-size:14px;white-space:nowrap;padding:6px 12px;min-height:37px}
+.toggle button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #15443814}
+.tiles{margin-top:14px}
+.tiles button{border-color:transparent;background:#dce4dc;color:#465c4b}
+.tiles .yes{background:var(--accent);color:white}
+.tiles button[aria-pressed=true]{outline:2px solid #b04c28;outline-offset:1px}
+.readout{margin-top:17px;padding:13px 16px;background:#fff;border-radius:11px}
+#probExact{font:600 17px/1.45 var(--serif);margin:5px 0;overflow-wrap:anywhere}
+#tileLabel,#status96{font-size:13px}
+#tileLabel{font-weight:600}
+#status96{color:var(--soft)}
+#probShort{font-weight:700;color:var(--accent)}
+#probShort.no{color:var(--warm)}
+#caseNote{margin:12px 0 4px;font-size:14px;color:#425e5d}
+footer{margin:31px 0 26px;color:var(--soft);font-size:13px}
+noscript{background:#ffedcd;display:block;padding:14px}
+@media(min-width:1001px) and (max-width:1220px){
+ .bits button,.tiles button{aspect-ratio:auto;height:31px}
+ .bits,.tiles{gap:4px}
+}
+@media(max-width:1000px){
+ .pick{padding:12px;gap:8px}
+ .pick span small{font-size:11px}
+ .chart,.result{padding:20px}
+ .root-choice{gap:7px;padding:9px}
+ .demo{grid-template-columns:1fr}
+ .outputs{border-left:0;border-top:1px solid var(--line)}
+ .bits,.tiles{gap:7px}
+ .bits button,.tiles button{aspect-ratio:auto;height:39px}
+}
+@media(max-width:840px){
+ .frame{grid-template-columns:1fr}
+ .result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+ .switch{align-self:start}
+ .result .judgment{grid-column:1/-1;grid-row:2}
+ .big{font-size:42px}
+ #meaning{grid-column:2;grid-row:1;margin-top:0;padding-top:0;align-self:center;border:0}
+ .tabs{grid-template-columns:1fr 1fr}
+ .pick span small{font-size:12px}
+ .step{grid-template-columns:104px 1fr;gap:1px 9px}
+ .step p{grid-column:2}
+ .signature span{display:none}
+}
+@media(max-width:600px){
+ body{font-size:15px}
+ .wrap{width:92%}
+ .bar{min-height:57px}
+ .signature{font-size:15px;gap:7px}
+ .signature svg{width:29px;height:29px}
+ nav{gap:11px;font-size:13px}
+ nav a:first-child{display:none}
+ .intro{padding:22px 0 17px}
+ h1{font-size:clamp(28px,7.6vw,34px)}
+ .lead,.section .lead{font-size:14px}
+ .pick{padding:10px 7px;gap:5px}
+ .pick b{font-size:25px;min-width:32px}
+ .pick b small{font-size:11px;margin-left:2px}
+ .pick span{font-size:13px}
+ .pick span small{font-size:11px}
+ .tabs{gap:7px;margin-bottom:10px}
+ .section{margin-top:26px}
+ .chart,.inputs,.outputs,.result{padding:16px}
+ .root-list{gap:6px}
+ .root-choice{align-items:start;flex-wrap:wrap;gap:5px}
+ .rank{margin:0;width:20px;height:20px;font-size:12px}
+ .root-choice strong{font-size:16px}
+ .root-choice small{font-size:12px}
+ .result{display:flex}
+ .big{font-size:39px}
+ #meaning{border-top:1px solid #477371;padding-top:10px;align-self:stretch}
+ .step{padding:13px 14px;grid-template-columns:95px 1fr;gap:4px 9px}
+ .step p{grid-column:1/-1;font-size:13px}
+ .step .math{font-size:16px}
+ .bits,.tiles{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+ .bits button,.tiles button{height:34px}
+ .inputs .line,.outputs .line{gap:9px}
+ .readout{padding:13px}
+ .signature span{display:none}
+}
+@media(max-width:355px){
+ .pick span small{display:none}
+ .pick,.pick:last-child{min-height:60px}
+ nav a:nth-child(2){display:none}
+ .chart,.inputs,.outputs,.result{padding:13px}
+ .step{grid-template-columns:1fr;gap:6px}
+ .step h3{font-size:16px}
+}
+@media print{
+ nav,.actions{display:none}
+ .frame,.step,.demo{break-inside:avoid}
+ *{print-color-adjust:exact}
+}
+</style>
+</head>
+<body id="top">
+<header>
+ <div class="wrap bar">
+  <div class="signature">
+   <svg viewBox="0 0 36 36" aria-hidden="true">
+    <rect width="36" height="36" rx="9" fill="#103b3d"/>
+    <path d="M8 28H29M8 28V6" fill="none" stroke="#a3bcb6" stroke-width="1.6"/>
+    <path d="M8 7A21 21 0 0 1 29 28" fill="none" stroke="#8ee1ba" stroke-width="2"/>
+    <path d="M8 28L20.6 11.2" stroke="white" stroke-width="1.8"/>
+    <circle cx="20.6" cy="11.2" r="3.1" fill="white"/>
+   </svg>
+   量子查询手记 <span>代数旋转门</span>
+  </div>
+  <nav aria-label="页内导航"><a href="#explore">选门</a><a href="#criteria">看判据</a><a href="#relation">试 96 位</a></nav>
+ </div>
+</header>
+<noscript>启用浏览器内置 JavaScript 后重新打开本地文件，即可使用全部交互。</noscript>
+<main class="wrap">
+ <section id="explore" aria-labelledby="title">
+  <div class="intro">
+   <h1 id="title">多一种旋转门，<span>最早何时能分出差别？</span></h1>
+   <p class="lead">基础电路有四种门 X、CX、CCX、H⊗H。给另一套电路多加一种旋转门 R，在相同预算下，什么时候能找到只有后者能做成的任务？<strong>预算只计访问未知输入的次数。</strong>旋转门可以重复使用。</p>
+  </div>
+  <div class="tabs" role="group" aria-label="有理仿射概率任务的四个代表例子">
+   <button class="pick" id="case0"><b>0<small>次</small></b><span>新分母<small>有理数 9/25</small></span></button>
+   <button class="pick" id="case1"><b>1<small>次</small></b><span>共轭越界<small>无理数 √2/4</small></span></button>
+   <button class="pick" id="case2"><b>2<small>次</small></b><span>整性未通过<small>96 位双实根例</small></span></button>
+   <button class="pick" id="case3"><b>∞</b><span>始终等价<small>两根都合格</small></span></button>
+  </div>
+  <div class="frame">
+   <figure class="chart">
+    <div class="line">
+     <div class="eyebrow">旋转门的参数</div>
+     <label class="selectwrap">全部示例<select id="selector" aria-label="选择一组最小多项式"></select></label>
+    </div>
+    <h2 id="poly" class="math"></h2>
+    <p id="chartInfo">把门 R 作用到 |0⟩ 后，测得 0 的概率是 <i>t</i>。上式是它的最小多项式方程。各根互为代数共轭。</p>
+    <div class="axis" aria-hidden="true">
+     <div id="zone"></div><div class="rail"></div><div id="ticks"></div><div id="markers"></div>
+    </div>
+    <div class="root-list" id="roots" role="group" aria-label="选择单位区间中的实根作为门参数"></div>
+    <figcaption id="axisCaption"></figcaption>
+   </figure>
+   <article class="result" aria-label="判定结果">
+    <div class="switch" role="group" aria-label="选择任务要求">
+     <button id="probMode">概率约束</button>
+     <button id="relMode">只限合法标签</button>
+    </div>
+    <div class="judgment" aria-live="polite" aria-atomic="true">
+     <div class="label" id="label"></div>
+     <h2 class="big" id="budget"></h2>
+     <p id="decision"></p>
+    </div>
+    <p id="meaning"></p>
+   </article>
+  </div>
+ </section>
+ <section id="criteria" aria-labelledby="proofTitle">
+  <div class="section">
+   <div class="eyebrow">为什么是这一档</div>
+   <h2 id="proofTitle">按顺序看三项检查</h2>
+   <p class="lead">这三步给出上面四个概率任务档位。遇到第一项未通过的检查，就能确定最早预算。后续项目只作对照。</p>
+  </div>
+  <div class="steps" aria-live="polite">
+   <div class="step" id="step0"><div class="badge" id="state0"></div><div><h3>零次 · 新的有理分母</h3><div class="math" id="math0"></div></div><p id="detail0"></p></div>
+   <div class="step" id="step1"><div class="badge" id="state1"></div><div><h3>一次 · 共轭根的范围</h3><div class="math" id="math1"></div></div><p id="detail1"></p></div>
+   <div class="step" id="step2"><div class="badge" id="state2"></div><div><h3>两次 · 整性</h3><div class="math" id="math2"></div></div><p id="detail2"></p></div>
+  </div>
+  <details>
+   <summary>读懂分母、整性和两类任务</summary>
+   <p>我们取整系数、各项没有共同因子的不可约多项式，最高项系数为正。数轴按实根位置近似绘制。程序使用整数运算和 Sturm 变号计数确定根的个数，判断不靠图形位置。</p>
+   <p>基础四门只能产生形如整数除以二的幂的概率。把这类数记为 D。先取所有非常数项系数的最大公因数，去掉全部因子二，得到奇数 <i>m</i>。若 <i>m</i> 大于一，就能用门 R 产生的概率做整数系数的仿射组合，得到 1/<i>m</i>。即使完全不看未知输入，也能提出一种基础门做不到的概率要求。</p>
+   <p>第二项要求最小多项式的全部根都是 0 到 1 之间的实数。第三项则检查最高项系数有没有奇素因子。最高项系数是二的幂时，可以把多项式除以该系数，得到 D 上的首一多项式，这就是这里所说的整性。最高项系数 1 也通过。</p>
+   <p>概率约束指对有限张表中的事件概率作有理系数的加权求和并加常数，再对结果规定等号或大小关系，允许有限的布尔组合。只限合法标签时，每个输入只规定允许哪些输出，概率怎样分配都可以，条件是绝不报错。</p>
+   <p>零查询时，若只限标签，有一个对所有输入都合法的标签就能直接输出。若没有，任何一套门都做不到。因此上面概率任务的零次结论不能照搬。这里的 ∞ 表示每个有限预算下两者都等价，不要求两边实现同一个酉矩阵或产生完全相同的无理概率。</p>
+   <p id="sturm" class="num"></p>
+  </details>
+ </section>
+ <section id="relation" aria-labelledby="demoHead">
+  <div class="section">
+   <div class="eyebrow">固定看两次查询那一档</div>
+   <h2 id="demoHead">96 位输入，哪些标签能报告？</h2>
+   <p class="lead">下面固定使用 <span class="math">13<i>t</i>² − 10<i>t</i> + 1 = 0</span> 的两个根。第一次查询访问 X 组，第二次访问 Y 组，每次都能同时叠加多个地址。电路另用三次 R。对这个具体任务，只用基础四门至少要查三次。</p>
+  </div>
+  <div class="demo">
+   <div class="inputs">
+    <div class="line"><h3>修改隐藏输入</h3><div class="actions"><button id="reset">示例</button><button id="zero">全 0</button><button id="invert">全部翻转</button></div></div>
+ <p class="mini">点击任意一位切换 0 和 1，标签区同步计算合法输出。</p>
+    <div class="duo">第一次 · X <span id="xCount"></span></div>
+    <div class="bits" id="xBits" role="group" aria-label="第一组 32 个输入位"></div>
+    <div class="duo">第二次 · Y <span id="yCount"></span></div>
+    <div class="bits" id="yBits" role="group" aria-label="第二组 64 个输入位"></div>
+   </div>
+   <div class="outputs">
+    <div class="line">
+     <div class="stamp"><b id="legalCount"></b><span>个标签合法</span></div>
+     <div class="toggle" role="group" aria-label="这是独立示例，切换两种旋转门"><button id="low">较小根</button><button id="high">较大根</button></div>
+    </div>
+    <p class="mini">深绿格可以报告，灰格禁止。点击编号看概率。切换共轭根会保留所有合法标签。</p>
+    <div class="tiles" id="tiles" role="group" aria-label="64 个输出标签"></div>
+    <div class="readout" aria-live="polite" aria-atomic="true">
+     <div class="line"><span id="tileLabel"></span><span id="probShort"></span></div>
+     <div id="probExact" class="math"></div>
+     <div id="status96"></div>
+    </div>
+   </div>
+  </div>
+  <p id="caseNote">这是同一项任务的两种旋转门实现。合法性由精确振幅是否为零决定。改变根可能改变各标签的概率，选中某个深绿格后切换就能比较。</p>
+  <details>
+   <summary>查看 96 位例子的计算方法</summary>
+   <p>令 <i>r</i> = 1 ± √3，<i>t</i> = 1/(1 + <i>r</i>²) = (5 ∓ 2√3)/13，取 <i>c</i> = √<i>t</i>、<i>s</i> = <i>rc</i>，旋转门 R 的两列分别为 (<i>c</i>, <i>s</i>) 与 (−<i>s</i>, <i>c</i>)。两根对应的一对门给出同一项合法标签任务。</p>
+   <p>下标从 0 起。X 组依次按 (<i>b</i>, <i>i</i>, ℓ) 编号，长度为 2 × 4 × 4。Y 组依次按 (<i>b</i>, <i>h</i>, <i>k</i>) 编号，长度为 2 × 16 × 2。位 0 代表正号，位 1 代表负号。标签编号为 4<i>h</i> + 2<i>w</i> + <i>a</i>，其中 <i>w</i>, <i>a</i> 取 0 或 1。</p>
+   <p>固定 <i>h</i>, <i>w</i>。在 X 的第 <i>b</i> 组，四个 <i>i</i> 依次取权重 1、<i>r</i>、<i>r</i>、<i>r</i>²。若 <i>h</i> 和 4<i>i</i> + ℓ 的二进制表示中同为一的位置数为奇数，就将该项再翻号。16 项的加权和记为 <i>U</i>ᵦ。Y 的对应两项在 <i>w</i> = 0 时相加，<i>w</i> = 1 时前项减后项，得到 <i>V</i>ᵦ。</p>
+   <p>记 <i>L</i> = <i>V</i>₀<i>U</i>₀、<i>M</i> = <i>V</i>₁<i>U</i>₁。若 <i>a</i> = 0，取 <i>F</i> = <i>L</i> − <i>rM</i>，否则取 <i>F</i> = <i>rL</i> + <i>M</i>。标签合法当且仅当 <i>F</i> ≠ 0。这套电路给它的概率为 <i>t</i>³<i>F</i>²/512。用整数对保存常数项与 √3 的系数，换根只改变后者的符号，绝不会改变两项是否同时为零。</p>
+   <p>页面可对任意选定输入计算这套电路的全部 64 项概率，并检查它们加起来等于 1。它没有逐个运行所有 2<sup>96</sup> 个输入，也没有用有限示例代替基础门的查询下界证明。</p>
+  </details>
+ </section>
+ <footer><div>RuoyuLiu，<br>离线数学演示，未经量子硬件实测。研究结论待独立复核。</div><a href="#top">回到顶部 ↑</a></footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const put=(id,value)=>{$(id).textContent=String(value)};
+function press(node,yes){node.setAttribute("aria-pressed",String(yes))}
+function element(tag,cls,text){
+ const e=document.createElement(tag);e.className=cls;e.textContent=text;return e;
+}
+const CASES=[
+ {"name":"有理数 · 9/25","f":[25,-9],"roots":["9/25"]},
+ {"name":"负共轭 · √2/4","f":[8,0,-1],"roots":["−√2/4","√2/4"]},
+ {"name":"96 位 · 双实根","f":[13,-10,1],"roots":["(5 − 2√3)/13","(5 + 2√3)/13"]},
+ {"name":"等价 · 半角旋转","f":[8,-8,1],"roots":["(2 − √2)/4","(2 + √2)/4"]},
+ {"name":"96 位 · 三次式","f":[1,0,1,-1],"roots":["唯一实根"]},
+ {"name":"多项失效 · 先后顺序","f":[3,3,-1],"roots":["(−3 − √21)/6","(−3 + √21)/6"]},
+ {"name":"端点 · t = 0","f":[1,0],"roots":["0"]},
+ {"name":"端点 · t = 1","f":[1,-1],"roots":["1"]}
+];
+function abs(n){return n<0n?-n:n}
+function gcd(a,b){
+ a=abs(a);b=abs(b);
+ while(b)[a,b]=[b,a%b];return a;
+}
+function odd(n){
+ if(n<=0n)throw Error("positive input required");
+ while(n%2n===0n)n/=2n;
+ return n;
+}
+function polynomial(f){
+ const s=[];
+ f.forEach((v,i)=>{
+   if(!v)return;
+   const j=f.length-1-i,w=Math.abs(v);
+   const term=(j&&w===1?"":String(w))+(["","t","t²","t³"][j]);
+   s.push((s.length?(v>0?" + ":" − "):"")+term);
+ });
+ return s.join("")+" = 0";
+}
+// Coefficients in descending order. Multipliers in the division are positive.
+function sturm(f){
+ let a=f.slice(), b=f.slice(0,-1).map((v,i)=>v*BigInt(f.length-i-1));
+ const polys=[a,b];
+ while(b.length>1){
+   let r=a.slice();
+   while(r.length>=b.length){
+     const factor=r[0]*(b[0]>0n?1n:-1n);
+     r=r.map((v,k)=>v*abs(b[0])-factor*(b[k]||0n));
+     while(r.length&&r[0]===0n)r.shift();
+   }
+   if(!r.length)throw Error("square-free polynomial required");
+   const g=r.reduce(gcd,0n);
+   a=b;b=r.map(x=>-x/g);polys.push(b);
+ }
+ return polys;
+}
+function variations(seq,n,d=1n){
+ let prev=0,v=0;
+ for(const f of seq){
+   let x=f[0],k=1n;
+   if(d===0n){
+     if(n<0n&&f.length%2===0)x=-x;
+   }else for(let j=1;j<f.length;j++){
+     k*=d;x=x*n+f[j]*k;
+   }
+   const sg=x>0n?1:x<0n?-1:0;
+   if(!sg)continue;
+   if(prev&&prev!==sg)v++;
+   prev=sg;
+ }
+ return v;
+}
+const SCALE=100000000n;
+function analyze(item){
+ const f=item.f.map(BigInt),seq=sturm(f),degree=f.length-1;
+ const v=[variations(seq,-1n,0n),variations(seq,0n),variations(seq,1n),variations(seq,1n,0n)];
+ const z=Number(f[degree]===0n),negative=v[0]-v[1]-z,inside=v[1]-v[2]+z,real=v[0]-v[3];
+ if(real!==item.roots.length||inside<1)throw Error("example root data");
+ const g=f.slice(0,-1).reduce(gcd,0n),m=odd(g),leadOdd=odd(f[0]);
+ const flags=[m===1n,inside===degree,leadOdd===1n];
+ const first=flags.indexOf(false);
+ const stage=first<0?Infinity:first;
+ // All real roots of the examples are strictly between -2 and 2.
+ if(variations(seq,-2n)!==v[0]||variations(seq,2n)!==v[3])throw Error("plot bounds");
+ const points=item.roots.map((name,i)=>{
+   let l=-2n*SCALE,r=2n*SCALE;
+   while(r-l>1n){
+     const mid=l+(r-l)/2n;
+     if(v[0]-variations(seq,mid,SCALE)>i)r=mid;else l=mid;
+   }
+   return {name,index:i,valid:i>=negative&&i<negative+inside,upper:r,pos:Number(r)/Number(SCALE)};
+ });
+ return {g,m,leadOdd,v,degree,negative,inside,real,stage,flags,points};
+}
+let example,active,data,mode="prob";
+function updateOutcome(){
+ const s=data.stage,isProb=mode==="prob";
+ press($("probMode"),isProb);press($("relMode"),!isProb);
+ const exact=s===Infinity?"∞ · 始终等价":s+" 次";
+ const prob=[
+   example===0?"例如，要求报告 0 的概率恰为 9/25。对 |0⟩ 用一次 R 就能做到，不必查询未知输入。基础四门的概率只能以二的幂为分母。":"不用访问未知输入，就能规定一组只有增加这道旋转门才能满足的概率要求。基础四门的概率只能以二的幂为分母。",
+   "有一个共轭不可能成为概率。零次查询还没有差别，一次查询就能用一组概率要求区分这两套门。",
+   "在零次和一次查询内，基础四门可以满足同样的要求。到两次时，即使只规定合法标签，额外旋转门也能带来差别。"
+ ];
+ put("label",isProb?"概率任务的最早分离预算":s<2?"仅由本卷定理确定的范围":"合法标签任务的最早分离预算");
+ put("budget",isProb||s>=2?exact:"1 或 2 次");
+ let msg;
+ if(s===Infinity)msg="对每个有限的查询预算，两套门都能完成相同范围的任务。此处没有最早分离点。";
+ else if(isProb)msg=prob[s];
+ else if(s===2)msg="确切是两次。下方的 96 位任务给出例子。每个输入只限制允许报告的标签，无需指定任何概率数值。";
+ else msg="零次查询不能分开。已知有一个两次查询的任务能分开，这里没有判定另一个任务能否在一次时就分开。";
+ put("decision",msg);
+ put("meaning",isProb?"允许用有理系数对概率求和，规定它们满足等式或不等式。上方四个快捷例子按这类任务分档。":
+   "现在只要求每次都报出合法标签。上方快捷例子的次数仍指概率任务。");
+}
+function renderChecks(){
+ const f=CASES[example].f, d=data;
+ d.flags.forEach((pass,i)=>{
+   const later=i>d.stage;
+   $("step"+i).className="step"+(later?" later":pass?"":" hit");
+   put("state"+i,later?"对照 · "+(pass?"通过":"失败"):pass?"通过":"在此分开");
+ });
+ const numbers=f.slice(0,-1).map(Math.abs);
+ put("math0",(numbers.length>1?"gcd("+numbers.join(", ")+") = ":"")+" "+d.g+"，奇数部分 "+d.m);
+ put("detail0",d.m>1n?"去掉所有因子二后还剩 "+d.m+"，可以构造等于 1/"+d.m+" 的概率组合。":
+   "忽略常数项，其余系数没有公共奇素因子。零次查询不会分开。");
+ put("math1",d.inside+" / "+d.degree+" 个根在 [0, 1] 内");
+ put("detail1",d.real<d.degree?"另外两个根是非实共轭，无法成为真实的概率。":d.negative?"有一个根小于零。它和可选根来自同一个不可约方程。":"所有共轭都能作为实概率，这一项通过。");
+ const a=f[0],k=BigInt(a)/d.leadOdd;
+ put("math2","最高项系数 "+a+(k>1n&&d.leadOdd!==1n?" = "+k+" × "+d.leadOdd:""));
+ put("detail2",d.leadOdd===1n?"最高项系数是二的幂，整性通过。":
+   "最高项系数仍含奇数因子 "+d.leadOdd+"。这一步只看最高项，与第一步的公因数不同。");
+ put("sturm","Sturm 链在 −∞、0、1、+∞ 的变号次数依次为 "+d.v.join("、")+"。闭区间内有 "+d.inside+" 个实根，计入端点。");
+}
+function pickRoot(i){
+ if(!data.points[i].valid)return;
+ active=i;
+ data.points.forEach((r,j)=>{
+   press($("roots").children[j],j===i);
+   $("markers").children[j].className="pin"+(r.valid?(j===i?" chosen":""):" blocked");
+ });
+ const root=data.points[i];
+ const caption=data.inside>1?"点选另一实根可比较。两个根的分档相同。":
+   data.real<data.degree?"另有两根非实，图中只画实根。":
+   data.negative?"负根无法用作概率。":"只有这个实根。";
+ put("axisCaption","选中 t = "+root.name+"。"+caption+" 绿色范围是 [0, 1]。");
+}
+function pick(i){
+ example=i;$("selector").value=String(i);
+ for(let k=0;k<4;k++)press($("case"+k),k===i);
+ const item=CASES[i];data=analyze(item);
+ put("poly",polynomial(item.f));
+ const left=data.negative?(data.points[0].pos< -1?-1.5:-0.5):-0.14;
+ const right=1.14;
+ const pos=x=>100*(x-left)/(right-left)+"%";
+ $("zone").style.left=pos(0);$("zone").style.right=100*(right-1)/(right-left)+"%";
+ $("ticks").replaceChildren();$("markers").replaceChildren();$("roots").replaceChildren();
+ const ticks=left< -1?[-1,0,0.5,1]:left< -0.2?[-0.25,0,0.5,1]:[0,0.25,0.5,0.75,1];
+ ticks.forEach(x=>{
+   const tag=element("span","axis-label",String(x));tag.style.left=pos(x);$("ticks").appendChild(tag);
+ });
+ data.points.forEach(r=>{
+   const pin=element("span","pin",String(r.index+1));pin.style.left=pos(r.pos);$("markers").appendChild(pin);
+   const btn=element("button","root-choice","");btn.disabled=!r.valid;
+   btn.appendChild(element("span","rank",String(r.index+1)));
+   const box=element("span","","");
+   box.appendChild(element("strong","",r.name));
+   box.appendChild(element("small","num","≈ "+r.pos.toFixed(6)+(r.valid?"":" · 越界")));
+   btn.appendChild(box);btn.addEventListener("click",()=>pickRoot(r.index));$("roots").appendChild(btn);
+ });
+ pickRoot(data.negative);renderChecks();updateOutcome();
+}
+for(let j=0;j<4;j++)$("case"+j).addEventListener("click",()=>pick(j));
+CASES.forEach((item,i)=>{
+ const op=element("option","",item.name);op.value=String(i);$("selector").appendChild(op);
+});
+$("selector").addEventListener("change",()=>pick(Number($("selector").value)));
+$("probMode").addEventListener("click",()=>{mode="prob";updateOutcome()});
+$("relMode").addEventListener("click",()=>{mode="relation";updateOutcome()});
+pick(2);
+
+// The lower panel stays on the 96-bit relation, independent of the selector.
+const SAMPLE="010110000010111010010101001110001100010010110101011000110011010010111100011110111110100000010100";
+const DEN=512n*13n**3n;
+const plus=([a,b],[c,d])=>[a+c,b+d];
+const mul=([a,b],[c,d])=>[a*c+3n*b*d,a*d+b*c];
+const scale=([a,b],k)=>[a*k,b*k];
+function evaluate96(bits,upper){
+ const sign=upper?-1n:1n,r=[1n,sign],p=[5n,-2n*sign],p3=mul(mul(p,p),p);
+ const digit=n=>bits[n]?-1n:1n,weights=[[1n,0n],r,r,mul(r,r)];
+ const U=[0,1].map(b=>{
+   const row=Array.from({length:16},(_,i)=>scale(weights[i>>2],digit(16*b+i)));
+   for(let width=1;width<16;width*=2){
+     for(let i=0;i<16;i++)if(!(i&width)){
+       const x=row[i],y=row[i+width];
+       row[i]=plus(x,y);row[i+width]=plus(x,scale(y,-1n));
+     }
+   }
+   return row;
+ });
+ const out=[];
+ for(let h=0;h<16;h++)for(let w=0;w<2;w++){
+   const [L,M]=[0,1].map(b=>{
+     const j=32+32*b+2*h;
+     return scale(U[b][h],digit(j)+(w?-1n:1n)*digit(j+1));
+   });
+   for(const F of [plus(L,scale(mul(r,M),-1n)),plus(mul(r,L),M)]){
+     const [a,b]=mul(p3,mul(F,F));
+     if(a<0n||a*a<3n*b*b)throw Error("negative probability");
+     out.push([a,b]);
+   }
+ }
+ const [a,b]=out.reduce(plus,[0n,0n]);
+ if(a!==DEN||b!==0n)throw Error("normalization");
+ return out;
+}
+function fraction([a,b]){
+ const g=gcd(gcd(a,b),DEN),den=DEN/g;
+ a/=g;b/=g;
+ if(!b)return String(a)+(den===1n?"":" / "+den);
+ const expr=a+(b>0n?" + ":" − ")+(abs(b)===1n?"":abs(b))+"√3";
+ return den===1n?expr:"("+expr+") / "+den;
+}
+const legal=([a,b])=>a!==0n||b!==0n;
+const xButtons=[],labels=[];
+let bits=Array.from(SAMPLE,Number),highRoot=false,selected=0,values=[];
+function showTile(i){
+ selected=i;
+ labels.forEach((tile,k)=>press(tile,k===i));
+ const [a,b]=values[i],ok=legal(values[i]);
+ put("tileLabel","标签 "+i+" · "+(ok?"合法":"禁止"));
+ // Rationalize the difference before displaying a small positive number.
+ const n=b<0n?Number(a*a-3n*b*b)/(Number(a)-Number(b)*Math.sqrt(3)):Number(a)+Number(b)*Math.sqrt(3);
+ const pct=100*n/Number(DEN);
+ put("probShort",ok?"≈ "+(pct<0.0001?pct.toExponential(3):pct.toFixed(5))+"%":"0%");
+ $("probShort").className=ok?"":"no";
+ put("probExact",fraction(values[i]));
+ put("status96","t = "+CASES[2].roots[Number(highRoot)]+" · 已核对 64 项概率之和为 1");
+}
+function refresh(){
+ values=evaluate96(bits,highRoot);
+ press($("low"),!highRoot);press($("high"),highRoot);
+ xButtons.forEach((e,i)=>{
+   e.textContent=String(bits[i]);press(e,Boolean(bits[i]));
+   e.setAttribute("aria-label",(i<32?"X 位 "+i:"Y 位 "+(i-32))+"，当前 "+bits[i]);
+ });
+ labels.forEach((e,i)=>{
+   const yes=legal(values[i]);
+   e.className=yes?"yes":"";
+   e.setAttribute("aria-label","标签 "+i+"，"+(yes?"合法":"禁止"));
+ });
+ put("xCount","32 位 · "+bits.slice(0,32).filter(Boolean).length+" 个 1");
+ put("yCount","64 位 · "+bits.slice(32).filter(Boolean).length+" 个 1");
+ put("legalCount",values.filter(legal).length+" / 64");
+ showTile(selected);
+}
+for(let i=0;i<96;i++){
+ const e=element("button","","");
+ e.addEventListener("click",()=>{bits[i]^=1;refresh()});
+ xButtons.push(e);$(i<32?"xBits":"yBits").appendChild(e);
+}
+for(let i=0;i<64;i++){
+ const e=element("button","",String(i));
+ e.addEventListener("click",()=>showTile(i));
+ labels.push(e);$("tiles").appendChild(e);
+}
+$("low").addEventListener("click",()=>{highRoot=false;refresh()});
+$("high").addEventListener("click",()=>{highRoot=true;refresh()});
+$("reset").addEventListener("click",()=>{bits=Array.from(SAMPLE,Number);highRoot=false;selected=0;refresh()});
+$("zero").addEventListener("click",()=>{bits.fill(0);refresh()});
+$("invert").addEventListener("click",()=>{bits=bits.map(x=>1-x);refresh()});
+refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>第几个奇数倍，胜率才会提高？ · 分块量子搜索</title>
+<style>
+:root{color-scheme:light;--paper:#f7f6f0;--ink:#132e29;--muted:#4b635d;--line:#cbd3cb;--teal:#006759;--gold:#ffce80;--serif:"Songti SC","Noto Serif CJK SC","STSong","SimSun",serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.69 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main,header,footer{width:min(1110px,92%);margin:auto}
+header,footer,.between,.choices,.buttons,.tag,.mark{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,footer,.between{justify-content:space-between}
+header{padding:22px 0 17px;border-bottom:1px solid var(--line);font-size:14px}
+.mark{letter-spacing:.06em;font-weight:750}
+.tracks{display:inline-block;position:relative;width:32px;height:21px;border-block:3px solid var(--teal)}
+.tracks:after{content:"";position:absolute;right:0;top:6px;width:15px;height:3px;background:#bd5623}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1{font:700 clamp(1.75rem,4.1vw,3.1rem)/1.32 var(--serif);letter-spacing:.01em;margin:32px 0 12px;text-wrap:balance}
+h2{font-size:clamp(1.24rem,2vw,1.5rem);line-height:1.4}
+h3{font-size:17px}
+.lead{max-width:870px;font-size:clamp(16px,1.8vw,18px);color:#334e47}
+small,.note,footer,dt,figcaption{font-size:14px;color:var(--muted)}
+strong{font-weight:720}
+button,textarea{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{border:1px solid #b9c9c1;border-radius:7px;background:#fffefa;padding:8px 15px;min-height:44px;font-weight:600;line-height:1.4;font-size:15px}
+button:hover:not(:disabled){border-color:var(--teal);background:#e0f3e9;color:#034b3e}
+button[aria-pressed=true],button[aria-pressed=true]:hover:not(:disabled){color:#fff;background:var(--teal);border-color:var(--teal)}
+button:disabled{opacity:.46;cursor:default}
+:focus-visible{outline:3px solid #a44916;outline-offset:3px}
+[hidden]{display:none!important}
+.choices{gap:16px 36px;margin:27px 0 12px}
+.choice{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+.choice span,label{font-weight:700}
+.buttons{gap:6px}
+.workbench{margin-top:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);background:#fffefa;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.entry,figure{min-width:0;padding:clamp(20px,3vw,32px)}
+.entry{display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.entry h2{font-size:20px}
+.field{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:7px;margin:10px 0 12px}
+.field button{font-size:24px;padding:0}
+.field[data-size=long] textarea{height:102px}
+#firstBeyond{margin-top:11px}
+textarea{border:1px solid #78958b;background:#fbfcf9;border-radius:7px;width:100%;min-width:0;resize:vertical;height:72px;min-height:50px;padding:9px 10px;font:600 17px/1.5 var(--mono);word-break:break-all;overflow-wrap:anywhere}
+textarea[aria-invalid=true]{border-color:#a53019}
+#error{color:#a53019;font-size:14px;margin-bottom:12px}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.presets button{font-size:14px;padding:9px 4px}
+.compare{border-top:1px solid var(--line);padding-top:17px}
+.result{margin:6px 0;color:var(--teal);font-size:clamp(20px,2.25vw,26px);font-weight:750;line-height:1.4}
+.digits,dd{font-family:var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:break-all}
+#order{max-height:110px;overflow:auto}
+figure{display:flex;flex-direction:column;justify-content:space-between;background:#113a35;color:#f8fff9}
+figure .note,figcaption{color:#c4dfd6}
+figure h2{font-size:19px}
+svg{display:block;width:100%;max-width:540px;height:auto;margin:12px auto}
+svg text{font-size:16px;font-weight:550;fill:#daeee7}
+svg .curve,svg circle{stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round}
+svg circle{fill:#113a35}
+svg g{color:#8cbdb1}
+figure[data-rank=flat] #flat,figure[data-rank=rise] #rise,figure[data-rank=top] #top{color:var(--gold)}
+figure[data-rank=flat] #flat text,figure[data-rank=rise] #rise text,figure[data-rank=top] #top text{fill:var(--gold);font-weight:750}
+figure[data-rank=flat] #flat circle,figure[data-rank=rise] #rise circle,figure[data-rank=top] #top circle{fill:var(--gold)}
+section{margin-top:36px}
+.stats{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--line)}
+.stats div{min-width:0;padding:18px 16px 18px 0}
+.stats div+div{padding-left:24px;border-left:1px solid var(--line)}
+.stats dd{font-size:clamp(17px,2.1vw,23px);font-weight:600;margin-top:6px;line-height:1.45}
+#kBox{margin-top:20px}
+#chosenK{font-size:clamp(16px,1.8vw,20px);line-height:1.65;margin:12px 0 6px}
+#suffix{color:#954017;background:#ffead5}
+summary{color:var(--teal);font-weight:700;padding:16px 0}
+details{border-top:1px solid var(--line);margin-top:24px}
+dl.exact>div{display:grid;grid-template-columns:minmax(163px,22%) minmax(0,1fr);gap:8px;margin-top:12px}
+.exact dd{max-height:150px;overflow:auto}
+.reading{display:grid;grid-template-columns:1fr 1fr;gap:24px 42px;margin:16px 0 28px}
+.reading h3{margin:0 0 5px}
+.reading p{color:#324c44}
+footer{margin-top:30px;padding:18px 0 36px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+@media(max-width:810px){
+ .workbench{grid-template-columns:minmax(0,1fr)}
+ .entry{gap:16px}
+ .choice{width:100%;align-items:flex-start;flex-direction:column;gap:6px}
+ .choice .buttons{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .choice:first-child .buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+ button{font-size:14px;padding-inline:7px}
+ .reading{grid-template-columns:minmax(0,1fr);gap:15px}
+ .stats{grid-template-columns:minmax(0,1fr)}
+ .stats div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+ dl.exact>div{display:block}
+ h1{margin-top:24px}
+}
+@media(max-width:475px){
+ header{gap:4px;align-items:flex-start;flex-direction:column;padding-top:14px}
+ .choice:last-child .buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .entry,figure{padding:17px 14px}
+ .presets button{font-size:13px;padding-inline:1px}
+ svg text{font-size:19px}
+ .field{grid-template-columns:38px minmax(0,1fr) 38px}
+ .field[data-size=long] textarea{height:152px}
+ .note,figcaption,small{font-size:13px}
+ .between{gap:7px}
+}
+@media print{.field button,.presets,button[aria-pressed=false]{display:none}figure{print-color-adjust:exact}section,.workbench{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark"><span class="tracks" aria-hidden="true"></span>分块量子搜索</div>
+  <small>离线交互页　/　理论模型，未经硬件实测</small>
+</header>
+<main>
+<h1>第几个奇数倍，胜率才会提高？</h1>
+<p class="lead">想象一排盒子，只有一张卡片带有标记。目标是找出它在哪个盒子里。固定盒子数，把每盒的卡片数和每轮能查看的位置数同时乘以同一个整数 <b>q</b>，看看最优成功率会怎样变化。</p>
+<noscript>本页需要启用 JavaScript，才能切换整数算例。数据和计算均在本地。</noscript>
+<div class="choices">
+  <div class="choice" role="group" aria-labelledby="roundLabel">
+    <span id="roundLabel">查询轮数</span>
+    <div class="buttons"><button id="r50">50 轮</button><button id="r100">100 轮</button></div>
+  </div>
+  <div class="choice" role="group" aria-labelledby="lenLabel">
+    <span id="lenLabel">平台长度</span>
+    <div class="buttons"><button id="p0">100 万项</button><button id="p1">10 亿项</button><button id="p2">10³⁶ 项</button><button id="p3">本例最大</button></div>
+  </div>
+</div>
+<p class="note">平台长度只数开头连续持平的奇数倍，例如 1、3、5。切换轮数也会切换查询比例。每组都只展示已核验的四个区间。</p>
+
+<div class="workbench">
+  <div class="entry">
+    <div>
+      <div class="between"><label for="q">放大倍数 q</label><small>任意正整数</small></div>
+      <div class="field" id="field">
+        <button id="dec" aria-label="倍数减一">−</button>
+        <textarea id="q" inputmode="numeric" rows="2" spellcheck="false" autocomplete="off" aria-describedby="error" autocapitalize="off">1</textarea>
+        <button id="inc" aria-label="倍数加一">+</button>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <div class="presets" role="group" aria-label="查看平台边界附近的三个相邻倍数">
+        <button id="lastFlat">末个持平</button><button id="even">中间偶数</button><button id="firstRise">首个提高</button>
+      </div>
+      <p class="note" id="firstBeyond">首个提高的奇数倍是 <span id="threshold" class="digits"></span>。</p>
+    </div>
+    <div class="compare" role="status" aria-live="polite" aria-atomic="true">
+      <div class="note" id="order"></div>
+      <div class="result" id="verdict"></div>
+      <p id="reason"></p>
+    </div>
+  </div>
+  <figure id="chart" aria-labelledby="chartTitle">
+    <div class="between"><h2 id="chartTitle">最优胜率的高低次序</h2><span class="note" id="highlight"></span></div>
+    <svg role="img" aria-labelledby="plotDesc" viewBox="0 0 465 220" focusable="false">
+      <title id="plotDesc">所有偶数倍都达到上限。奇数倍从一段水平平台开始，之后逐次升高，趋近但始终低于上限。</title>
+      <path d="M19 10V201H452" fill="none" stroke="#6b9287" stroke-width="1.2"/>
+      <g id="top">
+        <path class="curve" d="M34 42H443"/>
+        <circle cx="53" cy="42" r="4"/><circle cx="125" cy="42" r="4"/><circle cx="197" cy="42" r="4"/><circle cx="269" cy="42" r="4"/><circle cx="341" cy="42" r="4"/><circle cx="413" cy="42" r="4"/>
+        <text x="35" y="26">所有偶数倍 · 达到上限</text>
+      </g>
+      <g id="flat">
+        <path class="curve" d="M34 169H191"/>
+        <circle cx="34" cy="169" r="4"/><circle cx="78" cy="169" r="4"/><circle cx="147" cy="169" r="4"/><circle cx="191" cy="169" r="4"/>
+        <text x="34" y="147">平台内 · 持平</text>
+        <path d="M104 163l-6 12m16-12-6 12" stroke="currentColor" stroke-width="2.5"/>
+      </g>
+      <g id="rise">
+        <path class="curve" d="M191 169C249 128 288 65 444 54"/>
+        <circle cx="235" cy="134" r="4"/><circle cx="285" cy="98" r="4"/><circle cx="341" cy="73" r="4"/><circle cx="417" cy="57" r="4"/>
+        <text x="447" text-anchor="end" y="158">后续奇数倍</text>
+        <text x="447" text-anchor="end" y="183">逐次提高</text>
+      </g>
+    </svg>
+    <figcaption>图中从左往右表示倍数增大。颜色标出当前类别。横向间距和高度差只表示顺序，未按实际倍数或概率大小绘制。</figcaption>
+  </figure>
+</div>
+
+<section aria-labelledby="rangeTitle">
+  <div class="between"><h2 id="rangeTitle">哪些块数有同样长的平台？</h2><span class="note" id="caseName"></span></div>
+  <dl class="stats">
+    <div><dt>平台内的奇数倍个数 L</dt><dd id="length"></dd></div>
+    <div><dt>符合条件的连续整数块数有多少个</dt><dd id="width"></dd></div>
+  </dl>
+  <div id="kBox">
+    <div class="between">
+      <h3 id="kTitle">当前块数 K</h3>
+      <div class="buttons" role="group" aria-label="切换块数区间端点"><button id="firstK">首个 K</button><button id="lastK">最后 K</button></div>
+    </div>
+    <p id="chosenK" class="digits" aria-live="polite"><span id="prefix"></span><span id="suffix"></span></p>
+    <p id="rangeNote" class="note"></p>
+  </div>
+  <details>
+    <summary>展开精确整数与查询比例</summary>
+    <p>每轮最多查询 a × q 个位置，每块有 b × q 个位置。两者之比始终为 a / b。以下数字均保留全部整数位。</p>
+    <dl class="exact">
+      <div><dt>查询基数 a</dt><dd id="a"></dd></div>
+      <div><dt>块长基数 b</dt><dd id="b"></dd></div>
+      <div><dt>每轮最多查询位置数</dt><dd id="m"></dd></div>
+      <div><dt>每块位置数</dt><dd id="n"></dd></div>
+      <div><dt>最后持平的奇数倍</dt><dd id="cut"></dd></div>
+      <div><dt>首个提高的奇数倍</dt><dd id="escape"></dd></div>
+      <div><dt>首个块数 K</dt><dd id="low"></dd></div>
+      <div><dt>最后块数 K</dt><dd id="high"></dd></div>
+      <div><dt>全部倍数都持平的起点 B</dt><dd id="B"></dd></div>
+    </dl>
+  </details>
+</section>
+<section aria-labelledby="explanation">
+  <h2 id="explanation">怎样理解这个结果？</h2>
+  <div class="reading">
+    <div><h3>什么叫持平？</h3><p>集中方案把查询名额优先用满一块，余下的给另一块，也允许闲置。平台上的每个奇数倍，用这个方案就能取得最优胜率。这里比较的是同一轮数、块数和查询比例下，最难输入时能保证的成功率。</p></div>
+    <div><h3>为什么会有奇偶差别？</h3><p>两组算例的查询基数 a 都是奇数。偶数倍可以把查询名额精确平分给两块。奇数倍只能尽量平分，两块相差一个名额。倍数足够大时，这一点偏差占比足够小，末轮把集中和近平分两种分配相干组合就有严格增益。</p></div>
+    <div><h3>达到上限就是必胜吗？</h3><p>这里的上限是假设名额比例可以连续调整时的最优值，在所列区间内仍低于 100%。奇数倍越过平台后逐渐接近它。所有偶数倍都已达到它。</p></div>
+    <div><h3>差距有多大？</h3><p id="tiny"></p></div>
+  </div>
+  <p class="note" id="scope"></p>
+</section>
+</main>
+<footer>
+  <span>本地研究稿 · 待独立同行复核</span>
+  <span>数据见 capacity-transition-large.md</span>
+</footer>
+<script id="cases" type="application/json">
+{
+  "50": {
+    "a": "1566464309520196447019088248351",
+    "b": "1434011696636482661451374454468",
+    "B": "99758516240351032153041109566355276790096544515711202127958",
+    "windows": [
+      [
+        "1000000",
+        "99758516240351030001239668011400353113210994626417728628222",
+        "99758516240351030001243971609979863367555620204772433765270"
+      ],
+      [
+        "1000000000",
+        "99758516240351032153038957767063370939439679778987613163463",
+        "99758516240351032153038957767067674538019187881720758541702"
+      ],
+      [
+        "10000000000000000",
+        "99758516240351032153041109566355276768578551618170686321190",
+        "99758516240351032153041109566355276768578551618170690624787"
+      ],
+      [
+        "2117700828315446561900804668",
+        "99758516240351032153041109566355276790096544515711202127957",
+        "99758516240351032153041109566355276790096544515711202127957"
+      ]
+    ]
+  },
+  "100": {
+    "a": "43144419038312802263575211866002257826595186558123406453282495",
+    "b": "39496336539245370876046673248275750934109811010862693264486691",
+    "B": "114937213202339806841573110251606593407782838535550123119044284960737885799607639074121766922595202424062719380319393789776",
+    "windows": [
+      [
+        "1000000",
+        "114937213202339803076136716997511690230806485248907240871580998908887144728311862403168877058810823836662738763906348655851",
+        "114937213202339803076144247862767331282008757077597656034461839849790326489454986483235531078960373065962015083774261788381"
+      ],
+      [
+        "1000000000",
+        "114937213202339806841569344818975009332020656925505006291473440123712988026991176452717527884708514961905643062307536139429",
+        "114937213202339806841569344818982540197276294211771849262265910005089974782762852773136016642842104523463072063291261072308"
+      ],
+      [
+        "1000000000000000000000000000000000000",
+        "114937213202339806841573110251606593407782838535550123119044284960737885799603873641493948279463663408263382279788088026535",
+        "114937213202339806841573110251606593407782838535550123119044284960737885799603873641493948279463663408263382279795618891790"
+      ],
+      [
+        "75712452184930774019617507245191185510212057216035940263135",
+        "114937213202339806841573110251606593407782838535550123119044284960737885799607639074121766922595202424062719380319393789775",
+        "114937213202339806841573110251606593407782838535550123119044284960737885799607639074121766922595202424062719380319393789775"
+      ]
+    ]
+  }
+}
+</script>
+<script id="app">
+"use strict";
+const data = JSON.parse(document.getElementById("cases").textContent);
+const el = id => document.getElementById(id);
+const put = (id, value) => { el(id).textContent = String(value); };
+const pressed = (id, on) => el(id).setAttribute("aria-pressed", String(on));
+const rounds = ["50", "100"];
+const presets = ["lastFlat", "even", "firstRise"];
+let round = "100", panel = 0, end = 0, follow = null;
+const active = () => data[round].windows[panel];
+const limit = () => BigInt(active()[0]);
+const target = index => 2n*limit() + BigInt(index) - 1n;
+
+function readQ() {
+  const raw = el("q").value.trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0)-65248));
+  if (!/^[0-9]+$/.test(raw)) return null;
+  const q = BigInt(raw);
+  return q > 0n ? q : null;
+}
+function displayQ() {
+  const q = readQ();
+  el("field").setAttribute("data-size", el("q").value.length > 24 ? "long" : "short");
+  const disabled = q === null;
+  el("error").hidden = !disabled;
+  el("q").setAttribute("aria-invalid", String(disabled));
+  el("inc").disabled = disabled;
+  el("dec").disabled = disabled || q === 1n;
+  presets.forEach((id, i) => pressed(id, q === target(i)));
+  if (disabled) {
+    put("error", "请输入大于 0 的整数，只写数字。也可直接选下方的例子。");
+    put("order", "");
+    put("verdict", "等待有效倍数");
+    put("reason", "");
+    put("highlight", "");
+    put("n", "—");
+    put("m", "—");
+    el("chart").setAttribute("data-rank", "none");
+    return;
+  }
+  put("error", "");
+  const item = data[round];
+  put("m", BigInt(item.a)*q);
+  put("n", BigInt(item.b)*q);
+  const odd = q%2n === 1n;
+  const rank = !odd ? "top" : q < 2n*limit() ? "flat" : "rise";
+  const index = (q+1n)/2n;
+  put("order", "第 " + index + (odd ? " 个奇数倍" : " 个偶数倍"));
+  el("chart").setAttribute("data-rank", rank);
+  if (rank === "top") {
+    put("highlight", "当前 · 偶数倍");
+    put("verdict", "达到连续模型的上限");
+    put("reason", "此时可以精确平分。这个倍数与所有其他偶数倍胜率相同，高于任何奇数倍。");
+  } else if (rank === "flat") {
+    put("highlight", "当前 · 平台内");
+    put("verdict", "仍与集中方案持平");
+    put("reason", q === target(0) ? "这是平台上最后一个奇数倍。再加 2，首个严格提高的奇数倍就出现了。"
+      : "这个倍数还在平台内。与 1 倍时相比，最优胜率相同。选择“末个持平”可跳到平台边界。");
+  } else {
+    put("highlight", "当前 · 平台后");
+    put("verdict", "严格高于集中方案");
+    put("reason", (q === target(2) ? "这是首个胜率提高的奇数倍。" : "它也高于前一个奇数倍。") +
+      "之后每增加 2，胜率都会提高，但仍低于任意偶数倍。");
+  }
+}
+function showEndpoint() {
+  const [, lo, hi] = active();
+  const one = lo === hi;
+  end = one ? 0 : end;
+  pressed("firstK", end === 0);
+  pressed("lastK", end === 1);
+  put("firstK", one ? "唯一 K" : "首个 K");
+  el("lastK").hidden = one;
+  el("firstK").disabled = one;
+  const K = end === 1 ? hi : lo;
+  let split = 0;
+  while (split < K.length && lo[split] === hi[split]) split++;
+  put("prefix", K.slice(0, split));
+  put("suffix", K.slice(split));
+  put("kTitle", "当前块数 K · " + K.length + " 位整数");
+  put("rangeNote", one
+    ? "这个长度只在这一个块数出现。块数再加 1，所有倍数都与集中方案持平。"
+    : "着色部分从两个端点首次不同的数字开始。区间包含首尾。这里切换 K 不改变上方的胜率次序，具体胜率可能随 K 改变。");
+}
+function showCase() {
+  const item = data[round];
+  const [L, lo, hi] = active();
+  for (const r of rounds) pressed("r"+r, r === round);
+  for (let i=0; i<4; i++) pressed("p"+i, panel === i);
+  const high = round === "100";
+  put("p2", high ? "10³⁶ 项" : "10¹⁶ 项");
+  put("caseName", round+" 轮 · "+el("p"+panel).textContent);
+  put("length", L);
+  put("width", BigInt(hi)-BigInt(lo)+1n);
+  for (const key of ["a","b","B"]) put(key, item[key]);
+  put("low", lo);
+  put("high", hi);
+  put("cut", target(0));
+  put("escape", target(2));
+  put("threshold", target(2));
+  put("tiny", "以 "+round+" 轮的最大平台为例，首个越过平台的奇数倍相对集中方案的成功概率增量在" +
+    (high ? " 5 × 10⁻⁷²⁸ 到 8 × 10⁻⁷²⁸ 之间" : " 2 × 10⁻³⁵¹ 到 4 × 10⁻³⁵¹ 之间") +
+    "。这里的严格差异来自数学证明，实验中未必能分辨。");
+  put("scope", "“本例最大”只在本组查询比例下，从 K = "+(high ? "10⁵⁶" : "10²⁸")+
+    " 到 B − 1 的整数范围内比较。B 是该范围向后首次让全部倍数都持平的块数。这里没有给出其他比例的最大值。");
+  showEndpoint();
+  if (follow !== null) el("q").value = String(target(follow));
+  displayQ();
+}
+rounds.forEach(r => { el("r"+r).onclick = () => { round = r; showCase(); }; });
+for (let i=0; i<4; i++) el("p"+i).onclick = () => { panel = i; showCase(); };
+["firstK","lastK"].forEach((id, i) => {
+  el(id).onclick = () => { end = i; showEndpoint(); };
+});
+presets.forEach((id, i) => {
+  el(id).onclick = () => {
+    follow = i;
+    el("q").value = String(target(i));
+    displayQ();
+  };
+});
+el("q").oninput = () => { follow = null; displayQ(); };
+function step(increment) {
+  const q = readQ();
+  if (q === null || q+increment <= 0n) return;
+  follow = null;
+  el("q").value = String(q+increment);
+  displayQ();
+}
+el("dec").onclick = () => step(-1n);
+el("inc").onclick = () => step(1n);
+showCase();
+</script>
+</body>
+</html>

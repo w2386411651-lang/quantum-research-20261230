@@ -1,0 +1,1133 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=21mm,right=21mm,top=21mm,bottom=20mm,headheight=15pt]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,xcolor,fancyhdr,hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\definecolor{ink}{HTML}{163148}
+\definecolor{accent}{HTML}{006961}
+\definecolor{graytext}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={Quantum partial search with a fixed probability of abstention},pdfsubject={Local research draft}}
+\font\cn="[localcn.ttc]" at 10.3pt
+\font\cnsmall="[localcn.ttc]" at 8.8pt
+\font\ctiny="[localcn.ttc]" at 8pt
+\font\cb="[localbd.ttc]" at 10.3pt
+\font\cc="[localbd.ttc]" at 13pt
+\font\ct="[localbd.ttc]" at 18pt
+\font\cf="[localbd.ttc]" at 23pt
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 0.45pt minus 0.08pt
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\currentchapter}{研究摘要}
+\fancyhead[L]{\cnsmall\color{accent} 量子查询复杂度 \quad / \quad 固定拒答率下的最优错误与精确判定}
+\fancyhead[R]{\cnsmall\color{graytext}\currentchapter}
+\fancyfoot[L]{\cnsmall\color{graytext} 2026 年 12 月 30 日 \qquad 本地研究稿 \enspace / \enspace 未经独立同行复核}
+\fancyfoot[R]{\cb\color{accent}\thepage}
+\setlength{\parskip}{3.5pt plus 1.2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.2}
+\raggedbottom
+\newcommand{\sect}[1]{\par\addvspace{7pt}\penalty-200{\color{accent}\cc #1\par}\nobreak\smallskip\nobreak}
+\newcommand{\page}[3]{\clearpage\renewcommand{\currentchapter}{#1\quad #2}\pdfbookmark[1]{#1 #2}{ch#1}{\cb\color{accent} #1\quad #2\par}\medskip{\ct #3}\par\bigskip}
+\newcommand{\badge}[1]{{\cb\color{accent}#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\A}{\mathrm A}
+\newcommand{\B}{\mathrm B}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\qcc}[1]{\text{\cn #1}}
+\allowdisplaybreaks[2]
+\clubpenalty=7000
+\widowpenalty=7000
+\hypersetup{unicode=true}\newcommand{\rank}{\operatorname{rank}}\newcommand{\minor}[1]{\par\addvspace{4pt}{\cb\color{accent}#1\par}\nobreak}
+\begin{document}
+\color{ink}\cn\baselineskip=16pt
+\abovedisplayskip=6pt plus 2pt minus 2pt\belowdisplayskip=6pt plus 2pt minus 2pt
+\abovedisplayshortskip=3pt plus 1pt\belowdisplayshortskip=4pt plus 1pt
+
+
+
+\vspace*{1mm}
+{\cb\color{accent} 量子查询复杂度 \quad / \quad 部分搜索 \quad / \quad 第三十二卷}\par
+\vspace{7mm}
+{\cf 允许拒答时，误判率能降到多少}\par
+\medskip
+{\cc\color{accent} 有限查询预算下的最优策略与首个无根式解}\par
+\bigskip
+数据库中恰有一个标记。算法可以报告标记所在的块，也可以说无法确定。最多查 \(T\) 次，拒答率固定，报错块的概率最低是多少？本卷研究每次一个标准位查询、可用任意辅助空间的理想模型。\par
+\sect{27 个地址，三次查询}
+三块各九个地址，允许 1\% 拒答。最优策略依次使用一次全局查询、一次调节振幅的过渡、一次块内查询。按全部试验计算，最小误判率为\par
+\[
+  {\color{accent}0.00332099171444\ldots\%}.
+\]
+这个数是八次代数数，不能由有理数通过有限次四则运算和任意整数次开方表示。只要地址更少或预算更小，等长块在有理拒答率下都能用根式表示最优错误率。\hyperlink{part6}{第 6 章}给出证明。\par
+\sect{从可手算的例子到全部等长块}
+\hyperlink{part1}{第 1 章}用十二个地址说明，想把误判降到零，有时必须连查询策略一起改。\hyperlink{part2}{第 2 至 4 章}推导任意等长块、任意整数预算下整条最优曲线。\hyperlink{part5}{第 5 章}给出有理门槛的精确判定。\par
+\sect{不等长块的两个边界}
+\hyperlink{part7}{第 7 章}处理一块恰好占一半或所有块均不足一半的情形。\hyperlink{part8}{第 8 章}确定任意分拆在一次查询下的零错拒答率。\hyperlink{part9}{第 9 章}复核逐步权重。\par
+\vfill
+{\cnsmall\color{graytext} RuoyuLiu。\\
+本地理论研究稿，未经独立同行评审或硬件验证，未对外发布。}\par
+\page{01}{十二地址}{十二个地址，为什么要改第二次查询}\hypertarget{part1}{}
+把 12 个地址分为四个等长块，其中恰有一个标记。最多用两次标准位查询找出它所在的块。若报错有代价，可以选择拒答。以 \(R\) 记拒答率，\(E\) 记报错的概率，三种事件的概率之和为一。全部指标对均匀输入取平均。以下构造同时在每个输入上取到相同的数值。\par
+\sect{1. 两个最优策略的差别}
+若每次都必须回答，最小错误率为 \(1/243\)。固定一条达到这个值的查询策略，放宽最后的测量，让它从不报错，至少要拒答 \(46/729\)。如果连第二次查询也能改，则只需拒答 \(45/729=5/81\)。后一结论是所有两次查询算法的最优值。两种要求下的查询策略不能共用。\par
+下面用两个三阶矩阵证明这些数字，不需要求解一般公式。所用的\hyperlink{part2}{长度与权重引理}在下一章证明。写\par
+\[
+     X=(p,\sqrt3\,s,r)^\top,\quad e=(1,\sqrt3,\sqrt8)^\top/\sqrt{12},
+     \qquad \mathcal R=I-2ee^\top .
+\]
+第一次完整变号后 \(X=(5/6,\sqrt3/6,\sqrt8/6)^\top\)。第二次查询让第一层和第三层全部参与，第二层按振幅比例 \(\kappa\) 参与，余量闲置。对主动部分 \(f=(5/6,\kappa\sqrt3/6,\sqrt8/6)^\top\) 作反射 \(\mathcal R\)。合并闲置和主动分量，输出长度记成 \((P,\sqrt3\,S,Z)^\top\)。有\par
+\[
+ g=(13+3\kappa)/36,\qquad P=5/6-g,\quad
+ S^2=1/36+g^2-\kappa g/3,\qquad Z=\sqrt8\,|g-1/6|.
+\]
+两种选择分别给出\par
+\[
+ \begin{array}{c|cccc}
+ \kappa &P&S&P-S&P^2-S^2\\ \hline
+ 1/9 &25/54&7/18&2/27&46/729\\
+ 1/3 &4/9&\sqrt{11}/9&(4-\sqrt{11})/9&45/729
+ \end{array}
+\]
+对于所给规范态，不允许拒答时的最小错误是 \(3(P-S)^2/4\)，要求零错时的最小拒答是 \(P^2-S^2\)。故第一行在必须回答时给出 \(1/243\)，第二行在必须正确时给出 \(45/729\)。\par
+\clearpage\sect{2. 两张下界证书}
+任意两次查询后都成立\par
+\[
+            P^2-\frac{25}{21}S^2\ge\frac{25}{729},\qquad
+            P^2-S^2\ge\frac5{81}.                              \tag{1}
+\]
+验证时，在两次查询的边界各赋一个对角权重矩阵 \(D,D'\)，下表列出对角元。\par
+\[
+ \begin{array}{c|cc}
+  \kappa &D&D'\\ \hline
+  1/9 &(215,-225,-500)/567&(1,-25/63,0)\\
+  1/3 &(17/45,-1/3,-7/9)&(1,-1/3,0)
+ \end{array}
+\]
+逐行代入有 \(D'\ge D\)，且 \(Df=\mathcal R D'\mathcal R f\)，\(e^\top f>0\)。由权重引理，第二步加权值不减。任意第一步的平方长度都是初始量与完整变号所得量的凸组合。对两行，完整变号的加权值分别是 \(25/729,5/81\)，都小于相应初值。于是式 (1) 成立。证书的检查只考察这两条构造中的 \(f\)，结论覆盖所有算法。\par
+第二个不等式与读出引理已给出零错拒答下界。为看清第一个不等式的作用，写 \(m=25/21\)，使用\par
+\[
+ (P-S)^2=(1-1/m)(P^2-m S^2)+\frac1m(P-m S)^2.
+\]
+故 \(3(P-S)^2/4\ge1/243\)。取等必须有 \(P=mS\) 且第一个不等式取等，唯一非负解即表中第一行。因此任一必须回答时最优的查询策略，即使随后任意更换测量，也不能以低于 \(46/729\) 的拒答率做到零错。\par
+例如，在 \(45/729\) 的拒答预算下，沿用第一种策略的错误率至少为\par
+\[
+     \frac34\left(\frac{\sqrt{445}-21}{54}\right)^2>0.
+\]
+第二种策略已经可以零错。两者的差异来自查询过程中怎样分配振幅。\par
+\page{02}{最优读出}{拒答率固定时的最优读出和一次查询}\hypertarget{part2}{}\baselineskip=15pt\parskip=2pt
+\sect{1. 三个互斥事件}
+\(N=Kb\) 个地址分成 \(K\ge2\) 个等长块，每块 \(b\ge1\) 个地址，恰有一个标记。每次标准位查询把回答位异或上当前地址是否为标记的指示量。可使用任意有限辅助空间和与输入无关的操作。每一分支至多查询 \(T\) 次。到期可以报告块号，或明确表示无法确定。用\par
+\[
+  R=\Pr[\qcc{拒答}],\qquad E=\Pr[\qcc{报错块}],\qquad
+  1-R-E=\Pr[\qcc{报对块}]
+\]
+记均匀分布下三种概率。给定 \(R\)，令 \(E_T(R)\) 是最小的 \(E\)。给定拒答上限也得到同一最小值，因可把多出的作答随机改为拒答。只在 \(R<1\) 时，作答中的错误比例才有定义，其最小值为 \(E_T(R)/(1-R)\)。\par
+等长情形可以随机重排块以及各块内的地址，在输出端恢复原编号。每个输入的三种概率都变成原来的均匀平均。因此求平均的答案也适用于要求每个输入分别满足相同拒答和报错上限的情形。\par
+末端无结论的测量已有系统研究，如 \href{https://arxiv.org/abs/1206.4145}{Bagan 等的固定无结论概率判别}。这里还要在给定查询预算下选择送给测量的整族输入态。下文沿用 \href{https://zenodo.org/records/25481936/files/Moenius_partial_search.pdf\#page=5}{Moenius 第 2、6、7 节} 和 \href{https://hexagonmath.org/pdf/2612.04929v1\#page=12}{Senge 附录} 的三层分解与反射方法。本系列此前的等块稿处理必须报块的情形。以下给出本卷所需的推导，以便独立核对。\par
+\sect{2. 使用三个长度}
+令 \(h=K-1,\ M=\sqrt{N-K}\)。在分析标记位置的标签空间中，用 \(\Pi_1\) 投影到常向量，\(\Pi_2\) 投影到按块取常数且总和为零的子空间，\(\Pi_3\) 投影到各块内和为零的子空间。令\par
+\[
+ e_i=\sqrt{\operatorname{rank}(\Pi_i)/N},\qquad
+ e=(1,\sqrt h,M)^\top/\sqrt N .
+\]
+三个投影的对角分别恒为 \(e_i^2\)。当 \(b=1\) 时删去第三项。\par
+纯化随机性和中途测量，保留输出寄存器，用回答位的正叠加态给提前结束的分支补闲置。若标记在 \(x\) 时的算法态为 \(\psi_x\)，考察\par
+\[
+ \Psi=N^{-1/2}\sum_x |x\rangle\otimes\psi_x,\qquad
+ X_i=\|(\Pi_i\otimes I)\Psi\|,\qquad
+ X=(p,\sqrt h\,s,r)^\top .
+\]
+故 \(p^2+h s^2+r^2=1\)，初值 \((1,0,0)\)。输入无关的酉操作不改变这些长度。\par
+\badge{读出引理。} 记 \(a_+=\max(a,0)\)。对任意到期的算法，\par
+\[
+ \boxed{\quad E\ge\frac hK
+       \left(\sqrt{(p^2-R)_+}-s\right)_+^2 .\quad}                 \tag{1}
+\]
+若 \(p\ge s\)，同样的长度可以在相同查询预算下实现，并使每一个输入都达到这个下界。\par
+\badge{证明下界。} 保留所有作答分量，记相应两长度为 \(p',s'\)。由于作答和拒答作用于算法空间，和标签投影可交换，故 \(p'^2\ge p^2-R,\ s'\le s\)。再只保留报对的分量，其不同块的向量两两正交。对同块地址，\(\Pi_2\) 的矩阵元均等于 \(h\) 倍的 \(\Pi_1\) 矩阵元，故正确分量的前两层长度为 \(u,\sqrt h\,u\)。作答向量与正确向量的差的平方范数为 \(E\)。由反三角不等式，\par
+\[
+ E\ge(p'-u)^2+h(s'-u)^2\ge\frac hK(p'-s')^2.
+\]
+只在 \(\sqrt{(p^2-R)_+}>s\) 时用 \(p'\) 的下界及 \(s'\) 的上界，即得式 (1)。\par
+\badge{达到下界。} 在物理地址空间用同样的投影。下一节证明任意可达长度都有如下规范实现，\par
+\[
+       \chi_x=\sum_{i:e_i>0}X_i\,\Pi_i |x\rangle/e_i .           \tag{2}
+\]
+当 \(0\le R\le p^2-s^2\)，只把第一层系数从 \(p\) 减到 \(p'=\sqrt{p^2-R}\)，把长度 \(\sqrt R\) 移到正交的拒答分支。这个操作只需识别均匀方向，与标记无关。若 \(p=0\) 则这里 \(R=0\)，无需操作。直接测量作答分支的块号。每个错误块的单位均匀方向系数是 \((p'-s)/\sqrt K\)，该块内没有其余分量，故每个输入的总错误概率正是式 (1)。若所需 \(R\) 更大，在 \(R=p^2-s^2\) 处已能零错，再随机拒绝一部分正确答案即可。\par
+特别地，对 \(p\ge s\) 的规范态，实现零错所需的最小拒答率是 \(p^2-s^2\)。如果任何可行路径出现 \(p<s\)，以概率权重 \(w=1/(1+s^2-p^2)\) 实行这条路径，余量闲置，保留正交分支相干叠加。新的第一层平方为 \(wp^2+1-w=ws^2\)。用下一节的规范实现即可无拒答地零错。因此在尚不能准确完成的预算内，\badge{所有}算法均有 \(p>s\)。\par
+\sect{3. 单次反射为何覆盖任意算法}
+令 \(F\) 为标签等于当前查询地址且回答位处于负叠加态的投影。查询把 \(\Psi\) 变成 \(\Psi'=(I-2F)\Psi\)。因不同地址的物理投影正交，\par
+\[
+ F(\Pi_i\otimes I)F=e_i^2F.
+\]
+记 \(\omega=\|F\Psi\|\)。由查询前后第 \(i\) 层向量的距离，\par
+\[
+        |X_i-X_i'|\le 2e_i\omega\le X_i+X_i'.
+\]
+若 \(\omega>0\)，写\par
+\[
+ f_i=\frac{X_i^2-X_i'^2+4e_i^2\omega^2}{4e_i\omega},\qquad
+ l_i=\sqrt{X_i^2-f_i^2},\qquad \mathcal R=I-2ee^\top .
+\]
+前式保证根号内非负，归一化给出 \(e^\top f=\omega\)。于是\par
+\[
+       X_i^2=f_i^2+l_i^2,\qquad X_i'^2=(\mathcal R f)_i^2+l_i^2 . \tag{3}
+\]
+若 \(\omega=0\)，取 \(f=0,\ l=X\)。\par
+反过来，任意满足式 (3) 的实向量 \(f,l\) 都可以从式 (2) 实现。逐个投影子空间旋转一个回答位，将长度 \(X_i\) 分成负、正叠加态上的系数 \(f_i,l_i\)。令 \(v_{i,x}=\Pi_i|x\rangle/e_i\)，则 \(\langle x|v_{i,x}\rangle=e_i\)，且 \(|x\rangle=\sum_i e_i v_{i,x}\)。一次位查询恰把 \(f\) 反射为 \(\mathcal R f\)，保留 \(l\)。逐层旋转回同一回答位状态就得到 \(X'\) 的规范态。初始态是均匀态，归纳完成证明。\par
+\badge{权重引理。} 若实对角矩阵 \(D,D'\) 满足\par
+\[
+         D'-D\succeq0,\qquad \mathcal R D'\mathcal R-D\succeq0,   \tag{4}
+\]
+则任何算法的 \(X'^\top D'X'\ge X^\top DX\)。这是将两个不等式分别作用于 \(l,f\) 再相加。检验第二式时，只要第一式成立并找到\par
+\[
+       e^\top f\ne0,\qquad D f=\mathcal R D'\mathcal R f,         \tag{5}
+\]
+就已足够。因为在 \(e^\perp\) 上两个二次型相等，任意向量又是 \(e^\perp\) 中的向量和 \(f\) 的倍数之和。若闲置量仅在 \(D_i'=D_i\) 的层上，所选一步取等。\par
+第一次查询更简单，初始向量只有第一层。式 (3) 给出步后的平方长度是初值和完整一次反射所得平方长度的凸组合。因而若要限制第一次后的加权值，只需检查两个端点。\par
+\baselineskip=16pt\parskip=3.5pt\page{03}{加权查询}{任意有限预算下的一族加权最优查询}\hypertarget{part3}{}
+\sect{1. 一次选择支持所有竞争算法的下界}
+采用\hyperlink{part2}{读出引理}的三层长度。本章只处理 \(K\ge3,\ b\ge2\)，其余规模见\hyperlink{part4}{完整曲线}。以下 \(R\) 在过渡式中临时表示第三层有符号长度，不表示拒答率。置\par
+\[
+ \begin{gathered}
+ N=Kb,\quad h=K-1,\quad M=\sqrt{N-K},\quad S=\sqrt{N-1},\\
+ \theta=\arcsin(1/\sqrt N),\quad \delta=2\arcsin(1/\sqrt b),\quad
+ G=\left\lceil\frac{\pi/2-\theta}{2\theta}\right\rceil ,\\
+ \phi_c(\lambda)=\arccos\frac{h-\lambda}{h(1+\lambda)},\qquad
+ X=(p,\sqrt h\,s,r)^\top .
+ \end{gathered}
+\]
+\badge{加权最优定理。} 设 \(1\le T<G\)，先用 \(\lambda=1\) 执行本节选择规则。若末端有符号差值 \(v\le0\)，就能保证报对。若 \(v>0\)，则不能保证报对。后一情况下，对每个 \(0\le\lambda\le1\) 再用相同规则，可得到一条长度为 \(T\) 的路径，末端记作 \((p_*,\sqrt h\,s_*,r_*)\)，有 \(p_*>s_*>0\)。对使用任意查询策略、任意辅助空间的末端长度 \((p,\sqrt h\,s,r)\) 都有\par
+\[
+ \boxed{\begin{aligned}
+  p^2-\mu s^2&\ge p_*^2-\mu s_*^2,\qquad \mu=\lambda p_*/s_* ,\\
+  p-\lambda s&\ge p_*-\lambda s_* .
+ \end{aligned}}                                                     \tag{1}
+\]
+第二行在 \(\lambda>0\) 时取等要求前两个长度分别相同。这里的目标从先前等块稿的 \(p-s\) 改成带连续参数的 \(p-\lambda s\)。关键变化在块内角度、过渡权重和第 5 节的正号检查。保留逐步证明，以便复核每一项边界。\par
+\badge{全局段。} \(j\) 次全局迭代产生\par
+\[
+ X_j:\qquad p=\cos(2j\theta),\qquad s=\sin(2j\theta)/S,\qquad r=Ms .
+\]
+可由位查询反射与全局均匀态反射相乘得到。\(1\le j\le T<G\) 时 \(p>s>0\)。若 \(j=G\)，因 \(2G\theta\in[\pi/2-\theta,\pi/2+\theta)\)，有 \(|p|\le s\)，由读出引理混合闲置，故至少有 \(G\) 次时总能准确完成。\par
+\badge{块内段。} 对任意起点 \((p,s,r)\)，\(n\) 次块内迭代保持 \(p+s\)，把 \(((p-hs)/\sqrt K,r)\) 旋转 \(\phi=n\delta\)。末态加权差值 \(p_* - \lambda s_*\) 为\par
+\[
+ v=A p+C s-B r,\qquad
+ \begin{cases}
+ A=(h-\lambda+(1+\lambda)\cos\phi)/K,\\
+ B=(1+\lambda)\sin\phi/\sqrt K,\\
+ C=(h-\lambda-h(1+\lambda)\cos\phi)/K .
+ \end{cases} \tag{2}
+\]
+记 \(D_i\) 是以下三项，后文作为对偶权重。\par
+\[
+ D_1=A/p,\qquad D_2=C/(hs),\qquad D_3=-B/r .
+\]
+仅在三个坐标均正时使用。再记\par
+\[
+ W^-=p(D_1-D_2)+Mr(D_2-D_3),\qquad
+ W^+=p(D_1-D_2)-Mr(D_2-D_3).
+ \tag{3}
+\]
+上标减号表示检验前面的全局段，加号表示检验以后的块内段。\par
+\badge{选取规则。} 若 \(\lambda=0\)，直接返回全部全局迭代，此时 \(n=0,W^-=W^+=1\)。以下取 \(\lambda>0\) 并简记 \(\phi_c=\phi_c(\lambda)\)。从 \(n=0\) 开始，每轮令 \(j=T-n\)，用 \(X_j\) 作为块内段起点，角度为 \(n\delta\)。以下证明循环中始终 \(j\ge1\)、\(0\le n\delta<\phi_c\) 且 \(W^+\ge0\)。\par
+1. 若 \(j=1\) 或 \(W^-\ge0\)，使用 \(j\) 次全局、\(n\) 次块内，返回 (2)。\par
+2. 否则在 \(X_{j-1}\) 后试一次过渡。下式中 \(p,s,r=Ms\) 属于 \(X_{j-1}\)。用参数 \(-1\le\kappa\le1\) 定义\par
+\[
+ \begin{aligned}
+ g&=2\big[p+(M^2+h\kappa)s\big]/N,\\
+ P&=p-g,\qquad Y=\sqrt{s^2+g^2-2\kappa s g},\qquad R=M(g-s),\\
+ J(\kappa)&=A+MB-(P-MR)\,\frac{C}{hY}.
+ \end{aligned}\tag{4}
+\]
+\(A,B,C\) 仍按 \(n\delta\) 计算。这里 \(P\) 是过渡之后的第一分量。若 \(J(-1)\ge0\)，取唯一满足 \(J(\kappa)=0\) 的参数，使用 \(j-1\) 次全局、这一次过渡和 \(n\) 次块内，返回 \(v=A P+C Y-B R\)。\par
+3. 若 \(J(-1)<0\)，把 \(n\) 加一，回到第 1 步。\par
+过渡的实际操作很直接。令 \(e=(1,\sqrt h,M)/\sqrt N,\ \mathcal R=I-2ee^\top\)。在有符号的规范态系数中，全局一步是对 \(X\) 施加 \(\mathcal R\)，随后翻转第二、三项的符号。块内一步在反射前另翻转第二项。过渡只对\par
+\[
+ f=(p,\kappa\sqrt h\,s,r)
+\]
+施加反射，在正交的闲置分支保留第二项长 \(\sqrt{1-\kappa^2}\sqrt h\,s\) 的部分。两分支共用一个回答位。反射后合并各分量的长度，正是 (4)，其中第三项取绝对值。用到的过渡均有 \(R>0\)。具体实现见\hyperlink{part2}{读出引理第 3 节}。\par
+\sect{2. 选取规则为何总能停止}
+初始 \(n=0\) 时 \(A=1,\ C=-\lambda,\ B=0\)，故 \(W^+>0\)。现在假设已处于循环中，\(j>1,\ W^-<0,\ n\delta<\phi_c\)，所以 \(C<0\)。当 \(\kappa=1\) 时，(4) 的 \((P,Y,R)\) 等于 \(X_j\) 的三个相应坐标，\(J(1)=W^-<0\)。并且在整个区间上 \(g>0\)，因为 \(M^2>h\)。\(P\) 的最小值在 \(\kappa=1\) 且为正。\(Y\) 也恒正，因为 \(Y^2=(g-\kappa s)^2+(1-\kappa^2)s^2\)，端点亦不为零。\par
+有 \(P^2+hY^2+R^2=1\)，即使中间尝试的 \(R\) 为负也成立。故将 \(Y\) 看成 \(g\) 的函数时，\par
+\[
+ hY\,\frac{dY}{dg}=P-MR,\qquad
+ \frac{d}{dg}\frac{P-MR}{Y}
+ =-\frac{1+M^2}{Y}-\frac{(P-MR)^2}{hY^3}<0 .
+\]
+由 \(C<0\) 得 \(J\) 随 \(\kappa\) 严格递减。因此第 2 步的根存在且唯一。只要 \(J\le0\) 就有 \(P-MR<0\)，所以此时 \(R>0\)。这也说明了为什么无需对试算的每个点都假定正号。\par
+剩下 \(J(-1)<0\) 的情况。此时 \((P,Y,R)\) 正是 \(X_{j-1}\) 后接一步块内迭代，\(Y=s+g\)。设这一步前后的权重分别按剩余角 \((n+1)\delta,n\delta\) 计算，用撇号代表步后。直接代入块内旋转有\par
+\[
+ D'_2-D_2=-\frac{2}{Ns}J(-1)=\frac{2}{NY}W^+_{\rm pre} .\tag{5}
+\]
+这里 \(W^+_{\rm pre}\) 在 \(X_{j-1}\) 上用新的剩余角计算。下节也会从反射得到此恒等式。由此 \(W^+_{\rm pre}>0\) 且 \(D_2<D'_2<0\)。因 \((n+1)\delta<\phi_c+\delta\le\pi\)，新角度必小于 \(\phi_c\)。循环性质已经保持。每次继续时 \(j\) 减一，故必定停止。\par
+根的计算只需一个二次方程。置 \(d_0=P-MR,\ w_0=MP+R=Mp-Ms\)，后者与 \(g\) 无关。再令 \(L=A+MB,\ H=1+M^2\)。由 \(hY^2=1-(d_0^2+w_0^2)/H\) 以及 \(d_0 C=hYL\)，得\par
+\[
+ d_0=-\sqrt{\frac{h L^2(H-w_0^2)}{H C^2+hL^2}},
+ \qquad g=\frac{p+M^2s-d_0}{H}. \tag{6}
+\]
+然后由 (4) 线性求出 \(\kappa\)。选择负根来自 \(d_0<0\)，没有平方造成的多解。\par
+\sect{3. 一条能同时限制全部算法的证书}
+若 \(\lambda=1\) 的候选差值非正，块内段保持的和 \(p_*+s_*\) 为正，因而 \(|p_*|\le s_*\)，由读出引理得到无拒答零错。其余情形先证明 \(\lambda=1,v>0\) 的下界，排除准确完成。然后再对 \(0\le\lambda<1\) 使用同一证明。两次论证的共同条件是所选路径的末端满足 \(p_*>s_*\)。第二次论证中，若该条件失败，由于 \(p_*+s_*>0\)，又可混合闲置达到准确完成，矛盾。\par
+用 \(D=\operatorname{diag}(D_1,D_2,D_3)\) 和 \(D'\) 表示单步前后的权重矩阵。若\par
+\[
+ D'-D\succeq0,\qquad \mathcal R D'\mathcal R-D\succeq0, \tag{7}
+\]
+则对\badge{任意}可达单步，\(X^\top D X\) 不减。事实上主动分量按 \(\mathcal R\) 反射，其余分量闲置，分别应用第二、第一条不等式再相加即可。一般算法的必要性见\hyperlink{part2}{单步反射}第 3 节。\par
+这里有一个简化。对选取规则给出的路径，若主动分量 \(f\) 满足\par
+\[
+ e^\top f\ne0,\qquad Df=\mathcal R D'\mathcal R f,\tag{8}
+\]
+则只要逐项证明 \(D'_i\ge D_i\)，就得到 (7)。因为第二个矩阵在 \(e^\perp\) 上的二次型与第一个相同，又以 \(f\) 为零向量，任意向量均可分解到这两部分。主动部分取等。若 \(D_i=D'_i\) 也覆盖每个有闲置质量的分量，则整步取等。\par
+为便于使用 (8)，记 \(f'=\mathcal R f,\ \eta=e^\top f,\ \nu=e^\top D'f'\)。展开 (8) 得\par
+\[
+ \begin{aligned}
+ (D'_i-D_i) f_i&=2e_i(\nu+\eta D'_i),\\
+ (D'_i-D_i) f'_i&=2e_i(\nu+\eta D_i),\qquad e^\top Df=-\nu .
+ \end{aligned} \tag{9}
+\]
+全局或块内的完整一步是正交变换\(X'=U X\)，仅在反射前后改变相应分量的符号。只需令 \(DX=U^\top D'X'\)，便等价于 (8)。对块内段，(2) 给出的 \(DX=(A,C/\sqrt h,-B)\) 正是剩余迭代后差值的线性系数向量，因而自动满足此回推关系。代入 \(f=(p,-\sqrt h\,s,r), f'=(P,-\sqrt h\,Y,-R)\)，(9) 的第二分量正是 (5)，此处 \(J(-1)\) 理解为步后 \(W^-\)。\par
+\sect{4. 过渡把两侧的权重接起来}
+若使用 (4) 的根，置\par
+\[
+ D'_1=A/P,\qquad D'_2=z=C/(hY),\qquad D'_3=-B/R .
+\]
+\(J=0\) 等于步后 \(W^-=0\)，即\par
+\[
+ P(D'_1-z)=MR(D'_3-z)>0 . \tag{10}
+\]
+这给出 \(D'_3>z\) 和步后 \(W^+>0\)。又 \(f'=(P,\sqrt h(\kappa s-g),-R)\)，故 (10) 等价于 \(\nu+\eta z=0\)。取\par
+\[
+ D_2=z,\qquad D_1-z=\frac Pp(D'_1-z),\qquad
+ D_3-z=-\frac Rr(D'_3-z).
+\]
+于是 \((D-zI)f=(D'-zI)f'\) 垂直于 \(e\)，所以 (8) 成立，且 \(\eta=\sqrt N g/2>0\)。由 \(0<P<p\) 和 (10)，三项权重均不减，唯一可能闲置的第二项权重不变。进一步，步前 \(D_1>D_2>D_3\)，且\par
+\[
+ p(D_1-D_2)=Mr(D_2-D_3)>0 .
+\]
+所以步前 \(W^+=0,\ W^->0\)。这一步同时给出了前段与后段需要的两组符号条件。\par
+\sect{5. 块内段只需检查第一步}
+若 \(n=0\)，本节没有要检查的步。否则在块内段起始点 \((p,s,r)\)，有 \(W^+\ge0,\ p,s,r>0\)，剩余角 \(\phi<\phi_c\)。将这一段按真实旋转连续插值，已转过的角记为 \(x\in[0,\phi]\)，终点第三坐标为\par
+\[
+ r_f=r\cos\phi+(p-hs)\sin\phi/\sqrt K .
+\]
+先证明 \(r_f>0\)。\par
+若刚经过过渡，由 (10) 有 \(D_3>D_2\)，即 \(-Cr>hsB\)。因 \(\cos\phi=(h-\lambda-KC)/(h(1+\lambda))\)，\par
+\[
+ r_f=\frac{(h-\lambda-KC)r/h+(p-hs)B}{1+\lambda}
+ >\frac{(h-\lambda)r/h+(p+s)B}{1+\lambda}>0 .
+\]
+若起点是 \(X_j\)，则 \(r=Ms,\ p>s\)。只需证 \(M\sqrt K\cot\phi\ge K-2\)。当 \(b\ge4\) 时，\par
+\[
+ M\sqrt K\cot\phi
+ \ge M\sqrt K\cot\phi_c(1)
+ =\frac{M(K-2)}{\sqrt{3K-4}}\ge K-2 .
+\]
+若 \(b=2\)，\(\delta=\pi/2\)，不可能 \(n\ge1\)。若 \(b=3\)，由于 \(\cos\delta=1/3\) 和 \(0<\delta\le\phi<\phi_c\)，只能是 \(K=3,\ n=1\)。此时 \(M\sqrt K\cot\phi=3/2\)，结论也成立。\par
+旋转全程第三分量为正，因为 \(r(x)\) 是两个正端值以 \(\sin(\phi-x)/\sin\phi,\sin x/\sin\phi\) 为系数的组合。有\par
+\[
+ \frac{dp}{dx}=-r(x)/\sqrt K,\qquad
+ \frac{ds}{dx}=r(x)/\sqrt K .
+\]
+由第 3 节的共同条件，末端有 \(p_*>s_*\)，故 \(p(x)>s(x)>0\) 全程成立。每个完整步均有 \(\eta>0\)，因为前后第一坐标严格减小。\par
+把 \(A,B,C\) 按剩余角 \(\phi-x\) 计算。\(D_1=A/p\) 非减。另两项直接求导得到\par
+\[
+ \frac{dD_3}{dx}=\frac{(1+\lambda)r_f}{\sqrt K\,r(x)^2}>0,\qquad
+ \frac{dD_2}{dx}=\frac{r(x)}{\sqrt K\,s(x)}(D_3-D_2). \tag{11}
+\]
+这里用到 \(r(x)\cos(\phi-x)+r'(x)\sin(\phi-x)=r_f\)。由 (5) 和 \(W^+\ge0\)，第一整步满足 \(D_2(\delta)\ge D_2(0)\)。因此在第一步的某点有 \(D_3\ge D_2\)，否则 (11) 将给出严格下降。从该点起，\(D_3-D_2\) 解一个右端为 \(D_3'>0\) 的一阶线性方程，保持非负。故第二步起 \(D_2\) 连续非减，第一步也已有端点不等式。每一整步都满足 (7) 并取等。\par
+\sect{6. 全局段的交替项}
+记全局段长度为 \(m\ge1\)，末步后的权重来自 (2) 或第 4 节。若 \(m\ge2\) 则此处 \(W^-\ge0,\ W^+\ge0\)。令\par
+\[
+ \rho=\frac{M^2}{S^2},\qquad
+ Z=(1-\rho)D_2+\rho D_3 .
+\]
+因 \(M^2>h\)，有 \(\rho>1/2\)。无论 \(m\) 是否为一，在全局段末端总有 \(D_1>Z\)。未作过渡时第一项为正而其余非正，作了过渡则用 \(D_1>D_2>D_3\)。\par
+从末端起，对第 \(m\) 步到第 2 步依次按 (8) 回推权重，保留第 1 步单独检验。在全局段每个正深度 \(i\)，置 \(\alpha=2i\theta\)，定义\par
+\[
+ V=X_i^\top D X_i,\quad
+ F=(D_1-Z)\cos\alpha\sin\alpha,\quad
+ E_i=(D_2-D_3)\sin\alpha .
+\]
+回推保持 \(V\) 与 \(F>0\) 不变，且 \(E_{i-1}=-E_i\)。这是因为全局一步在第一轴与 \(q=(0,\sqrt h,M)/S\) 张成的平面旋转 \(2\theta\)，在正交方向 \(q_\perp=(0,M,-\sqrt h)/S\) 取负。\(DX_i\) 在 \(X_i,\ \partial_\alpha X_i,\ q_\perp\) 上的坐标分别为 \(V,-F,\sqrt{\rho(1-\rho)}E_i\)。因此权重必有下式\par
+\[
+ \begin{aligned}
+ D_1&=V+F\tan\alpha,\\
+ D_2&=V-F\cot\alpha+\rho E_i/\sin\alpha,\\
+ D_3&=V-F\cot\alpha-(1-\rho) E_i/\sin\alpha .
+ \end{aligned}\tag{12}
+\]
+下面只考虑 \(m\ge2\)。在 \(i=m\) 处，(3) 两个不等式恰为\par
+\[
+ F\ge
+ \begin{cases}
+ \rho E_m\sin((2m+1)\theta)/\sin\theta,&E_m\ge0,\\
+ \rho |E_m|\sin((2m-1)\theta)/\sin\theta,&E_m<0 .
+ \end{cases} \tag{13}
+\]
+事实上 \(p=\cos\alpha,\ Mr=\rho S\sin\alpha\)，而 \(S=\cot\theta\)。在 \(2\le i\le m\) 上，置 \(U_i=\sin((2i-1)\theta)/\sin\theta>0\)。由 (12)，三项从 \(i-1\) 至 \(i\) 同时不减，当且仅当\par
+\[
+ F\ge\max\{-\rho E_i,\ (1-\rho)E_i\}\,U_i .\tag{14}
+\]
+这里用到 \((\sin\alpha+\sin(\alpha-2\theta))/\sin(2\theta)=U_i\)。因 \(m<G\)，\((2m+1)\theta<\pi/2\)，所以 \(U_i\) 递增。由 \(|E_i|=|E_m|\)、\(\rho>1/2\)，(13) 的任一行都蕴含 (14)。每一步的 \(\eta>0\) 来自 \(f=X_{i-1}\) 的正性，故满足 (7) 并取等。\par
+回到第一次查询。任何算法第一次查询后的质量都是初值与完整全局一步所得质量的凸组合，见\hyperlink{part2}{单步反射}第 3 节。第一步后 \(D_1>Z\)，故初值对应的权重 \(D_1\) 严格大于完整一步的 \(V\)。这说明任何算法第一次查询后的加权值都至少为 \(V\)。也包括 \(m=1\)，此时无需 (13)。\par
+\sect{7. 同时得到两个不等式}
+每步取等，故 \(V\) 是末端加权值。末端剩余角为零，对角权重是 \((1/p_*,-\lambda/(h s_*),0)\)。注意 \(s_*>0\)，因为全局段至少一步，过渡后 \(Y>0\)，局部段只增加第二长度。故所有竞争路径均有\par
+\[
+       p^2/p_*-\lambda s^2/s_*\ge p_*-\lambda s_*=v>0 .
+\]
+这就给出了式 (1) 的第一行。在 \(\lambda=1\) 时，右侧为正且 \(p_*/s_*>1\)，所以 \(p>s\)，排除所有零错且必须作答的算法，完成第 3 节所需的第一次论证。此后 \(\lambda<1\) 的证明中同样已知任意算法 \(p>s\)。\par
+展开\par
+\[
+ (p-\lambda s)^2-v\left(p^2/p_*-\lambda s^2/s_*\right)
+          =\lambda\,\frac{(s_*p-p_*s)^2}{p_*s_*}\ge0 .
+\]
+于是 \(p-\lambda s\ge v\)。若 \(\lambda>0\) 且取等，则 \(s_*p=p_*s\)，结合差值等于 \(v>0\)，可知 \(p=p_*,s=s_*\)。这也证明了第一节的唯一性。所谈的唯一性仅针对末端长度。\par
+\page{04}{完整曲线}{拒答和错误的整条最优曲线}\hypertarget{part4}{}
+\sect{1. 只需求一个实参数}
+沿用\hyperlink{part2}{读出引理}和\hyperlink{part3}{加权最优定理}中的 \(K,b,T,h=K-1\)，记 \(R_*\) 为零错误所需的最低拒答率。以下所有概率都按截止点统计，不限制内部是否亮出过中间结果。若中间已经报出不可撤回的答案，最终按该答案记。\par
+\badge{定理。} 先设 \(K\ge3,b\ge2,T\ge1\)，且给定预算不能保证报对。用加权最优定理在各个 \(0\le\lambda\le1\) 下的解记\par
+\[
+  p=p(\lambda),\qquad s=s(\lambda),\qquad
+  \mu(\lambda)=\lambda p/s .
+\]
+这里的 \(p,s\) 是终点长度中的第一项和第二项除以 \(\sqrt h\) 后的值。存在唯一 \(\lambda_0\in(0,1)\) 满足 \(\lambda_0 p(\lambda_0)=s(\lambda_0)\)。有\par
+\[
+         \boxed{\quad R_*=p(\lambda_0)^2-s(\lambda_0)^2 .\quad}     \tag{1}
+\]
+在 \(\lambda_0\le\lambda\le1\) 的范围内，下面两式按顺序给出拒答率和最小联合错误率，\par
+\[
+   \boxed{\quad R=(1-\lambda^2)p^2,\qquad
+        E_T(R)=\frac hK(\lambda p-s)^2 .\quad}                    \tag{2}
+\]
+第一式从 \(R_*\) 连续严格下降至零，给定 \(R\in[0,R_*]\) 时恰有一解。其余 \(R\ge R_*\) 的最优值是零。每个点都能逐输入实现。给定 \(R\) 与允许的错误率，最少查询次数就是满足误差要求的首个预算，可在零与保证正确的预算之间二分，因为多出的一次可以闲置。\par
+\badge{策略。} 先根据 \(\lambda\) 安排全局查询、至多一个过渡和块内查询。然后将末态均匀分量的振幅乘以 \(\lambda\)，其余部分保持原样。削掉的平方长度 \((1-\lambda^2)p^2\) 单独导向拒答。其余分支直接读块。超过零错门槛时也可以只用门槛处的策略，再随机删去一部分答案。\par
+\sect{2. 竞争算法的下界}
+令 \((P,\sqrt h\,S,Z)\) 为任意竞争算法在读出前的长度，\(P',\sqrt h\,S'\) 为只保留作答后的前两长度。对任意 \(\lambda\)，加权最优定理和拒答质量至多为 \(R\) 给出\par
+\[
+     P'^2-\mu S'^2\ge P^2-\mu S^2-R
+           \ge p^2-\mu s^2-R .                                   \tag{3}
+\]
+若零错误，正确分量满足 \(P'=S'\)。故在 \(\mu=1\) 处必须 \(R\ge p^2-s^2\)，由读出引理可达。这证明了式 (1)，只需随后验证相应参数存在。\par
+当 \(\mu\ge1\)，分别用读出证明和平方恒等式，\par
+\[
+ \begin{aligned}
+ \frac K h E&\ge(P'-S')^2\\
+  &= (1-1/\mu)(P'^2-\mu S'^2)+\frac1\mu(P'-\mu S')^2\\
+  &\ge (1-1/\mu)(p^2-\mu s^2-R).
+ \end{aligned}                                                     \tag{4}
+\]
+因此任何一个试取的参数都给出对所有 \(R\) 有效的线性下界，可再与零取大。取 \(R=(1-\lambda^2)p^2\)，用 \(P'=\lambda p=\mu s,\ S'=s\) 的滤波读出，式 (4) 取等，得到式 (2)。在 \(\mu>1\) 时，达到该值还必须有 \(P'^2-\mu S'^2=p^2-\mu s^2-R\) 及 \(P'=\mu S'\)。由此解得 \(S'=s,P'=\lambda p\)，再由式 (3) 中各步取等得 \(P=p,S=s\)。所以在有正错误的每一个最优点上，末端长度被唯一确定。\par
+\sect{3. 各参数如何衔接}
+由单步反射表示，长度轨迹可达集是有限个闭有界约束所定义的集合向末端的投影，因而紧。加权最优定理给出的 \(p-\lambda s\) 最小点在 \(\lambda>0\) 唯一。任一收敛参数列的终点聚点都要最小化极限目标，所以 \(p,s\) 连续。靠近零时第一轮测试 \(W^-\) 仍为正，一直选全部全局查询，连续性也成立。\par
+取 \(\lambda_1<\lambda_2\)，以数字下标记对应值。交叉应用两次最优性，有\par
+\[
+ \lambda_1(s_2-s_1)\le p_2-p_1\le\lambda_2(s_2-s_1).
+\]
+故 \(s,p\) 均非降。同样交叉应用平方下界，\par
+\[
+       \mu_1(s_2^2-s_1^2)\le p_2^2-p_1^2\le\mu_2(s_2^2-s_1^2).
+\]
+若 \(s_2>s_1\)，得到 \(\mu_2\ge\mu_1\)。若 \(s_2=s_1\)，则 \(p_2=p_1\)，此时 \(\mu_2>\mu_1\)。又 \(\mu(0)=0\)，\(\mu(1)>1\)。至少一个参数满足 \(\mu=1\)。\par
+\badge{不可能出现一段不变的 \(\mu\)。} 选取规则在每个候选步的测试都是 \(\lambda\) 的仿射式与零的比较。比如 \(J(-1)\) 中的 \(P,Y,R\) 取自固定的一步，分母 \(hY\) 恒正。因而 \([0,1]\) 可分成有限段，每个开段内部的步数和过渡有无固定。没有过渡时 \(p,s\) 为常数，\(\mu\) 严格增加。\par
+有过渡时，照加权定理式 (6) 记 \(H=1+M^2,\ L=A+MB\)，令 \(t>0\) 是过渡前第一长度与第二长度除以 \(\sqrt h\) 后的差。由该式直接代入，\par
+\[
+ \begin{aligned}
+  v(\lambda)=p-\lambda s&=U(\lambda)-\sqrt{W(\lambda)},\\
+  U&=(A M^2-MB)t/H,\\
+  W&=\frac{(H-M^2 t^2)(hL^2+H C^2)}{hH^2}.
+ \end{aligned}                                                      \tag{5}
+\]
+这里 \(U\) 为一次或常数式，\(W>0\) 至多二次，且 \(v>0\)，因此 \(U>0\)。若 \(\mu=m>0\) 在某开区间不变，由交叉平方下界可知 \(p^2-ms^2=a>0\) 也不变。又 \(s=\lambda p/m\)，有\par
+\[
+              v=\sqrt{a(1-\lambda^2/m)} .
+\]
+结合式 (5) 得 \(2Uv=U^2+a(1-\lambda^2/m)-W\)。这会使 \(v\) 是有理函数。但有理函数的平方不可能等于有两个单根的二次多项式，因等式在开区间成立就意味着清分母后是多项式恒等式。矛盾。因此 \(\mu\) 连续严格增加，\(\lambda_0\) 唯一。\par
+\badge{拒答率也没有折返。} 若 \(\lambda_0\le\lambda_1<\lambda_2\le1\) 给出相同的 \(R\)，则 \(\mu_2>1\)。两条构造都已按式 (4) 达到同一最小错误率。由第 2 节的取等条件，它们应有相同的 \(p,s\)。但对同一个正 \(p\)，\((1-\lambda^2)p^2\) 严格下降，矛盾。故连续的拒答率函数为单射，根据两端值知它严格下降。定理得证。\par
+\sect{4. 曲线的弯曲和策略切换}
+对 \(0<R<R_*\)，式 (4) 给出一条在 \(R\) 处相切的支撑直线。相邻两点的割线斜率介于它们各自的支撑线斜率之间。由连续性，\par
+\[
+             E_T'(R)=-\frac hK(1-1/\mu(\lambda(R))) .             \tag{6}
+\]
+该导数严格增加，故有正错误的部分严格凸。左端有相应的右导数，在 \(R_*\) 处导数趋于零，与水平段光滑相接。即使查询次序切换，曲线仍有连续一阶导数。混合两个不同的正误差最优策略，只能得到两点间的弦，其内部严格落在最优曲线之上。\par
+对于同一末态长度的两点，只需改变测量即可走过中间一段。若两个端点的长度不同，正错误区的取等条件禁止同一查询态同时达到两个最优值。\hyperlink{part1}{十二地址算例}还给出一个从必须回答到零错拒答都能手算的严格区别。\par
+\sect{5. 其余规模}
+\badge{零次及已能保证正确的情形。} \(T=0\) 时 \(E_0(R)=h(1-R)/K,\ R_*=1\)。若已能保证报对，\(E_T(R)=0,\ R_*=0\)。\(K\ge3,b\ge2\) 时能否保证报对由加权定理的 \(\lambda=1\) 测试和全局上限 \(G\) 给出。\par
+\badge{两等块。} 若 \(K=2,b\ge2\)，按\hyperlink{part7}{两等块定理}令 \(c=\cos(\min\{2T\arcsin(1/\sqrt b),\pi/2\})\)，得\par
+\[
+    p=(1+c)/2,\quad s=(1-c)/2,\quad R_*=c,\qquad
+    E_T(R)=\tfrac12\left(\sqrt{(p^2-R)_+}-s\right)_+^2.
+\]
+这时一条固定的局部策略足够。最低的拒答率与允许出错时的整条曲线都由这同一对长度给出。\par
+\badge{单点块。} \(b=1\) 时令 \(\theta=\arcsin(1/\sqrt K)\)，\(G=\lceil(\pi/2-\theta)/(2\theta)\rceil\)。若 \(T\ge G\)，全局迭代并混合闲置可保证报对。否则\par
+\[
+  p=\cos(2T\theta),\quad s=\sin(2T\theta)/\sqrt h,\quad
+  R_*=p^2-s^2,\quad
+  E_T(R)=\frac hK\left(\sqrt{(p^2-R)_+}-s\right)_+^2 .
+\]
+事实上，对第一长度 \(P\) 的任意单步，读出引理式 (3) 的二维反射给出 \(P'\ge P\cos(2\theta)-\sqrt{1-P^2}\sin(2\theta)\)。 这是对第一层的主动和闲置向量使用反三角不等式，原第一层的两部分分别乘以 \(\cos(2\theta)\) 和一，第二层的贡献至多为第二长度乘以 \(\sin(2\theta)\)。故在 \(T<G\) 时逐步有 \(P\ge p\)，另一长度相应至多为 \(\sqrt h\,s\)。全局迭代取等，应用读出引理即可。\par
+上述两种固定长度的非平凡情形，令 \(\lambda_0=s/p\)，仍可直接用式 (1)、(2) 及式 (6)。此时式 (4) 最后一行作为曲线的支撑线，只需在固定 \(p,s\) 的显式公式上验证，不必把加权最优定理延伸至这两个特例。\par
+\page{05}{精确判定}{最优概率的代数次数与有理门槛的精确判定}\hypertarget{part5}{}\baselineskip=15pt\parskip=2pt
+\sect{1. 三个不同的代数界}
+\badge{定理。} 在等长块问题中，对任意整数 \(K\ge2,b\ge1,T\ge0\)，若 \(R\) 是有理数，则最小联合错误率 \(E_T(R)\) 在有理数域上的次数至多为八。特别地，\(R=0\) 时至多为二。零错误所需的最低拒答率 \(R_*\) 的次数至多为四。给定两个有理数 \(R,\epsilon\)，可用有限次有理运算和比较，严格区分 \(E_T(R)<\epsilon,\ E_T(R)=\epsilon,\ E_T(R)>\epsilon\)。\par
+\hyperlink{part6}{根式与首个规模}给出八次和四次的取等例子，还表明八次上界不能一概改写成根式公式。这里的次数度量精确答案的代数复杂度，并不直接限制近似计算的速度。\par
+\sect{2. 过渡段中的两条长度}
+零次、准确完成、单点块与两等块均可按\hyperlink{part4}{完整曲线第 5 节}直接计算。其余情形，将 \(\lambda\) 轴按\hyperlink{part3}{加权查询第 1 节}的仿射判断分段。用\par
+\[
+  x=\cos(n\delta),\qquad y=\sin(n\delta)/\sqrt{b-1}
+\]
+及对应的全局角量，它们都是有理数。事实上一步在参数 \(D\) 下的两项是 \((1-2/D,2/D)\)，角度相加对应\par
+\[
+         (a,b)(c,d)=(ac-(D-1)bd,ad+bc).
+\]
+块内取 \(D=b\)，全局取 \(D=N\)。因此每个测试乘掉正分母后都是有理仿射式，所有切换点为有理数。没有过渡时长度 \(p,s\) 恒定且有理，有过渡时使用\hyperlink{part4}{完整曲线式 (5)}，写\par
+\[
+ v=p-\lambda s=u-w\lambda-\sqrt W,\qquad
+ W=a+2d\lambda+c\lambda^2 .
+\]
+这里 \(a,d,c,u,w\) 为有理数。\(W\) 是两个线性无关的仿射式 \(L,C\) 的正权平方和，故 \(a,c>0,\ ac>d^2\)。事实上 \(L(0)>0,\ L'\ge0\)，而 \(C(0)\ge0,\ C'<0\)。对于 \(L'= (x-1)/K+\sqrt{b-1}\sin(n\delta)\)，由 \(0\le n\delta<\pi/2\) 即得非负。又 \(u>0\)，因为 \(M^2A(0)\ge h(b-1)>\sqrt{b-1}\ge MB(0)\)，过渡前差值为正。\par
+最小值函数的割线斜率介于两端的 \(-s\) 之间，由 \(s\) 连续得 \(v'=-s\)。于是\par
+\[
+  p=u+V/\sqrt W,\quad s=w+Z/\sqrt W,\qquad
+       V=-a-d\lambda,\quad Z=d+c\lambda .                          \tag{1}
+\]
+各分段的表达式可按连续性用于两端。在常值段可另取 \(W=1,V=Z=0\)，\(u=p,w=s\)。\par
+\badge{零错门槛。} 写 \(A=\lambda u-w,\ B=\lambda V-Z\)。\(\lambda_0p=s\) 等价于\par
+\[
+                    B+A\sqrt W=0 .                                  \tag{2}
+\]
+消根得到 \(B^2-A^2W=0\)，次数至多四。在过渡段中它并非零多项式，因为 \(W\) 有两个不同的复根，且 \(A\) 非零。若 \(A\ne0\) 于所求根，\(\sqrt W=-B/A\) 落在 \(\mathbb{Q}(\lambda_0)\)。若该处 \(A=0\)，则 \(\lambda_0=w/u\) 有理。两种情况下 \(R_*=p^2-s^2\) 的次数均至多四。\par
+\badge{正错误点。} 有理 \(0<R<R_*\) 对应\par
+\[
+ \begin{aligned}
+  C_0+C_1\sqrt W&=0,\\
+  C_0&=RW-(1-\lambda^2)(Wu^2+V^2),\\
+  C_1&=-2(1-\lambda^2)uV .
+ \end{aligned}                                                       \tag{3}
+\]
+于是 \(C_0^2-WC_1^2=0\)，次数至多八。过渡段 \(u>0,V(0)=-a<0\)，所以消元多项式同样不恒为零。若所求根处 \(C_1=0\)，则 \(V=0\)，\(\lambda\) 有理。否则 \(\sqrt W=-C_0/C_1\)。由此 \(E_T(R)=h(\lambda p-s)^2/K\) 次数至多八。\(R=0\) 取 \(\lambda=1\)，只需一次开方。常值段均从读出公式直接得到所列界。\par
+\sect{3. 精确区分相等和非常接近}
+精确程序使用两条原始带根式的式子选择正确的实根。对于 \(T>0\) 且不能保证正确的预算，令\par
+\[
+ F(\lambda)=\min\{\lambda p-s,\ R-(1-\lambda^2)p^2\}.
+\]
+当 \(R>0\)，它在 \((0,1)\) 内恰有一个零点 \(\alpha\)，在此前为负、此后为正。事实上在 \(\lambda_0\) 以前第一项严格为负。此后第一项为正，第二项严格增加。若 \(R\ge R_*\)，所求点就是 \(\lambda_0\)。故不必事先决定能否零错，无论哪种情形都有\par
+\[
+ E_T(R)=\frac hK(\alpha p(\alpha)-s(\alpha))^2 .
+\]
+当 \(R=0\) 直接在 1 处判定。\par
+先对全部有理切换候选点二分。恰好命中零点就直接用有理数与一次开方比较。否则在包含解的开段中，将式 (2)、(3) 的两个消元多项式相乘，除去重因子，得到次数至多十二的多项式 \(G\)。常值段可直接用原式代 \(W=1\) 或用同样的消元。继续按原始 \(F\) 的符号二分，直到区间端点的 \(G\) 异号，且区间算术能确认 \(G'\) 全段不变号且非零。因 \(\alpha\) 是单根，该过程必定命中或停止。这样就排除了其他段的根和平方带来的增根。\par
+若要确定另一有理多项式 \(q\) 在 \(\alpha\) 的符号，先求 \(G,q\) 的最大公因式。它在隔离区间两端异号，当且仅当 \(q(\alpha)=0\)。排除了相等后，收缩原区间就能确定正负。对 \(a+b\sqrt W\) 的符号，只需看 \(a,b\) 及 \(a^2-Wb^2\) 的符号。最后检验\par
+\[
+        K\epsilon W-h(A\sqrt W+B)^2
+\]
+即可。这给出不会因恰好等于门槛而无限等待的有限算法。这里没有给出统一的位复杂度估计。\par
+\sect{4. 数值区间与使用方法}
+区间程序另外实现了较快的逼近。选试探参数，按\hyperlink{part4}{完整曲线式 (4)}给下界，按该次实际可行路径和指定拒答率给上界。若 \(\lambda p\ge s,\ R<p^2-s^2\)，在下界尚未与零取大时，两界之差恰为\par
+\[
+ \frac hK\frac{s}{\lambda p}\left(\sqrt{p^2-R}-\lambda p\right)^2 .
+\]
+试探点逼近正确位置时，间隙缩小。若 \(\lambda p<s\)，只使用零下界。零错阈值的上界可用任何试探点的 \(p^2-s^2\)，下界则在 \(\lambda p\ge s\) 时取 \(p^2-\lambda ps\)，这是把正确分量两长度相等代入完整曲线式 (3) 得到的。\par
+程序只在有理外包区间的宽度达标时返回，设置了迭代上限，未证明该上限对所有输入均足够。遇到上限会明确报错。对精确判定可用上节的独立入口，若需要保底的有理区间也可以用精确判定二分误差目标。一次运行示例如下。\par
+{\small
+\begin{verbatim}
+python -B abstain.py 3 9 3 --reject 1/100 --digits 18
+python -B abstain_decide.py 4 3 2 --reject 5/81 --error 0
+python -B abstain_decide.py 3 9 3 --reject 1/100 --error 1/30000
+\end{verbatim}
+}
+第一行同时给出误差及零错所需拒答的区间和一条近似策略。第二行恰好取等，第三行有严格余量。所有输入概率使用分数或十进制字符串。早期版本的负过渡参数输出用向下取整拆分整数和小数部分，可能将约负 0.348 显示成约负 1.652。现已改为先分离符号，加入负数显示复核。误差和拒答率的运算、正数显示均未受影响。\par
+\page{06}{无根式解}{第一次不能用根式写出最优误判率的是 27 个地址}\hypertarget{part6}{}\baselineskip=15.5pt\parskip=2.7pt
+\sect{1. 精确概率的代数限制}
+采用\hyperlink{part2}{本卷读出模型}。根式表达指以有理数为起点，有限次使用加、减、乘、除和任意正整数次开方，允许复数中间量。\par
+\badge{定理。} \(K=3,b=9,T=3,R=1/100\) 时，等长块量子部分搜索的最小联合错误概率 \(E\) 满足\par
+\[
+        0.00003320991714439648<E<0.00003320991714439649 .
+\]
+它的最小多项式次数为八，分裂域在有理数域上的伽罗瓦群为 \(S_8\)。因此 \(E\) 不能用根式表示。对于每一个有理拒答率，只要 \(N<27\) 或 \(T<3\)，等长块问题的最小错误率都能用根式表示。故上述例子同时达到这两个最小规模。\par
+这里限制的是概率的精确表达形式。其数值仍可以按任意给定的精度逼近。有理门槛比较也可\hyperlink{part5}{精确判定}。这没有给出任何超出标准量子计算模型的加速。\par
+\sect{2. 从三次查询确定唯一实根}
+第二至四章给出查询端的充要证明。为具体选出本例用到的那一段，先在 \(\lambda=1\) 下检验预算。三次尚不能准确完成，四次可以。以下计算也可直接从三个步骤重建。\par
+写 \(t=\lambda\)，按\hyperlink{part3}{加权选择规则}，把每轮的 \(W^-\) 乘以 \(hs\)，将试探步的 \(J(-1)\) 乘以 \(hY\)，两个正分母都被清除。每个表达式是 \(t\) 的仿射函数，下表依次列出它们在 0 和 1 的值。\par
+\[
+ \begin{array}{c|rr|rr}
+ n& W_0 & W_1 & J_0 & J_1\\ \hline
+ 0&7084/19683&-70099/19683&5428/6561&-13633/6561\\
+ 1&7372/6561&-3967/6561&3772/2187&1955/2187
+ \end{array}
+\]
+所以 \(7372/11339<t\le1\) 时结构都是一次全局、一次过渡、一次块内。置\par
+\[
+  D=3686+2944t+5819t^2,\qquad w=\sqrt{3686/D}.
+\]
+将过渡前的 \(p=25/27,\ s=2/27\) 代入选择式，再转一次块内，得到\par
+\[
+ \begin{aligned}
+ p(t)&=(4232-(1843+736t)w)/6075,\\
+ s(t)&=(1472+(1472+5819t)w)/12150,\\
+ \kappa(t)&=(27(73+46t)w-1679)/200 .
+ \end{aligned}                                                     \tag{1}
+\]
+代 \(t=1\) 得 \(p(1)>s(1)\)，这验证上述三次未饱和的判断。式中 \(t\) 是终端滤波比例，\(\kappa\) 是查询过渡系数，两者不同。取\par
+\[
+          (1-t^2)p(t)^2=1/100,\qquad 97/100<t<98/100 .             \tag{2}
+\]
+区间两端均有 \(tp(t)>s(t)\)，式 (2) 左端在这两端分别大于和小于右端。用式 (1) 代入后均是一个正根式和有理数的比较。根据\hyperlink{part4}{完整曲线定理}，所求根存在且唯一，且\par
+\[
+                         E=\tfrac23(tp(t)-s(t))^2 .                \tag{3}
+\]
+数值上 \(t\) 约为 \(0.9764978658\)，\(\kappa\) 约为 \(0.3877727643\)。计算最小多项式前已经指定了正确的实根，后续消元的其他根对最优性无影响。\par
+\sect{3. 直接检验错误率本身的八次多项式}
+写 \(a=4232,\ b_0=1843+736t,\ q=6075\)。把式 (2) 写为 \(A=Bw\)，其中\par
+\[
+ \begin{aligned}
+  A&=100(1-t^2)(a^2D+3686b_0^2)-q^2D,\\
+  B&=200(1-t^2)ab_0D .
+ \end{aligned}
+\]
+取 \(A^2-3686B^2/D\) 的本原部分为 \(F\)，首项系数取正。分母 \(D\) 整除 \(B\)。这是八次多项式，常数项为 28721423213719236，首项为 113251525540249600。以 \(w=A/B\) 回代式 (1)、(3)，将所得有理函数记为 \(P/Q\)。在式 (2) 的区间里 \(B>0\)。\par
+令 \(Y(X)=\sum_{j=0}^8y_j X^j\)，系数从常数至八次项依次如下。\par
+{\small
+\begin{verbatim}
+174227277607780688876231873665521489
+-5247423224474112915476210427653637318600
+35552016223307197548190527874567969435000
+71783733184938019999737507409872880500000
+450102506278384810902053454552731306250000
+-313291112010839743272823418785537500000000
+-465496761190416829447087919719125000000000
+-1038896888514872374881128615625000000000000
+1272833182740823527805344140625000000000000
+\end{verbatim}
+}
+一项纯有理数的核对是\par
+\[
+                 \sum_{j=0}^8 y_j P^jQ^{8-j}\equiv0\pmod F .
+\]
+具体计算可以将九列 \(P^jQ^{8-j}\) 分别除以 \(F\) 取余，每列只有八项，做线性消元求出上述整数关系。因此 \(Y(E)=0\)。复算程序用代数章的等价表示构造分子分母，并用相同的余式消元重建系数。\par
+\badge{三个素数的检验。} 下表将 \(Y\) 模各素数后先除首项系数，所列因子都用常数在前的升幂系数表。\par
+\[
+\begin{array}{c|l|c}
+  &\qcc{不可约因子}&\qcc{次数}\\ \hline
+ 37 &(7,14,1,10,6,18,22,14,1)&8\\
+ 17 &(14,1),\ (11,3,11,12,1,5,0,1)&1+7\\
+ 31 &(4,1),\ (4,21,1),\ (5,17,30,1,11,1)&1+2+5
+\end{array}
+\]
+程序逐行相乘核对。对次数 \(d\) 的因子 \(f\)，在素数 \(\ell\) 下检查 \(1\le i\le\lfloor d/2\rfloor\) 的所有 \(\gcd(f,X^{\ell^i}-X)=1\)。若 \(f\) 可约，必有次数不超过 \(d/2\) 的不可约因子，它整除对应的 \(X^{\ell^i}-X\)，矛盾。模 37 的不可约性证明 \(Y\) 在有理数域上不可约。\par
+由 \href{https://kconrad.math.uconn.edu/blurbs/gradnumthy/galois-Q-factor-mod-p.pdf\#page=1}{Dedekind 分解定理}，各无重分解给出伽罗瓦群中相同长度的循环类型。若须用首一整系数版本，可把最高系数 \(a_8\) 乘到各根上，相应多项式 \(a_8^7Y(X/a_8)\) 首一。三个素数均不整除 \(a_8\)。群传递且有一个七循环，故任一点的稳定子在其余七点上传递，即群二重传递。类型 \(1+2+5\) 的元素取五次幂得到一个换位。由二重传递，所有换位都是该换位的共轭，故群为 \(S_8\)。这个群不可解，由\href{https://people.math.harvard.edu/~ctm/home/text/class/harvard/123/23/html/home/course/course.pdf\#page=107}{根式可解判据}，不可约多项式 \(Y\) 的根不能由有理数用根式表示。这一论证直接用于 \(E\)，排除了参数较复杂而最终概率化简的可能。\par
+\sect{4. 为什么不会更早出现}
+以下只考虑尚不能保证报对的预算，否则最优错误为零。零次、两等块、单点块均有根式公式。在其他规模，若加权选择没有过渡，\(p,s\) 均为有理数，读出只需平方根。若有过渡但其后块内段长度为零，\hyperlink{part5}{代数章}中的式 (1) 特化为\par
+\[
+   W=a+c\lambda^2,\qquad p=u-a/\sqrt W,\qquad
+   s=c\lambda/\sqrt W,\qquad a,c>0.
+\]
+这是由于此时加权系数 \(A=1,C=-\lambda,B=0\)。正误差点令 \(z=\sqrt W\)，则\par
+\[
+            c R z^2=(a+c-z^2)(uz-a)^2 .
+\]
+这是至多四次的有理系数方程，因此 \(z,\lambda,p,s\) 及 \(E\) 都能用根式表示。若所需拒答率已足够零错，则结论直接成立。每次过渡之前至少一次全局查询，因此 \(T\le2\) 已全部覆盖。\par
+按全局上限 \(G\)，\(N\le20\) 时至多三次即可准确完成，\(21\le N\le26\) 时至多四次。可用全局角的 \(\cos(2j\theta)\le\sin(2j\theta)/\sqrt{N-1}\) 在首次相交处核对，或用 \(G\) 随 \(N\) 单调并检查 20、26。现在只剩后一段的 \(T=3\)。\par
+{\color{accent}\(\bullet\)} \((K,b)=(3,7),(3,8),(4,6)\) 先全局两次、再块内一次。末端差依次为 \(-187/1029,-5/72,-1/54\)。据读出引理混合闲置可准确完成。\par
+{\color{accent}\(\bullet\)} 其余 \(K\ge3,b\ge2\) 的七组见下表。列出 \(n=0\) 过渡测试 \(hYJ(-1)\) 在 \(\lambda=0,1\) 的值。\par
+\[
+ \begin{array}{c|rr}
+ (K,b)&0&1\\ \hline
+ (7,3)&964/441&1039/441\\
+ (11,2)&290/121&481/121\\
+ (6,4)&15/8&13/12\\
+ (8,3)&245/108&67/27\\
+ (12,2)&22/9&73/18\\
+ (5,5)&4888/3125&251/3125\\
+ (13,2)&420/169&697/169
+ \end{array}
+\]
+这是有理仿射式，两端都正。选取规则必在 \(n=0\) 停止，前面的四次方程已覆盖。这里对所有有理拒答率同时成立，无需求每一个值。结合第 3 节，最小性得证。\par
+\sect{5. 零错拒答率的四次上界也能达到}
+取 \(K=4,b=11,T=4\)。此时准确完成要五次。零错门槛的参数落在 \(0.95<\lambda_0<0.96\)，由 \(\lambda p-s\) 在区间两端分别为负、正即可检验。该区间落在 \(1587/3011<\lambda<1\) 的有过渡分段内，两次全局、一次过渡、一次块内。按代数章式 (2) 消根，再回代 \(R_*=p^2-s^2\)。前者和后者的多项式按升幂列出如下。\par
+{\small
+\begin{verbatim}
+-3761100 -92664600 -105900941 2387400 226740000
+
+76311107249711278761
+-5463266907428258294476
+58063183377453383624638
+-202779423687212792042172
+159953094101931230850849
+\end{verbatim}
+}
+后者模 19 首一化后是 \(X^4+5X^3+9X^2+14X+10\)，按第 3 节的办法可检查不可约。因此 \(R_*\) 确有四次，外包区间是\par
+\[
+           0.01679109381458440297<R_*<0.01679109381458440298 .
+\]
+没有声称这是拒答率达到四次的最小规模。\par
+\baselineskip=16pt\parskip=3.5pt\page{07}{一半边界}{允许拒答的部分搜索 · 两等块及任意一半的精确曲线}\hypertarget{part7}{}
+\sect{1. 截止前能答对多少}
+在 \(N\ge2\) 个地址中恰有一个标记。每次可对任一地址作一个标准位查询，允许辅助空间、相干闲置及中途测量。各块长为 \(n_i\)，记 \(p_*=\max_i n_i/N\)。截止到第 \(T\) 次查询，算法可以报告标记所在块，也可以暂不回答。若算法还将继续，则把所有未答分支在这一时刻合并记作拒答。\par
+以均匀标记地址取平均，记截止前答对、答错、未答的概率分别为 \(P,E,R\)，因此 \(P+E+R=1\)。全文固定 \(R\in[0,1]\)。若 \(R<1\)，作答条件下的错误率为 \(E/(1-R)\)。各个 \(T,R\) 单独优化，结论不要求同一算法同时达到所有截止点。\par
+记 \(r_+=\max(r,0)\)，并置\par
+\[
+ \beta=2\arcsin\sqrt{2/N},\quad x=\min(T\beta,\pi/2),\quad
+ c=\cos x,\quad B_0=(1+c)/2,\quad A_0=(1-c)/2 ,
+\]
+\[
+ D(c,R)=\left(\sqrt{(B_0^2-R)_+}-A_0\right)_+,\qquad
+ e(c,R)=\tfrac12 D(c,R)^2 .
+\]
+\badge{定理一。} 对所有 \(p_*\le1/2\) 的分拆，包括奇数总长，\par
+\[
+             E\ge e(c,R),\qquad P\le 1-R-e(c,R).                    \tag{1}
+\]
+这一结论有以下取等和严格性结果。\par
+{\color{accent}\(\bullet\)} \badge{只要有一个块恰占一半，另一半任意细分，式 (1) 均可取等。} 甚至可以要求每个输入的拒答率都是 \(R\)。两等块时，每个输入的答对率、答错率也都能同时取得式 (1) 的值。另一半有细分时，式 (1) 的答对和答错采用均匀平均。\par
+{\color{accent}\(\bullet\)} \badge{最大块严格小于一半且 \(R<c\) 时，式 (1) 严格。} 取平面方向构造第 3 节的二阶矩最大特征值 \(\kappa\)，可使\par
+\[
+       E\ \ge\ \frac{D(c,R)^2}{1+\kappa},\qquad
+       \frac{1-\kappa}{\kappa}\ \ge\ \frac{3}{4N}.                 \tag{2}
+\]
+{\color{accent}\(\bullet\)} 若 \(T\ge2,\ T\beta\le\pi/2,\ p_*<1/2\)，恰取 \(R=c\) 也无法零错。具体地令\par
+\[
+ \zeta=\frac{1-\kappa}{\kappa},\qquad
+ c_+=\cos\!\left(T\beta-\frac{\beta\zeta}{64N^2}\right)>c .
+\]
+则式 (2) 中还可将 \(c\) 换成 \(c_+\)。特别地，零错必有 \(R\ge c_+\)。反过来，当 \(T=1,\ N\ge4\) 时，每一种分拆都能在 \(R=c\) 零错。故严格性随次数和拒答点而变。\par
+\badge{直接读数。} \(R=0\) 给出错误下界 \(c^2/2\)。要求零错时，截止前能答出的概率至多为 \(1-c\)。更一般地，给定联合错误上限 \(\epsilon\ge0\)，记 \(\nu=\sqrt{2\epsilon}\)。式 (1) 对能达到此上限的要求等价于\par
+\[
+        R\ge(1+\nu)(c-\nu)_+ .
+\]
+这是将 \(D(c,R)\le\nu\) 平方整理所得。因而 \(p_*=1/2\) 时最小次数恰为\par
+\[
+ \boxed{\quad
+ T_{\epsilon,R}
+ =\left\lceil
+     \frac{\arccos\big(\min\{1,\nu+R/(1+\nu)\}\big)}{\beta}
+  \right\rceil .
+ \quad}                                                            \tag{3}
+\]
+若只规定拒答率至多 \(R\)，同一式子也成立。对其余不过半的分拆，右边仍是下界。两等块时这还给出每个输入都须满足两项概率上限的答案，因为平均下界有效且有逐输入相同的实现。\par
+例如 \(N=20,\ T=1\)，取 \(R=8/25\)。则 \(c=4/5,\ A_0=1/10,\ B_0=9/10\)，故 \(E\ge9/50,\ P\le1/2\)。两等块和 \((10,1^{10})\) 都能取等。最大块至多 9 时，任一算法在同一拒答率下的平均答对率都严格低于一半。\par
+\sect{2. 任意不过半分拆的运动约束}
+先设 \(N>2,\ T\beta\le\pi/2\)。在每块取一平面单位向量 \(z_i\)，使 \(\sum_i n_i z_i=0\)。这可由闭合多边形得到。记地址 \(j\) 的方向为 \(z(j)\)，并置\par
+\[
+ \ell_j=1/\sqrt N,\quad L_{\cdot j}=z(j)/\sqrt N,\quad
+ \Sigma=LL^*,\quad \kappa=\|\Sigma\|,\quad
+ M=I-\ell^*\ell-L^*L .
+\]
+\(\ell\) 是行向量，\(\ell L^*=0\)，\(1/2\le\kappa\le1\)，\(M\succeq0\)。当 \(p_*=1/2\) 时取两侧反向，\(\kappa=1\)。当 \(p_*<1/2\) 时可按该构造式 (3)取 \(\zeta\ge3/(4N)\)，该证明将最短两组反复合并后使用三角形面积，四组全等则取正方形。\par
+纯化全部操作，保留正交的输出标签，提前结束的分支补闲置。令 \(\psi_j\) 为输入 \(j\) 时的工作态，定义\par
+\[
+ \Psi=\frac1{\sqrt N}\sum_j |j\rangle\psi_j,\qquad
+ b=\ell\Psi,\quad a=L\Psi,\quad \xi=\sqrt M\Psi,\qquad
+ B=\|b\|,\quad A=\|a\|.
+\]
+标签算子均在工作寄存器上张量恒等。对任意向量 \(\Phi\) 有\par
+\[
+      \|\ell\Phi\|^2+\kappa^{-1}\|L\Phi\|^2\le\|\Phi\|^2,           \tag{4}
+\]
+因为 \(L\) 消去均匀方向且 \(\|L\|^2=\kappa\)。起点 \(B=1,\ A=0\)。\par
+\badge{每次查询的插值。} 复述平面方向构造第 4 节中需要的等式。用空输入的演化消去输入无关的酉变换。在本轮查询的负相位扇区 \(P_j\) 上，标记 \(j\) 触发一次变号。各 \(P_j\) 正交。嵌入 \((\ell,L,\sqrt M)\) 后相应的反射方向是\par
+\[
+ \sqrt{2/N}\ d_j\oplus\sqrt{1-2/N}\ r_j,\quad
+ d_j=(1,z(j))/\sqrt2,\qquad r_j=\sqrt M|j\rangle/\sqrt{1-2/N}.
+\]
+以 \(J_d,J_r,J_z\) 表示分别给各扇区附上 \(d_j,r_j,z(j)\) 的等距映射。令 \(W=(b,a)\)，在本轮开始写 \(W=W_\perp+J_d U,\ \xi=\xi_\perp-J_r V\)，其中下标 \(\perp\) 表示对应像的正交余量。用\par
+\[
+      W(s)=W_\perp+J_d(U\cos s+V\sin s),\qquad 0\le s\le\beta
+\]
+连接两端，因为 \(s=\beta\) 时正好给出反射后的前两部分。记 \(l=\|\xi_\perp\|^2\)，在这一段恒定。由正交分解，\par
+\[
+ \|\dot b\|^2=\|\dot a\|^2
+    =\frac{1-B^2-A^2-l}{2},\qquad
+ \|\ddot a\|\le 1/\sqrt2 .                                          \tag{5}
+\]
+这些段只用于比较，查询边界处使用实际工作态重新分解，时长相加。以下用 \(s\) 同时表示从起点累计的角度，点号对角度求导。\par
+\badge{两个同时有效的界。} 置 \(u=B+A,\ v=B-A,\ d=uv=B^2-A^2\)。由式 (5) 及范数的导数估计，几乎处处\par
+\[
+ |\dot d|\le u\sqrt{2-u^2-v^2-2l}
+   =\sqrt{1-d^2-(1-u^2)^2-2u^2l}.
+\]
+所以 \(\omega=\arccos d\) 为 1-Lipschitz 函数。严格地说，可先对 \(\arccos(d/(1+\varepsilon))\) 积分，再令 \(\varepsilon\downarrow0\)。由 \(\omega(0)=0\) 得 \(d(s)\ge\cos s\)。再用式 (5)，\par
+\[
+       \dot A\le\sqrt{(1-\cos s)/2-A^2}.
+\]
+函数 \(a_0(s)=(1-\cos s)/2\) 满足对应的等式且从零起步。右端对非负的 \(A\) 递减，所以 \((A-a_0)_+\) 的导数几乎处处非正。于是整段成立\par
+\[
+                d(s)\ge\cos s,\qquad A(s)\le(1-\cos s)/2 .         \tag{6}
+\]
+仅用第一条可得到零错端点，同时保留第二条才能约束中间的错误率。\par
+\sect{3. 拒答分量和读出的代价}
+在终点按算法输出分成已答 \(s\) 和拒答 \(r\) 两部分，对应长度记为 \(B_s,A_s,B_r,A_r\)。两者在工作寄存器上正交，且 \(B_r^2\le R\)，所以\par
+\[
+             B_s^2-A_s^2\ge c-R,\qquad A_s\le A_0 .               \tag{7}
+\]
+再将已答向量按真实输入分成答对和答错部分 \(\Psi_{\rm ok},\Psi_{\rm err}\)。同一块方向相同，异块的正确答案有正交标签，故 \(\|\ell\Psi_{\rm ok}\|=\|L\Psi_{\rm ok}\|\)。由三角不等式、式 (4) 和加权柯西不等式，\par
+\[
+ B_s-A_s\le\|\ell\Psi_{\rm err}\|+\|L\Psi_{\rm err}\|
+                 \le\sqrt{(1+\kappa)E}.
+\]
+当 \(R<c\)，函数 \(\sqrt{y^2+c-R}-y\) 对 \(y\ge0\) 递减。故\par
+\[
+      B_s-A_s\ge \sqrt{A_0^2+c-R}-A_0
+                  =\sqrt{B_0^2-R}-A_0 .
+\]
+\(R\ge c\) 时 \(D=0\)。这证明式 (1) 和 (2)。若 \(T\beta>\pi/2\)，式 (1) 和 (2) 的右端错误界为零，直接成立。\par
+\sect{4. 第二次查询为何使零错端点严格}
+设 \(T\ge2,\ T\beta\le\pi/2,\ \kappa<1\)，因而 \(\beta\le\pi/4,\ N\ge14\)。由第 2 节的导数界和 \(0\le l\le1\)，\par
+\[
+  1-\dot\omega\ \ge\
+   \tfrac12\big((1-u^2)^2+2u^2l\big)
+   =\tfrac12\big((u^2-1+l)^2+2l-l^2\big)\ \ge\ l/2 .              \tag{8}
+\]
+在 \(|d|<1\) 先除以 \(\sqrt{1-d^2}\)，用 \(1-\sqrt{1-z}\ge z/2\) 得到上式。在 \(|d|=1\) 的水平集上 \(\dot\omega=0\) 几乎处处。总损失 \(s-\omega(s)\) 不减，故只需考察前两段。\par
+第一轮设初态落在所有负相位扇区内的总平方权重为 \(w\)。由一次变号和这些扇区正交，\par
+\[
+ d(\beta)=1-4w/N,\qquad m:=A(\beta)=2\sqrt w/N .
+\]
+若 \(w\le1/2\)，用余弦的 1-Lipschitz 性得 \(\beta-\omega(\beta)\ge2/N\)，已足够。以下 \(m\ge\sqrt2/N\)。\par
+在第二轮起点记 \(a_1=a(\beta)\)，\(\dot a_1\) 取右导数，\(\delta=1/\sqrt{N-2}\)。第 2 节的分解给出\par
+\[
+    l\ \ge\ \zeta\|a_1+\sqrt2\,\delta\dot a_1\|^2 .                \tag{9}
+\]
+事实上，\(L\sqrt M=\sqrt{I-\Sigma}\,L\) 由 \(LM=(I-\Sigma)L\) 得到。将其用于 \(\xi_\perp=\sqrt M\Psi+J_rV\)，有\par
+\[
+ L\xi_\perp=\sqrt{I-\Sigma}\,(a_1+\delta J_zV),\qquad
+ J_zV=\sqrt2\,\dot a_1 .
+\]
+比较两端范数即得式 (9)，这里使用实际查询边界处的嵌入。\par
+若 \(l\ge\zeta m^2/4\)，式 (8) 在整轮积分，损失至少 \(\beta\zeta m^2/8\)。否则式 (9) 强制第二列开始缩短，\par
+\[
+   \operatorname{Re}\langle a_1,\dot a_1\rangle
+                  \le -m^2/(2\sqrt2\,\delta).
+\]
+由式 (5)，\((A^2/2)''=\|\dot a\|^2+\operatorname{Re}\langle a,\ddot a\rangle\le2\)。故在第二轮开头长度 \(\sigma=m^2/(4\sqrt2\,\delta)\) 内有 \(\dot A\le0\) 且 \(A\ge m/2\)。这里用到 \(m\le2/N\)，从而 \(\sigma\le1/(\sqrt2 N^{3/2})<\beta\) 和 \(\sigma/\sqrt2\le m/2\)。这一小段内\par
+\[
+ -\dot d\le 2B\|\dot b\|,\qquad
+ \dot\omega\le B/u\le 1-m/(2\sqrt2).
+\]
+中间不等式来自 \(2u\|\dot b\|\le\sqrt{1-d^2}\)。于是损失至少\par
+\[
+ \frac{\sigma m}{2\sqrt2}=\frac{m^3}{16\delta}
+ \ \ge\ \frac{\sqrt{2(N-2)}}{8N^3}
+ \ \ge\ \frac{3\beta}{64N^2}.
+\]
+最后一步用 \(\beta\le2\tan(\beta/2)=2\sqrt{2/(N-2)}\)。中间项除以 \(\beta/(64N^2)\) 至少为 \(4(1-2/N)>3\)。\par
+\badge{把角度余量用于读出。} 记 \(\theta=T\beta,\ \eta=\beta\zeta/(64N^2)\)。因 \(0<\zeta\le1\)，第一分支的 \(2/N\) 和第二分支的 \(\beta\zeta m^2/8\ge\beta\zeta/(4N^2)\) 也都至少为 \(3\eta\)。于是\par
+\[
+ \omega(\theta)\le \theta-3\eta,\qquad d(\theta)\ge c_3:=\cos(\theta-3\eta).
+\]
+定理一取 \(c_+=\cos(\theta-\eta)\)。由 \(6\eta\le \theta\le\pi/2\)，正弦在这段角度内递增且为凹函数，故\par
+\[
+ c_3-c_+\ \ge\ 2\eta\sin(\theta-3\eta)
+       \ \ge\ \eta\sin\theta\ \ge\ c_+-c .
+\]
+仍用式 (6) 给出的 \(A_s\le A_0=(1-c)/2\)。若 \(R<c_+\)，令 \(g=D(c_+,R)\)，则 \(0<g\le c_+\le1\)，且 \(c_+-R=g^2+(1-c_+)g\)。因此\par
+\[
+ c_3-R\ge c_+-R+(c_+-c)g=g^2+2A_0g .
+\]
+式 (7) 的第一项可加强为 \(B_s^2-A_s^2\ge c_3-R\)。重用第 3 节的单调性，得到\par
+\[
+ \sqrt{(1+\kappa)E}\ \ge\ B_s-A_s
+       \ \ge\ \sqrt{A_0^2+c_3-R}-A_0\ \ge\ g .
+\]
+当 \(R\ge c_+\) 时 \(D(c_+,R)=0\)。这就证明了完整的强化曲线。\par
+\badge{勘误。} 初稿误用了 \((1-c)/2\le(1-c_+)/2\)。因 \(c_+>c\)，实际方向相反。修订后保留原有的 \(A_0\) 上界，改用上面的三倍角度余量，定理一中的常数不变。\par
+\sect{5. 两等块的滤波测量}
+设 \(N=2n,\ n\ge2\)。记两侧单位均匀态为 \(e_L,e_R\)，令 \(e=(e_L+e_R)/\sqrt2,\ f=(e_L-e_R)/\sqrt2\)。从 \(e\) 出发，一轮对标记变号后在两侧分别关于本侧的均匀态反射。若输入在左侧，局部搜索 \(T\) 次后得到\par
+\[
+       B_0 e-A_0 f+\sqrt{(1-c^2)/2}\ v_j ,
+\]
+其中 \(v_j\) 是左侧垂直于均匀态的单位单纯形向量。右侧时 \(f\) 系数改为正，末项换到右侧。这里先取 \(T\beta\le\pi/2\)。若超过该角，在首次跨越时按单组旋转调节把标记所在侧的均匀系数精确调为零，其余轮闲置，因而同一表示对 \(c=0\) 继续成立。\par
+对 \(0\le R\le c\) 置 \(H=\sqrt{B_0^2-R}\ge A_0\)。仅对 \(e\) 分量作等距拆分，把振幅 \(\sqrt R\) 放到拒答标签，留下 \(H e\)。其余两方向保持不变。用 \((e-f)/\sqrt2\) 报左，\((e+f)/\sqrt2\) 报右，两侧的零和分量直接报本侧。任一输入的错误概率恰为 \((H-A_0)^2/2\)。当 \(R>c\) 时，从 \(R=c\) 的零错方案中均匀再拒答部分结果即可。\par
+\sect{6. 一半保持整块，另一半甚至可以逐地址回答}
+仍取 \(N=2n,\ n\ge2\)。左侧是一个整块，右侧分成 \(n\) 个单点。若能对右侧报精确地址，再将地址转为块号即可处理任意细分。只需证明 \(T\ge1,\ R\le c\)。沿用 \(H\)，记\par
+\[
+   h=H+A_0,\quad g=H-A_0,\qquad
+   q=\frac{2A_0(B_0+H)}{(n-1)h^2+4A_0H},\qquad
+   w=\frac{B_0-H+2Hq}{2B_0}.                                      \tag{10}
+\]
+因为 \(1/n\le A_0\le1/2,\ A_0\le H\le B_0\)，有 \(0<q\le1\)。确实，分母减分子为 \((n-1)h^2-2A_0(B_0-H)\)，而 \(h\ge2A_0,\ 2(n-1)A_0\ge1\)。故 \(0\le w\le1\)。\par
+从 \(\sqrt w\, e_L+\sqrt{1-w}\, e_R\) 出发，作上节的局部搜索。写 \(s=\sqrt{1-c^2}\)。标记在左侧地址 \(i\) 或右侧地址 \(j\) 时，态分别为\par
+\[
+ \psi_i=\sqrt w\,(c e_L+s v_i)+\sqrt{1-w}\,e_R,\qquad
+ \psi'_j=\sqrt w\, e_L+\sqrt{1-w}\,(c e_R+s v'_j).
+\]
+两侧 \(v_i,v'_j\) 分别为单位单纯形，异址内积为 \(-1/(n-1)\)。这在末次调节后仍成立。取正交输出方向 \(r\) 表拒答，\(l\) 表报告左块，\(f_j\) 表报告右侧单点 \(j\)。再在左块的输出空间内放一组与以上各方向正交的单位单纯形 \(u_i\)，令 \(f=\sum_j f_j/\sqrt n\)。希望把上述两类态分别映到\par
+\[
+ \begin{aligned}
+  \phi_i&=\sqrt R\, r+h\sqrt{1-q}\,l+g\sqrt q\,f+\sqrt w\,s u_i,\\
+  \phi'_j&=\sqrt R\, r+g\sqrt{1-q}\,l+h\sqrt{nq}\,f_j .
+ \end{aligned}                                                      \tag{11}
+\]
+所有误差只发生在两侧之间。关键是这次映射可以用一个与输入无关的等距变换实现。\par
+先由式 (10) 直接化简得\par
+\[
+ \begin{aligned}
+   (n-1)h^2 q&=(1-w)s^2,\\
+   R+g^2(1-q)+nh^2q&=1,\\
+   R+h^2(1-q)+g^2q+ws^2&=1.
+ \end{aligned}                                                      \tag{12}
+\]
+第一式利用 \(s^2=4A_0B_0\)，第二式利用 \(nh^2-g^2=(n-1)h^2+4A_0H\)。将第一式代入后两式左端的和，得 \(2R+g^2+h^2+s^2=2\)，故第三式也成立。\par
+由后两式，目标各态长为一。所有跨侧内积均为 \(R+gh=c\)，与原态相同。左侧异址内积为 \(1-wns^2/(n-1)\)，右侧异址内积为 \(1-nh^2q=1-(1-w)ns^2/(n-1)\)，同样逐项相符。故整张 Gram 矩阵一致，等距映射存在。测量输出标签，任一输入拒答概率为 \(R\)。左侧错误率为 \(g^2 q\)，右侧错误率为 \(g^2(1-q)\)，均匀平均恰为 \(g^2/2\)。当 \(R=c\) 两侧错误都为零。更高拒答率仍可均匀删减已答结果。由此得到任意一半分拆的取等结论。\par
+\sect{7. 小规模、一次查询和奇数}
+{\color{accent}\(\bullet\)} \(T=0\) 时，按概率 \(1-R\) 报最大块，剩下拒答。最小错误为 \((1-R)(1-p_*)\)，由输入无关性立即可得。故 \(p_*=1/2\) 时取等。\(R=1\) 永远可以全部拒答。\par
+{\color{accent}\(\bullet\)} \(N=2\) 时不过半只能是两个单点。此时 \(\beta=\pi\)，一次查第一个地址的位即可精确回答。\(N=3\) 时不过半也只有单点，可加一个永远无标记的虚拟地址，用闲置实现其作用，按四址搜索一次即可精确定位。\(N=4\) 时一次查询已能定位。以上都允许按需再拒答。\par
+{\color{accent}\(\bullet\)} 对任意 \(N\ge4\)，在全体地址的均匀态上作一次标记变号。不同输入的内积都等于 \(1-4/N=c\)。故这些态可等距映成 \(\sqrt c\,r+\sqrt{1-c}\,f_j\)，其中 \(r,f_1,\ldots,f_N\) 正交。由此得到 \(R=c\) 的零错策略，直接报块即可。这也证明 \(T=1\) 时不过半分拆的零错最小拒答率均为 \(c\)。\par
+{\color{accent}\(\bullet\)} 奇数 \(N\) 的不过半分拆必严格不过半。第 2 至 4 节只使用方向和实角度，全程都无需构造两个实际的半块。当 \(T\ge2\) 且 \(T\beta\le\pi/2\) 时，严格不过半的零错最小拒答率仍可能大于这里的 \(c_+\)。关于该类分拆，本章给出统一上界及严格余量。\par
+\sect{8. 与现有结果的关系及复算}
+Marlon Moenius 在\href{https://zenodo.org/records/25481936/files/Moenius_partial_search.pdf\#page=13}{第 13 页定理 4.1}给出两等块的精确次数及末态两层质量差的最优值，在\href{https://zenodo.org/records/25481936/files/Moenius_partial_search.pdf\#page=20}{第 20 页引理 6.1}给出无拒答读出，在\href{https://zenodo.org/records/25481936/files/Moenius_partial_search.pdf\#page=23}{第 23 页定理 6.8}给出两等块 \(R=0\) 的有限错误率公式。\href{https://zenodo.org/records/25481936/files/Moenius_partial_search.pdf\#page=15}{第 15--16 页命题 5.1、定理 5.3}处理可提前停止的零错期望代价。定理 4.1 的质量差与第 5 节的停机锥已经蕴含两等块零错单一截止点的上界。这里取的 \(\beta\) 是原文两块章节角度的两倍。\par
+固定量子态的拒答测量有较早的研究。Chefles 与 Barnett \href{https://arxiv.org/pdf/quant-ph/9808018\#page=3}{第 3 页式 (21)}讨论等先验二纯态的拒答和错误权衡，Bagan 等人\href{https://arxiv.org/pdf/1206.4145\#page=3}{第 3 页式 (10)、(13)}给出固定无结论概率下的辨别公式。这里第 5 节的末态在两维均匀子空间内正好对应这一情形。该部分权重为 \(W=B_0^2+A_0^2\)，归一化后两态重叠为 \(c/W\)，拒答率为 \(R/W\)。在 \(R\le c\) 时，将二态式乘回 \(W\) 得\par
+\[
+ \tfrac12\big(W-R-\sqrt{(W-R)^2-(c-R)^2}\big)=e(c,R).
+\]
+这说明滤波读出的形式已有测量理论依据。进一步证明所有查询策略都受同一曲线约束，需要第 2、3 节的运动和投影不等式。另一半细分后的取等另需第 6 节构造。上述对照只说明本章与已核对结果的关系，不作优先权断言。\par
+复算程序只用标准库，按 \(2\le N\le256\) 生成首段全部查询深度及第一次跨越，令 \(H\) 从 \(A_0\) 到 \(B_0\) 等间距取九个值。17,055 组有理滤波和逆公式检查、7,398 组局部反射与式 (10) 至 (12) 的整类内积检查均通过。对第 4 节，程序另在 243 个规模上核验三倍余量所需的标量估计，并取读出比较所容许的最小值 \(c_3=2c_+-c\)，用 1,377 组有理参数检查强化曲线的代数。有限复算用于检查代数，普适性由上面的证明给出。\par
+\page{08}{一次查询}{一次零错查询 · 平均拒答与逐输入拒答的精确门槛}\hypertarget{part8}{}
+\sect{1. 门槛由小侧各块的平方根之和决定}
+恰有一个标记，允许至多一次标准位查询、任意辅助系统与相干闲置。可以拒答，只要作答就必须报对块。设最大块长 \(n_0=A\)，其余各块长 \(n_1,\ldots,n_k\)，记\par
+\[
+             S=\sum_{i=1}^k n_i,\qquad N=A+S,\qquad
+             L_0=\sum_{i=1}^k\sqrt{n_i}.
+\]
+用 \(P_{\rm av}\) 表示均匀标记地址下的最大平均答出率，用 \(P_{\rm min}\) 表示最大化所有输入中最小答出率的结果。所求两种最小拒答率分别是 \(1-P_{\rm av},1-P_{\rm min}\)。逐输入达到某个下限后，可以通过块内随机重标号使每一块内的答出率相同，再按已知的输出块号随机保留，做到每个输入答出率恰好相同。\par
+单块时零次即可答出。\(N\le4\) 时将不足四个地址的情形补至四个，虚拟地址用闲置实现，一次查询可定位。因此以下除特别说明外，设 \(N>4,\ k\ge1\)。\par
+\badge{定理一。} 两个优化问题严格改善均匀查询的门槛完全相同，\par
+\[
+  \boxed{\quad
+  P_{\rm av}>4/N\quad\Longleftrightarrow\quad
+  P_{\rm min}>4/N\quad\Longleftrightarrow\quad \sqrt A>L_0 .
+  \quad}                                                           \tag{1}
+\]
+当 \(\sqrt A\le L_0\)，二者均为 \(4/N\)。所以即使最大块超过总数的一半，均匀拒答率 \(1-4/N\) 仍可能无法降低。小侧越细分，严格改善就越难。小侧是一个整块时门槛为 \(A>S\)，全是单点时为 \(A>S^2\)。\par
+例如分拆 \((4,1,1)\) 的最小拒答率两种都为 \(1/3\)，把小侧合为一个整块变成 \((4,2)\) 就都可降到零。对 \((5,1,1)\)，平均答出率为 \(5/7\)，逐输入保证答出率为 \(25/43\)。平均最优策略可以只在大块上答出。前面的严格判据不意味着这两种最优策略相同。\par
+\badge{定理二。} 设 \(\sqrt A>L_0\)。若 \(S=1\) 直接查唯一小侧地址，两种答出率均为一。若 \(S\ge2\)，令 \(z>0\) 为下式的唯一正根，\par
+\[
+ \boxed{\quad
+  \sum_{i=1}^k n_i\sqrt{1/n_i+z}
+        +(S-2)\big(\sqrt{1/A+z}-1/\sqrt A\big)=\sqrt A .
+ \quad}                                                            \tag{2}
+\]
+则\par
+\[
+                    P_{\rm av}=\frac{4(1+z)}{N}.                    \tag{3}
+\]
+左边在零点取 \(L_0\)，严格递增至无穷。逐输入的最优值见第 4 至 6 节。两块和小侧全单点各有有理公式，一般情形只用两个嵌套的标量方程，附有匹配的可行构造与上界。\par
+\sect{2. 一次查询的正规形式与下界门槛}
+随机重排各块内部地址并记录重排，平均答出率不变，最坏输入答出率不会下降。纯化后，令在每个第 \(i\) 块地址上查询且响应为负相位的初始平方权重为 \(x_i/4\)，故\par
+\[
+          x_i\ge0,\qquad \sum_{i=0}^k n_i x_i\le4 .
+\]
+余量是闲置。不同地址的变号扇区相互正交，所以不同标记地址对应的查询后态内积是 \(1-(x_i+x_j)/2\)，包括 \(i=j\) 的异址情形。每块取工作态的算术平均，其平方长度是 \(1-\alpha_i x_i\)，其中 \(\alpha_i=1-1/n_i\)。各块内零和分量与所有平均向量及其他块的零和分量正交。它们都可直接用来报告本块。\par
+更精确地，把拒答读出限制到平均向量的张成空间，保留原测量在该空间上的压缩，另外将全部零和分量直接报对。块内平均后各结果的交叉项为零，因此各块答出率不会下降。这也可由单步均值记录的单纯形实现理解。记改进后第 \(i\) 块的答出率为 \(p_i\)，则可行的充要条件为\par
+\[
+ \begin{gathered}
+       p_i\ge\alpha_i x_i,\qquad
+       F=\mathbf{1}\mathbf{1}^\top-\frac{x\mathbf{1}^\top+\mathbf{1} x^\top}{2}
+                         +\operatorname{diag}(x_i-p_i)\succeq0 .
+ \end{gathered}                                                     \tag{4}
+\]
+确实，\(F\) 是拒答分量的平均态 Gram 矩阵。不同块的正确标签正交，所以所有异块内积都由拒答分量提供。对角项为 \(1-p_i\)。反过来，取实现 \(F\) 的拒答向量，给第 \(i\) 块在专属正确标签上补上平方长度 \(p_i-\alpha_i x_i\) 的平均向量，再保留本块零和分量。新旧态 Gram 矩阵一致，故由等距变换实现。\(p_i\le1\) 已由 \(F\) 的对角保证。\par
+取 \(x_i=p_i=4/N\)，有 \(F=(1-4/N)\mathbf{1}\mathbf{1}^\top\)，这就是所有分拆的统一基准。若 \(\sqrt A\le L_0\)，平面中存在长度 \(\sqrt{n_i}\) 的向量首尾相接形成闭多边形，允许退化。具体地，先将小侧向量同向排列，合向量长 \(L_0\)。再把小侧向量逐个沿同一直线取与当前部分和相反的方向，新长度是两个长度之差的绝对值，始终不超过 \(\sqrt A\)。两种排列间连续旋转，必可让小侧合向量长恰为 \(\sqrt A\)，再放入最大块的反向向量即可。记其 Gram 矩阵为 \(W\)，则 \(W\mathbf{1}=0,\ W_{ii}=n_i\)。由\par
+\[
+         0\le\operatorname{tr}(WF)=\sum_i n_i(x_i-p_i)
+\]
+得到 \(\sum n_i p_i\le4\)。这证明式 (1) 在闭多边形一侧的结论。另一侧由以下构造完成。\par
+\sect{3. 均匀平均的最优解}
+以下设 \(S\ge2,\ \sqrt A>L_0\)。先给一个通用上界。对任意实列 \(u\) 满足 \(u_i^2\ge n_i\)，记 \(U=\sum_i u_i\)。由 \(u^\top Fu\ge0,\ p_i\ge\alpha_i x_i\)，\par
+\[
+ \sum_i n_i p_i
+ \le U^2+\sum_i\big(u_i^2/n_i+n_i-1-Uu_i\big)x_i .                \tag{5}
+\]
+取式 (2) 的 \(z\)，记\par
+\[
+ b_i=\sqrt{1/n_i+z}\quad(0\le i\le k),\quad a=b_0-1/\sqrt A,
+ \qquad u_0=\sqrt A,\quad u_i=-n_i(a+b_i)\quad(i\ge1).
+\]
+由式 (2)，\(U=-2a\)。代入式 (5)，所有 \(x_i\) 的系数都为 \(n_i(1+2a/\sqrt A)\)。故上界为 \(4a^2+4(1+2a/\sqrt A)=4(1+z)\)。\par
+\badge{取等构造。} 置\par
+\[
+ H=\sum_{i=1}^k n_i/b_i,\quad C=S-2+b_0H,\quad D=4b_0/C ,
+\]
+\[
+ \begin{aligned}
+  x_0&=4(S-2)/(AC),        & p_0&=x_0+(D+a x_0)/\sqrt A,\\
+  x_i&=D/b_i\quad(i\ge1),  & p_i&=\alpha_i x_i\quad(i\ge1).
+ \end{aligned}                                                      \tag{6}
+\]
+直接得 \(\sum n_i x_i=4,\ U-u^\top x/2=D\)。因此\par
+\[
+            (Fu)_i=D+a x_i+(x_i-p_i)u_i=0
+\]
+对所有行成立。删去第 0 行列后，剩下的矩阵可写成\par
+\[
+ (\mathbf{1}-x/2)(\mathbf{1}-x/2)^\top+
+        \operatorname{diag}(x_i/n_i)-xx^\top/4 ,
+\]
+这里 \(x\) 只取小侧。由 \(\sum_{i\ge1}n_i x_i\le4\) 和柯西不等式，此矩阵半正定。又 \(Fu=0,\ u_0\ne0\)，任意向量减去适当倍数的 \(u\) 即可把第 0 项消掉，二次型不变。因此整个 \(F\succeq0\)。构造可行，且式 (5) 中所有不等式取等，证明定理二。\par
+小侧全是单点时，代入式 (2) 可化简为\par
+\[
+ \sqrt{1+z}=\frac{A+S(S-2)}{2(S-1)\sqrt A},\qquad
+ P_{\rm av}=\frac{(A+S(S-2))^2}{A(S-1)^2(A+S)} .
+\]
+这里 \(A>S^2,\ S\ge2\)，另一根式 \(\sqrt{1/A+z}\) 恰为 \((A-S^2+2S-2)/(2(S-1)\sqrt A)\)。式 (6) 在所有小侧输入上都拒答，故必须另算逐输入最优值。\par
+\sect{4. 逐输入最优值 · 两块的有理公式}
+若 \(k=1,\ A>S\)，则\par
+\[
+ P_{\rm min}=
+ \begin{cases}
+  1,& S\le2,\\[2pt]
+  \dfrac{4(S-1)}{A(S-2)+S^2},& S\ge3,\quad A\le S^2,\\[6pt]
+  \dfrac{(A+S(S-2))^2}{A^2(S-1)^2},& S\ge3,\quad A>S^2.
+ \end{cases}                                                        \tag{7}
+\]
+当 \(S=2\) 取 \(x_0=0,\ x_1=2\)，异块内积为零，可完全区分。设 \(S\ge3\)。给定小侧 \(x_1=y\in[0,4/S]\)，令\par
+\[
+       B=1-\frac{S-1}{S}y,\qquad
+       C=1-\frac2A-\frac{A-S}{2A}y .
+\]
+二者均为正。小侧拒答率不超过 \(B\)，跨侧内积至少为 \(C\)，且 \(x_0=(4-Sy)/A\) 时恰为 \(C\)。故最坏拒答率至少是 \(\max(C,C^2/B)\)。\par
+两项相交于 \(y_0=4S/[A(S-2)+S^2]\)。左侧由 \(C\) 控制，随 \(y\) 下降。右侧由 \(C^2/B\) 控制，导数符号与\par
+\[
+                \frac{S-1}{S}C-\frac{A-S}{A}B
+\]
+相同。这个仿射式随 \(y\) 严格递增，在 \(y_0\) 处符号与 \(S^2-A\) 相同。于是 \(A\le S^2\) 时取 \(y_0\)，否则取\par
+\[
+ y_*=\frac{2S}{S-1}-\frac{2(A-2)}{A-S}
+     =\frac{2(A-S^2+2S-2)}{(S-1)(A-S)} .
+\]
+后者在 \((y_0,4/S]\) 内。无论哪一支，都取 \(x_0=(4-Sy)/A\)，小侧拒答率 \(B\)，大侧拒答率 \(C^2/B\)。此时 \(F\) 半正定且行列式为零。大侧拒答率不超过 \(1-\alpha_0 x_0\)，由两块原平均向量的柯西不等式即得。由式 (4) 可行，代入得式 (7)。取 \(y_0\) 已使答出率严格大于 \(4/N\)，因为 \(A>S\) 且 \(y_0>4/N\)。\par
+\sect{5. 逐输入最优值 · 一般分拆的计算规则}
+以下 \(k\ge2,\ \sqrt A>L_0\)。本节的记号独立于第 3 节。引入参数 \(t\ge0,\ a\ge0\)，并置\par
+\[
+ b=\sqrt{A+a^2},\qquad B=\sqrt{1+a^2},\qquad
+ l_i=\sqrt{n_i+a^2},\qquad h_i=n_i B+(n_i-1)a\quad (i\ge1).
+\]
+用 \([r]_{l}^{h}=\min(h,\max(l,r))\) 表示将实数截到闭区间。令 \(w_i=[(n_i-1)t]_{l_i}^{h_i}\)。给定 \(t\)，先取 \(a\) 满足\par
+\[
+                   b=(k-1)a+\sum_{i=1}^k w_i.                     \tag{8}
+\]
+再计算 \(y_0=1-t/b\)，以及对每个 \(i\ge1\) 定义\par
+\[
+ y_i=
+ \begin{cases}
+   1+t/l_i,       &(n_i-1)t\le l_i,\\
+   n_i/(n_i-1),   &l_i<(n_i-1)t<h_i,\\
+   (t-a)/B,       &(n_i-1)t\ge h_i .
+ \end{cases}                                                       \tag{9}
+\]
+两接缝处的取值相同，单点只用第一支。置\par
+\[
+ u_0=b-a,\qquad u_i=-w_i-a\ (i\ge1),\qquad
+ G=\sum_{i=0}^k n_i y_i,\qquad f(t)=aG+u^\top y+2(t-a).
+\]
+从 \(t=0\) 开始，走到第一次出现 \(a=0\) 或 \(t=b\) 为止。取其中任意一个 \(f(t)=0\) 的解，则\par
+\[
+                  \boxed{\quad P_{\rm min}=p=4/G .\quad}            \tag{10}
+\]
+只需求一根，下面的证书保证每个这样的根都给出同一最优值。\par
+\badge{根存在。} 式 (8) 左边减右边对 \(a\ge0\) 严格递减，因 \(b\) 的斜率小于 1，\(k-1\ge1\)，各 \(w_i\) 不减。该差趋于负无穷，\(k=2\) 时还可用 \(w_i\ge a\)。当 \(t=0,\ a=0\) 时差为 \(\sqrt A-L_0>0\)。由此得到连续且随 \(t\) 不增的唯一根 \(a=a(t)\)，直到可能遇到零。若一直未遇到零，\(t\) 至迟在初始的 \(b\) 值处就会赶上当前 \(b\)。\par
+由式 (8)，\(\sum u_i=-2a\)，因此 \(f(0)=a(0)(N-4)>0\)。在 \(a=0\) 处，\(w_i y_i\ge w_i+t\) 由式 (9) 直接得到，故 \(f(t)\le-(k-1)t<0\)。若首先遇到 \(t=b\)，每个 \(n_i\ge2\) 的块都有 \((n_i-1)t>w_i\)，只能处于末支。记小侧单点数为 \(m\)。由式 (8) 得 \(b=(S-1)a+SB\)，代入得\par
+\[
+                f(t)=(2-S)(b-a)-m(a+B)<0.
+\]
+这里若 \(S=2\) 必有 \(m=2\)。由连续性存在内点根，满足 \(a>0,\ 0<t<b\)。外层可保持两端异号二分，无须假设 \(f\) 单调。\par
+\badge{实际策略。} 取 \(x_i=p y_i,\ p_i=\max(p,\alpha_i x_i)\)。这保证 \(\sum n_i x_i=4\)。对 \(d_i=x_i-p_i\)，有\par
+\[
+ d_0=-pt/b,\qquad
+ d_i=
+ \begin{cases}
+   pt/w_i,& \qcc{式 (9) 前两支},\\
+   p(t-a)/(n_i B),& \qcc{式 (9) 末支}.
+ \end{cases}
+\]
+末支也有 \(d_i\ge pt/w_i\)，因为 \((t-a)w_i-tn_iB=a((n_i-1)t-w_i)\ge0\)。故\par
+\[
+           \sum_{i=1}^k\frac1{d_i}\le
+             \frac{\sum_i w_i}{pt}<\frac b{pt}=-\frac1{d_0}.
+\]
+这里 \(w_i\) 的和仅取小侧。任意分量和为零的实向量 \(v\) 都有 \(v^\top Fv=\sum d_i v_i^2\ge0\)，由 \(v_0=-\sum_{i\ge1}v_i\) 和加权柯西不等式可知。另一方面，\(f(t)=0\) 等价于\par
+\[
+             U-u^\top x/2=p(t-a),\qquad U=\sum_i u_i=-2a .
+\]
+按式 (9) 三支分别代入，\((Fu)_i=p(t-a)+a x_i+d_i u_i=0\)，第 0 行也成立。因 \(U\ne0\)，每个向量都能减去某个倍数的 \(u\) 使分量和为零，二次型不变，故 \(F\succeq0\)。由式 (4) 构造可行。\par
+\badge{严格改善。} 式 (9) 给出 \(n_i(y_i-1)\le t w_i\)，前两支用 \(w_i^2\ge n_i\)，末支用 \(n_i/B\le w_i\)。因而\par
+\[
+        G-N\le t\left(\sum_{i\ge1}w_i-A/b\right)
+            = t\left(a^2/b-(k-1)a\right)<0 .
+\]
+这也证明了式 (1) 中逐输入判据的充分性。\par
+\badge{匹配上界。} 置 \(\gamma_0=0\)。小侧中 \(n_i=1\) 时取 \(\gamma_i=0\)，其余取\par
+\[
+          \gamma_i=(w_i^2-a^2-n_i)/\alpha_i .
+\]
+由 \(l_i\le w_i\le h_i\)，有 \(0\le\gamma_i\le u_i^2\)。上界等价于 \((w_i+a)/n_i\le a+B\)。所有行都满足\par
+\[
+                u_i^2-Uu_i-\alpha_i\gamma_i=n_i .
+\]
+对任意可行 \((\tilde x,\tilde p)\)，由 \(u^\top \tilde F u\ge0\) 和 \(\tilde p_i\ge\alpha_i\tilde x_i\) 得\par
+\[
+ \left(\min_i\tilde p_i\right)\sum_i(u_i^2-\gamma_i)
+       \le\sum_i(u_i^2-\gamma_i)\tilde p_i
+       \le U^2+\sum_i n_i\tilde x_i\le4(1+a^2).
+\]
+总权重为正，因为第 0 项为 \((b-a)^2\)。所构造的策略在 \(\gamma_i>0\) 时 \(p_i=\alpha_i x_i\)，在 \(\gamma_i<u_i^2\) 时 \(p_i=p\)。结合 \(Fu=0\) 和预算取满，上述每个不等式都取等，式 (10) 得证。\par
+\sect{6. 两类可直接读出的逐输入结果}
+\badge{小侧全是单点。} 当 \(S\ge2,\ A>S^2\)，令 \(r=(A-S)/(S(S-1))\)。则\par
+\[
+               P_{\rm min}=\frac{(r+1)^2}{(A+S-2)r+r^2+1}.         \tag{11}
+\]
+事实上，式 (8) 给出 \(b=(S-1)a+SB\)，从而 \(r=(a+B)^2\)。第 5 节此时所有 \(\gamma_i=0\)，且 \(\sum u_i^2=N+4a^2\)，后式可由 \(\sum(u_i^2-Uu_i)=N\) 得到。故 \(p=4(1+a^2)/(N+4a^2)\)，即式 (11)。\par
+\badge{何时可以无损合并小侧。} 设 \(S\ge3,\ A>S\)，小侧至少两块。将式 (7) 的两块最优值记作 \(p^{(2)}\)，相应 \(y_0\) 或 \(y_*\) 记作 \(y\)。精确判据为\par
+\[
+         P_{\rm min}=p^{(2)}
+          \quad\Longleftrightarrow\quad
+         \min_{i\ge1}\alpha_i y\ \ge\ p^{(2)} .                    \tag{12}
+\]
+因此只要小侧含一个单点，细分就严格降低逐输入保证。若各小块都至少长二，固定小侧并让 \(A\) 充分大，细分对逐输入最优值没有影响。这由 \(p^{(2)}/y\to1/[2(S-1)]\) 可见。\par
+为证必要性，将任一达到两块最优值的细分策略合并输出。即使没有利用小侧所有零和分量，第 4 节下界仍适用。具体地，把 \(y\) 理解为小侧平均 \(S^{-1}\sum n_i x_i\)，小侧原平均向量的平方长度恰为 \(B\)，只投到拒答标签后至多为 \(B\)。大侧或小侧的拒答平均向量平方长度也不超过各自最坏拒答率。故第 4 节的 \(\max(C,C^2/B)\) 仍为下界。要达到最优，\(y\) 必为唯一极小点，\(x_0=(4-Sy)/A\)，且两侧拒答平均向量 \(g_0,g_S\) 满足\par
+\[
+              \|g_S\|^2=B,\qquad g_0=(C/B)g_S .
+\]
+第一式说明小侧的整个平均向量都在拒答空间内。小侧细分各块的正确标签相互正交，因此每个小块的正确分量也各自平均为零。在第 2 节正规形式下，\(p_i=\alpha_i x_i\)。对小块 \(i\) 的拒答平均向量 \(g_i\)，有\par
+\[
+  \langle g_0,g_i\rangle=1-(x_0+x_i)/2,\quad
+  \langle g_S,g_i\rangle=1-(y+x_i)/2+x_i/S .
+\]
+代入 \(g_0=(C/B)g_S\)，减去 \(x_i=y\) 的恒等式得\par
+\[
+           \big(1-(C/B)(1-2/S)\big)(x_i-y)=0 .
+\]
+两个极小点分别有 \(C/B=1\) 或 \(C/B=(A-S)/(A\alpha_1^{(2)})\)，其中 \(\alpha_1^{(2)}=1-1/S\)，故括号均严格正。于是每个 \(x_i=y\)，必要性成立。\par
+反过来，在各小块均取 \(x_i=y,\ p_i=\alpha_i y\)，大块按第 4 节取值。小侧拒答向量直接取原小块平均向量，小侧总平均的平方长度为 \(B\)，与每个小块平均的内积也为 \(B\)。大侧拒答向量取它的 \(C/B\) 倍即满足所有内积要求。故式 (12) 的条件也充分。\par
+\sect{7. 复算范围}
+配套程序用标准库复核 \(1\le N\le24\) 的全部 7,337 个分拆及另外 11 个算例。前者中有 51 个直接边界，7,016 个闭多边形情形，110 个严格改善的两块情形和 160 个严格改善的多块情形。对非平凡根，程序以数值解生成候选，随后将上下界分别转成精确有理证书，用拒答矩阵的半正定性和对偶不等式夹住结果，全部夹逼宽度小于 \(10^{-8}\)。有限检查不替代以上一般证明。\par
+\page{09}{交叉复核}{逐步反射与支持不等式的独立复算}\hypertarget{part9}{}
+\sect{1. 运行与结果}
+使用 Python 3.11 或更新版本，在本目录运行 python -B verify\_abstain\_support.py，保留断言。核验程序只需同目录的 abstain.py、exact.py 和 Python 标准库。末行应为 PASS。\par
+取 \(K\in\{3,4,5,8,16,37\}\)，\(b\in\{2,3,4,6,9,15,21,36,100\}\)。对每组令 \(t\) 为准确完成的最小次数，在 \(1,\lfloor t/2\rfloor,t-1\) 中选所有不同且满足 \(1\le T<t\) 的预算。对各个可能的局部步数，用有理递推计算选路中的 \(W^-\) 与过渡判据 \(J(-1)\) 乘以正分母后的线性式，收集区间 \([0,1]\) 内的零点，加入 \(0,1/100,1/3,1/2,1\) 以及相邻点中点。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}\toprule
+核验项目 & 通过数\\ \midrule
+不同的 \((K,b,T)\) & 145\\ 
+候选路径 & 1,979\\ 
+其中 \(\lambda=0\) 的全局路径 & 145\\ 
+仅一次查询的路径 & 486\\ 
+带过渡的路径 & 632\\ 
+过渡参数 \(\kappa=-1\) & 141\\ 
+无过渡且全局段至少两步，分界 \(W^-=0\) & 196\\ 
+首步之后直接核验的主动半正定矩阵 & 10,645\\ 
+无过渡且 \(\lambda p_*\ge s_*\) 的有理取等点 & 624\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+表中路径分类会重叠。\(W^-=0\) 是过渡取 \(\kappa=1\) 时与完整全局步重合的边界，程序按完整步记账。\par
+\sect{2. 怎样复核}
+从求解器读取步骤安排、过渡参数及末端两长度。核验时另用整数表示二次根式，若 \(d=u/v\)，则 \(\sqrt d=\sqrt{uv}/v\)。清除公分母后只需整数对表示 \(a+b\sqrt{uv}\)，异号时靠比较平方判符号。前向重放每次反射，检查正号、归一化与末端长度。过渡后的第二长度用后续局部步保持的 \(p+s\) 恢复，再用主动和闲置两部分的平方和核对。\par
+写 \(h=K-1,\ m=K(b-1),\ w=(1,h,m),\ N=Kb\)。在坐标 \(a=(p,s,r/\sqrt m)\) 上，反射为 \(\mathcal R a=a-2\mathbf{1}(w^\top a)/N\)。从末端乘积向量 \((D_i a_i)_i=(1,-\lambda/h,0)\) 逐步向前回推，过渡处要求第二项权重不变。每步独立核对 \(D'_i-D_i\ge0\)。还直接构造\par
+\[
+ G=N^2\operatorname{diag}(w)(\mathcal R D'\mathcal R-D).
+\]
+它在该坐标中是对称矩阵。程序检查所有一阶、二阶主子式均非负，以及主动向量 \(f\ne0\) 满足 \(Gf=0\)，故三阶行列式为零，主动矩阵半正定并沿所选方向取等。首步单独检查闲置成本严格较高，完整反射的加权值恰为 \(p_*-\lambda s_*\)。\par
+无过渡且 \(\lambda p_*\ge s_*\) 时，令拒答率 \(R=(1-\lambda^2)p_*^2\)，程序还检查下界恰等于 \(h(\lambda p_*-s_*)^2/K\)，上下界宽度至多 \(2^{-100}\)。另对 15 个预算检查零错拒答率的区间，对 103 个固定拒答率实例检查最小联合错误率的区间与四组支持参数给出的界相容。区间检查共用求解器的读出函数。样本核验不替代任意参数的数学证明。\par
+\end{document}

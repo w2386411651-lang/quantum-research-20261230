@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>同一拒答率，哪个解能用？｜27 地址量子搜索</title>
+<style>
+:root{--bg:#f5f7f3;--paper:#fff;--deep:#113d3c;--ink:#102f2f;--mute:#506964;--line:#d2dfd9;--green:#006956;--soft:#e7f6ee;--mint:#99eed1;--apricot:#ffcea2;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{scroll-padding:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.68 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+button,input{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #c06320;outline-offset:3px}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h2{font-size:19px;line-height:1.45}
+small,.small{font-size:13px;color:var(--mute)}
+strong{font-weight:650}
+.num,code{font-family:var(--mono);letter-spacing:-.015em}
+.wrap{width:min(1100px,92%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.top,.brand,nav,.between,.controls,.entry,.readhead,.certtitle,.origin,footer{display:flex;align-items:center}
+.top,.between,.readhead,.certtitle,footer{justify-content:space-between;gap:10px}
+.top{min-height:65px}
+.brand{gap:11px;font-size:16px;font-weight:700}
+.brand svg{display:block}
+nav{gap:24px;color:var(--mute);font-size:14px}
+.intro{padding:33px 0 26px}
+.eyebrow{font-size:13px;font-weight:650;color:var(--green);display:flex;align-items:center;gap:12px}
+.eyebrow:before{content:"";display:inline-block;width:32px;height:2px;background:currentColor}
+h1{font-size:clamp(28px,3.5vw,43px);line-height:1.3;letter-spacing:-.035em;margin:8px 0}
+.intro p{color:var(--mute);max-width:64em}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:15px}
+.pick{background:white;display:grid;grid-template-columns:auto auto 1fr;text-align:left;align-items:center;gap:13px;min-width:0;padding:14px 17px;border:1px solid var(--line);border-radius:13px}
+.pick strong{font-size:16px}
+.letter{display:grid;place-items:center;border-radius:50%;background:var(--soft);color:var(--green);font:700 14px var(--mono);width:29px;height:29px}
+.pick .num{text-align:right;color:var(--mute);font-size:14px;white-space:nowrap}
+.pick:hover{border-color:var(--green)}
+.pick[aria-pressed=true]{background:#e5f6ed;border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.pick[aria-pressed=true] .letter,.badge{background:var(--green);color:white}
+.pick[aria-pressed=true] .num{color:var(--green);font-weight:700}
+.dashboard{display:grid;grid-template-columns:minmax(0,1.53fr) minmax(330px,1fr);gap:16px}
+.panel{border-radius:18px;border:1px solid var(--line);background:var(--paper);min-width:0;padding:24px}
+.figure{display:flex;flex-direction:column}
+.between{align-items:baseline;flex-wrap:wrap}
+.figure small{white-space:nowrap}
+.plotframe{margin:27px 11px 34px 38px;flex:1;display:grid;min-height:225px}
+.plot{position:relative;touch-action:none;cursor:crosshair;user-select:none;border-left:1px solid #a6bcb4;border-bottom:1px solid #a6bcb4}
+.plot svg{width:100%;height:100%;position:absolute;inset:0;overflow:visible}
+.tick{position:absolute;pointer-events:none;color:var(--mute);font:12px/1 var(--mono)}
+.y{left:-10px;transform:translate(-100%,50%)}
+.x{bottom:-12px;transform:translate(-50%,100%)}
+.x.end{transform:translate(-80%,100%)}
+.mark,.pin{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center}
+.mark{background:var(--paper);border:1.5px solid var(--green);color:var(--green);width:23px;height:23px;font:700 13px var(--mono);pointer-events:none;z-index:2}
+.mark.chosen{background:var(--green);color:white;box-shadow:0 0 0 5px #00695622}
+.pin{width:12px;height:12px;background:#d46822;border:2px solid white;box-shadow:0 0 0 3px #d4682238;pointer-events:none;z-index:3}
+[hidden]{display:none!important}
+.controls{gap:12px;border-top:1px solid #e6ede9;padding-top:15px;margin-top:12px}
+.controls label{font-size:14px;font-weight:650}
+.entry{border:1px solid #b8cbc2;border-radius:8px;padding:3px 10px;gap:6px;margin-left:auto;color:var(--green);font-weight:650}
+.entry input{max-width:118px;width:12ch;font:16px/1.9 var(--mono);color:var(--green);border:none;background:transparent;text-align:right;padding:0}
+input[type=range]{accent-color:var(--green);width:100%;margin:7px 0 0;cursor:pointer;min-height:30px}
+.edge{color:var(--green);font-size:13px;display:flex;justify-content:space-between;gap:10px}
+.edge button{min-height:30px}
+.edge button:hover{text-decoration:underline}
+.notice{font-size:13px;color:#9b3d12}
+.output{color:white;background:var(--deep);border-color:var(--deep);display:flex;flex-direction:column}
+.readhead{align-items:flex-start;flex-wrap:wrap}
+.readhead h2{font-size:16px}
+.status{padding:3px 9px;border-radius:7px;color:var(--mint);background:#224f4c;font-size:13px;font-weight:600}
+.big{font:600 clamp(30px,3.5vw,45px)/1.22 var(--mono);letter-spacing:-.055em;color:var(--mint);margin:11px 0 2px}
+.estimate{font-size:14px;color:#e5f2ef}
+.estimate strong{color:white;font-family:var(--mono);font-size:16px}
+.branch{border-top:1px solid #3c6260;padding-top:14px;margin-top:15px}
+.origin{font-size:14px;color:var(--mint);gap:7px}
+.origin::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.origin span{color:#d4e5df;margin-left:auto;font-size:13px}
+.invalid .origin{color:var(--apricot)}
+.invalid .origin::before{background:none;border:1.5px solid;width:7px;height:7px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px;font:16px/1.5 var(--mono)}
+.stats i{font:italic 16px Georgia,serif;color:#c3dbd6}
+.tracks{height:4px;background:#406561;position:relative;border-radius:3px;margin:13px 3px 4px}
+.tracks b{position:absolute;width:10px;height:10px;background:var(--mint);border-radius:50%;top:50%;transform:translate(-50%,-50%)}
+.invalid .tracks b{background:var(--apricot)}
+.scale{display:flex;justify-content:space-between;color:#bdd6ce;font:12px var(--mono)}
+.footnote{font-size:13px;color:#e6f1ed;line-height:1.65;padding-top:15px;margin-top:auto}
+#certificate{margin:17px 0}
+.certtitle{align-items:baseline;flex-wrap:wrap}
+.certtitle h2{font-size:21px}
+.badge{border-radius:7px;font-size:13px;padding:3px 10px}
+.certificate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:25px;margin-top:16px}
+.exact{padding:15px 18px;background:#f1f6f2;border-radius:11px;display:flex;flex-direction:column;justify-content:center;gap:9px}
+.exact dt{font-size:13px;color:var(--mute)}
+.exact dd{font:15px/1.5 var(--mono);overflow-wrap:anywhere}
+.argument{min-width:0;font-size:15px}
+.argument p+p{margin-top:8px;color:var(--mute);font-size:14px}
+details{border:1px solid var(--line);border-radius:14px;background:#fff;margin:13px 0}
+summary{font-size:16px;font-weight:650;padding:17px 23px}
+.proof{padding:0 23px 22px;color:#304e48}
+.proof p+p{margin-top:10px}
+.formula{font:15px/1.8 var(--mono);color:var(--green);padding:12px 16px;background:#f1f6f2;border-radius:8px;margin:12px 0;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);font-size:13px;color:var(--mute);margin:29px 0;padding:17px 0;flex-wrap:wrap}
+@media(max-width:900px){
+ .pick{gap:7px 10px;grid-template-columns:auto 1fr;padding:11px 13px}.pick .letter{grid-row:1/3}.pick .num{text-align:left}
+ .dashboard{grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr)}.panel{padding:18px}.stats{font-size:15px}.certificate{grid-template-columns:1fr;gap:14px}
+ .exact{display:grid;grid-template-columns:1fr 1fr;align-items:start;column-gap:15px}
+}
+@media(max-width:730px){
+ .dashboard{grid-template-columns:1fr}.top{min-height:57px}.intro{padding:24px 0 20px}nav{gap:13px;font-size:13px}.brand{font-size:15px;gap:8px}
+ .picks{gap:7px}.pick{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 12px}
+ .pick .letter{width:21px;height:21px;font-size:12px}.pick strong{font-size:15px}.pick .num{font-size:13px}
+ .plotframe{min-height:196px;margin:18px 10px 33px 31px}.tick{font-size:11px}.mark{width:20px;height:20px;font-size:12px}
+ .exact{display:flex}.big{font-size:36px}.branch{margin-top:16px}.stats{font-size:17px}
+ .figure .between{gap:4px 13px}.figure h2{font-size:17px}.figure small{font-size:12px}
+ .proof{padding:0 17px 19px}.formula{font-size:13px;padding:11px}.exact dd{font-size:14px}
+ summary{padding:15px 17px}.certtitle h2{font-size:19px}
+}
+@media(max-width:420px){
+ .panel{padding:15px}.pick{padding:9px 7px}.pick .num{font-size:12px}.entry{padding:2px 7px}.entry input{width:10ch}
+ .controls{gap:5px}.edge button{font-size:12px}.stats{font-size:15px}.big{font-size:31px}
+ nav a:first-child{display:none}.intro p{font-size:14px}.plotframe{min-height:180px}.brand svg{width:26px}.mark{width:18px;height:18px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+ <div class="brand">
+ <svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#113d3c"/><path d="M7 23 Q9 13 16 16 T25 8 M7 9 Q10 18 16 16 T25 24" fill="none" stroke="#e6f7f3" stroke-width="1.5"/><circle cx="7" cy="9" r="2.4" fill="#ffcea2"/><circle cx="25" cy="8" r="2.4" fill="#99eed1"/><circle cx="16" cy="16" r="2.6" fill="#99eed1"/></svg>
+ 量子部分搜索</div>
+ <nav aria-label="页内导航"><a href="#curve">误判曲线</a><a href="#certificate">单点证明</a><a href="#math">公式</a></nav>
+</div></header>
+<main class="wrap">
+ <div class="intro">
+  <div class="eyebrow">27 个地址 · 三块各 9 个 · 至多三次查询</div>
+  <h1>同一拒答率，哪个解能用？</h1>
+  <p>要报告唯一标记所在的块，允许拒答。选例子或拖动曲线，比较拒答率 R 和最低误判率 E(R)。两者都按全部试验计算。</p>
+ </div>
+ <div id="curve" class="picks" role="group" aria-label="选择一个已证明的精确例子">
+  <button type="button" class="pick" id="pickA" aria-pressed="false"><span class="letter">A</span><strong>七次解</strong><span class="num">m = −1/3</span></button>
+  <button type="button" class="pick" id="pickB" aria-pressed="false"><span class="letter">B</span><strong>有理数解</strong><span class="num">m = 5/6</span></button>
+  <button type="button" class="pick" id="pickC" aria-pressed="false"><span class="letter">C</span><strong>八次解</strong><span class="num">R = 1/100</span></button>
+ </div>
+ <div class="dashboard">
+  <section class="panel figure" aria-labelledby="curve-title">
+   <div class="between"><h2 id="curve-title">每百万次试验的最低误判数</h2><small>横轴为拒答率 R（%）</small></div>
+   <div class="plotframe">
+    <div id="plot" class="plot" role="img" aria-label="误判数随拒答率提高而递减。可用下方滑块调节。">
+     <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="none" d="M0 130.435H1000 M0 347.826H1000 M0 565.217H1000 M0 782.609H1000" stroke="#d8e4dd" vector-effect="non-scaling-stroke"/>
+      <path id="area" fill="#e4f5ec"/>
+      <path id="line" fill="none" stroke="#006956" stroke-width="2.6" vector-effect="non-scaling-stroke"/>
+      <path id="guide" fill="none" stroke="#387267" stroke-dasharray="4 4" stroke-width="1.1" vector-effect="non-scaling-stroke"/>
+     </svg>
+     <span class="tick y" style="bottom:0">0</span><span class="tick y" style="bottom:21.7391%">50</span><span class="tick y" style="bottom:43.4783%">100</span><span class="tick y" style="bottom:65.2174%">150</span><span class="tick y" style="bottom:86.9565%">200</span>
+     <span class="tick x" style="left:0">0</span><span class="tick x" id="x4">0.4</span><span class="tick x" id="x8">0.8</span><span class="tick x" id="x12">1.2</span><span class="tick x end" style="left:100%">1.634</span>
+     <span id="markA" class="mark">A</span><span id="markB" class="mark">B</span><span id="markC" class="mark">C</span><span id="pin" class="pin" hidden></span>
+    </div>
+   </div>
+   <div class="controls">
+    <label for="percent">拒答率 R</label>
+    <div class="entry"><input id="percent" type="text" inputmode="decimal" value="" autocomplete="off" aria-describedby="notice" aria-label="以百分数输入拒答率，按回车生效"><span>%</span></div>
+   </div>
+   <p id="notice" class="notice" role="alert" hidden></p>
+   <input id="slider" aria-label="在不拒答和零误判之间选择拒答率" type="range" min="0" max="100000" step="1" value="0">
+   <div class="edge"><button id="start" type="button">0% · 不拒答</button><button id="end" type="button">约 1.633784% · 零误判</button></div>
+  </section>
+  <section class="panel output" aria-label="当前误判率与两个参数">
+   <div class="readhead"><h2>最低误判率 E(R)</h2><span class="status" id="status"></span></div>
+   <div class="big" id="answer" aria-live="polite"></div>
+   <p class="estimate">每百万次试验预计误判 <strong id="million"></strong> 次</p>
+   <div class="branch">
+    <div class="origin"><strong>实际采用的解</strong><span>正滤波比例</span></div>
+    <div class="stats"><div><i>t</i> &nbsp;<span id="goodT"></span></div><div><i>m</i> &nbsp;<span id="goodM"></span></div></div>
+    <div class="tracks" aria-hidden="true"><b id="pos"></b></div><div class="scale"><span>t = 0.95</span><span>1</span></div>
+   </div>
+   <div class="branch invalid">
+    <div class="origin"><strong>代数延拓的解</strong><span>负参数 · 不采用</span></div>
+    <div class="stats"><div><i>t</i> &nbsp;<span id="badT"></span></div><div><i>m</i> &nbsp;<span id="badM"></span></div></div>
+    <div class="tracks" aria-hidden="true"><b id="neg"></b></div><div class="scale"><span>t = −1</span><span>−0.95</span></div>
+   </div>
+   <p class="footnote" id="caption"></p>
+  </section>
+ </div>
+ <section class="panel" id="certificate" aria-labelledby="reason">
+  <div class="certtitle"><h2 id="reason"></h2><span class="badge" id="proofType"></span></div>
+  <div class="certificate">
+   <dl class="exact">
+    <div><dt id="rateTitle"></dt><dd id="rateExact"></dd></div>
+    <div><dt id="secondTitle"></dt><dd id="secondExact"></dd></div>
+   </dl>
+   <div class="argument"><p id="why"></p><p id="check"></p></div>
+  </div>
+ </section>
+ <div id="math">
+  <details>
+   <summary>怎样从滤波比例 t 算出误判率？</summary>
+   <div class="proof">
+    <p>在 27 个地址中均匀选取唯一标记，使用标准位查询。终端滤波比例 t 表示保留的振幅比例。令 w 取正平方根，p 和 s 为实际读出的两个振幅参数。</p>
+    <div class="formula">D = 3686 + 2944t + 5819t²<br>w = √(3686 / D)<br>p = (4232 − (1843 + 736t)w) / 6075<br>s = (1472 + (1472 + 5819t)w) / 12150<br>R = (1 − t²)p²<br>E(R) = 2(tp − s)² / 3</div>
+    <p>在 0.95 到 1 之间，方程 tp = s 有唯一根 t₀ ≈ 0.9611186511。实际曲线取 t₀ ≤ t ≤ 1，R 随 t 严格递减。t = 1 时不拒答，t = t₀ 时开始可以零误判，门槛 R<sub>*</sub> ≈ 0.01633784082206242。</p>
+    <p>页面用二分法求出这个区间的 t，再在 −1 到 −0.95 之间求同一 R 的另一个解。下方负参数仅供对照。两个区间都只展示一支，不能从图中推断方程总根数。</p>
+   </div>
+  </details>
+  <details>
+   <summary>有理斜率 m 为什么会对应七次答案？</summary>
+   <div class="proof">
+    <p>斜率 m = (1/w − 1) / t 用来给参数曲线上的点编号。设 a = 5819 − 3686m²，b = 7372m − 2944，f = a + mb。代换后有</p>
+    <div class="formula">t = b / a，w = a / f<br>p = (2645 − 2944m + 3686m²) / f<br>s = 3174m / f</div>
+    <p>指定 R 后，将 R = (1 − t²)p² 清除分母，得到关于 m 的至多八次方程。例 A 的有理斜率给出一次因子 3m + 1。它使 t 为负，实际解只能落在剩下的七次因子中。</p>
+    <p>例 A 的七次因子与例 C 的八次方程都有不可约的模素数约化，群作用传递。七次为素数次，八次含有固定一点的七循环，两者的作用都本原。再将包含二循环和五循环的置换取五次幂得到换位，故两者的伽罗瓦群都是全对称群。</p>
+    <p>单根的稳定子是极大子群。将 E 的分子和分母对相应因子取余，两余式不成比例，排除了有理数。故 E 生成整个单根域，分别恰为七次和八次，均无法从有理数仅用四则运算及开任意整数次方表示。</p>
+    <p>复核文件为 <code>verify_fibers_html.py</code>。其中按整数和最简分数重算示例，再用可选的 Node 运行页面逻辑。两支参数的屏幕小数仅供查看。</p>
+   </div>
+  </details>
+  <details>
+   <summary>在滑块上任取一个点，可以判定它的次数吗？</summary>
+   <div class="proof">
+    <p>不能仅凭小数读数判定。在 0 &lt; R &lt; R<sub>*</sub> 的任意开子区间内，给出有理、七次或八次答案的有理拒答率都稠密。对有理拒答率，除有限个尚未逐一列出的例外外，三类与实际弧上的有理点、其他弧上的有理点、没有有理点依次对应。</p>
+    <p>固定一个开子区间，按最简分母上限 B 计数。有理和七次答案各有约常数乘 B<sup>1/4</sup> 个，有理拒答率总数约为另一常数乘 B²。因而八次答案的比例趋近于 1，仍然无法据此认定某个单点。</p>
+    <p>完整论证见同目录的 <code>capacity-abstain-exception.md</code> 与 <code>capacity-abstain-height.md</code>。只有点击 A、B、C 三个按钮时，页面才会显示该点的精确次数。</p>
+   </div>
+  </details>
+ </div>
+ <footer><span>RuoyuLiu · 
+</main>
+<noscript>请在本地浏览器启用 JavaScript 以查看交互曲线。</noscript>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const put=(id,value)=>{el(id).textContent=value};
+const clamp=x=>Math.max(0,Math.min(1,x));
+const fixed=(x,d)=>x.toFixed(d).replace("-","−");
+const pretty=(x,d)=>x===0?"0":(Math.abs(x)<10**(1-d)?x.toExponential(3):x.toFixed(d));
+function fraction(n,d){
+  if(d<0n){n=-n;d=-d}
+  let x=n<0n?-n:n,y=d;
+  while(y){const r=x%y;x=y;y=r}
+  n/=x;d/=x;
+  return {value:Number(n)/Number(d),text:(String(n)+"/"+String(d)).replace("-","−")};
+}
+function rational(u,v){
+  const a=5819n*v*v-3686n*u*u, b=7372n*u*v-2944n*v*v;
+  const f=5819n*v*v-2944n*u*v+3686n*u*u;
+  const p=2645n*v*v-2944n*u*v+3686n*u*u,s=3174n*u*v;
+  const den=a*a*f*f;
+  return {R:fraction((a*a-b*b)*p*p,den),t:fraction(b,a),E:fraction(2n*(b*p-a*s)**2n,3n*den)};
+}
+const A=rational(-1n,3n), B=rational(5n,6n), C={R:fraction(1n,100n)};
+const tests={A,B,C};
+const notes={
+ A:{
+  status:"七次 · S₇",title:"A · 有理根给出了负的 t",label:"负参数 t 的精确值",value:A.t.text,
+  caption:"m = −1/3 对应下方负参数。上方正参数才能给出最低误判率。",
+  why:"同一拒答率下，m = −1/3 对应 t = −48612/48685，不在实际滤波区间。除去一次因子 3m + 1，实际解落在余下的七次因子里。",
+  check:"七次因子模 47 不可约，模 31 分成二次和五次，得到全对称群 S₇。误判率的分子、分母取余后不成比例，所以 E 也恰为七次。"
+ },
+ B:{
+  status:"有理数 · 一次",title:"B · 有理根落在实际区间",label:"最低误判率 E 的精确值",value:B.E.text,
+  caption:"m = 5/6 对应上方正参数。代入公式，R 和 E 都是有理数。",
+  why:"由 m = 5/6 得到 t = "+B.t.text+"。这个比例位于 t₀ 与 1 之间，可以直接采用。",
+  check:"代入下方公式，w、p、s 全是有理数。用最简分数计算 R 与 E，便可直接验证这个点。"
+ },
+ C:{
+  status:"八次 · S₈",title:"C · 有理拒答率给出八次答案",label:"最低误判率 E 的近似值",value:"",
+  caption:"R = 1/100 时，没有有理斜率 m 可以产生这一拒答率。仍须取上方正参数。",
+  why:"将 R = 1/100 代入关于 m 的方程。所得八次式模 37 不可约，模 17 分成一次和七次，模 31 分成一次、二次和五次。",
+  check:"三个分解类型给出全对称群 S₈。误判率的分子、分母取余后不成比例，所以 E 本身也恰为八次。"
+ }
+};
+function model(t){
+ const w=Math.sqrt(3686/(3686+2944*t+5819*t*t));
+ const p=(4232-(1843+736*t)*w)/6075;
+ const s=(1472+(1472+5819*t)*w)/12150;
+ const v=t*p-s;
+ return {t,m:(1/w-1)/t,R:(1-t*t)*p*p,v};
+}
+function bisect(lo,hi,below){
+ for(let i=0;i<62;i++){
+  const t=(lo+hi)/2;
+  if(below(t))lo=t;else hi=t;
+ }
+ return (lo+hi)/2;
+}
+const t0=bisect(.95,1,t=>model(t).v<0);
+const maxR=model(t0).R;
+function solve(R){
+ const pos=model(R===maxR?t0:bisect(t0,1,t=>model(t).R>R));
+ const neg=model(-bisect(.95,1,t=>model(-t).R>R));
+ return {pos,neg,E:R===maxR?0:2*pos.v*pos.v/3};
+}
+const scale=1e6/230;
+function place(node,x,y){
+ node.style.left=100*clamp(x)+"%";node.style.top=100*clamp(y)+"%";
+}
+function graph(){
+ let curve="";
+ for(let k=0;k<=480;k++){
+  const v=model(1-(1-t0)*k/480);
+  const x=1000*v.R/maxR,y=1000*(1-scale*2*v.v*v.v/3);
+  curve+=(k?"L":"M")+x.toFixed(3)+" "+y.toFixed(3);
+ }
+ el("line").setAttribute("d",curve);
+ el("area").setAttribute("d",curve+"L1000 1000H0Z");
+ for(const key of Object.keys(tests)){
+  const R=tests[key].R.value;
+  place(el("mark"+key),R/maxR,1-scale*solve(R).E);
+ }
+ for(const k of [4,8,12])el("x"+k).style.left=(.1*k/maxR)+"%";
+}
+function show(rate,key=""){
+ const R=key?tests[key].R.value:Math.min(maxR,Math.max(0,rate));
+ const {pos,neg,E}=solve(R),note=notes[key];
+ const x=R/maxR,y=1-scale*E;
+ el("notice").hidden=true;
+ el("percent").value=pretty(R*100,8);
+ el("slider").value=String(Math.round(100000*x));
+ el("slider").setAttribute("aria-valuetext",el("percent").value+"%");
+ for(const k of Object.keys(tests)){
+  el("pick"+k).setAttribute("aria-pressed",String(k===key));
+  el("mark"+k).className="mark"+(key===k?" chosen":"");
+ }
+ el("guide").setAttribute("d","M0 "+(1000*y)+"H"+1000*x+"V1000");
+ place(el("pin"),x,y);el("pin").hidden=!!key;
+ put("answer",pretty(E*100,8)+"%");
+ put("million",pretty(E*1e6,3));
+ put("goodT",fixed(pos.t,7));put("goodM",fixed(pos.m,7));
+ put("badT",fixed(neg.t,7));put("badM",fixed(neg.m,7));
+ el("pos").style.left=100*clamp((pos.t-.95)/.05)+"%";
+ el("neg").style.left=100*clamp((1+neg.t)/.05)+"%";
+ put("status",note?note.status:"数值探索");
+ put("caption",note?note.caption:"两支给出相同的拒答率。只有正支在实际滤波区间内，负支用来对照。");
+ put("proofType",note?"单点已核验":"未判定次数");
+ put("reason",note?note.title:(R===0||R===maxR?"端点 · 查看曲线边界":"当前点 · 只作数值比较"));
+ put("rateTitle",note?"拒答率 R 的精确值":"拒答率 R 的读数");
+ put("rateExact",note?tests[key].R.text:pretty(R,14));
+ put("secondTitle",note?note.label:"最低误判率 E 的读数");
+ put("secondExact",note&&note.value?note.value:pretty(E,14));
+ put("why",note?note.why:(R===0?"不允许拒答时，所有试验都必须报告所在块。":R===maxR?"到达零误判门槛，实际滤波比例为 t₀。":"画面中的数值按实际参数弧计算。即使小数显示与例子重合，也无法据此识别精确分数。"));
+ put("check",note?note.check:"请选择上方 A、B、C 查看单点证明。关于有理拒答率的一般定理不负责识别某个输入的次数。");
+}
+for(const key of Object.keys(tests))el("pick"+key).addEventListener("click",()=>show(0,key));
+el("start").addEventListener("click",()=>show(0));
+el("end").addEventListener("click",()=>show(maxR));
+el("slider").addEventListener("input",()=>show(maxR*(Number(el("slider").value)/100000)));
+function typed(){
+ const raw=el("percent").value.trim().replace(/[%％]$/,"").trim();
+ const value=Number(raw);
+ if(!/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)||!Number.isFinite(value)||value>maxR*100){
+  put("notice","请输入 0 到 1.63378408 之间的百分数。精确上限可点“零误判”。");
+  el("notice").hidden=false;
+  return;
+ }
+ show(value/100);
+}
+el("percent").addEventListener("change",typed);
+el("percent").addEventListener("keydown",event=>{
+ if(event.key==="Enter"){event.preventDefault();el("percent").blur()}
+});
+const plot=el("plot");
+let dragging=null;
+function drag(event){
+ const box=plot.getBoundingClientRect();
+ show(maxR*clamp((event.clientX-box.left)/box.width));
+}
+plot.addEventListener("pointerdown",event=>{
+ if(event.button!==0||dragging!==null)return;
+ dragging=event.pointerId;plot.setPointerCapture(dragging);drag(event);
+});
+plot.addEventListener("pointermove",event=>{if(event.pointerId===dragging)drag(event)});
+for(const type of ["pointerup","pointercancel","lostpointercapture"]){
+ plot.addEventListener(type,event=>{if(event.pointerId===dragging)dragging=null});
+}
+graph();
+show(0,"A");
+</script>
+</body>
+</html>

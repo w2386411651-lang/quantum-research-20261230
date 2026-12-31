@@ -1,0 +1,1334 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=21mm,right=21mm,top=21mm,bottom=20mm,headheight=15pt]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,xcolor,fancyhdr,hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\definecolor{ink}{HTML}{163148}
+\definecolor{accent}{HTML}{006961}
+\definecolor{graytext}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={Discrete resource ratios in four-round parallel quantum partial search},pdfsubject={Local research draft}}
+\font\cn="[localcn.ttc]" at 10.3pt
+\font\cnsmall="[localcn.ttc]" at 8.8pt
+\font\cb="[localbd.ttc]" at 10.3pt
+\font\cc="[localbd.ttc]" at 13pt
+\font\ct="[localbd.ttc]" at 18pt
+\font\cf="[localbd.ttc]" at 23pt
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 0.45pt minus 0.08pt
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\currentchapter}{研究摘要}
+\fancyhead[L]{\cnsmall\color{accent} 量子查询复杂度 \quad / \quad 四轮搜索的最小反超块长}
+\fancyhead[R]{\cnsmall\color{graytext}\currentchapter}
+\fancyfoot[L]{\cnsmall\color{graytext} 2026 年 12 月 30 日 \qquad 本地研究稿 \enspace / \enspace 未经独立同行复核}
+\fancyfoot[R]{\cb\color{accent}\thepage}
+\setlength{\parskip}{3.5pt plus 1.2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.2}
+\raggedbottom
+\newcommand{\sect}[1]{\par\addvspace{7pt}\penalty-200{\color{accent}\cc #1\par}\nobreak\smallskip\nobreak}
+\newcommand{\page}[3]{\clearpage\renewcommand{\currentchapter}{#1\quad #2}\pdfbookmark[1]{#1 #2}{ch#1}{\cb\color{accent} #1\quad #2\par}\medskip{\ct #3}\par\bigskip}
+\newcommand{\badge}[1]{{\cb\color{accent}#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\A}{\mathrm A}
+\newcommand{\B}{\mathrm B}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\qcc}[1]{\text{\cn #1}}
+\allowdisplaybreaks[2]
+\clubpenalty=7000
+\widowpenalty=7000
+\hypersetup{unicode=true}\newcommand{\rank}{\operatorname{rank}}\newcommand{\minor}[1]{\par\addvspace{4pt}{\cb\color{accent}#1\par}\nobreak}
+\begin{document}
+\color{ink}\cn\baselineskip=16pt
+\abovedisplayskip=6pt plus 2pt minus 2pt\belowdisplayskip=6pt plus 2pt minus 2pt
+\abovedisplayshortskip=3pt plus 1pt\belowdisplayshortskip=4pt plus 1pt
+
+
+\vspace*{2mm}
+{\cb\color{accent} 量子查询复杂度 \quad / \quad 并行分块搜索 \quad / \quad 第十六卷}\par
+\vspace{6mm}
+{\cf 查询比例更低，成功率却更高}\par
+\medskip
+{\cc\color{accent} 四轮量子搜索的最小反超块长与最后一次变化}\par
+\bigskip
+从 \(K\) 个等长块中找出唯一标记所在的块。基准配置是每块 \(12\) 个位置，每轮至多同时做 \(13\) 个查询。设每块有 \(n\) 个位置，每轮查询上限为 \(m\)，且 \(m/n<13/12\)。要让最优最坏输入成功率严格超过基准，\(n\) 至少要多大？\par
+\sect{两个相邻块数给出不同答案}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+{\cb 块数} & {\cb 最小块长} & {\cb 该块长唯一胜出的查询上限}\\
+\midrule
+10\,000 & 27\,772\,489 & 30\,086\,863\\
+587\,934\,957 & 28\,026\,205 & 30\,361\,722\\
+587\,934\,958 及以后 & 28\,026\,217 & 30\,361\,735\\
+\bottomrule
+\end{tabular*}\par
+在后两行之间，原来最小的胜出配置相对基准的成功率差从约 \(+1.26\times10^{-32}\) 变为约 \(-7.74\times10^{-32}\)。证明用导数界排除未来再次变化。该差值很小，尚无实验可测性的证据。比较时实际查询数与数据库大小均在变化。\par
+\sect{为什么会出现反超}
+集中查询和尽量平分查询的组合能达到最优。奇数个查询无法恰好平分，放大资源规模可以缩小损失。只取每一比例的最简整数配置，在 \(13/12\) 附近任意小区间上，成功率的总变差都为无穷。把配置全部加倍则恢复光滑的递增曲线。\par
+\sect{阅读顺序}
+\hyperlink{part1}{第 1 章}给出一万块时的最小值及区间证书。
+\hyperlink{part2}{第 2 章}确定最后转折并证明其后的稳定性。
+\hyperlink{part3}{第 3 章}推导最简配置曲线的可微性与累计变化量。\par
+\vfill
+{\cnsmall\color{graytext} RuoyuLiu。\\
+本地研究稿，尚待独立同行复核。未做硬件实验，未对外发布。}\par
+\page{01}{首次反超}{四轮的统一证书和最小反超块长}\hypertarget{part1}{}
+\sect{1. 一个具体的最小反例}
+固定 \(K=10000\) 个块，最多四轮，每块 \(n\) 个位置，每轮最多 \(m\) 个并行标准位查询。唯一标记，要求正确报告所在块。设最优最坏输入成功率为 \(P(m,n)\)。比较的是查询量除以块长的比例，并非相同总地址数或相同实际查询次数。\par
+\badge{定理。} 在所有满足 \(m/n<13/12\) 且 \(P(m,n)>P(13,12)\) 的正整数对中，最小块长恰为\par
+\[
+                    \boxed{n=27772489,\qquad m=30086863.}
+\]
+该最小块长上的胜者唯一。下面是三个直接复算的真值区间。首行为基准，后两行显示与基准之差。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}\toprule
+并行查询上限 & 块长 & 下界 & 上界\\ \midrule
+13 & 12 & 0.00862152530568833661266 & 0.00862152530568833661267\\ 
+30086850 & 27772477 & \(-1.291\cdot10^{-18}\) & \(-1.290\cdot10^{-18}\)\\ 
+30086863 & 27772489 & \(7.30015\cdot10^{-18}\) & \(7.30016\cdot10^{-18}\)\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+\badge{为何不用检查两千多万个块长。} 设 \(k_-=2314373,\ k_+=2314374\)。表中两组挑战者是\par
+\[
+       m_\pm=13k_\pm+1,\qquad n_\pm=12k_\pm+1,\qquad
+       13 n_\pm-12m_\pm=1 .
+\]
+第一组的 \(m_-\) 为偶数。由第 2 节，在 \(m_-/n_-\) 处它达到允许实比例分配的连续最优值，且严格低于基准。连续松弛的可行分配集合随预算比例增加而扩大。因此只要 \(m/n\le m_-/n_-\)，无论实际分母多大，都不能反超。这里用到了三层表示，其连续上界放宽块内格距后与原块长无关。\par
+若希望严格落在 \(m_-/n_-\) 与 \(13/12\) 之间，记 \(d=13n-12m\)。则 \(d\ge1,\ d\equiv n\bmod 12\)，且 \(n>d n_-\)。当 \(n\le n_+\) 时有 \(d=1\)，因此只能 \(n=n_+\)，这又确定了唯一的 \(m_+\)。表中最后一行表明确实反超。没有把数值近似当作等号。\par
+\badge{解释。} 在同一比例 \(13/12\) 上，把 \(13,12\) 同时加倍，成功率提高量严格介于 \(1.9881\cdot10^{-11}\) 与 \(1.9882\cdot10^{-11}\)。原来奇数个查询无法精确平分。把块长大幅增加会使这个损失大幅缩小。虽然比例稍降，最后仍可留下一个很小的正差。该比较不说明用更少的实际并行查询可以处理同一数据库。\par
+\sect{2. 从一万块起，整个比例区间都有严格界}
+令\par
+\[
+ I=[13/12-10^{-4},13/12+10^{-4}],\quad \rho=1+f\in I,\quad
+ t=1/K,\quad H=\rho/2,\quad 0\le z\le1/576 .
+\]
+在反向读出模型中取集中分配 \(E=(1,f)\)，另取 \(F_z=(H+\sqrt z,H-\sqrt z)\)。定义 \(\Theta_K(\rho,z)\) 为只使用这两类分配和闲置时，最优成功率平方根的反正弦乘以 \(\sqrt K\)。当 \(z=0\) 时，取精确均分。记 \(A_K(\rho)=\Theta_K(\rho,0)\)。\par
+\badge{定理。} 在 \(K\ge10000\) 和上述闭矩形内，\(\Theta_K\) 实解析，严格满足\par
+\[
+ \boxed{\quad
+ 3.57<\partial_\rho\Theta_K<3.60,\qquad
+ 9\cdot10^{-9}<-\partial_z\Theta_K/576<12\cdot10^{-9}.
+ \quad}                                                              \tag{1}
+\]
+对整数 \(m,n\) 满足 \(m/n=\rho\)，实际全部分配的最优缩放角度等于\par
+\[
+ \Theta_K(\rho,z),\qquad z=
+   \begin{cases}
+        0,&m\qcc{ 偶},\\
+        1/(4n^2),&m\qcc{ 奇}.
+   \end{cases}
+\]
+且 \(A_K\) 为真实连续松弛的最优缩放角度。事实上 \(0<f<1/11\) 和 \(nf\ge1\) 推出 \(n\ge12\)，故所有真实参数都在本区间。允许的两种分配恰好是集中与尽量均分。末轮必须同时使用这两种分配，此前各轮只用集中分配。取等扇区允许置换块号和拆分相同拷贝。\par
+\sect{3. 证明和复算细节}
+采用短链稿第 2 至 4 节的九个变量 \(Y=(Z_1,\ldots,Z_4,v_1,\ldots,v_4,\tau)\)。方程分别是取等链式 (5) 的八个质量条件和末步平局 \((V_F-V_E)/4=0\)。把三个参数 \(t,z,f\) 都作为变量。程序比例区间复算调用通用单步程序，将 \(f,\rho,H\) 同步替换，四轮的全部参数区间为\par
+\[
+      [0,10^{-4}]\times[0,1/576]\times[1/12-10^{-4},1/12+10^{-4}].
+\]
+用 python-flint 0.9.0 的 158 位二进制球算术，沿三个方向各分六段。对每个闭盒用 Newton 法寻找数值中心，取中心雅可比的近似逆 \(C\)，用区间验证其行列式不含零。令 \(F\) 为上述九个方程，\(Y_0,\lambda_0\) 是中心，\(r,d\) 是未知量及参数的逐坐标半径上界。对每一个接受盒验证逐分量严格不等式\par
+\[
+   |CF(Y_0,\lambda_0)|+|C F_\lambda|\,d+|I-C F_Y|\,r<r .              \tag{2}
+\]
+导数在整个乘积盒上求区间包围。于是固定参数后，\(Y-CF\) 在按半径加权的最大范数下为压缩自映射，盒中存在唯一根，且雅可比可逆。零端点 \(t=0\) 使用单步有理式的正则极限。Newton 的迭代次数和近似逆精度只影响求证效率。\par
+\badge{全域比较。} 在各盒确认 \(0<\tau<1,\ Z>u,\ v,g>0\)，以及短链稿式 (2) 的正性判据，使用 \(w<0.4,\ w\ell(c^+)/r(c^+)<1.5\)。这些代数式适用于变动的 \(f\)。合并两最小项时 \(2\rho/3<1\)，而 \(1-0.4\rho^2/4-1.5f>0\) 在整个区间成立。因此排除未满预算和至少三项的原证明不变。对两正项记积为 \(p\)。二次比值式 (7) 的分子减去 \(V_E\) 乘分母，所得二次项系数仍为短链稿式 (3) 的 \(16uv\eta\)。程序在前缀检查 \(u=0\) 或 \(\eta>0\)，以及 \(V_E>V(H^2)\)，故 \(E\) 严格胜出。末步检查 \(\eta>0\)，平局两根为 \(f,H^2-z\)，故中间严格落后。真实及连续网格都由取等链给出最优值。权重的必要性由本节式 (2) 给出的雅可比可逆性和短链稿第 3 节的仿射权重论证得到。\par
+\badge{解析性及导数。} 以上等式均为正则有理式，近平分的两块对称相加后也只依赖于 \(z\)。由隐函数定理，每个参数点的取等解在某个开邻域内解析且保留严格判据，足以给出相同三类分配的最优值。不同盒的最优值在邻域交集上相同，并不需要预设九个变量在不同盒上相同。\par
+记 \(M=\sqrt{KP}\)，在解上有 \(M=2(v_4+\sum_j Z_j)\)，并且 \(tM^2<1\)。求导用驻点目标 \({\cal L}_t=v_4+\sum_jZ_j+g_0/4\)，不能对已经简化的 \(M\) 冻结 \(Y\) 求导。链式法则给\par
+\[
+ \partial_f\Theta_K=\frac{\partial_f g_0}{4\sqrt{1-tM^2}},\qquad
+ \partial_z\Theta_K=
+ -\frac{\Gamma_4\tau}{4\sqrt{1-tM^2}}\,
+   \frac{16uv\eta(H^2-z-f)}{V_D(H^2-z)} .
+\]
+这里 \(\partial_f g_0\) 固定 \(Y,t,z\)，第二式的 \(u,v,\eta,V_D\) 只取末步，\(\Gamma_4\) 为前三步极小参数平方的乘积。第二式用两根精确分解，可避免两个近值相减。全部 216 个盒给出 (1)，第 1 节的数值在指定参数上另作单点压缩复算。\par
+\newpage\sect{4. 另一条复算路径}
+独立点值程序用每个块中被翻转和未翻转两组地址的坐标，分别计算反射前后的平方范数、全局均匀分量和块内分量，重新求解取等方程。它与主程序使用不同的矩阵实现和区间算术，核验第 1 节的四个配置和\hyperlink{part2}{最后转折}两侧的临界值。它仍使用同一取等理论，不能替代对全域最优性证明的独立审阅。\par
+数据表列出一万块时区间内最简分母不超过 4000 的全部 946 个比例。同比加倍后 598 个严格改善，348 个保持相等。表中的十进制显示有截位，相等性依第 2 节的定理判断。数据核验逐行复算，离线图可以查看单个比例。\par
+\vspace{6pt}\par{\cb\color{accent}图 1\quad 加倍配置的成功率增量}\par
+\medskip
+{\cnsmall\setlength{\unitlength}{1pt}
+\begin{picture}(460,218)
+\linethickness{0.35pt}
+\put(58.00,36.00){\color{graytext!26}\line(1,0){380}}
+\put(50.00,36.00){\makebox(0,0)[r]{\(10^{-16}\)}}
+\put(58.00,67.00){\color{graytext!26}\line(1,0){380}}
+\put(50.00,67.00){\makebox(0,0)[r]{\(10^{-15}\)}}
+\put(58.00,98.00){\color{graytext!26}\line(1,0){380}}
+\put(50.00,98.00){\makebox(0,0)[r]{\(10^{-14}\)}}
+\put(58.00,129.00){\color{graytext!26}\line(1,0){380}}
+\put(50.00,129.00){\makebox(0,0)[r]{\(10^{-13}\)}}
+\put(58.00,160.00){\color{graytext!26}\line(1,0){380}}
+\put(50.00,160.00){\makebox(0,0)[r]{\(10^{-12}\)}}
+\put(58.00,191.00){\color{graytext!26}\line(1,0){380}}
+\put(50.00,191.00){\makebox(0,0)[r]{\(10^{-11}\)}}
+\put(58.00,14.00){\color{graytext!55}\line(1,0){380}}
+\put(50.00,14.00){\makebox(0,0)[r]{相等}}
+\put(58.00,2.00){\makebox(0,0){\(-1\)}}
+\put(153.00,2.00){\makebox(0,0){\(-0.5\)}}
+\put(248.00,2.00){\makebox(0,0){\(0\)}}
+\put(343.00,2.00){\makebox(0,0){\(+0.5\)}}
+\put(438.00,2.00){\makebox(0,0){\(+1\)}}
+\put(58.00,209.00){\makebox(0,0)[l]{\color{accent}奇分子 598 组\quad \color{graytext}偶分子 348 组}}
+\put(438.00,209.00){\makebox(0,0)[r]{横轴为 \(10^4(m/n-13/12)\)}}
+\put(248.00,200.25){\color{accent}\circle*{4}}
+\put(436.72,85.72){\color{accent}\circle*{1.8}}
+\put(59.73,86.03){\color{accent}\circle*{1.8}}
+\put(434.06,14.00){\color{graytext}\circle*{1.8}}
+\put(62.38,14.00){\color{graytext}\circle*{1.8}}
+\put(431.47,84.97){\color{accent}\circle*{1.8}}
+\put(64.96,85.26){\color{accent}\circle*{1.8}}
+\put(428.95,14.00){\color{graytext}\circle*{1.8}}
+\put(67.46,14.00){\color{graytext}\circle*{1.8}}
+\put(426.50,84.23){\color{accent}\circle*{1.8}}
+\put(69.90,84.52){\color{accent}\circle*{1.8}}
+\put(424.12,14.00){\color{graytext}\circle*{1.8}}
+\put(72.27,14.00){\color{graytext}\circle*{1.8}}
+\put(421.80,83.52){\color{accent}\circle*{1.8}}
+\put(74.58,83.80){\color{accent}\circle*{1.8}}
+\put(419.54,14.00){\color{graytext}\circle*{1.8}}
+\put(76.83,14.00){\color{graytext}\circle*{1.8}}
+\put(417.34,82.82){\color{accent}\circle*{1.8}}
+\put(79.02,83.10){\color{accent}\circle*{1.8}}
+\put(415.19,14.00){\color{graytext}\circle*{1.8}}
+\put(81.16,14.00){\color{graytext}\circle*{1.8}}
+\put(413.10,82.14){\color{accent}\circle*{1.8}}
+\put(83.24,82.41){\color{accent}\circle*{1.8}}
+\put(411.06,14.00){\color{graytext}\circle*{1.8}}
+\put(85.27,14.00){\color{graytext}\circle*{1.8}}
+\put(409.07,81.48){\color{accent}\circle*{1.8}}
+\put(87.26,81.74){\color{accent}\circle*{1.8}}
+\put(407.13,14.00){\color{graytext}\circle*{1.8}}
+\put(89.19,14.00){\color{graytext}\circle*{1.8}}
+\put(405.23,80.84){\color{accent}\circle*{1.8}}
+\put(91.08,81.09){\color{accent}\circle*{1.8}}
+\put(403.38,14.00){\color{graytext}\circle*{1.8}}
+\put(92.92,14.00){\color{graytext}\circle*{1.8}}
+\put(401.57,80.21){\color{accent}\circle*{1.8}}
+\put(94.72,80.46){\color{accent}\circle*{1.8}}
+\put(399.81,14.00){\color{graytext}\circle*{1.8}}
+\put(96.48,14.00){\color{graytext}\circle*{1.8}}
+\put(398.08,79.59){\color{accent}\circle*{1.8}}
+\put(98.20,79.83){\color{accent}\circle*{1.8}}
+\put(396.39,14.00){\color{graytext}\circle*{1.8}}
+\put(99.89,14.00){\color{graytext}\circle*{1.8}}
+\put(394.74,78.99){\color{accent}\circle*{1.8}}
+\put(101.53,79.23){\color{accent}\circle*{1.8}}
+\put(393.13,14.00){\color{graytext}\circle*{1.8}}
+\put(103.14,14.00){\color{graytext}\circle*{1.8}}
+\put(391.55,78.40){\color{accent}\circle*{1.8}}
+\put(104.71,78.63){\color{accent}\circle*{1.8}}
+\put(390.00,14.00){\color{graytext}\circle*{1.8}}
+\put(106.25,14.00){\color{graytext}\circle*{1.8}}
+\put(388.49,77.82){\color{accent}\circle*{1.8}}
+\put(107.76,78.05){\color{accent}\circle*{1.8}}
+\put(387.01,14.00){\color{graytext}\circle*{1.8}}
+\put(109.23,14.00){\color{graytext}\circle*{1.8}}
+\put(385.56,77.26){\color{accent}\circle*{1.8}}
+\put(110.68,77.48){\color{accent}\circle*{1.8}}
+\put(384.14,14.00){\color{graytext}\circle*{1.8}}
+\put(112.09,14.00){\color{graytext}\circle*{1.8}}
+\put(382.75,76.71){\color{accent}\circle*{1.8}}
+\put(113.48,76.92){\color{accent}\circle*{1.8}}
+\put(381.39,14.00){\color{graytext}\circle*{1.8}}
+\put(114.83,14.00){\color{graytext}\circle*{1.8}}
+\put(380.05,76.16){\color{accent}\circle*{1.8}}
+\put(116.17,76.38){\color{accent}\circle*{1.8}}
+\put(378.75,14.00){\color{graytext}\circle*{1.8}}
+\put(117.47,14.00){\color{graytext}\circle*{1.8}}
+\put(377.46,75.63){\color{accent}\circle*{1.8}}
+\put(118.75,75.84){\color{accent}\circle*{1.8}}
+\put(376.21,14.00){\color{graytext}\circle*{1.8}}
+\put(120.00,14.00){\color{graytext}\circle*{1.8}}
+\put(374.97,75.11){\color{accent}\circle*{1.8}}
+\put(121.23,75.32){\color{accent}\circle*{1.8}}
+\put(373.76,14.00){\color{graytext}\circle*{1.8}}
+\put(122.44,14.00){\color{graytext}\circle*{1.8}}
+\put(372.57,74.60){\color{accent}\circle*{1.8}}
+\put(123.62,74.80){\color{accent}\circle*{1.8}}
+\put(371.41,14.00){\color{graytext}\circle*{1.8}}
+\put(124.78,14.00){\color{graytext}\circle*{1.8}}
+\put(370.27,74.10){\color{accent}\circle*{1.8}}
+\put(125.92,74.30){\color{accent}\circle*{1.8}}
+\put(369.14,14.00){\color{graytext}\circle*{1.8}}
+\put(127.04,14.00){\color{graytext}\circle*{1.8}}
+\put(368.04,73.61){\color{accent}\circle*{1.8}}
+\put(128.14,73.80){\color{accent}\circle*{1.8}}
+\put(366.96,14.00){\color{graytext}\circle*{1.8}}
+\put(129.22,14.00){\color{graytext}\circle*{1.8}}
+\put(365.90,73.12){\color{accent}\circle*{1.8}}
+\put(130.28,73.31){\color{accent}\circle*{1.8}}
+\put(364.85,14.00){\color{graytext}\circle*{1.8}}
+\put(131.32,14.00){\color{graytext}\circle*{1.8}}
+\put(363.83,72.65){\color{accent}\circle*{1.8}}
+\put(132.34,72.84){\color{accent}\circle*{1.8}}
+\put(362.82,14.00){\color{graytext}\circle*{1.8}}
+\put(133.35,14.00){\color{graytext}\circle*{1.8}}
+\put(361.83,72.18){\color{accent}\circle*{1.8}}
+\put(134.34,72.37){\color{accent}\circle*{1.8}}
+\put(360.85,14.00){\color{graytext}\circle*{1.8}}
+\put(135.31,14.00){\color{graytext}\circle*{1.8}}
+\put(359.90,71.72){\color{accent}\circle*{1.8}}
+\put(136.26,71.90){\color{accent}\circle*{1.8}}
+\put(358.96,14.00){\color{graytext}\circle*{1.8}}
+\put(137.20,14.00){\color{graytext}\circle*{1.8}}
+\put(358.03,71.27){\color{accent}\circle*{1.8}}
+\put(138.12,71.45){\color{accent}\circle*{1.8}}
+\put(357.12,14.00){\color{graytext}\circle*{1.8}}
+\put(139.03,14.00){\color{graytext}\circle*{1.8}}
+\put(356.23,70.83){\color{accent}\circle*{1.8}}
+\put(139.92,71.00){\color{accent}\circle*{1.8}}
+\put(355.34,14.00){\color{graytext}\circle*{1.8}}
+\put(140.80,14.00){\color{graytext}\circle*{1.8}}
+\put(354.48,70.39){\color{accent}\circle*{1.8}}
+\put(141.66,70.56){\color{accent}\circle*{1.8}}
+\put(353.63,14.00){\color{graytext}\circle*{1.8}}
+\put(142.51,14.00){\color{graytext}\circle*{1.8}}
+\put(352.79,69.96){\color{accent}\circle*{1.8}}
+\put(143.35,70.13){\color{accent}\circle*{1.8}}
+\put(351.96,14.00){\color{graytext}\circle*{1.8}}
+\put(144.17,14.00){\color{graytext}\circle*{1.8}}
+\put(351.15,69.54){\color{accent}\circle*{1.8}}
+\put(144.99,69.71){\color{accent}\circle*{1.8}}
+\put(350.35,14.00){\color{graytext}\circle*{1.8}}
+\put(145.78,14.00){\color{graytext}\circle*{1.8}}
+\put(349.56,69.12){\color{accent}\circle*{1.8}}
+\put(146.57,69.29){\color{accent}\circle*{1.8}}
+\put(348.79,14.00){\color{graytext}\circle*{1.8}}
+\put(147.34,14.00){\color{graytext}\circle*{1.8}}
+\put(348.02,68.71){\color{accent}\circle*{1.8}}
+\put(148.11,68.88){\color{accent}\circle*{1.8}}
+\put(347.27,14.00){\color{graytext}\circle*{1.8}}
+\put(148.86,14.00){\color{graytext}\circle*{1.8}}
+\put(346.53,68.31){\color{accent}\circle*{1.8}}
+\put(149.60,68.47){\color{accent}\circle*{1.8}}
+\put(345.80,14.00){\color{graytext}\circle*{1.8}}
+\put(150.32,14.00){\color{graytext}\circle*{1.8}}
+\put(345.08,67.91){\color{accent}\circle*{1.8}}
+\put(151.04,68.07){\color{accent}\circle*{1.8}}
+\put(344.37,14.00){\color{graytext}\circle*{1.8}}
+\put(151.75,14.00){\color{graytext}\circle*{1.8}}
+\put(343.67,67.52){\color{accent}\circle*{1.8}}
+\put(152.45,67.68){\color{accent}\circle*{1.8}}
+\put(342.98,14.00){\color{graytext}\circle*{1.8}}
+\put(153.13,14.00){\color{graytext}\circle*{1.8}}
+\put(58.38,67.56){\color{accent}\circle*{1.8}}
+\put(342.30,67.13){\color{accent}\circle*{1.8}}
+\put(153.81,67.29){\color{accent}\circle*{1.8}}
+\put(435.38,66.87){\color{accent}\circle*{1.8}}
+\put(341.63,14.00){\color{graytext}\circle*{1.8}}
+\put(154.48,14.00){\color{graytext}\circle*{1.8}}
+\put(61.07,67.17){\color{accent}\circle*{1.8}}
+\put(340.97,66.75){\color{accent}\circle*{1.8}}
+\put(155.14,66.90){\color{accent}\circle*{1.8}}
+\put(432.75,66.49){\color{accent}\circle*{1.8}}
+\put(340.32,14.00){\color{graytext}\circle*{1.8}}
+\put(155.78,14.00){\color{graytext}\circle*{1.8}}
+\put(63.68,66.79){\color{accent}\circle*{1.8}}
+\put(339.68,66.38){\color{accent}\circle*{1.8}}
+\put(156.42,66.53){\color{accent}\circle*{1.8}}
+\put(430.20,66.12){\color{accent}\circle*{1.8}}
+\put(339.05,14.00){\color{graytext}\circle*{1.8}}
+\put(157.06,14.00){\color{graytext}\circle*{1.8}}
+\put(66.22,66.41){\color{accent}\circle*{1.8}}
+\put(338.42,66.01){\color{accent}\circle*{1.8}}
+\put(157.68,66.15){\color{accent}\circle*{1.8}}
+\put(427.72,65.75){\color{accent}\circle*{1.8}}
+\put(337.81,14.00){\color{graytext}\circle*{1.8}}
+\put(158.29,14.00){\color{graytext}\circle*{1.8}}
+\put(68.69,66.04){\color{accent}\circle*{1.8}}
+\put(337.20,65.64){\color{accent}\circle*{1.8}}
+\put(158.90,65.79){\color{accent}\circle*{1.8}}
+\put(425.30,65.39){\color{accent}\circle*{1.8}}
+\put(336.60,14.00){\color{graytext}\circle*{1.8}}
+\put(159.50,14.00){\color{graytext}\circle*{1.8}}
+\put(71.09,65.68){\color{accent}\circle*{1.8}}
+\put(336.01,65.28){\color{accent}\circle*{1.8}}
+\put(160.09,65.42){\color{accent}\circle*{1.8}}
+\put(422.95,65.03){\color{accent}\circle*{1.8}}
+\put(335.43,14.00){\color{graytext}\circle*{1.8}}
+\put(160.67,14.00){\color{graytext}\circle*{1.8}}
+\put(73.43,65.31){\color{accent}\circle*{1.8}}
+\put(334.85,64.93){\color{accent}\circle*{1.8}}
+\put(161.24,65.07){\color{accent}\circle*{1.8}}
+\put(420.66,64.68){\color{accent}\circle*{1.8}}
+\put(334.29,14.00){\color{graytext}\circle*{1.8}}
+\put(161.81,14.00){\color{graytext}\circle*{1.8}}
+\put(75.71,64.96){\color{accent}\circle*{1.8}}
+\put(333.72,64.58){\color{accent}\circle*{1.8}}
+\put(162.37,64.71){\color{accent}\circle*{1.8}}
+\put(418.43,64.33){\color{accent}\circle*{1.8}}
+\put(333.17,14.00){\color{graytext}\circle*{1.8}}
+\put(162.92,14.00){\color{graytext}\circle*{1.8}}
+\put(77.93,64.61){\color{accent}\circle*{1.8}}
+\put(332.62,64.23){\color{accent}\circle*{1.8}}
+\put(163.47,64.37){\color{accent}\circle*{1.8}}
+\put(416.26,63.99){\color{accent}\circle*{1.8}}
+\put(332.09,14.00){\color{graytext}\circle*{1.8}}
+\put(164.00,14.00){\color{graytext}\circle*{1.8}}
+\put(80.10,64.26){\color{accent}\circle*{1.8}}
+\put(331.55,63.89){\color{accent}\circle*{1.8}}
+\put(164.53,64.02){\color{accent}\circle*{1.8}}
+\put(414.14,63.65){\color{accent}\circle*{1.8}}
+\put(331.03,14.00){\color{graytext}\circle*{1.8}}
+\put(165.06,14.00){\color{graytext}\circle*{1.8}}
+\put(82.21,63.92){\color{accent}\circle*{1.8}}
+\put(330.51,63.55){\color{accent}\circle*{1.8}}
+\put(165.58,63.68){\color{accent}\circle*{1.8}}
+\put(412.08,63.31){\color{accent}\circle*{1.8}}
+\put(330.00,14.00){\color{graytext}\circle*{1.8}}
+\put(166.09,14.00){\color{graytext}\circle*{1.8}}
+\put(84.26,63.58){\color{accent}\circle*{1.8}}
+\put(329.49,63.22){\color{accent}\circle*{1.8}}
+\put(166.59,63.35){\color{accent}\circle*{1.8}}
+\put(410.06,62.98){\color{accent}\circle*{1.8}}
+\put(328.99,14.00){\color{graytext}\circle*{1.8}}
+\put(167.09,14.00){\color{graytext}\circle*{1.8}}
+\put(86.27,63.25){\color{accent}\circle*{1.8}}
+\put(328.49,62.89){\color{accent}\circle*{1.8}}
+\put(167.59,63.02){\color{accent}\circle*{1.8}}
+\put(408.09,62.66){\color{accent}\circle*{1.8}}
+\put(328.01,14.00){\color{graytext}\circle*{1.8}}
+\put(168.07,14.00){\color{graytext}\circle*{1.8}}
+\put(88.23,62.92){\color{accent}\circle*{1.8}}
+\put(327.52,62.56){\color{accent}\circle*{1.8}}
+\put(168.56,62.69){\color{accent}\circle*{1.8}}
+\put(406.18,62.33){\color{accent}\circle*{1.8}}
+\put(327.05,14.00){\color{graytext}\circle*{1.8}}
+\put(169.03,14.00){\color{graytext}\circle*{1.8}}
+\put(90.14,62.59){\color{accent}\circle*{1.8}}
+\put(326.58,62.24){\color{accent}\circle*{1.8}}
+\put(169.50,62.37){\color{accent}\circle*{1.8}}
+\put(404.30,62.01){\color{accent}\circle*{1.8}}
+\put(326.11,14.00){\color{graytext}\circle*{1.8}}
+\put(169.96,14.00){\color{graytext}\circle*{1.8}}
+\put(92.01,62.27){\color{accent}\circle*{1.8}}
+\put(325.65,61.92){\color{accent}\circle*{1.8}}
+\put(170.42,62.05){\color{accent}\circle*{1.8}}
+\put(402.47,61.70){\color{accent}\circle*{1.8}}
+\put(325.20,14.00){\color{graytext}\circle*{1.8}}
+\put(170.88,14.00){\color{graytext}\circle*{1.8}}
+\put(93.83,61.95){\color{accent}\circle*{1.8}}
+\put(324.75,61.61){\color{accent}\circle*{1.8}}
+\put(171.33,61.73){\color{accent}\circle*{1.8}}
+\put(400.68,61.39){\color{accent}\circle*{1.8}}
+\put(324.31,14.00){\color{graytext}\circle*{1.8}}
+\put(171.77,14.00){\color{graytext}\circle*{1.8}}
+\put(95.61,61.63){\color{accent}\circle*{1.8}}
+\put(323.87,61.30){\color{accent}\circle*{1.8}}
+\put(172.21,61.42){\color{accent}\circle*{1.8}}
+\put(398.94,61.08){\color{accent}\circle*{1.8}}
+\put(323.43,14.00){\color{graytext}\circle*{1.8}}
+\put(172.64,14.00){\color{graytext}\circle*{1.8}}
+\put(97.35,61.32){\color{accent}\circle*{1.8}}
+\put(323.00,60.99){\color{accent}\circle*{1.8}}
+\put(173.07,61.11){\color{accent}\circle*{1.8}}
+\put(397.23,60.78){\color{accent}\circle*{1.8}}
+\put(322.58,14.00){\color{graytext}\circle*{1.8}}
+\put(173.49,14.00){\color{graytext}\circle*{1.8}}
+\put(99.05,61.02){\color{accent}\circle*{1.8}}
+\put(322.16,60.68){\color{accent}\circle*{1.8}}
+\put(173.91,60.80){\color{accent}\circle*{1.8}}
+\put(395.56,60.47){\color{accent}\circle*{1.8}}
+\put(321.75,14.00){\color{graytext}\circle*{1.8}}
+\put(174.32,14.00){\color{graytext}\circle*{1.8}}
+\put(100.71,60.71){\color{accent}\circle*{1.8}}
+\put(321.34,60.38){\color{accent}\circle*{1.8}}
+\put(174.73,60.50){\color{accent}\circle*{1.8}}
+\put(393.93,60.18){\color{accent}\circle*{1.8}}
+\put(320.93,14.00){\color{graytext}\circle*{1.8}}
+\put(175.14,14.00){\color{graytext}\circle*{1.8}}
+\put(102.34,60.41){\color{accent}\circle*{1.8}}
+\put(320.53,60.09){\color{accent}\circle*{1.8}}
+\put(175.54,60.21){\color{accent}\circle*{1.8}}
+\put(392.33,59.88){\color{accent}\circle*{1.8}}
+\put(320.13,14.00){\color{graytext}\circle*{1.8}}
+\put(175.93,14.00){\color{graytext}\circle*{1.8}}
+\put(103.93,60.12){\color{accent}\circle*{1.8}}
+\put(319.74,59.79){\color{accent}\circle*{1.8}}
+\put(176.32,59.91){\color{accent}\circle*{1.8}}
+\put(390.77,59.59){\color{accent}\circle*{1.8}}
+\put(319.35,14.00){\color{graytext}\circle*{1.8}}
+\put(176.71,14.00){\color{graytext}\circle*{1.8}}
+\put(105.49,59.82){\color{accent}\circle*{1.8}}
+\put(318.97,59.50){\color{accent}\circle*{1.8}}
+\put(177.09,59.62){\color{accent}\circle*{1.8}}
+\put(389.24,59.30){\color{accent}\circle*{1.8}}
+\put(318.59,14.00){\color{graytext}\circle*{1.8}}
+\put(177.47,14.00){\color{graytext}\circle*{1.8}}
+\put(107.01,59.53){\color{accent}\circle*{1.8}}
+\put(318.21,59.22){\color{accent}\circle*{1.8}}
+\put(177.85,59.33){\color{accent}\circle*{1.8}}
+\put(387.75,59.02){\color{accent}\circle*{1.8}}
+\put(317.84,14.00){\color{graytext}\circle*{1.8}}
+\put(178.22,14.00){\color{graytext}\circle*{1.8}}
+\put(108.50,59.24){\color{accent}\circle*{1.8}}
+\put(317.47,58.93){\color{accent}\circle*{1.8}}
+\put(178.59,59.04){\color{accent}\circle*{1.8}}
+\put(386.28,58.73){\color{accent}\circle*{1.8}}
+\put(317.11,14.00){\color{graytext}\circle*{1.8}}
+\put(178.95,14.00){\color{graytext}\circle*{1.8}}
+\put(109.96,58.96){\color{accent}\circle*{1.8}}
+\put(316.75,58.65){\color{accent}\circle*{1.8}}
+\put(179.31,58.76){\color{accent}\circle*{1.8}}
+\put(384.85,58.46){\color{accent}\circle*{1.8}}
+\put(316.39,14.00){\color{graytext}\circle*{1.8}}
+\put(179.66,14.00){\color{graytext}\circle*{1.8}}
+\put(111.39,58.68){\color{accent}\circle*{1.8}}
+\put(316.04,58.37){\color{accent}\circle*{1.8}}
+\put(180.02,58.48){\color{accent}\circle*{1.8}}
+\put(383.44,58.18){\color{accent}\circle*{1.8}}
+\put(315.69,14.00){\color{graytext}\circle*{1.8}}
+\put(180.37,14.00){\color{graytext}\circle*{1.8}}
+\put(112.79,58.40){\color{accent}\circle*{1.8}}
+\put(315.35,58.10){\color{accent}\circle*{1.8}}
+\put(180.71,58.21){\color{accent}\circle*{1.8}}
+\put(382.07,57.91){\color{accent}\circle*{1.8}}
+\put(315.01,14.00){\color{graytext}\circle*{1.8}}
+\put(181.05,14.00){\color{graytext}\circle*{1.8}}
+\put(114.16,58.12){\color{accent}\circle*{1.8}}
+\put(314.67,57.82){\color{accent}\circle*{1.8}}
+\put(181.39,57.93){\color{accent}\circle*{1.8}}
+\put(380.72,57.63){\color{accent}\circle*{1.8}}
+\put(314.33,14.00){\color{graytext}\circle*{1.8}}
+\put(181.72,14.00){\color{graytext}\circle*{1.8}}
+\put(115.50,57.85){\color{accent}\circle*{1.8}}
+\put(314.00,57.55){\color{accent}\circle*{1.8}}
+\put(182.06,57.66){\color{accent}\circle*{1.8}}
+\put(379.40,57.37){\color{accent}\circle*{1.8}}
+\put(313.67,14.00){\color{graytext}\circle*{1.8}}
+\put(182.38,14.00){\color{graytext}\circle*{1.8}}
+\put(116.82,57.58){\color{accent}\circle*{1.8}}
+\put(313.35,57.29){\color{accent}\circle*{1.8}}
+\put(182.71,57.39){\color{accent}\circle*{1.8}}
+\put(378.10,57.10){\color{accent}\circle*{1.8}}
+\put(313.02,14.00){\color{graytext}\circle*{1.8}}
+\put(183.03,14.00){\color{graytext}\circle*{1.8}}
+\put(118.11,57.31){\color{accent}\circle*{1.8}}
+\put(312.71,57.02){\color{accent}\circle*{1.8}}
+\put(183.35,57.13){\color{accent}\circle*{1.8}}
+\put(376.83,56.84){\color{accent}\circle*{1.8}}
+\put(312.39,14.00){\color{graytext}\circle*{1.8}}
+\put(183.66,14.00){\color{graytext}\circle*{1.8}}
+\put(119.38,57.05){\color{accent}\circle*{1.8}}
+\put(312.08,56.76){\color{accent}\circle*{1.8}}
+\put(183.98,56.86){\color{accent}\circle*{1.8}}
+\put(375.59,56.58){\color{accent}\circle*{1.8}}
+\put(311.77,14.00){\color{graytext}\circle*{1.8}}
+\put(184.28,14.00){\color{graytext}\circle*{1.8}}
+\put(120.62,56.78){\color{accent}\circle*{1.8}}
+\put(311.46,56.50){\color{accent}\circle*{1.8}}
+\put(184.59,56.60){\color{accent}\circle*{1.8}}
+\put(437.62,14.00){\color{graytext}\circle*{1.8}}
+\put(374.36,56.32){\color{accent}\circle*{1.8}}
+\put(311.16,14.00){\color{graytext}\circle*{1.8}}
+\put(184.89,14.00){\color{graytext}\circle*{1.8}}
+\put(121.84,56.52){\color{accent}\circle*{1.8}}
+\put(58.83,14.00){\color{graytext}\circle*{1.8}}
+\put(310.86,56.24){\color{accent}\circle*{1.8}}
+\put(185.19,56.34){\color{accent}\circle*{1.8}}
+\put(435.82,14.00){\color{graytext}\circle*{1.8}}
+\put(373.16,56.06){\color{accent}\circle*{1.8}}
+\put(310.56,14.00){\color{graytext}\circle*{1.8}}
+\put(185.49,14.00){\color{graytext}\circle*{1.8}}
+\put(123.03,56.27){\color{accent}\circle*{1.8}}
+\put(60.62,14.00){\color{graytext}\circle*{1.8}}
+\put(434.93,55.89){\color{accent}\circle*{1.8}}
+\put(310.26,55.99){\color{accent}\circle*{1.8}}
+\put(185.79,56.09){\color{accent}\circle*{1.8}}
+\put(61.51,56.19){\color{accent}\circle*{1.8}}
+\put(371.99,55.81){\color{accent}\circle*{1.8}}
+\put(309.97,14.00){\color{graytext}\circle*{1.8}}
+\put(186.08,14.00){\color{graytext}\circle*{1.8}}
+\put(124.21,56.01){\color{accent}\circle*{1.8}}
+\put(433.19,55.63){\color{accent}\circle*{1.8}}
+\put(309.68,55.74){\color{accent}\circle*{1.8}}
+\put(186.37,55.84){\color{accent}\circle*{1.8}}
+\put(63.25,55.93){\color{accent}\circle*{1.8}}
+\put(432.32,14.00){\color{graytext}\circle*{1.8}}
+\put(370.83,55.56){\color{accent}\circle*{1.8}}
+\put(309.39,14.00){\color{graytext}\circle*{1.8}}
+\put(186.65,14.00){\color{graytext}\circle*{1.8}}
+\put(125.36,55.76){\color{accent}\circle*{1.8}}
+\put(64.11,14.00){\color{graytext}\circle*{1.8}}
+\put(309.11,55.49){\color{accent}\circle*{1.8}}
+\put(186.94,55.58){\color{accent}\circle*{1.8}}
+\put(430.62,14.00){\color{graytext}\circle*{1.8}}
+\put(369.70,55.31){\color{accent}\circle*{1.8}}
+\put(308.83,14.00){\color{graytext}\circle*{1.8}}
+\put(187.22,14.00){\color{graytext}\circle*{1.8}}
+\put(126.49,55.51){\color{accent}\circle*{1.8}}
+\put(65.80,14.00){\color{graytext}\circle*{1.8}}
+\put(429.78,55.14){\color{accent}\circle*{1.8}}
+\put(308.55,55.24){\color{accent}\circle*{1.8}}
+\put(187.50,55.34){\color{accent}\circle*{1.8}}
+\put(66.63,55.43){\color{accent}\circle*{1.8}}
+\put(368.59,55.07){\color{accent}\circle*{1.8}}
+\put(308.27,14.00){\color{graytext}\circle*{1.8}}
+\put(187.77,14.00){\color{graytext}\circle*{1.8}}
+\put(127.59,55.26){\color{accent}\circle*{1.8}}
+\put(428.13,54.89){\color{accent}\circle*{1.8}}
+\put(308.00,54.99){\color{accent}\circle*{1.8}}
+\put(188.05,55.09){\color{accent}\circle*{1.8}}
+\put(68.28,55.19){\color{accent}\circle*{1.8}}
+\put(427.31,14.00){\color{graytext}\circle*{1.8}}
+\put(367.50,54.82){\color{accent}\circle*{1.8}}
+\put(307.73,14.00){\color{graytext}\circle*{1.8}}
+\put(188.32,14.00){\color{graytext}\circle*{1.8}}
+\put(128.68,55.01){\color{accent}\circle*{1.8}}
+\put(69.09,14.00){\color{graytext}\circle*{1.8}}
+\put(307.46,54.75){\color{accent}\circle*{1.8}}
+\put(188.59,54.85){\color{accent}\circle*{1.8}}
+\put(425.70,14.00){\color{graytext}\circle*{1.8}}
+\put(366.42,54.58){\color{accent}\circle*{1.8}}
+\put(307.19,14.00){\color{graytext}\circle*{1.8}}
+\put(188.85,14.00){\color{graytext}\circle*{1.8}}
+\put(129.75,54.77){\color{accent}\circle*{1.8}}
+\put(70.70,14.00){\color{graytext}\circle*{1.8}}
+\put(424.91,54.41){\color{accent}\circle*{1.8}}
+\put(306.93,54.51){\color{accent}\circle*{1.8}}
+\put(189.12,54.60){\color{accent}\circle*{1.8}}
+\put(71.49,54.70){\color{accent}\circle*{1.8}}
+\put(365.37,54.34){\color{accent}\circle*{1.8}}
+\put(306.66,14.00){\color{graytext}\circle*{1.8}}
+\put(189.38,14.00){\color{graytext}\circle*{1.8}}
+\put(130.80,54.53){\color{accent}\circle*{1.8}}
+\put(423.34,54.17){\color{accent}\circle*{1.8}}
+\put(306.40,54.27){\color{accent}\circle*{1.8}}
+\put(189.64,54.36){\color{accent}\circle*{1.8}}
+\put(73.05,54.46){\color{accent}\circle*{1.8}}
+\put(422.57,14.00){\color{graytext}\circle*{1.8}}
+\put(364.34,54.10){\color{accent}\circle*{1.8}}
+\put(306.15,14.00){\color{graytext}\circle*{1.8}}
+\put(189.90,14.00){\color{graytext}\circle*{1.8}}
+\put(131.83,54.29){\color{accent}\circle*{1.8}}
+\put(73.82,14.00){\color{graytext}\circle*{1.8}}
+\put(305.89,54.03){\color{accent}\circle*{1.8}}
+\put(190.15,54.13){\color{accent}\circle*{1.8}}
+\put(421.04,14.00){\color{graytext}\circle*{1.8}}
+\put(363.32,53.87){\color{accent}\circle*{1.8}}
+\put(305.64,14.00){\color{graytext}\circle*{1.8}}
+\put(190.40,14.00){\color{graytext}\circle*{1.8}}
+\put(132.85,54.05){\color{accent}\circle*{1.8}}
+\put(75.34,14.00){\color{graytext}\circle*{1.8}}
+\put(420.29,53.70){\color{accent}\circle*{1.8}}
+\put(305.39,53.80){\color{accent}\circle*{1.8}}
+\put(190.65,53.89){\color{accent}\circle*{1.8}}
+\put(76.09,53.98){\color{accent}\circle*{1.8}}
+\put(362.32,53.63){\color{accent}\circle*{1.8}}
+\put(305.14,14.00){\color{graytext}\circle*{1.8}}
+\put(190.90,14.00){\color{graytext}\circle*{1.8}}
+\put(133.84,53.82){\color{accent}\circle*{1.8}}
+\put(418.80,53.47){\color{accent}\circle*{1.8}}
+\put(304.89,53.56){\color{accent}\circle*{1.8}}
+\put(191.15,53.66){\color{accent}\circle*{1.8}}
+\put(77.57,53.75){\color{accent}\circle*{1.8}}
+\put(418.07,14.00){\color{graytext}\circle*{1.8}}
+\put(361.34,53.40){\color{accent}\circle*{1.8}}
+\put(304.65,14.00){\color{graytext}\circle*{1.8}}
+\put(191.39,14.00){\color{graytext}\circle*{1.8}}
+\put(134.82,53.59){\color{accent}\circle*{1.8}}
+\put(78.30,14.00){\color{graytext}\circle*{1.8}}
+\put(304.41,53.33){\color{accent}\circle*{1.8}}
+\put(191.63,53.43){\color{accent}\circle*{1.8}}
+\put(416.62,14.00){\color{graytext}\circle*{1.8}}
+\put(360.37,53.17){\color{accent}\circle*{1.8}}
+\put(304.17,14.00){\color{graytext}\circle*{1.8}}
+\put(191.87,14.00){\color{graytext}\circle*{1.8}}
+\put(135.79,53.36){\color{accent}\circle*{1.8}}
+\put(79.74,14.00){\color{graytext}\circle*{1.8}}
+\put(415.90,53.01){\color{accent}\circle*{1.8}}
+\put(303.93,53.11){\color{accent}\circle*{1.8}}
+\put(192.11,53.20){\color{accent}\circle*{1.8}}
+\put(80.45,53.29){\color{accent}\circle*{1.8}}
+\put(359.42,52.95){\color{accent}\circle*{1.8}}
+\put(303.69,14.00){\color{graytext}\circle*{1.8}}
+\put(192.35,14.00){\color{graytext}\circle*{1.8}}
+\put(136.73,53.13){\color{accent}\circle*{1.8}}
+\put(414.49,52.79){\color{accent}\circle*{1.8}}
+\put(303.46,52.88){\color{accent}\circle*{1.8}}
+\put(192.58,52.97){\color{accent}\circle*{1.8}}
+\put(81.86,53.06){\color{accent}\circle*{1.8}}
+\put(413.79,14.00){\color{graytext}\circle*{1.8}}
+\put(358.49,52.72){\color{accent}\circle*{1.8}}
+\put(303.23,14.00){\color{graytext}\circle*{1.8}}
+\put(192.81,14.00){\color{graytext}\circle*{1.8}}
+\put(137.66,52.90){\color{accent}\circle*{1.8}}
+\put(82.55,14.00){\color{graytext}\circle*{1.8}}
+\put(303.00,52.65){\color{accent}\circle*{1.8}}
+\put(193.04,52.74){\color{accent}\circle*{1.8}}
+\put(412.42,14.00){\color{graytext}\circle*{1.8}}
+\put(357.57,52.50){\color{accent}\circle*{1.8}}
+\put(302.77,14.00){\color{graytext}\circle*{1.8}}
+\put(193.27,14.00){\color{graytext}\circle*{1.8}}
+\put(138.58,52.67){\color{accent}\circle*{1.8}}
+\put(83.92,14.00){\color{graytext}\circle*{1.8}}
+\put(411.74,52.34){\color{accent}\circle*{1.8}}
+\put(302.54,52.43){\color{accent}\circle*{1.8}}
+\put(193.50,52.52){\color{accent}\circle*{1.8}}
+\put(84.60,52.61){\color{accent}\circle*{1.8}}
+\put(356.67,52.28){\color{accent}\circle*{1.8}}
+\put(302.32,14.00){\color{graytext}\circle*{1.8}}
+\put(193.72,14.00){\color{graytext}\circle*{1.8}}
+\put(139.48,52.45){\color{accent}\circle*{1.8}}
+\put(410.39,52.12){\color{accent}\circle*{1.8}}
+\put(302.09,52.21){\color{accent}\circle*{1.8}}
+\put(193.94,52.30){\color{accent}\circle*{1.8}}
+\put(85.94,52.38){\color{accent}\circle*{1.8}}
+\put(409.73,14.00){\color{graytext}\circle*{1.8}}
+\put(355.78,52.06){\color{accent}\circle*{1.8}}
+\put(301.87,14.00){\color{graytext}\circle*{1.8}}
+\put(194.16,14.00){\color{graytext}\circle*{1.8}}
+\put(140.36,52.23){\color{accent}\circle*{1.8}}
+\put(86.60,14.00){\color{graytext}\circle*{1.8}}
+\put(301.65,51.99){\color{accent}\circle*{1.8}}
+\put(194.38,52.08){\color{accent}\circle*{1.8}}
+\put(408.42,14.00){\color{graytext}\circle*{1.8}}
+\put(354.91,51.84){\color{accent}\circle*{1.8}}
+\put(301.44,14.00){\color{graytext}\circle*{1.8}}
+\put(194.60,14.00){\color{graytext}\circle*{1.8}}
+\put(141.23,52.01){\color{accent}\circle*{1.8}}
+\put(87.91,14.00){\color{graytext}\circle*{1.8}}
+\put(407.77,51.68){\color{accent}\circle*{1.8}}
+\put(301.22,51.77){\color{accent}\circle*{1.8}}
+\put(194.81,51.86){\color{accent}\circle*{1.8}}
+\put(88.55,51.94){\color{accent}\circle*{1.8}}
+\put(354.05,51.62){\color{accent}\circle*{1.8}}
+\put(301.01,14.00){\color{graytext}\circle*{1.8}}
+\put(195.03,14.00){\color{graytext}\circle*{1.8}}
+\put(142.09,51.79){\color{accent}\circle*{1.8}}
+\put(406.49,51.47){\color{accent}\circle*{1.8}}
+\put(300.80,51.56){\color{accent}\circle*{1.8}}
+\put(195.24,51.64){\color{accent}\circle*{1.8}}
+\put(89.82,51.73){\color{accent}\circle*{1.8}}
+\put(405.86,14.00){\color{graytext}\circle*{1.8}}
+\put(353.20,51.41){\color{accent}\circle*{1.8}}
+\put(300.58,14.00){\color{graytext}\circle*{1.8}}
+\put(195.45,14.00){\color{graytext}\circle*{1.8}}
+\put(142.93,51.58){\color{accent}\circle*{1.8}}
+\put(90.45,14.00){\color{graytext}\circle*{1.8}}
+\put(300.38,51.34){\color{accent}\circle*{1.8}}
+\put(195.66,51.43){\color{accent}\circle*{1.8}}
+\put(404.61,14.00){\color{graytext}\circle*{1.8}}
+\put(352.37,51.19){\color{accent}\circle*{1.8}}
+\put(300.17,14.00){\color{graytext}\circle*{1.8}}
+\put(195.87,14.00){\color{graytext}\circle*{1.8}}
+\put(143.76,51.36){\color{accent}\circle*{1.8}}
+\put(91.70,14.00){\color{graytext}\circle*{1.8}}
+\put(403.99,51.04){\color{accent}\circle*{1.8}}
+\put(299.96,51.13){\color{accent}\circle*{1.8}}
+\put(196.07,51.21){\color{accent}\circle*{1.8}}
+\put(92.31,51.30){\color{accent}\circle*{1.8}}
+\put(351.55,50.98){\color{accent}\circle*{1.8}}
+\put(299.76,14.00){\color{graytext}\circle*{1.8}}
+\put(196.27,14.00){\color{graytext}\circle*{1.8}}
+\put(144.58,51.15){\color{accent}\circle*{1.8}}
+\put(402.77,50.83){\color{accent}\circle*{1.8}}
+\put(299.56,50.92){\color{accent}\circle*{1.8}}
+\put(196.48,51.00){\color{accent}\circle*{1.8}}
+\put(93.53,51.08){\color{accent}\circle*{1.8}}
+\put(402.17,14.00){\color{graytext}\circle*{1.8}}
+\put(350.75,50.77){\color{accent}\circle*{1.8}}
+\put(299.36,14.00){\color{graytext}\circle*{1.8}}
+\put(196.68,14.00){\color{graytext}\circle*{1.8}}
+\put(145.39,50.94){\color{accent}\circle*{1.8}}
+\put(94.13,14.00){\color{graytext}\circle*{1.8}}
+\put(299.16,50.71){\color{accent}\circle*{1.8}}
+\put(196.88,50.79){\color{accent}\circle*{1.8}}
+\put(400.98,14.00){\color{graytext}\circle*{1.8}}
+\put(349.95,50.56){\color{accent}\circle*{1.8}}
+\put(298.96,14.00){\color{graytext}\circle*{1.8}}
+\put(197.07,14.00){\color{graytext}\circle*{1.8}}
+\put(146.18,50.73){\color{accent}\circle*{1.8}}
+\put(95.32,14.00){\color{graytext}\circle*{1.8}}
+\put(400.39,50.42){\color{accent}\circle*{1.8}}
+\put(298.76,50.50){\color{accent}\circle*{1.8}}
+\put(197.27,50.58){\color{accent}\circle*{1.8}}
+\put(95.90,50.67){\color{accent}\circle*{1.8}}
+\put(349.17,50.36){\color{accent}\circle*{1.8}}
+\put(298.57,14.00){\color{graytext}\circle*{1.8}}
+\put(197.46,14.00){\color{graytext}\circle*{1.8}}
+\put(146.96,50.52){\color{accent}\circle*{1.8}}
+\put(399.23,50.21){\color{accent}\circle*{1.8}}
+\put(298.38,50.30){\color{accent}\circle*{1.8}}
+\put(197.66,50.38){\color{accent}\circle*{1.8}}
+\put(97.06,50.46){\color{accent}\circle*{1.8}}
+\put(398.65,14.00){\color{graytext}\circle*{1.8}}
+\put(348.40,50.15){\color{accent}\circle*{1.8}}
+\put(298.18,14.00){\color{graytext}\circle*{1.8}}
+\put(197.85,14.00){\color{graytext}\circle*{1.8}}
+\put(147.73,50.31){\color{accent}\circle*{1.8}}
+\put(97.64,14.00){\color{graytext}\circle*{1.8}}
+\put(297.99,50.09){\color{accent}\circle*{1.8}}
+\put(198.04,50.17){\color{accent}\circle*{1.8}}
+\put(397.51,14.00){\color{graytext}\circle*{1.8}}
+\put(347.64,49.95){\color{accent}\circle*{1.8}}
+\put(297.81,14.00){\color{graytext}\circle*{1.8}}
+\put(198.23,14.00){\color{graytext}\circle*{1.8}}
+\put(148.48,50.11){\color{accent}\circle*{1.8}}
+\put(98.77,14.00){\color{graytext}\circle*{1.8}}
+\put(396.95,49.81){\color{accent}\circle*{1.8}}
+\put(297.62,49.89){\color{accent}\circle*{1.8}}
+\put(198.41,49.97){\color{accent}\circle*{1.8}}
+\put(99.33,50.05){\color{accent}\circle*{1.8}}
+\put(346.90,49.75){\color{accent}\circle*{1.8}}
+\put(297.43,14.00){\color{graytext}\circle*{1.8}}
+\put(198.60,14.00){\color{graytext}\circle*{1.8}}
+\put(149.23,49.91){\color{accent}\circle*{1.8}}
+\put(395.84,49.61){\color{accent}\circle*{1.8}}
+\put(297.25,49.69){\color{accent}\circle*{1.8}}
+\put(198.78,49.77){\color{accent}\circle*{1.8}}
+\put(100.44,49.85){\color{accent}\circle*{1.8}}
+\put(395.29,14.00){\color{graytext}\circle*{1.8}}
+\put(346.16,49.55){\color{accent}\circle*{1.8}}
+\put(297.07,14.00){\color{graytext}\circle*{1.8}}
+\put(198.97,14.00){\color{graytext}\circle*{1.8}}
+\put(149.96,49.71){\color{accent}\circle*{1.8}}
+\put(100.99,14.00){\color{graytext}\circle*{1.8}}
+\put(296.88,49.49){\color{accent}\circle*{1.8}}
+\put(199.15,49.57){\color{accent}\circle*{1.8}}
+\put(394.20,14.00){\color{graytext}\circle*{1.8}}
+\put(345.44,49.35){\color{accent}\circle*{1.8}}
+\put(296.70,14.00){\color{graytext}\circle*{1.8}}
+\put(199.33,14.00){\color{graytext}\circle*{1.8}}
+\put(150.68,49.51){\color{accent}\circle*{1.8}}
+\put(102.07,14.00){\color{graytext}\circle*{1.8}}
+\put(393.66,49.21){\color{accent}\circle*{1.8}}
+\put(296.52,49.29){\color{accent}\circle*{1.8}}
+\put(199.51,49.37){\color{accent}\circle*{1.8}}
+\put(102.61,49.44){\color{accent}\circle*{1.8}}
+\put(344.72,49.15){\color{accent}\circle*{1.8}}
+\put(296.35,14.00){\color{graytext}\circle*{1.8}}
+\put(199.68,14.00){\color{graytext}\circle*{1.8}}
+\put(151.40,49.31){\color{accent}\circle*{1.8}}
+\put(392.60,49.01){\color{accent}\circle*{1.8}}
+\put(296.17,49.09){\color{accent}\circle*{1.8}}
+\put(199.86,49.17){\color{accent}\circle*{1.8}}
+\put(103.67,49.25){\color{accent}\circle*{1.8}}
+\put(392.07,14.00){\color{graytext}\circle*{1.8}}
+\put(344.02,48.95){\color{accent}\circle*{1.8}}
+\put(295.99,14.00){\color{graytext}\circle*{1.8}}
+\put(200.03,14.00){\color{graytext}\circle*{1.8}}
+\put(152.10,49.11){\color{accent}\circle*{1.8}}
+\put(104.19,14.00){\color{graytext}\circle*{1.8}}
+\put(295.82,48.90){\color{accent}\circle*{1.8}}
+\put(200.21,48.97){\color{accent}\circle*{1.8}}
+\put(391.03,14.00){\color{graytext}\circle*{1.8}}
+\put(343.32,48.76){\color{accent}\circle*{1.8}}
+\put(295.65,14.00){\color{graytext}\circle*{1.8}}
+\put(200.38,14.00){\color{graytext}\circle*{1.8}}
+\put(152.79,48.91){\color{accent}\circle*{1.8}}
+\put(105.23,14.00){\color{graytext}\circle*{1.8}}
+\put(390.51,48.62){\color{accent}\circle*{1.8}}
+\put(295.48,48.70){\color{accent}\circle*{1.8}}
+\put(200.55,48.78){\color{accent}\circle*{1.8}}
+\put(105.74,48.85){\color{accent}\circle*{1.8}}
+\put(437.39,48.49){\color{accent}\circle*{1.8}}
+\put(342.64,48.57){\color{accent}\circle*{1.8}}
+\put(295.31,14.00){\color{graytext}\circle*{1.8}}
+\put(200.72,14.00){\color{graytext}\circle*{1.8}}
+\put(153.47,48.72){\color{accent}\circle*{1.8}}
+\put(59.06,48.80){\color{accent}\circle*{1.8}}
+\put(389.50,48.43){\color{accent}\circle*{1.8}}
+\put(295.14,48.51){\color{accent}\circle*{1.8}}
+\put(200.89,48.59){\color{accent}\circle*{1.8}}
+\put(106.76,48.66){\color{accent}\circle*{1.8}}
+\put(436.04,48.30){\color{accent}\circle*{1.8}}
+\put(388.99,14.00){\color{graytext}\circle*{1.8}}
+\put(341.97,48.38){\color{accent}\circle*{1.8}}
+\put(294.97,14.00){\color{graytext}\circle*{1.8}}
+\put(201.06,14.00){\color{graytext}\circle*{1.8}}
+\put(154.15,48.53){\color{accent}\circle*{1.8}}
+\put(107.26,14.00){\color{graytext}\circle*{1.8}}
+\put(60.40,48.60){\color{accent}\circle*{1.8}}
+\put(294.80,48.32){\color{accent}\circle*{1.8}}
+\put(201.23,48.39){\color{accent}\circle*{1.8}}
+\put(434.71,48.11){\color{accent}\circle*{1.8}}
+\put(387.99,14.00){\color{graytext}\circle*{1.8}}
+\put(341.30,48.18){\color{accent}\circle*{1.8}}
+\put(294.64,14.00){\color{graytext}\circle*{1.8}}
+\put(201.39,14.00){\color{graytext}\circle*{1.8}}
+\put(154.81,48.34){\color{accent}\circle*{1.8}}
+\put(108.25,14.00){\color{graytext}\circle*{1.8}}
+\put(61.73,48.41){\color{accent}\circle*{1.8}}
+\put(387.50,48.05){\color{accent}\circle*{1.8}}
+\put(294.47,48.13){\color{accent}\circle*{1.8}}
+\put(201.55,48.20){\color{accent}\circle*{1.8}}
+\put(108.74,48.28){\color{accent}\circle*{1.8}}
+\put(433.40,47.92){\color{accent}\circle*{1.8}}
+\put(340.65,48.00){\color{accent}\circle*{1.8}}
+\put(294.31,14.00){\color{graytext}\circle*{1.8}}
+\put(201.72,14.00){\color{graytext}\circle*{1.8}}
+\put(155.46,48.15){\color{accent}\circle*{1.8}}
+\put(63.03,48.22){\color{accent}\circle*{1.8}}
+\put(386.52,47.86){\color{accent}\circle*{1.8}}
+\put(294.15,47.94){\color{accent}\circle*{1.8}}
+\put(201.88,48.01){\color{accent}\circle*{1.8}}
+\put(109.72,48.09){\color{accent}\circle*{1.8}}
+\put(432.11,47.73){\color{accent}\circle*{1.8}}
+\put(386.04,14.00){\color{graytext}\circle*{1.8}}
+\put(340.00,47.81){\color{accent}\circle*{1.8}}
+\put(293.99,14.00){\color{graytext}\circle*{1.8}}
+\put(202.04,14.00){\color{graytext}\circle*{1.8}}
+\put(156.11,47.96){\color{accent}\circle*{1.8}}
+\put(110.20,14.00){\color{graytext}\circle*{1.8}}
+\put(64.32,48.03){\color{accent}\circle*{1.8}}
+\put(293.83,47.75){\color{accent}\circle*{1.8}}
+\put(202.20,47.83){\color{accent}\circle*{1.8}}
+\put(430.83,47.55){\color{accent}\circle*{1.8}}
+\put(385.09,14.00){\color{graytext}\circle*{1.8}}
+\put(339.36,47.62){\color{accent}\circle*{1.8}}
+\put(293.67,14.00){\color{graytext}\circle*{1.8}}
+\put(202.36,14.00){\color{graytext}\circle*{1.8}}
+\put(156.74,47.77){\color{accent}\circle*{1.8}}
+\put(111.15,14.00){\color{graytext}\circle*{1.8}}
+\put(65.59,47.84){\color{accent}\circle*{1.8}}
+\put(384.61,47.49){\color{accent}\circle*{1.8}}
+\put(293.51,47.57){\color{accent}\circle*{1.8}}
+\put(202.51,47.64){\color{accent}\circle*{1.8}}
+\put(111.62,47.71){\color{accent}\circle*{1.8}}
+\put(429.57,47.36){\color{accent}\circle*{1.8}}
+\put(338.74,47.44){\color{accent}\circle*{1.8}}
+\put(293.35,14.00){\color{graytext}\circle*{1.8}}
+\put(202.67,14.00){\color{graytext}\circle*{1.8}}
+\put(157.37,47.58){\color{accent}\circle*{1.8}}
+\put(66.84,47.66){\color{accent}\circle*{1.8}}
+\put(383.68,47.31){\color{accent}\circle*{1.8}}
+\put(293.20,47.38){\color{accent}\circle*{1.8}}
+\put(202.83,47.45){\color{accent}\circle*{1.8}}
+\put(112.56,47.53){\color{accent}\circle*{1.8}}
+\put(428.33,47.18){\color{accent}\circle*{1.8}}
+\put(383.21,14.00){\color{graytext}\circle*{1.8}}
+\put(338.12,47.25){\color{accent}\circle*{1.8}}
+\put(293.05,14.00){\color{graytext}\circle*{1.8}}
+\put(202.98,14.00){\color{graytext}\circle*{1.8}}
+\put(157.99,47.40){\color{accent}\circle*{1.8}}
+\put(113.02,14.00){\color{graytext}\circle*{1.8}}
+\put(68.08,47.47){\color{accent}\circle*{1.8}}
+\put(292.89,47.20){\color{accent}\circle*{1.8}}
+\put(203.13,47.27){\color{accent}\circle*{1.8}}
+\put(427.11,47.00){\color{accent}\circle*{1.8}}
+\put(382.29,14.00){\color{graytext}\circle*{1.8}}
+\put(337.50,47.07){\color{accent}\circle*{1.8}}
+\put(292.74,14.00){\color{graytext}\circle*{1.8}}
+\put(203.29,14.00){\color{graytext}\circle*{1.8}}
+\put(158.60,47.21){\color{accent}\circle*{1.8}}
+\put(113.93,14.00){\color{graytext}\circle*{1.8}}
+\put(69.29,47.29){\color{accent}\circle*{1.8}}
+\put(381.84,46.94){\color{accent}\circle*{1.8}}
+\put(292.59,47.02){\color{accent}\circle*{1.8}}
+\put(203.44,47.09){\color{accent}\circle*{1.8}}
+\put(114.39,47.16){\color{accent}\circle*{1.8}}
+\put(425.90,46.81){\color{accent}\circle*{1.8}}
+\put(336.90,46.89){\color{accent}\circle*{1.8}}
+\put(292.44,14.00){\color{graytext}\circle*{1.8}}
+\put(203.59,14.00){\color{graytext}\circle*{1.8}}
+\put(159.20,47.03){\color{accent}\circle*{1.8}}
+\put(70.50,47.10){\color{accent}\circle*{1.8}}
+\put(380.94,46.76){\color{accent}\circle*{1.8}}
+\put(292.29,46.83){\color{accent}\circle*{1.8}}
+\put(203.74,46.91){\color{accent}\circle*{1.8}}
+\put(115.28,46.98){\color{accent}\circle*{1.8}}
+\put(424.71,46.64){\color{accent}\circle*{1.8}}
+\put(380.50,14.00){\color{graytext}\circle*{1.8}}
+\put(336.31,46.71){\color{accent}\circle*{1.8}}
+\put(292.14,14.00){\color{graytext}\circle*{1.8}}
+\put(203.88,14.00){\color{graytext}\circle*{1.8}}
+\put(159.79,46.85){\color{accent}\circle*{1.8}}
+\put(115.72,14.00){\color{graytext}\circle*{1.8}}
+\put(71.68,46.92){\color{accent}\circle*{1.8}}
+\put(291.99,46.65){\color{accent}\circle*{1.8}}
+\put(204.03,46.73){\color{accent}\circle*{1.8}}
+\put(423.54,46.46){\color{accent}\circle*{1.8}}
+\put(379.62,14.00){\color{graytext}\circle*{1.8}}
+\put(335.72,46.53){\color{accent}\circle*{1.8}}
+\put(291.85,14.00){\color{graytext}\circle*{1.8}}
+\put(204.18,14.00){\color{graytext}\circle*{1.8}}
+\put(160.38,46.67){\color{accent}\circle*{1.8}}
+\put(116.60,14.00){\color{graytext}\circle*{1.8}}
+\put(72.85,46.74){\color{accent}\circle*{1.8}}
+\put(379.18,46.40){\color{accent}\circle*{1.8}}
+\put(291.70,46.48){\color{accent}\circle*{1.8}}
+\put(204.32,46.55){\color{accent}\circle*{1.8}}
+\put(117.04,46.62){\color{accent}\circle*{1.8}}
+\put(422.38,46.28){\color{accent}\circle*{1.8}}
+\put(335.14,46.35){\color{accent}\circle*{1.8}}
+\put(291.56,14.00){\color{graytext}\circle*{1.8}}
+\put(204.47,14.00){\color{graytext}\circle*{1.8}}
+\put(160.96,46.49){\color{accent}\circle*{1.8}}
+\put(74.01,46.56){\color{accent}\circle*{1.8}}
+\put(378.32,46.23){\color{accent}\circle*{1.8}}
+\put(291.41,46.30){\color{accent}\circle*{1.8}}
+\put(204.61,46.37){\color{accent}\circle*{1.8}}
+\put(117.90,46.44){\color{accent}\circle*{1.8}}
+\put(421.23,46.10){\color{accent}\circle*{1.8}}
+\put(377.89,14.00){\color{graytext}\circle*{1.8}}
+\put(334.57,46.17){\color{accent}\circle*{1.8}}
+\put(291.27,14.00){\color{graytext}\circle*{1.8}}
+\put(204.75,14.00){\color{graytext}\circle*{1.8}}
+\put(161.53,46.31){\color{accent}\circle*{1.8}}
+\put(118.32,14.00){\color{graytext}\circle*{1.8}}
+\put(75.15,46.38){\color{accent}\circle*{1.8}}
+\put(291.13,46.12){\color{accent}\circle*{1.8}}
+\put(204.89,46.19){\color{accent}\circle*{1.8}}
+\put(420.10,45.93){\color{accent}\circle*{1.8}}
+\put(377.04,14.00){\color{graytext}\circle*{1.8}}
+\put(334.00,46.00){\color{accent}\circle*{1.8}}
+\put(290.99,14.00){\color{graytext}\circle*{1.8}}
+\put(205.03,14.00){\color{graytext}\circle*{1.8}}
+\put(162.09,46.14){\color{accent}\circle*{1.8}}
+\put(119.17,14.00){\color{graytext}\circle*{1.8}}
+\put(76.27,46.21){\color{accent}\circle*{1.8}}
+\put(376.62,45.88){\color{accent}\circle*{1.8}}
+\put(290.85,45.95){\color{accent}\circle*{1.8}}
+\put(205.17,46.02){\color{accent}\circle*{1.8}}
+\put(119.59,46.08){\color{accent}\circle*{1.8}}
+\put(418.99,45.75){\color{accent}\circle*{1.8}}
+\put(333.45,45.82){\color{accent}\circle*{1.8}}
+\put(290.71,14.00){\color{graytext}\circle*{1.8}}
+\put(205.31,14.00){\color{graytext}\circle*{1.8}}
+\put(162.65,45.96){\color{accent}\circle*{1.8}}
+\put(77.38,46.03){\color{accent}\circle*{1.8}}
+\put(375.79,45.70){\color{accent}\circle*{1.8}}
+\put(290.57,45.77){\color{accent}\circle*{1.8}}
+\put(205.45,45.84){\color{accent}\circle*{1.8}}
+\put(120.41,45.91){\color{accent}\circle*{1.8}}
+\put(417.89,45.58){\color{accent}\circle*{1.8}}
+\put(375.38,14.00){\color{graytext}\circle*{1.8}}
+\put(332.90,45.65){\color{accent}\circle*{1.8}}
+\put(290.44,14.00){\color{graytext}\circle*{1.8}}
+\put(205.59,14.00){\color{graytext}\circle*{1.8}}
+\put(163.19,45.79){\color{accent}\circle*{1.8}}
+\put(120.82,14.00){\color{graytext}\circle*{1.8}}
+\put(78.48,45.86){\color{accent}\circle*{1.8}}
+\put(290.30,45.60){\color{accent}\circle*{1.8}}
+\put(205.72,45.67){\color{accent}\circle*{1.8}}
+\put(416.80,45.41){\color{accent}\circle*{1.8}}
+\put(374.57,14.00){\color{graytext}\circle*{1.8}}
+\put(332.35,45.48){\color{accent}\circle*{1.8}}
+\put(290.17,14.00){\color{graytext}\circle*{1.8}}
+\put(205.86,14.00){\color{graytext}\circle*{1.8}}
+\put(163.74,45.62){\color{accent}\circle*{1.8}}
+\put(121.64,14.00){\color{graytext}\circle*{1.8}}
+\put(79.56,45.68){\color{accent}\circle*{1.8}}
+\put(374.16,45.36){\color{accent}\circle*{1.8}}
+\put(290.03,45.43){\color{accent}\circle*{1.8}}
+\put(205.99,45.50){\color{accent}\circle*{1.8}}
+\put(122.04,45.56){\color{accent}\circle*{1.8}}
+\put(415.73,45.24){\color{accent}\circle*{1.8}}
+\put(331.82,45.31){\color{accent}\circle*{1.8}}
+\put(289.90,14.00){\color{graytext}\circle*{1.8}}
+\put(206.12,14.00){\color{graytext}\circle*{1.8}}
+\put(164.27,45.44){\color{accent}\circle*{1.8}}
+\put(80.63,45.51){\color{accent}\circle*{1.8}}
+\put(373.36,45.19){\color{accent}\circle*{1.8}}
+\put(289.77,45.26){\color{accent}\circle*{1.8}}
+\put(206.26,45.32){\color{accent}\circle*{1.8}}
+\put(122.84,45.39){\color{accent}\circle*{1.8}}
+\put(414.67,45.07){\color{accent}\circle*{1.8}}
+\put(372.97,14.00){\color{graytext}\circle*{1.8}}
+\put(331.29,45.14){\color{accent}\circle*{1.8}}
+\put(289.63,14.00){\color{graytext}\circle*{1.8}}
+\put(206.39,14.00){\color{graytext}\circle*{1.8}}
+\put(164.80,45.27){\color{accent}\circle*{1.8}}
+\put(123.23,14.00){\color{graytext}\circle*{1.8}}
+\put(81.68,45.34){\color{accent}\circle*{1.8}}
+\put(289.50,45.09){\color{accent}\circle*{1.8}}
+\put(206.52,45.15){\color{accent}\circle*{1.8}}
+\put(413.62,44.90){\color{accent}\circle*{1.8}}
+\put(372.18,14.00){\color{graytext}\circle*{1.8}}
+\put(330.77,44.97){\color{accent}\circle*{1.8}}
+\put(289.37,14.00){\color{graytext}\circle*{1.8}}
+\put(206.65,14.00){\color{graytext}\circle*{1.8}}
+\put(165.32,45.10){\color{accent}\circle*{1.8}}
+\put(124.01,14.00){\color{graytext}\circle*{1.8}}
+\put(82.73,45.17){\color{accent}\circle*{1.8}}
+\put(371.79,44.85){\color{accent}\circle*{1.8}}
+\put(289.24,44.92){\color{accent}\circle*{1.8}}
+\put(206.78,44.99){\color{accent}\circle*{1.8}}
+\put(124.40,45.05){\color{accent}\circle*{1.8}}
+\put(412.59,44.73){\color{accent}\circle*{1.8}}
+\put(330.25,44.80){\color{accent}\circle*{1.8}}
+\put(289.11,14.00){\color{graytext}\circle*{1.8}}
+\put(206.91,14.00){\color{graytext}\circle*{1.8}}
+\put(165.83,44.93){\color{accent}\circle*{1.8}}
+\put(83.75,45.00){\color{accent}\circle*{1.8}}
+\put(371.03,44.68){\color{accent}\circle*{1.8}}
+\put(288.99,44.75){\color{accent}\circle*{1.8}}
+\put(207.03,44.82){\color{accent}\circle*{1.8}}
+\put(125.17,44.88){\color{accent}\circle*{1.8}}
+\put(411.57,44.57){\color{accent}\circle*{1.8}}
+\put(370.64,14.00){\color{graytext}\circle*{1.8}}
+\put(329.74,44.63){\color{accent}\circle*{1.8}}
+\put(288.86,14.00){\color{graytext}\circle*{1.8}}
+\put(207.16,14.00){\color{graytext}\circle*{1.8}}
+\put(166.34,44.77){\color{accent}\circle*{1.8}}
+\put(125.55,14.00){\color{graytext}\circle*{1.8}}
+\put(84.77,44.83){\color{accent}\circle*{1.8}}
+\put(288.73,44.58){\color{accent}\circle*{1.8}}
+\put(207.29,44.65){\color{accent}\circle*{1.8}}
+\put(410.56,44.40){\color{accent}\circle*{1.8}}
+\put(369.89,14.00){\color{graytext}\circle*{1.8}}
+\put(329.24,44.47){\color{accent}\circle*{1.8}}
+\put(288.61,14.00){\color{graytext}\circle*{1.8}}
+\put(207.41,14.00){\color{graytext}\circle*{1.8}}
+\put(166.85,44.60){\color{accent}\circle*{1.8}}
+\put(126.30,14.00){\color{graytext}\circle*{1.8}}
+\put(85.77,44.66){\color{accent}\circle*{1.8}}
+\put(369.51,44.35){\color{accent}\circle*{1.8}}
+\put(288.48,44.42){\color{accent}\circle*{1.8}}
+\put(207.54,44.48){\color{accent}\circle*{1.8}}
+\put(126.67,44.55){\color{accent}\circle*{1.8}}
+\put(409.56,44.24){\color{accent}\circle*{1.8}}
+\put(328.74,44.30){\color{accent}\circle*{1.8}}
+\put(288.36,14.00){\color{graytext}\circle*{1.8}}
+\put(207.66,14.00){\color{graytext}\circle*{1.8}}
+\put(167.34,44.43){\color{accent}\circle*{1.8}}
+\put(86.76,44.50){\color{accent}\circle*{1.8}}
+\put(368.77,44.19){\color{accent}\circle*{1.8}}
+\put(288.24,44.25){\color{accent}\circle*{1.8}}
+\put(207.78,44.32){\color{accent}\circle*{1.8}}
+\put(127.41,44.38){\color{accent}\circle*{1.8}}
+\put(408.58,44.07){\color{accent}\circle*{1.8}}
+\put(368.41,14.00){\color{graytext}\circle*{1.8}}
+\put(328.25,44.14){\color{accent}\circle*{1.8}}
+\put(288.11,14.00){\color{graytext}\circle*{1.8}}
+\put(207.91,14.00){\color{graytext}\circle*{1.8}}
+\put(167.83,44.27){\color{accent}\circle*{1.8}}
+\put(127.78,14.00){\color{graytext}\circle*{1.8}}
+\put(87.74,44.33){\color{accent}\circle*{1.8}}
+\put(287.99,44.09){\color{accent}\circle*{1.8}}
+\put(208.03,44.16){\color{accent}\circle*{1.8}}
+\put(407.61,43.91){\color{accent}\circle*{1.8}}
+\put(367.68,14.00){\color{graytext}\circle*{1.8}}
+\put(327.76,43.98){\color{accent}\circle*{1.8}}
+\put(287.87,14.00){\color{graytext}\circle*{1.8}}
+\put(208.15,14.00){\color{graytext}\circle*{1.8}}
+\put(168.32,44.11){\color{accent}\circle*{1.8}}
+\put(128.50,14.00){\color{graytext}\circle*{1.8}}
+\put(88.71,44.17){\color{accent}\circle*{1.8}}
+\put(367.32,43.86){\color{accent}\circle*{1.8}}
+\put(287.75,43.93){\color{accent}\circle*{1.8}}
+\put(208.27,43.99){\color{accent}\circle*{1.8}}
+\put(128.86,44.06){\color{accent}\circle*{1.8}}
+\put(406.65,43.75){\color{accent}\circle*{1.8}}
+\put(327.29,43.82){\color{accent}\circle*{1.8}}
+\put(287.63,14.00){\color{graytext}\circle*{1.8}}
+\put(208.39,14.00){\color{graytext}\circle*{1.8}}
+\put(168.79,43.94){\color{accent}\circle*{1.8}}
+\put(89.67,44.01){\color{accent}\circle*{1.8}}
+\put(255.00,169.00){\makebox(0,0)[l]{\(13/12\) 的增量约为 \(1.99\cdot10^{-11}\)}}
+\end{picture}}\par\medskip
+纵轴对正增量取对数，最下一行单列零增量。各点可能重叠。在基准两侧，离中心最近的其他点也必须有足够大的分母。由 \(|m/n-13/12|\ge 1/(12n)\) 可知，当 \(n\le4000\) 时，图中横坐标的绝对值只可能是零或至少 \(5/24\)。\par
+\page{02}{最后转折}{四轮最小反超块长的最后一次变化}\hypertarget{part2}{}
+\sect{1. 从哪一个块数起，最小反超块长不再改变}
+有 \(K\) 个等长块，每块 \(n\) 个位置，恰有一个标记。每轮至多同时做 \(m\) 个标准位查询，允许辅助空间、轮间相干控制及闲置，只需报对标记所在块。记至多四轮的最优最坏输入成功率为 \(P_K(m,n)\)。定义\par
+\[
+     L(K)=\min\{n:\ m,n\qcc{ 为正整数},\quad
+               m/n<13/12,\ P_K(m,n)>P_K(13,12)\}.
+\]
+即把查询比例稍微降低，至少需要多长的块，才可能超过基准成功率。允许分子分母有公因数。两侧的实际槽数和总地址数可以不同。\par
+\badge{定理。} 最后一次变化恰好发生在 \(K=587934958\)。进入这个块数时，最小块长增加 12，以后一直保持在\par
+\[
+               \boxed{L(K)=28026217,\qquad m=30361735.}
+\]
+更一般地，对全部 \(K\ge10000\)，最小块长上的胜者唯一，必有 \(m=13k+1,\ n=12k+1\)。其中 \(k=k(K)\) 随 \(K\) 非减。每增加一个块，\(k\) 至多增加 5。从 \(K=22000\) 起，\(k\) 每次最多增加 1。因此从该处到最终稳定，共有 9715 个不同的最小块长，每相邻两个相差 12。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}\toprule
+块数 \(K\) & \(k(K)\) & 最小块长 \(n\) & 唯一胜者 \(m\)\\ \midrule
+10000 & 2314374 & 27772489 & 30086863\\ 
+22000 & 2325804 & 27909649 & 30235453\\ 
+587934957 & 2335517 & 28026205 & 30361722\\ 
+587934958 起 & 2335518 & 28026217 & 30361735\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+在最后两个相邻块数上，取 \(m=30361722,\ n=28026205\)，令 \(\Delta P=P_K(m,n)-P_K(13,12)\)。有严格区间\par
+\[
+ \begin{aligned}
+ K=587934957:\quad&1.2563<10^{32}\Delta P<1.2565,\\
+ K=587934958:\quad&-7.745<10^{32}\Delta P<-7.744 .
+ \end{aligned}
+\]
+这些是最优成功率之差的数学符号，尚无硬件可观测性的结论。\par
+\newpage\sect{2. 归约为一列相邻候选}
+令 \(t=1/K,\ f=m/n-1,\ I=1/12,\ z_0=1/576\)。用\hyperlink{part1}{四轮统一证书}的函数 \(\Theta_K\) 定义\par
+\[
+ M(t,f,z)=\frac{\sin(\sqrt t\,\Theta_K(1+f,z))}{\sqrt t}.
+\]
+对 \(t=0\) 取解析延拓。实际网格上的 \(M\) 等于 \(\sqrt{KP_K(m,n)}\)，其中 \(m\) 偶数时 \(z=0\)，奇数时 \(z=1/(4n^2)\)。任意比例处的 \(z=0\) 给出连续松弛的最优值。固定 \(K\) 时，用 \(M\) 比较与用真实成功率比较完全等价。\par
+记\par
+\[
+ \begin{aligned}
+ k_0&=2314373,\qquad k_1=2335518,\\
+ n_k&=12k+1,\qquad m_k=13k+1,\qquad f_k=k/n_k,\\
+ z_k&=(m_k\bmod 2)/(4n_k^2),\\
+ D_k(t)&=M(t,f_k,z_k)-M(t,I,z_0).
+ \end{aligned}
+\]
+这里 \(z_k\) 是第 \(k\) 个挑战者的参数，基准的 \(z_0\) 固定不动，挑战者只取 \(k_0\le k\le k_1\)。\par
+\badge{若 \(D_{k_0}<0<D_{k_1}\)，只需在这列中找第一个正差。} 因 \(m_{k_0}\) 为偶数，其真实值等于该比例处的连续上界。连续模型中可行集随查询比例增加而扩大。故比例至多 \(m_{k_0}/n_{k_0}\) 的所有整数对都无法胜过基准，包括比例不在四轮证书范围内的情形。\par
+设另一个胜者有 \(n\le n_{k_1}\)，取 \(d=13n-12m\)。它须满足\par
+\[
+           1\le d<n/n_{k_0}\le n_{k_1}/n_{k_0}<2 .
+\]
+故 \(d=1\)，必有 \(m=m_k,\ n=n_k\)，且 \(k_0<k\le k_1\)。这还证明了最小块长处的唯一性。\par
+\sect{3. 对块数的单调性与跳过的块长}
+下节给出下列导数界的严格证书。为简记，用下标表示偏导。取闭长方体\par
+\[
+          0\le t\le10^{-4},\qquad f_{k_0}\le f\le I,\qquad
+                                  0\le z\le z_0 .
+\]
+在其上同时有\par
+\[
+ \begin{aligned}
+    M_f&>3.54,\qquad -12\cdot10^{-9}<M_z/576<0,\\
+    -160&<M_{tf}<-145,\qquad
+          -1.5\cdot10^{-6}<M_{tz}/576<3.2\cdot10^{-7}.               
+ \end{aligned} \tag{1}
+\]
+并不要求 \(M_{tz}\) 有固定符号。记 \(n_{k_0}=27772477,\ n_{k_1}=28026217\)。因为 \(f_{k+1}-f_k=1/(n_k n_{k+1})\)，沿 \(f,z\) 两段分别积分，得\par
+\[
+ D_{k+1}(t)-D_k(t)
+   >\frac{3.54}{n_{k_1}^2}-\frac{12\cdot10^{-9}\cdot144}{n_{k_0}^2}
+   >4.5\cdot10^{-15}.                                                \tag{2}
+\]
+所以即使较长的块恰好让槽数从偶变奇，候选值也仍严格上升。\par
+又 \(I-f_k=1/(12n_k)\)，有\par
+\[
+ D_k'(t)=
+    -\int_{f_k}^{I}M_{tf}(t,f,z_k)\,df
+    -\int_{z_k}^{z_0}M_{tz}(t,I,z)\,dz .
+\]
+故同时对所有候选，\par
+\[
+ \begin{aligned}
+   D_k'(t)&>\frac{145}{12n_{k_1}}-3.2\cdot10^{-7}>1.1\cdot10^{-7},\\
+   D_k'(t)&<\frac{160}{12n_{k_0}}+1.5\cdot10^{-6}<2\cdot10^{-6}.
+ \end{aligned}                                                       \tag{3}
+\]
+因此所有挑战者相对基准的\badge{缩放振幅差}都随 \(K\) 严格下降。直接在很大的 \(K\) 上对成功率作数值差分，无法替代这个连续区间证明。\par
+由第 4 节的端点证书，\(D_{k_0}(10^{-4})<0,\ D_{k_1}(0)>0\)，所以第 2 节的归约对整个范围成立。结合 (2)、(3)，首个严格正差的下标 \(k(K)\) 必非减，不要求排除中间某个精确平局。另一方面，增加一个块，任一 \(D_k\) 的降幅小于\par
+\[
+            \frac{2\cdot10^{-6}}{K(K+1)} .
+\]
+\(K\ge10000\) 时这小于 (2) 的下界乘五。故首个胜者向后数五个位置仍保证胜出，若超出表尾就用始终胜出的 \(k_1\)。同理 \(K\ge22000\) 时降幅已经小于 (2) 的下界，无一跳过。由 \(2335518-2325804+1=9715\) 得到不同最小块长的数目。最后一次变化两侧的符号由下节直接验证。\par
+\sect{4. 怎么核验约 \(10^{-32}\) 的概率差}
+\badge{实参数与解析性。} 采用\hyperlink{part1}{四轮统一证书}第 3 节的九维方程 \(F(Y,t,z,f)=0\) 及其严格取等判据。做区间积分时 \(1/t\) 并不一定是整数。对实 \(0<t\le10^{-4}\)，可以只看三个扇区，即集中、近平分和闲置。每个扇区的均匀向量在两块常数方向和剩余汇总方向的系数为 \((\sqrt t,\sqrt t,\sqrt{1-2t})\)。另取两个正交块内方向。每块上的反射用 \(1-2x,2\sqrt{x(1-x)}\) 的二维实矩阵。三层投影及反向读出 \((Kp^2+r^2=1)\) 都可用 \(K=1/t\) 直接定义。由取等链，参数盒中所得的值在此三扇区问题上有匹配的上下界，所以相交的局部根分支给出相同的值和导数。\(t=0\) 用正则延拓。真实整数网格上再用全域判据识别原问题。\par
+\badge{混合导数。} 在每个盒中用压缩证书得到 \(Y\) 的包围及 \(F_Y\) 可逆性。先解\par
+\[
+                   (C F_Y)Y_t=-C F_t ,
+\]
+其中 \(C\) 取区间逆 \(F_Y^{-1}\) 各项的中点，并另外检验 \(C\) 可逆。此乘法只为收紧区间。对 \(M_f\) 和 \(M_z\) 使用驻点公式\par
+\[
+    M_f=\tfrac14\partial_f g_0,\qquad
+    M_z=-\frac{\Gamma_4\tau}{4}
+       \frac{16uv\eta(p-f)}{V_D(p)},\qquad
+    p=(1+f)^2/4-z .
+\]
+其中 \(\partial_f g_0\) 固定 \(Y\)，其余符号沿用四轮统一证书。第二式已用两根分解，避免在末步平局处相减两个近值。再对这两式沿 \((Y_t,1,0,0)\) 求一次导数。第一式用两层自动微分，先取固定 \(Y\) 的 \(f\) 偏导，再计入 \(Y_t\)。不能直接将取等后的 \(M=2(v_4+\sum_jZ_j)\) 当成对 \(Y\) 驻定的目标。\par
+将 \(t\) 方向等分为 256 段，\(z\) 方向等分为 10 段，\(f\) 保留全段。程序对全部 2560 个闭盒分别验证上述条件及 (1)。每个盒用 python-flint 0.9.0 的 158 位二进制球运算，结束时只比较严格不等式，不用中心值代替整个区间。\par
+\newpage\badge{单点证书。} 分别代入第 1 节表中四行的起始块数和相应的 \(k\)，在精确有理参数上重新做压缩核验。得到的严格包围如下，记 \(\Delta_-=D_{k-1}(1/K),\ \Delta_+=D_k(1/K)\)。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}\toprule
+\(K\) & \(10^{15}\Delta_-\) & \(10^{15}\Delta_+\)\\ \midrule
+10000 & −0.695 至 −0.694 & 3.931 至 3.932\\ 
+22000 & −2.631 至 −2.630 & 1.960 至 1.961\\ 
+587934957 & −4.563 至 −4.562 & \( (3.9719,3.9721)\cdot10^{-10}\)\\ 
+587934958 & \( (-2.4485,-2.4483)\cdot10^{-9}\) & 4.562 至 4.563\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+在 \(t=0\) 还核验了 \(2.88900<10^{15}D_{k_1}(0)<2.88901\)。对最后转折处的挑战者取 \(r=D_{2335517}(t)\)，在球算术中计算\par
+\[
+                     \Delta P=t\,r[2M(t,I,z_0)+r] .
+\]
+这给出第 1 节的严格概率区间。事实上仅要证明最后一次变化，用 \(0\le t\le1/587934957\) 就够了。此时 (1) 的十个闭盒证书与表中最后两行、\(D_{k_1}(0)>0\) 即可独立完成证明。因为 (2)、(3) 保证这个范围内 \(D_{k_0}\) 至多为倒数第二行的 \(\Delta_-<0\)，仍可套用第 2 节的归约。\par
+\sect{5. 本地复算}
+使用 Python 3.11 或更高版本、python-flint 0.9.0，保留断言。核验程序依赖同目录的四轮程序和通用单步程序。第一条核验最后一次变化，第二条另含从一万块开始的全部单调性与跳跃界。\par
+{\small
+\begin{verbatim}
+python -B -X utf8 verify_band_last.py --quick
+python -B -X utf8 verify_band_last.py
+\end{verbatim}
+}
+\page{03}{比例曲线}{只用最简整数配置时，成功率曲线有多不规则}\hypertarget{part3}{}
+\sect{1. 两种具体的整数配置}
+固定 \(K\ge10000\) 个块，四轮量子查询，\(I=[13/12-10^{-4},13/12+10^{-4}]\)。若查询比例写成最简分数 \(\rho=a/b\in I\)，考虑\par
+{\color{accent}\(\bullet\)} 最小配置，每块 \(b\) 个位置，每轮至多 \(a\) 个并行查询。\par
+{\color{accent}\(\bullet\)} 加倍配置，每块 \(2b\) 个位置，每轮至多 \(2a\) 个并行查询。\par
+两者都找唯一标记所在块。记缩放角度 \(\sqrt K\arcsin\sqrt P\) 在两种配置下分别为 \(M(\rho),A(\rho)\)，其中 \(P\) 是最优最坏输入成功率。无理数上令两者都等于连续松弛的最优缩放角度。无理数只用于延拓，实际实例均为整数配置。\par
+由\hyperlink{part1}{四轮证书}，\(A(\rho)=\Theta_K(\rho,0)\) 是严格递增的实解析函数。相减得到\par
+\[
+ D(\rho)=A(\rho)-M(\rho)=
+ \begin{cases}
+   \displaystyle\frac{c(\rho)}{b^2}+O(b^{-4}),&
+             \rho=a/b\qcc{ 最简且 }a\qcc{ 为奇数},\\
+   0,&\qcc{其余情形},
+ \end{cases}                                                        \tag{1}
+\]
+其中 \(c(\rho)=-\partial_z\Theta_K(\rho,0)/4\) 实解析。在第一行的所有点，甚至有不含余项的界\par
+\[
+      \boxed{\qquad
+      1.296\cdot10^{-6}<b^2D(\rho)<1.728\cdot10^{-6} .
+      \qquad}                                                       \tag{2}
+\]
+同一对界也夹住 \(c\)。直接对 \(0\le z\le1/(4b^2)\) 积分并在零处展开即可。(1) 的余项在固定 \(K\) 的整个比例区间上一致。\par
+这是一个带分子奇偶限制、系数随比例平滑变化的有理数尖峰函数。经典的 \href{https://arxiv.org/abs/2007.08407}{Thomae 函数图像研究}与\href{https://www.sciencedirect.com/science/article/pii/S0022247X22000270}{分母幂次推广}讨论了相关实分析对象。本稿把注意力放在整数查询配置、相邻比例之间的变化量及其精确系数上。\par
+\sect{2. 连续和可微的位置}
+\badge{定理 1。} 在 \(I\) 内部，最小配置函数 \(M\) 有以下完整分类。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}\toprule
+比例 & 连续性 & 可微性\\ \midrule
+最简分子为奇数 & 不连续，两侧极限都比函数值大 & 不可微\\ 
+最简分子为偶数 & 连续 & 可微，导数等于 \(A'\)\\ 
+无理数 & 连续 & 不可微\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+仅在有理比例之间取极限、计算差商，也能得到同样的两类有理点结论。无理点处的不可微也可只用实际有理配置见证。\par
+\badge{证明。} 一列不等于极限点的有理数若收敛，则最简分母趋于无穷，否则从某个有限集中取点会产生常值子列。由 (2) 得 \(D\) 在任何点的去心极限为零。若 \(x=a_0/b_0\) 最简且分子为偶数，则另一最简分数 \(r=a/b\) 满足\par
+\[
+          |r-x|\ge1/(b b_0),\qquad D(r)\le 1.728\cdot10^{-6} b_0^2 |r-x|^2 .
+\]
+所以 \(D'(x)=0\)。\par
+若 \(x\) 为无理数，令 \(p_j/q_j\) 为其通常连分数渐近分数。相邻两项的行列式为正负一，且 \(|x-p_j/q_j|<q_j^{-2}\)。这两条初等性质也可直接看出。递推\par
+\[
+ (p_{j+1},q_{j+1})=a_{j+1}(p_j,q_j)+(p_{j-1},q_{j-1})
+\]
+给出行列式交替变号，初始列为 \((1,0),(a_0,1)\)。用大于一的余尾 \(u\) 写 \(x=(up_j+p_{j-1})/(u q_j+q_{j-1})\) 就得到距离界。因此不可能连续两个分子都偶，存在无穷多个奇分子近似。由 (2)，相应的 \(D\) 绝对差商大于 \(1.296\cdot10^{-6}\)。另一方面，偶分子最简分数稠密。取任意增长的奇分母并把分子舍入到最近的偶数即可，约分时不会消去偶性。沿这列点的 \(D\) 差商恒为零。故 \(M=A-D\) 不可微。由于 \(0<P<1\)，把角度还原为成功率的函数有严格正导数，三类结论均保持。\par
+\badge{量化无理点的不规则性。} 只考察偏差 \(D\)，定义点指数为使 \(D(r)=O(|r-x|^\gamma)\) 成立的 \(\gamma\ge0\) 的上确界。记 \(\mu_o(x)\) 为满足\par
+\[
+          |x-a/b|<b^{-\mu},\qquad (a,b)=1,\quad a\qcc{ 为奇数}
+\]
+有无穷多解的 \(\mu\) 的上确界。则无理点的偏差指数精确等于 \(2/\mu_o(x)\)，约定 \(2/\infty=0\)。确实，取 \(\mu>\mu_o\)，除有限多个点外有 \(|r-x|\ge b^{-\mu}\)，(2) 给出指数至少 \(2/\mu\)。取 \(0<\mu<\mu_o\)，沿满足不等式的无穷多个点，任何大于 \(2/\mu\) 的指数都会与 (2) 矛盾。前述渐近分数还给出 \(\mu_o\ge2\)。\par
+\sect{3. 仅比较有限个整数配置时的累计变化量}
+固定任意正长度闭子区间 \(I_0\subseteq I\)，把区间里所有分母不超过 \(B\) 的最简分数从小到大排成 \(r_1,\ldots,r_k\)。在相邻两项间取差的绝对值，再全部加起来。记\par
+\[
+          V_B(M)=\sum_{i<k}|M(r_{i+1})-M(r_i)|.
+\]
+这里每项都对应一个可实际指定的整数实例，既没有插入无理数，也没有重复计算同一比例的不同倍数。\par
+\badge{定理 2。} 当 \(B\to\infty\)，有\par
+\[
+ \boxed{\quad
+     V_B(M)=\frac8{\pi^2}\left(\int_{I_0} c(x)\,dx\right)\log B+O(1) .
+ \quad}                                                             \tag{3}
+\]
+偏差函数 \(D\) 有相同主项。加倍配置 \(A\) 的累计变化则收敛到端点差。若直接比较最优成功率，(3) 中的 \(c(x)\) 只须改为 \(c(x)\sin(2A(x)/\sqrt K)/\sqrt K\)。\par
+\badge{证明第一步。} 由三角不等式，换成 \(D\) 引起的总差至多是 \(A\) 的变差，故为 \(O(1)\)。对相邻两点 \(a/b<a'/b'\) 必有 \(b+b'>B\)，否则中间还有一个分母不超过 \(B\) 的中项 \((a+a')/(b+b')\)。于是\par
+\[
+                \min\{D(r_i),D(r_{i+1})\}=O(B^{-2}).
+\]
+点数至多是 \(O(B^2)\)，故这些最小值加起来有界。用 \(|u-v|=u+v-2\min(u,v)\) 并扣除两个端点的贡献，得\par
+\[
+ V_B(M)=2\sum_{b\le B}\frac1{b^2}
+       \sum_{\substack{a/b\in I_0,\ (a,b)=1\\a\ {\rm odd}}} c(a/b)+O(1).
+\]
+这里 (1) 中的余项可求和，因为每个分母对应的点至多 \(O(b)\) 个。\par
+\badge{证明第二步。} 对互素条件做莫比乌斯反演。由于 \(a\) 是奇数，公因数 \(d\) 也必须为奇数。去掉上一式的系数 2 后，和式等于\par
+\[
+ \sum_{\substack{d\le B\\d\ {\rm odd}}}\frac{\mu(d)}{d^2}
+     \sum_{n\le B/d}\frac1{n^2}
+           \sum_{\substack{j/n\in I_0\\j\ {\rm odd}}}c(j/n).
+\]
+最内层是步长 \(2/n\) 的黎曼和，等于 \((n/2)\int_{I_0}c+O(1)\)，因为 \(c\) 有界且导数有界。再用调和和 \(\log(B/d)+O(1)\)，并利用 \(\sum_d(1+\log d)/d^2<\infty\)，主项系数只需\par
+\[
+        \sum_{d\ {\rm odd}}\frac{\mu(d)}{d^2}
+        =\prod_{p\ {\rm odd\ prime}}(1-p^{-2})
+        =\frac{1}{(1-2^{-2})\zeta(2)}=\frac8{\pi^2}.
+\]
+恢复系数 2 即证 (3)。最后对 \(\sin^2(y/\sqrt K)\) 在 \(A(x)\) 处作一次展开，二阶项同样可求和，得成功率版本。\par
+\badge{无限总变差的边界。} 在任何正长度子区间上，\(M\) 的总变差无穷大。对任意 \(p>1\)，若改用相邻差绝对值的 \(p\) 次幂求和，则所有有限分割的和有统一上界。对 \(D\) 而言，每个点至多参与两次，只需 \(\sum_b b^{1-2p}<\infty\)。对 \(A\) 用单调性，对 \(M\) 再用 \(|u-v|^p\le2^{p-1}(|u|^p+|v|^p)\) 即可。这里的无穷总变差只在分母不设上限时出现，单点损失依旧很小。\par
+\end{document}

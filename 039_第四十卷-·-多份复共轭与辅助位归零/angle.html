@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>一次地址移动带来的反转 · 第三十一卷</title>
+<style>
+:root{--ink:#123638;--deep:#214a4e;--dim:#466164;--line:#c9d7d4;--orange:#ffa461;--paper:#f3f6f4;--mist:#e3edeb;--d:Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.66 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1100px,93%);margin:auto}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.8rem,3.4vw,2.73rem);letter-spacing:-.02em}
+h2{font-size:clamp(1.19rem,2vw,1.5rem)}h3{font-size:1rem}
+p,small,footer{color:var(--dim)}small,.small,footer{font-size:.875rem}
+a{color:inherit;text-underline-offset:5px;text-decoration:none}a:hover{text-decoration:underline}
+button,select{color:var(--ink);font:650 .925rem/1.3 system-ui,"Microsoft YaHei",sans-serif;border:1px solid #a0b6b2;background:white;cursor:pointer;min-height:42px;border-radius:7px;padding:7px 13px}
+button{white-space:nowrap}
+button[aria-pressed=true],#go{border-color:var(--ink);background:var(--ink);color:#fff}
+button:not(:disabled):hover,select:hover{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+button:not(:disabled):active{transform:scale(.98)}
+button:disabled,#go:disabled{color:#607271;border-color:#d4dddb;background:var(--paper);cursor:default}
+:focus-visible{outline:3px solid #188397;outline-offset:4px}
+code{font:600 .91em var(--d);overflow-wrap:anywhere}
+header,nav,.line,.title,.moves,.shortcuts,footer,.signal,.total{display:flex;align-items:center;gap:10px}
+header,.line,.moves,footer,.total{justify-content:space-between}
+header,footer{padding:16px 0;border-bottom:1px solid var(--line)}
+.title{font-weight:750}.brand{width:32px;height:26px}
+.volume{padding-left:12px;border-left:1px solid #afc2bd;font-size:.88rem;color:var(--dim)}
+nav{gap:24px}nav a{font-size:.9rem;font-weight:650}
+.intro{padding:23px 0 18px}.intro p{margin-top:7px;max-width:66em}
+.bench,.prefix,.proof{border:1px solid var(--line);border-radius:15px;background:white;overflow:hidden}
+.bench{display:grid;grid-template-columns:1.52fr 1fr}
+.setup,.result,.prefix,.proof{padding:21px 25px}
+.signal{gap:6px;color:var(--dim);font-size:.84rem}
+.signal i{width:12px;height:12px;background:var(--orange);border-radius:3px;border:1px solid #d57b3b}
+.pair{display:grid;grid-template-columns:42px minmax(0,1fr);margin:16px 0 14px;gap:9px}
+.labels{display:grid;align-items:center;height:100%;grid-template-rows:1fr 1fr;gap:10px;font:700 1rem var(--d)}
+.labels b{font-size:1.35rem}
+#lanes{height:106px;position:relative;--g:4px}
+.tile,.slot{position:absolute;width:calc(12.5% - var(--g)*2);height:calc(50% - 5px);border-radius:7px}
+.tile{font:650 clamp(.88rem,1.6vw,1.2rem) var(--d);display:grid;place-items:center;background:var(--deep);color:white;box-shadow:inset 0 -3px 0 #102e30;transition:top .33s ease,left .33s ease}
+.tile[data-kind=b]{background:#d9e6e3;color:var(--ink);box-shadow:inset 0 -3px 0 #aac0bd}
+.tile[data-kind=m]{background:var(--orange);color:#492409;box-shadow:inset 0 -3px 0 #d87b3b;z-index:1}
+.slot{border:1px dashed #b7ccc7;background:#f5f8f7}
+.moves{gap:7px}.moves p{font-size:.89rem;color:var(--ink);font-weight:670}
+.rest{display:grid;grid-template-columns:1fr 1.12fr;gap:18px;margin-top:17px;border-top:1px solid var(--line);padding-top:14px}
+.rest label,.fixed{font-weight:710;font-size:.92rem;display:block}
+#tail{width:100%;margin:6px 0 0;display:block}
+#fixedBlocks,#tailBlocks{display:flex;gap:5px}
+#fixedBlocks{margin-top:6px;height:42px}#tailBlocks{margin-top:7px;height:8px}
+#fixedBlocks span{flex:1;background:var(--mist);display:grid;place-items:center;font:700 1.2rem var(--d);border-radius:7px}
+#tailBlocks span{border-radius:3px;background:#507372}
+#tailBlocks span:nth-child(even){background:#88a7a4}
+.shortcuts{gap:6px;flex-wrap:wrap;margin-top:13px}
+.shortcuts button{flex:auto;font:650 .91rem var(--d);min-height:35px;padding:6px 8px}
+.result{background:var(--ink);color:white;display:flex;flex-direction:column;gap:9px}
+.result p,.result small{color:#c6dada}.result h2{font-size:1.03rem}
+.total{align-items:baseline;padding-top:6px;font-weight:650;font-size:1.2rem}
+.total strong{font:600 clamp(3.7rem,6.5vw,5.7rem)/.88 var(--d);color:var(--orange)}
+#sequence{font:700 clamp(1.25rem,2.25vw,1.7rem) var(--d)}
+.plot{position:relative;height:148px;margin-top:3px}
+.plot svg{position:absolute;left:16.667%;top:25px;width:66.666%;height:56px;overflow:visible}
+.plot path{stroke:#739392;stroke-width:1;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}
+#trend{stroke:#faac71;fill:none;stroke-width:2.4;vector-effect:non-scaling-stroke}
+.axis{display:grid;grid-template-columns:repeat(3,1fr);height:100%;position:relative}
+.axis button{position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:0;background:transparent;color:white;border:0;padding:7px 1px}
+.axis button[aria-pressed=true]{background:#ffffff0d;color:var(--orange)}
+.axis button:not(:disabled):hover{box-shadow:inset 0 0 0 1px #94afac}
+.axis button:focus-visible{outline-color:var(--orange)}
+.axis span{font:640 1.05rem var(--d);border-bottom:2px solid transparent}
+.axis [aria-pressed=true] span{border-color:var(--orange)}
+.axis b{position:absolute;top:81px;left:50%;display:grid;place-items:center;transform:translate(-50%,-50%);width:34px;height:34px;border:2px solid var(--orange);background:var(--ink);border-radius:50%;font:700 1.21rem var(--d)}
+.axis b[data-value="5"]{top:25px}
+.axis [aria-pressed=true] b{color:var(--ink);background:var(--orange);box-shadow:0 0 0 5px #ffa46136}
+#detail{font-size:.94rem;margin-top:5px}
+.reading{margin-top:auto;padding-top:13px;border-top:1px solid #416060;min-height:94px}
+#tailHint{margin-top:9px}
+.next{padding:22px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.next p{font-size:.92rem}
+.prefixbar{display:grid;grid-template-columns:auto minmax(120px,1fr) auto;gap:18px;align-items:center}
+.prefixbar label{font-weight:720}
+#count,#sum{font:700 1.05rem var(--d)}
+#count{display:inline-block;width:2ch;text-align:center}
+input[type=range]{width:100%;margin:0;accent-color:var(--ink);height:32px;cursor:pointer}
+.prow{display:grid;grid-template-columns:70px minmax(0,1fr) 46px;align-items:center;gap:12px;margin:10px 0}
+.prow strong,.prow b{font:690 1.04rem var(--d)}
+.prow b{text-align:right}
+.blocks{display:flex;height:29px;gap:3px}
+.blocks span{display:flex;align-items:center;justify-content:center;background:var(--mist);border-radius:4px;color:var(--dim);font:650 .92rem var(--d)}
+.blocks span[data-on=yes]{background:var(--deep);color:white}
+.prow[data-selected=yes] strong{color:#873806}
+.prow[data-selected=yes] .blocks span[data-on=yes]{background:var(--orange);color:#381a07}
+#relation{font-size:.94rem;margin-top:12px}
+#sorted{margin-top:6px;font:650 1rem/1.55 var(--d);overflow-wrap:anywhere}
+.proof{padding-block:5px}
+details{padding:13px 0}details+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:720}
+details p{max-width:62em;font-size:.94rem;margin:8px 0}
+#report{margin:10px 0 8px;padding:10px 16px;background:var(--paper);font:630 .95rem/1.6 var(--d);overflow-wrap:anywhere;border-left:3px solid var(--deep)}
+footer{flex-wrap:wrap;border:0;font-size:.8rem;margin-bottom:14px}
+@media(max-width:880px){
+ .setup,.result,.prefix,.proof{padding-inline:16px}.bench{grid-template-columns:1.35fr 1fr}
+ .rest{gap:12px}#lanes{--g:2px;height:99px}.pair{grid-template-columns:38px 1fr}
+ .shortcuts button{padding-inline:5px}nav{gap:15px}
+}
+@media(max-width:730px){
+ .intro h1 span{display:block}
+ .bench{grid-template-columns:1fr}.title{gap:7px}.volume{font-size:.8rem;padding-left:6px}
+ nav a:not(:last-child){display:none}header{padding:12px 0}
+ .intro{padding:18px 0 14px}.intro p{font-size:.935rem}
+ .setup,.result{padding:17px}.pair{margin:14px 0}.rest{margin-top:14px;padding-top:12px}
+ .result{display:grid;grid-template-columns:95px 1fr;gap:5px 12px;align-items:center}
+ .result h2{font-size:.9rem}.total{display:block;padding-top:2px;font-size:1rem}
+ #sequence{display:block;font-size:1rem;margin-top:10px}
+ .result .line{grid-area:1/1/2/3}.result .plot{grid-area:2/2/3/3;margin:0;height:131px}
+ .reading{grid-column:1/-1;padding-top:10px;min-height:0}
+ .axis button{padding-bottom:1px}.axis span{font-size:.94rem}
+ .prefixbar{gap:4px 10px;grid-template-columns:1fr auto}#prefix{grid-column:1/-1;grid-row:2}
+ .prow{grid-template-columns:43px 1fr 21px;gap:6px}
+ .prow b,.prow strong{font-size:.91rem}
+ .blocks{gap:2px}.blocks span{font-size:.78rem}.blocks span[data-single=yes]{font-size:0}
+ .next{padding:17px 0 10px;gap:5px}.next p,#relation,#sorted,#detail,details p{font-size:.88rem}
+ .prefix{padding-block:13px}
+}
+@media(max-width:410px){
+ h1{font-size:clamp(1.5rem,7.4vw,1.83rem)}
+ .setup,.result,.prefix,.proof{padding-inline:12px}.moves button{padding-inline:8px;font-size:.85rem}
+ .moves p{font-size:.83rem}.pair{gap:4px;grid-template-columns:32px 1fr}
+ #lanes{height:84px}.tile{font-size:.81rem}.result{grid-template-columns:76px 1fr;gap:7px}
+ .result h2,.signal{font-size:.79rem}.rest label,.fixed{font-size:.82rem}
+ #tail{font-size:.88rem;padding-inline:6px}.shortcuts button{font-size:.81rem}
+ .axis b{width:30px;height:30px}.axis span{font-size:.86rem}#sequence{font-size:.9rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{body{background:white}nav,.moves,.shortcuts,.prefixbar input{display:none}
+ .result,.tile,.blocks span{print-color-adjust:exact}.bench,.prefix,details{break-inside:avoid}}
+</style>
+</head><body>
+<header>
+ <div class="title">
+  <svg class="brand" viewBox="0 0 32 26" aria-hidden="true"><path d="M1 23V11H8V23ZM12 23V3H19V23ZM23 23V11H30V23Z" fill="#214a4e"></path><path d="M12 3H19V11H12Z" fill="#db6d26"></path></svg>
+  <span>量子分块搜索</span><span class="volume">第三十一卷</span>
+ </div>
+ <nav aria-label="页内导航"><a href="#move">移动地址</a><a href="#compare">比较主序</a><a href="#check">核验证书</a></nav>
+</header>
+<main>
+ <section id="move" aria-labelledby="heading">
+  <div class="intro">
+   <h1 id="heading">每次移动一个地址，<span>查询次数为何先升后降？</span></h1>
+   <p>38 个地址中恰有一个标记。每次把一个地址从 B 移到 A，准确报出标记所在的块最少要查几次？</p>
+  </div>
+  <div class="bench">
+   <div class="setup">
+    <div class="line"><h2>改变两块的长度</h2><span class="signal"><i></i>可移动的地址</span></div>
+    <div class="pair">
+     <div class="labels" aria-hidden="true"><div>A <b id="lenA">7</b></div><div>B <b id="lenB">5</b></div></div>
+     <div id="lanes" role="img" aria-label="两块共 12 个地址"></div>
+    </div>
+    <div class="moves">
+     <button type="button" id="back" aria-label="将一个地址从 A 移回 B">← 移回一个</button>
+     <p id="distance">已移 1 个</p>
+     <button type="button" id="go" aria-label="将一个地址从 B 移至 A">再移一个 →</button>
+    </div>
+    <div class="rest">
+     <div>
+      <span class="fixed">固定三块 · 共 18 个</span>
+      <div id="fixedBlocks" aria-label="三块各有六个地址"><span>6</span><span>6</span><span>6</span></div>
+     </div>
+     <div>
+      <label for="tail">尾部 8 个地址 · 22 种</label>
+      <select id="tail" aria-describedby="tailHint"></select>
+      <div id="tailBlocks" aria-hidden="true"></div>
+     </div>
+    </div>
+    <div class="shortcuts" aria-label="尾部分拆快捷选择">
+     <button type="button" id="plain" aria-label="尾部取 3 加 3 加 2">3 + 3 + 2</button>
+     <button type="button" id="pairs" aria-label="尾部取四个双点块">2 × 4</button>
+     <button type="button" id="flat" aria-label="尾部取 4 加 2 加 2">4 + 2 + 2</button>
+     <button type="button" id="ones" aria-label="尾部取八个单点">1 × 8</button>
+    </div>
+   </div>
+   <div class="result">
+    <div class="line"><h2>最坏情况下的最少查询次数</h2><small id="stage"></small></div>
+    <div class="total" aria-live="polite" aria-atomic="true">
+     <span><strong id="best">5</strong> 次</span>
+     <span id="sequence">4 → 5 → 4</span>
+    </div>
+    <figure class="plot" aria-label="选择折线图上的一组块长查看结果">
+     <svg viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-32 0H232 M-32 56H232"></path>
+      <polyline id="trend" points="0,56 100,0 200,56"></polyline>
+     </svg>
+     <div class="axis">
+      <button type="button" id="point0"><b id="v0">4</b><span>6 + 6</span></button>
+      <button type="button" id="point1"><b id="v1">5</b><span>7 + 5</span></button>
+      <button type="button" id="point2"><b id="v2">4</b><span>8 + 4</span></button>
+     </div>
+    </figure>
+    <div class="reading">
+     <h3 id="pattern"></h3>
+     <p id="detail"></p>
+    </div>
+   </div>
+  </div>
+  <p id="tailHint" class="small">尾部选项中，2 × 4 表示四个长度为 2 的块。最长尾块不超过 3 的 10 种分拆会先升后降，其余 12 种都保持 4 次。</p>
+ </section>
+ <section id="compare" aria-labelledby="compareTitle">
+  <div class="next"><h2 id="compareTitle">块长更集中，查询一定更少吗？</h2><p>拖动滑块，比较各行最长的前几块。</p></div>
+  <div class="prefix">
+   <div class="prefixbar">
+    <label for="prefix">比较前 <span id="count">3</span> 块</label>
+    <input id="prefix" type="range" min="1" max="8" value="3" step="1">
+    <span id="sum"></span>
+   </div>
+   <div class="prow" id="row0"><strong>6 + 6</strong><div class="blocks" id="bars0"></div><b id="s0"></b></div>
+   <div class="prow" id="row1"><strong>7 + 5</strong><div class="blocks" id="bars1"></div><b id="s1"></b></div>
+   <div class="prow" id="row2"><strong>8 + 4</strong><div class="blocks" id="bars2"></div><b id="s2"></b></div>
+   <p id="relation"></p>
+   <div id="sorted"></div>
+  </div>
+ </section>
+ <section id="check" aria-labelledby="checkTitle">
+  <div class="next"><h2 id="checkTitle">怎样核实这一步？</h2><button type="button" id="reset">恢复初始示例</button></div>
+  <div class="proof">
+   <details open>
+    <summary id="certificate"></summary>
+    <p id="order"></p>
+    <div id="report"></div>
+    <p id="reason"></p>
+   </details>
+   <details>
+    <summary>为什么至少四次、最多五次？</summary>
+    <p>这 66 个配置中，最大块都只有 8 个地址或更少，严格不到一半。由不过半分拆的角度下界，三次查询都不够。另一方面，先用五次查询精确定位标记，再报告所在块，对每个配置都可行。</p>
+    <p>精确定位时，每个地址的初始负号振幅取 sin(π/22)，剩余振幅闲置。因为 π &lt; 22/7，故 38 sin²(π/22) &lt; 38/49 &lt; 1。执行五轮查询与反射后，标记振幅恰为 sin(11π/22) = 1。</p>
+   </details>
+   <details>
+    <summary>为什么从 38 个地址开始？</summary>
+    <p>在这个查询模型中，38 是主序占优却需要更多查询的最小总长。总长至多 33 时四次总能定位，前卷已证明一次、两次、三次可行性均随主序保持。总长 34 至 37 的 66,807 个整数分拆，经四次可行性分类也没有发生反转，五次又总能定位。</p>
+    <p>总长 38 共有 26,015 个整数分拆。对从四次可行分拆向更集中方向移动一个地址得到的 196,454 对分拆，恰有 10 对从四次变成五次，都在本页展示。允许跨越多步时共有 104 对反转。详见 <code>verify_angle_first.py</code> 和 <code>verify_angle_38.py</code>。</p>
+   </details>
+   <details>
+    <summary>证书如何复算？</summary>
+    <p>可行证书指定四轮之间的各项内积，逐轮检查相应矩阵半正定，最后不同答案之间的内积全为零。排除证书给每项约束配一个整数半正定权矩阵。若四次可行，加权迹之和必须非负，证书却给出严格为负的上界。</p>
+    <p>运行 <code>python -B verify_angle_counterexample.py</code> 复核五份证书和合并关系。运行 <code>python -B verify_angle_html.py --require-node</code> 复核页面显示、66 个配置和全部前缀和。网页按证书归约展示结果。</p>
+   </details>
+  </div>
+ </section>
+ <noscript>请启用浏览器的 JavaScript 以操作图示。默认尾部为 3 + 3 + 2，三种块长所需的查询次数依次为 4、5、4。</noscript>
+</main>
+<footer><span>RuoyuLiu，</span><span>单槽标准位查询 · 零错误 · 理想查询模型 · 离线演示</span></footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const show = (id,x) => {$(id).textContent=String(x);};
+const attr = (id,name,x) => $(id).setAttribute(name,String(x));
+const click = (id,fn) => $(id).addEventListener("click",fn);
+const sum = a => a.reduce((x,y)=>x+y,0);
+const order = a => a.slice().sort((x,y)=>y-x);
+const plus = a => a.join(" + ");
+function item(tag,parent,text=""){
+ const node=document.createElement(tag);
+ node.textContent=text;parent.appendChild(node);
+ return node;
+}
+function parts(n,m=n){
+ if(!n)return [[]];
+ const a=[];
+ for(let j=Math.min(n,m);j>=1;--j)
+  for(const tail of parts(n-j,j))a.push([j,...tail]);
+ return a;
+}
+const tails=parts(8);
+const picks={plain:[3,3,2],pairs:[2,2,2,2],flat:[4,2,2],ones:Array(8).fill(1)};
+const active=1;
+let step=active;
+let tail=picks.plain;
+const pieces=[];
+function position(node,x,top){
+ node.style.left="calc("+x*12.5+"% + var(--g))";
+ node.style.top=top?"0px":"calc(50% + 5px)";
+ node.setAttribute("data-row",top?"A":"B");
+ node.setAttribute("data-slot",String(x));
+}
+function layout(){
+ for(let i=0;i<8;++i){
+  for(const top of [true,false]){
+   const el=item("span",$("lanes"));el.className="slot";
+   position(el,i,top);
+  }
+ }
+ for(let i=1;i<=12;++i){
+  const p=item("span",$("lanes"),String(i).padStart(2,"0"));
+  p.className="tile";
+  p.setAttribute("data-kind",i<=6?"a":i<=8?"m":"b");
+  pieces.push(p);
+ }
+ for(const p of tails){
+  const name=p.length<=4?plus(p):[...new Set(p)].map(x=>{
+   const count=p.filter(n=>n===x).length;
+   return count===1?String(x):x+"×"+count;
+  }).join(" + ");
+  item("option",$("tail"),name).value=p.join(",");
+ }
+}
+function lengths(t,s){return order([6+s,6-s,6,6,6,...t]);}
+function group(source,target){
+ // Exhibit a whole-block assignment. Entries in each bin add to its capacity.
+ const bins=target.map(()=>[]);
+ function take(i){
+  if(i===source.length)return bins.every((b,j)=>sum(b)===target[j]);
+  for(let j=0;j<bins.length;++j){
+   if(sum(bins[j])+source[i]>target[j])continue;
+   bins[j].push(source[i]);
+   if(take(i+1))return true;
+   bins[j].pop();
+  }
+  return false;
+ }
+ return take(0)?bins:null;
+}
+function proof(t,s){
+ const source=s===1?[4,1,1,1,1]:picks.ones;
+ const bins=group(source,t);
+ if(bins)return {yes:true,source,target:t,bins};
+ if(s===1){
+  for(const target of [picks.plain,picks.pairs]){
+   const w=group(t,target);
+   if(w)return {yes:false,source:t,target,bins:w,bound:target[0]===3?"−12223/30":"−7901/30"};
+  }
+ }
+ throw new Error("Uncovered tail");
+}
+function scene(){
+ show("lenA",6+step);show("lenB",6-step);
+ show("distance","已移 "+step+" 个");
+ show("go",step===0?"移入一个 →":"再移一个 →");
+ $("back").disabled=step===0;$("go").disabled=step===2;
+ pieces.forEach((el,i)=>{
+  const top=i<6+step;
+  position(el,top?i:11-i,top);
+ });
+ attr("lanes","aria-label","A 块有 "+(6+step)+" 个地址，B 块有 "+(6-step)+" 个地址，已移动 "+step+" 个。");
+ $("tail").value=tail.join(",");
+ $("tailBlocks").replaceChildren();
+ tail.forEach(n=>{item("span",$("tailBlocks")).style.flex=String(n);});
+ for(const [name,p] of Object.entries(picks))attr(name,"aria-pressed",p.join()===tail.join());
+ const plans=[0,1,2].map(i=>proof(tail,i));
+ const qs=plans.map(x=>x.yes?4:5);
+ const rises=qs[1]===5;
+ show("sequence",qs.join(" → "));
+ show("best",qs[step]);
+ show("stage",(6+step)+" + "+(6-step));
+ attr("trend","points","0,56 100,"+(rises?0:56)+" 200,56");
+ qs.forEach((q,i)=>{
+  attr("point"+i,"aria-pressed",i===step);
+  attr("point"+i,"aria-label","选择 "+(6+i)+" 加 "+(6-i)+"，最少查询 "+q+" 次");
+  show("v"+i,q);attr("v"+i,"data-value",q);
+ });
+ show("pattern",["起点 · 两块等长","移入一个地址","移入两个地址"][step]+(tail.includes(1)?"":" · 无单点块"));
+ show("detail",rises?[
+  "两块各长 6，四次足够。把 07 号地址移到 A，最少查询次数就会增至五次。",
+  "07 号地址已移入 A。此时四次不够，再把 08 号地址移过去，四次又够了。",
+  "A 已经长到 8，B 缩至 4。两块长度差更大，最少查询次数却回到四次。"
+ ][step]:"最长尾块长 "+tail[0]+"，达到 4。三个配置都能用四次查询完成，移动地址没有增加查询次数。");
+ const cert=plans[step];
+ const direct=cert.source.join()===cert.target.join();
+ show("certificate",cert.yes?"四次可行 · "+(direct?"直接使用可行证书":"合并已有算法的答案"):"四次不可能 · "+(direct?"直接使用排除证书":"由整块合并排除"));
+ show("order",direct?"当前尾部与证书完全相同。下方每对括号表示一个块，无须合并。":cert.yes?"四次可行证书使用尾部 "+plus(cert.source)+"。只合并尾部各块的答案，就能覆盖当前分拆。":"若当前分拆四次可行，合并尾部的整块答案后也必然四次可行。下面每对括号表示一个合并后的块。");
+ const assignment=cert.bins.map(b=>"("+b.join("+")+")").join("  ");
+ show("report",assignment+"  →  "+plus(cert.target));
+ show("reason",cert.yes?"证书给出四轮可实现的查询。共同下界又排除了三次，所以最少恰为四次。":(direct?"当前分拆":"合并后的分拆")+"有排除证书，加权迹的上界是 "+cert.bound+"，严格小于零，四次不可能。五次可以精确定位，所以最少恰为五次。");
+ $("prefix").max=String(5+tail.length);
+ $("prefix").value=String(Math.min(Number($("prefix").value),5+tail.length));
+ prefixDisplay();
+}
+function prefixDisplay(){
+ const rows=[0,1,2].map(i=>lengths(tail,i));
+ const j=Number($("prefix").value);
+ show("count",j);
+ const sums=rows.map(p=>sum(p.slice(0,j)));
+ show("sum",String(sums[0])+(sums[0]===sums[1]?" = ":" < ")+sums[1]+(sums[1]===sums[2]?" = ":" < ")+sums[2]);
+ rows.forEach((p,i)=>{
+  show("s"+i,sums[i]);
+  attr("row"+i,"data-selected",i===step?"yes":"no");
+  const box=$("bars"+i);box.replaceChildren();
+  box.setAttribute("aria-label","降序块长 "+p.join("、"));
+  p.forEach((n,k)=>{
+   const b=item("span",box,String(n));
+   b.style.flex=String(n);
+   b.setAttribute("data-on",k<j?"yes":"no");
+   b.setAttribute("data-single",n===1?"yes":"no");
+  });
+ });
+ show("relation","把块长从大到小排列。每个前缀和都不减，称为主序占优。这里从上到下两步都占优，"+(tail[0]<=3?"但第一步从四次增至五次，构成反例。":"三种分拆的查询次数相同。"));
+ show("sorted","当前 "+rows[step].length+" 块　"+plus(rows[step])+" = 38");
+}
+function reset(){tail=picks.plain;step=active;$("prefix").value="3";scene();}
+layout();
+$("tail").addEventListener("change",()=>{tail=tails.find(a=>a.join()===$("tail").value);scene();});
+$("prefix").addEventListener("input",prefixDisplay);
+click("back",()=>{if(step>0)--step;scene();});
+click("go",()=>{if(step<2)++step;scene();});
+click("reset",reset);
+for(let i=0;i<3;++i)click("point"+i,()=>{step=i;scene();});
+for(const [id,p] of Object.entries(picks))click(id,()=>{tail=p;scene();});
+reset();
+</script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=24mm,top=24mm,bottom=23mm,headheight=14pt]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{deep}{HTML}{163148}
+\definecolor{accent}{HTML}{00695F}
+\definecolor{quiet}{HTML}{425F74}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,pdftitle={Exact query complexity over finite gate sets}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}QUANTUM QUERY COMPLEXITY}
+\fancyhead[R]{\small\color{quiet}Finite gate sets \enspace / \enspace Research draft}
+\fancyfoot[L]{\small\color{quiet}30 December 2026 \qquad Local draft for verification}
+\fancyfoot[R]{\small\bfseries\color{accent}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 0.8pt minus 0.8pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\topic}[1]{\par\medskip{\large\bfseries\color{accent}#1}\par\nobreak}
+\newcommand{\lead}[1]{\textbf{\color{deep}#1.}\ }
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\step}[2]{\clearpage\pdfbookmark[1]{#2}{p#1}{\Large\bfseries\color{deep}#1\quad #2}\par\medskip}
+\linespread{1.125}
+\renewcommand{\arraystretch}{1.12}
+\raggedbottom
+\IfFileExists{times.ttf}{
+\DeclareFontFamily{TU}{review}{}
+\DeclareFontShape{TU}{review}{m}{n}{<->"[times.ttf]"}{}
+\DeclareFontShape{TU}{review}{b}{n}{<->"[timesbd.ttf]"}{}
+\DeclareFontShape{TU}{review}{bx}{n}{<->"[timesbd.ttf]"}{}
+\DeclareFontShape{TU}{review}{m}{it}{<->"[timesi.ttf]"}{}
+\renewcommand{\rmdefault}{review}
+\renewcommand{\ttdefault}{review}
+}{}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\DeclareFontShape{OML}{cmm}{m}{it}{<->cmmi10}{}
+\DeclareFontShape{OMS}{cmsy}{m}{n}{<->cmsy10}{}
+\begin{document}
+\color{deep}
+
+
+
+\newcommand{\djprob}{\mathrm{DJ}}
+\newcommand{\Mod}{\mathrm{Mod}}
+\newcommand{\gateLib}{\mathcal{G}}
+\newcommand{\Zint}{\mathbb Z}
+\newcommand{\modclass}{\mathrm{M}}
+\newcommand{\exactclass}{\mathrm{E}}
+\newcommand{\finitef}{\mathbb F}
+\newcommand{\cP}{\mathrm P}
+\newcommand{\val}{\nu}
+\newcommand{\Ord}{\mathcal O}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cJ}{\mathcal J}
+\pdfbookmark[1]{Overview}{intro}
+{\fontsize{22}{26}\selectfont\bfseries Exact query complexity over finite gate sets\par}
+\smallskip
+{\large\color{accent}Deutsch--Jozsa at every even length and a hierarchy relative to one oracle\par}
+\medskip
+{\color{quiet}RuoyuLiu \qquad 30 December 2026}\par
+\topic{Abstract}
+An unrestricted quantum algorithm distinguishes a constant \(N\)-bit string from a balanced one with one bit query. We find that over Clifford+\(T\) the exact cost is the largest odd prime power dividing \(N\), with default value one. This holds at every even length. The lower bound allows an arbitrary initial state, adaptive measurements and unlimited finite workspace. A matching algorithm uses only classical reversible gates and paired Hadamards, with all query addresses determined coherently in advance.
+
+The same counting argument gives an exact formula for one-sided polynomial representation on the two Hamming layers \(h,3h\) modulo any \(m\ge2\). The worst degree for \(h\le H\) is of order \(H^{1/\omega(m)}\), where \(\omega(m)\) counts distinct prime factors. We give a recursive Boolean oracle relative to which inclusion among a family of exact uniform circuit classes agrees with inclusion among finite sets of odd primes. A single language has a zero-error algorithm with constant success probability but no exact uniform polynomial-time algorithm over any fixed finite library, relative to that oracle.
+
+\topic{The cost of requiring a definite answer}
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Number of addresses \(N\)&8&12&18&30&32&54&90&210\\\midrule
+Unrestricted exact queries&1&1&1&1&1&1&1&1\\
+Clifford+\(T\), exact queries&1&3&9&5&1&27&9&7\\
+Deterministic classical queries&5&7&10&16&17&28&46&106\\\bottomrule
+\end{tabular}
+\end{center}
+The two extreme regimes recur infinitely often. At powers of two one query suffices. At twice an odd prime power the exact quantum cost is just one below the deterministic classical cost. The requirement of zero error \emph{and} no abstention is essential. Section 9 gives a simple alternative when abstention is allowed.
+
+\vfill
+Author: RuoyuLiu
+\step{1}{What the library must supply}
+For even \(N\ge2\), let \(\djprob_N\) accept inputs of weight \(0\) and \(N\) and reject inputs of weight \(N/2\). Other inputs are outside the promise. Use the oracle
+\[
+                      |i,b\rangle\longmapsto |i,b\oplus x_i\rangle
+                      \qquad (1\le i\le N).
+\]
+Address padding, if present, is input independent. A simultaneous call on each of \(k\) registers costs \(k\) queries. Count the maximum along any execution path. Require a finite circuit with no postselection. Computational basis measurement and classical feedforward are allowed.
+
+With unrestricted operations, prepare the uniform state over valid addresses, put the response in the negative eigenstate of \(X\), query and undo the preparation. The amplitude of returning to the starting point is \(1-2|x|/N\), which suffices. In the classical deterministic model, observing \(N/2\) identical bits still allows either answer. One more observation always settles it.
+
+\topic{A family of finite libraries}
+Start with \(\gateLib_\varnothing=\{X,\mathrm{CX},\mathrm{CCX},H\otimes H\}\). For a finite set \(A\) of odd primes, add one gate \(U_p\) for each \(p\in A\). Write \(e_i\) for the computational basis vectors. In dimension the next power of two at least \(p^2+1\), put
+\[
+          u=p^{-1}\sum_{i=1}^{p^2} e_i,\qquad
+          U_p=I-(e_0-u)(e_0-u)^\top .
+\]
+The difference has squared norm two. This real orthogonal reflection interchanges \(e_0\) and \(u\). Each library is fixed before choosing \(N\).
+
+\lead{Theorem 1} Write \(\val_p\) for the exponent of \(p\) in an integer and let
+\[
+       \cJ=\{p^{\val_p(N)}:p\mid N,\ p\text{ an odd prime outside }A\}.
+\]
+Over \(\gateLib_A\), starting from basis states, the exact query cost of \(\djprob_N\) is
+\[
+                R_A(N)=\max(\{1\}\cup\cJ).                         \tag{1}
+\]
+The same formula holds for a wider model that gives an arbitrary initial state for free, supplied before any gates or queries. Classical randomness is harmless for the lower bound since one can fix a tape correct on the finite promise.
+
+\topic{Which part is general?}
+For any gate table \(G\), put \(S_G=\Zint[1/2,\text{entries of }G,\text{their complex conjugates}]\). Include all Kraus entries for any extra instruments. If an odd prime \(p\) divides \(N\) and \(1/p\notin S_G\), we prove a lower bound \(p^{\val_p(N)}\). Ring membership alone need not provide a gate synthesis algorithm.
+\step{2}{An amplitude obstruction that survives advice}
+Fix an odd prime \(p\) and \(q=p^a\), \(a\ge1\), such that \(2q\mid N\). Substitute \(N/(2q)\) identical copies of each of \(2q\) input bits. Set the last bit to zero. Both the all-zero input and every vector of weight \(q\) in the remaining \(2q-1\) bits satisfy the original promise.
+
+\topic{Counting a monomial}
+Write \(\cB\) for that layer of weight \(q\). A squarefree monomial of degree \(d\) has sum \(\binom{2q-1-d}{q-d}\) on \(\cB\). For \(0\le d<q\) this is one modulo \(p\) if \(d=0\) and zero modulo \(p\) otherwise. Indeed, take the coefficient of \(z^{q-d}\) in
+\[
+         (1+z)^{2q-1-d}\equiv(1+z^q)(1+z)^{q-1-d}\pmod p .
+\]
+Thus for any matrix polynomial \(M\) of multilinear degree below \(q\) and entries over \(S_G\),
+\[
+                      M(0)-\sum_{x\in\cB}M(x)=pB                     \tag{2}
+\]
+for a matrix \(B\) over \(S_G\). This is an integer coefficient identity. There is no field assumption on \(S_G/pS_G\).
+
+\topic{Keeping the full degree bound}
+Stack vertically the unnormalized branch operators for all terminal paths reporting constant. Call this map from the initial space \(M(x)\). Each bit query contributes entries of degree at most one. Along a fixed branch all other factors are independent of the input. The reduction \(x_i^2=x_i\) does not increase degree, even after copying variables. Thus \(T\) queries give degree at most \(T\), as in the amplitude method of \cite{BBC}. Squaring first would lose a factor of two.
+
+Let \(\psi\) be the initial unit vector. Any positive-weight eigenvector of a mixed initial state will also do, since every required answer has probability one. Exactness gives
+\[
+          M(x)\psi=0\quad(x\in\cB),\qquad
+          M(0)^\dagger M(0)\psi=\psi .
+\]
+The latter follows from \(M(0)^\dagger M(0)\preceq I\) and equality in norm. If \(T<q\), multiply (2) on the right by \(\psi\) and on the left by \(M(0)^\dagger\). Then
+\[
+                           M(0)^\dagger B\psi=\psi/p .
+\]
+The matrix has entries in \(S_G\) even if \(\psi\) does not. Evaluating its monic characteristic polynomial of degree \(b\) at \(1/p\) and multiplying by \(p^{b-1}\) yields \(1/p\in S_G\). This proves the general lower bound. For \(\gateLib_A\) all entries are rational with denominators supported on \(2\) and \(A\). At least one query is always necessary.
+\step{3}{An exact distribution on odd subsets}
+Write \(N=2L\) and split the addresses into two equal halves. For each \(j\in\cJ\) use every \(j\)-subset lying wholly in one half. The number of such subsets is
+\[
+                 C_j=2\binom Lj=\frac Nj\binom{L-1}{j-1}.
+\]
+For \(j=p^{\val_p(N)}\), compare the coefficients of \(z^j\) in \((1+z)^L\equiv(1+z^j)^{L/j}\pmod p\). It follows that \(C_j\equiv N/j\not\equiv0\pmod p\). Every other \(C_k\) is divisible by \(j\), since \(j\mid N/k\).
+
+\topic{Integer multiplicities}
+Let \(F=N/\prod_{j\in\cJ}j\). Choose \(M=F^2 4^s\) with \(s\ge0\) large enough that \(M>\sum_{j\in\cJ}(j-1)C_j\). For each \(j\in\cJ\), take the unique \(c_j\) with
+\[
+                  0\le c_j<j,\qquad c_j C_j\equiv M\pmod j .
+\]
+The positive remainder after subtracting \(\sum c_j C_j\) from \(M\) is a multiple of every \(j\). It is also divisible by \(F\), since \(F\mid N/j\). These factors are pairwise coprime. Hence for a positive integer \(c_1\),
+\[
+                         Nc_1+\sum_{j\in\cJ}c_j C_j=M .             \tag{3}
+\]
+Use exactly \(c_j\) copies of each indicated subset, including \(c_1\) copies of each singleton.
+
+\topic{Why every balanced input cancels}
+Prepare a uniform superposition of the \(M\) indices. Keep the index and reversibly compute its subset \(U\). Use \(R_A(N)\) slots to apply the phase
+\[
+                            \chi_U(x)=(-1)^{\sum_{i\in U}x_i}.
+\]
+Undo the subset computation and the index preparation. The amplitude at the origin is the average of these phases, with their prescribed multiplicities. For either constant input all phases agree because every subset size is odd.
+
+For a balanced input the signs \(\sigma_i=(-1)^{x_i}\) in one half are a permutation of the negatives of the signs in the other half. Consequently
+\[
+           \prod_{i\in\text{first}}(1+\sigma_i z)
+                   =\prod_{i\in\text{second}}(1-\sigma_i z).
+\]
+All odd coefficients cancel when summing the two half-polynomials at the same argument. This proves zero return amplitude for every balanced input. Report constant exactly on a return to the origin.
+\step{4}{A finite implementation}
+Each factor \(p\) of \(F\), counted with multiplicity, supplies an independent uniform register on \(p^2\) indices using \(U_p\), or \(H\otimes H\) for \(p=2\). Another \(s\) pairs of Hadamards supply the \(4^s\) factor. Keep the physical register and compute the mixed-radix index in a fresh register.
+
+Given an index, allocate it first by subset size, then by half, and finally by the lexicographic rank of the subset and the copy number. To recover a subset from its rank, compare at each address with the number of completions that include that address, a binomial coefficient. Update the rank and remaining size accordingly. All of this can be performed reversibly by retaining intermediate values, copying the outputs and reversing the computation. With minimal \(s\), the crude bound \(\sum(j-1)C_j\le 2N2^{N/2}\) gives \(O(N)\) index bits. Integer computation and the gate count are polynomial in \(N\), with no claim of polynomial size in \(\log N\).
+
+\topic{No query for a controlled oracle is needed}
+Each slot stores one valid address. Inactive slots point to a fixed valid address. Prepare the response and a second bit in \(|+\rangle|+\rangle\). On active slots flip the response phase using a controlled \(Z\). Conjugating a controlled \(X\) by paired Hadamards on the target and a spectator implements this operation with the spectator restored. The oracle acts trivially on \(|+\rangle\) and by the desired sign on \(|-\rangle\). Reverse these preparations and the classical workspace after the queries. This completes Theorem 1.
+
+For the usual Clifford+\(T\) library, the ring lies in \(\Zint[1/2,i,\sqrt2]\), whose rational elements are dyadic. The upper bound applies because Toffoli can be realized by conjugating a doubly controlled \(Z\) by a Hadamard on the target. For bits \(u,v,w\), apply \(T\) and \(T^\dagger\) to the computed parities according to
+\[
+ 4uvw=u+v+w-(u\oplus v)-(v\oplus w)-(u\oplus w)+(u\oplus v\oplus w).
+\]
+Uncompute all parities. The resulting phase is \((-1)^{uvw}\).
+
+\topic{Thirty addresses}
+Here \(R_\varnothing(30)=5\). Two valid instances of (3) are
+\[
+   30(67)+910(14)+6006(3)=32768,\qquad
+   30(43)+910(64)+6006=65536 .
+\]
+For the first, add a spectator to prepare an odd number of uniform index bits. The accompanying circuit check implements both allocations using reversible prefix tests. The second uses 61 qubits and 7544 nonquery gates. Only the query count is asserted optimal.
+\step{5}{A layer identity over any modulus}
+For integers \(b\ge1\), \(k\ge2\), let \(r_k(b)\) be the first positive exponent with nonzero coefficient in \((1+z)^b\) modulo \(k\). In terms of the full prime powers dividing \(k\),
+\[
+         r_k(b)=\min_{p^a\parallel k}
+                 p^{\max(0,\val_p(b)-a+1)} .                       \tag{4}
+\]
+Indeed, set \(v=\val_p(b)\). For \(1\le i\le p^v\), each factor \((b-j)/j\), \(1\le j<i\), has valuation zero. Thus
+\[
+       \val_p\binom bi=\val_p\left(\frac bi\binom{b-1}{i-1}\right)
+                        =v-\val_p(i).
+\]
+The first failure of divisibility by \(p^a\) has precisely the exponent in (4). Taking the first failure over all components gives the formula.
+
+\topic{From individual monomials to a whole layer}
+\lead{Lemma 2} Put \(r=r_k(b)\). For any polynomial \(P\) on \(b+r-1\) bits of degree below \(r\),
+\[
+           \sum_{|x|=b}P(x)\equiv P(0)\pmod k.                     \tag{5}
+\]
+Indeed, after multilinearization the multiplicity of a degree-\(d\) monomial is
+\[
+ \binom{b+r-1-d}{r-1}=[z^{r-1}](1+z)^b(1+z)^{r-1-d}
+              \equiv [z^{r-1}](1+z)^{r-1-d}\pmod k .
+\]
+This is one at \(d=0\) and zero for \(1\le d<r\). All computations are over the full ring, including prime-power components. No symmetry is assumed.
+
+\topic{When there are enough coordinates}
+Suppose the representation must vanish on weight \(s+b\) and be nonzero at every point of weight \(s\) on \(n\) bits. If \(n\ge s+b+r-1\), fix the ones of any weight-\(s\) vector, leave \(b+r-1\) of its zero positions free and set the rest to zero. Equation (5) rules out degree below \(r\). For the upper bound take \(e_r-\binom{s+b}r\), with \(e_r\) the elementary symmetric polynomial. At weight \(s\) it is nonzero since
+\[
+                    \binom{s+b}r-\binom sr\equiv\binom br
+                              \not\equiv0\pmod k .
+\]
+This last identity follows by comparing coefficients of \(z^r\). In particular the one-sided degree for constant versus balanced, nonzero on constants, is exactly \(r_k(N/2)\). The second constant is handled by applying the identity also at \(s=N/2\).
+\step{6}{The quarter and three-quarter layers}
+Consider the two-layer problem of de Graaf and Valiant \cite{GV,GV2}. On \(4h\) bits require a polynomial nonzero everywhere on weight \(h\) and zero everywhere on weight \(3h\), modulo \(k\). Other values are unrestricted. This is equivalently the minimum one-sided degree among all Boolean completions of the promise. A nonzero value need not be a unit.
+
+\lead{Theorem 3} The minimum degree is
+\[
+                D_k(h)=r_k(2h).
+\]
+For fixed \(k\) and \(\omega(k)\) distinct prime divisors,
+\[
+                \max_{1\le h\le H} D_k(h)
+                       =\Theta_k\left(H^{1/\omega(k)}\right).        \tag{6}
+\]
+
+\lead{Proof} Section 5 supplies the upper bound and the lower bound when \(r_k(2h)\le h+1\). If \(r_k(2h)>h+1\), this divisor of \(2h\) must equal \(2h\). As it is a prime power, \(h\) is a power of two, \(k\) has no odd prime divisor and the exponent of two in \(k\) must be one.
+
+For this binary endpoint fix one input bit to zero. Sum the putative representation separately over the layers \(h,3h\) in the other \(4h-1\) positions. For any squarefree monomial of degree \(d<2h\), its two multiplicities are the coefficients of \(z^{h-d},z^{3h-d}\) in
+\[
+          (1+z)^{4h-1-d}\equiv (1+z^{2h})(1+z)^{2h-1-d}\pmod2.
+\]
+They agree for \(d\le h\) and both vanish for \(h<d<2h\), with negative exponents counted as zero. Yet a valid representation has layer sums one and zero. Indeed \(\binom{4h-1}{h}\) is odd, and in the binary field every nonzero value is one.
+
+For an exact count at threshold \(d\ge2\), define
+\[
+           B_k(d)=\frac{\prod_{p^a\parallel k}
+                            p^{a-1+\lceil\log_p d\rceil}}{\gcd(k,2)} .
+\]
+By (4), \(D_k(h)\ge d\) precisely when \(B_k(d)\mid h\). There are \(\lfloor H/B_k(d)\rfloor\) such \(h\le H\). Since \(B_k(d)=\Theta_k(d^{\omega(k)})\), this proves (6). \(\square\)
+
+The later work \cite{GV2} already provides the improved upper exponent. For squarefree moduli the field closure theorem \cite[Theorem 1.5]{SV} also supplies the componentwise lower bound away from the endpoint. The coefficient proof above handles all moduli at once, including repeated factors. We make no assertion of historical priority.
+\step{7}{From exact computation to modular counting}
+Let \(\exactclass_G^O\) be the languages decided with certainty by polynomial-time uniform circuits over a fixed finite library \(G\) with a Boolean bit oracle \(O\). We start from basis inputs, allow computational basis measurements and polynomial-time classical control, and bound time on every branch. A finite classical description generates the circuits. A gate may have arbitrary complex entries fixed for all lengths. Their digits are unavailable as additional classical advice. Classical oracle calls are included in the time bound.
+
+Write \(\modclass_k^O=\Mod_k\cP^O\) for the languages recognized by a nondeterministic polynomial-time oracle machine whose number of accepting paths is nonzero modulo \(k\) exactly on members.
+
+\lead{Lemma 4} For every Boolean oracle and every odd prime \(p\),
+\[
+            1/p\notin S_G\quad\Longrightarrow\quad
+                        \exactclass_G^O\subseteq \modclass_p^O.                    \tag{7}
+\]
+Only finitely many primes can have \(1/p\in S_G\).
+
+\topic{Two ring facts}
+As \(pS_G\) is proper, a maximal ideal containing it yields a field \(K\) of characteristic \(p\) finitely generated as an algebra over \(\finitef_p\). It is finite. To see this, take a maximal algebraically independent subfamily \(t\) of the generators. Clearing the denominators of monic equations for the others makes \(K\) integral over \(B=\finitef_p[t,1/f]\) for one nonzero polynomial \(f\). Indeed bounded powers of the generators span a finite module over this ring, and the characteristic equation of multiplication gives integrality. A field integral over a subring forces that subring to be a field, by applying a monic equation to the inverse of any nonzero element. If \(t\ne\varnothing\), \(1+t_1 f\) is nonconstant and coprime to \(f\), hence a nonunit in \(B\). Thus \(K\) is finite over \(\finitef_p\).
+
+Likewise \(S_G\) is integral over some \(\Zint[t,1/f]\), adjoining \(1/f\) to the larger ring if needed. A monic equation for \(1/p\) puts it in this base ring after multiplying by the appropriate power of \(p\). Then \(f^j=pg\) for an integer polynomial \(g\), so \(p\) divides all coefficients of \(f\). Only finitely many primes do.
+
+\topic{Counting path pairs}
+Store the images in \(K\) of all gate entries and their conjugates separately. Expand each accepting probability as a sum over ordered pairs of paths with identical measurement records and terminal basis state. Guess each such pair once, simulate oracle transitions on its addresses, and multiply the corresponding entries and conjugate entries in \(K\). Use a basis starting with \(1\) over \(\finitef_p\). For the first coordinate in \(\{0,\ldots,p-1\}\), create that many accepting paths. The total modulo \(p\) is the first coordinate of the image of the probability, exactly zero or one. This proves (7).
+\step{8}{One recursive oracle for all comparisons}
+For integers \(m\ge2,n\ge1\), assign a block of \(2m^n\) oracle bits with addresses
+\[
+        1^m0\,1^n0\,\mathrm{bin}_\ell(i),\qquad
+        0\le i<2m^n,\qquad \ell=\lceil\log_2(2m^n)\rceil .
+\]
+Every block is either zero or balanced. Unused addresses return zero. Let \(L_m^O\) contain exactly the strings \(1^n\) for which block \((m,n)\) is zero. Put \(P(m)=\{p:p\text{ prime},\,p\mid m\}\).
+
+\lead{Theorem 5} A single recursive \(O\) gives, for every \(m,k\ge2\) and finite set \(A\) of odd primes,
+\[
+ \begin{aligned}
+     L_m^O\in\modclass_k^O &\iff P(k)\setminus P(m)\ne\varnothing,\\
+     L_m^O\in\exactclass_{\gateLib_A}^O &\iff P(m)\setminus\{2\}\subseteq A,
+                          & L_m^O&\notin \mathrm{NP}^O .            \end{aligned} \tag{8}
+\]
+
+\topic{Diagonalization}
+Enumerate triples \((m,k,M)\) with \(P(k)\subseteq P(m)\) and \(M\) a polynomially clocked nondeterministic oracle machine using acceptance modulo \(k\). Interleave all pairs \((m,M)\) for ordinary existential acceptance. Include all polynomial clocks. At each stage choose \(n\) so large that the target block is at a fresh length and the clock \(T(n)\) is less than \(m^n\). In the modular case require also \(T(n)<r_k(m^n)\). This is possible because every prime of \(k\) divides \(m\). Reserve all lengths through the maximum of the new address length and the time bound, keeping all prior assignments and setting other fresh addresses to zero except for the target block.
+
+The accepting path count is a polynomial of degree at most \(T(n)\) in the target bits. Sum the indicators for accepting transcripts of choices and oracle replies. Each transcript contributes a product of at most \(T(n)\) variables or complements, which can be multilinearized. If the machine were correct for all assignments, the polynomial would vanish on the balanced layer modulo \(k\) but be nonzero at zero, contradicting (5) applied on \(m^n+r_k(m^n)-1\) positions. Find a failing assignment by exhaustive search.
+
+For existential acceptance, try the zero block. If it is rejected, keep it. Otherwise preserve the target bits along one accepting path. Since fewer than \(m^n\) were read, we can complete the block to a balanced one and retain this path. No later stage can change these answers. The increasing frozen lengths give a decision procedure for every address.
+
+If instead \(p\mid k\) and \(p\nmid m\), realize a path count congruent to the block weight minus \(m^n\) by guessing one valid position and adding \((-m^n)\bmod k\) dummy accepts. This proves the first line of (8).
+\step{9}{The hierarchy and a single separating language}
+If \(p\) is an odd prime dividing \(m\) but missing from \(A\), then \(1/p\notin S_{\gateLib_A}\). Lemma 4 and (8) rule out exact decision of \(L_m^O\) over \(\gateLib_A\). In the other direction put \(N=2m^n\). Prepare a uniform state on \(N^2\) indices by factoring \(N\) with multiplicities. Each factor \(p\) gives two base-\(p\) digits by \(U_p\) or, for \(p=2\), a pair of Hadamards. Compute a uniform address from the first digits, query in phase, undo the computation and preparation, and test for a return. This uses polynomial time in \(n\) at fixed \(m\), since only \(O(n\log m)\) index bits are needed and standard reversible arithmetic suffices. It completes (8).
+
+\topic{Consequences of using the same oracle}
+Taking \(m\) to be a single prime witnesses every failed inclusion. Thus
+\[
+                 \exactclass_{\gateLib_A}^O\subseteq\exactclass_{\gateLib_B}^O
+                          \quad\Longleftrightarrow\quad A\subseteq B.
+\]
+Also \(\exactclass_{\gateLib_A}^O\subseteq\modclass_k^O\) exactly when \(k\) has an odd prime divisor outside \(A\). Sufficiency follows from (7) by multiplying the accepting count by \(k/p\). For necessity take \(m=k\). Conversely \(\modclass_k^O\) is contained in no \(\exactclass_G^O\) for finite \(G\). Choose an odd prime \(p\nmid k\) with \(1/p\notin S_G\), and use \(L_p^O\).
+
+Let \(L_*^O\) have inputs \(1^m0\,1^n\) with the same membership test. Reject malformed inputs. Hardwiring prefixes gives \(L_*^O\notin\mathrm{NP}^O\) and \(L_*^O\notin\modclass_k^O\) for every fixed \(k\ge2\). Hence it lies outside the union of all the finite-library exact classes by Lemma 4. Basis constants may be supplied by adjoining \(X\) without changing the ring.
+
+\topic{Zero error with abstention}
+With \(\gateLib_\varnothing\), take the least \(M=4^s\ge N\). Toss a fair coin.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Prepare \(M\) uniform positions and test validity without reading the index. On success, query in phase and undo the preparation of the full \(M\)-state. Report constant only on a return. Conditional on choosing this trial, its success probability on constants is \((N/M)^2\).
+\item Sample two uniform positions in \(M\). Report balanced only if both are valid and their values differ. On balanced inputs this succeeds with probability \((N/M)^2/2\).
+\end{itemize}
+All other outcomes abstain. Each trial is sound. With \(N/M>1/4\), 64 independent rounds leave abstention below \(1/2\). The second trial alone gives a classical one-sided bounded-error test, with constants accepted by default after repetition.
+\step{10}{Scope and prior work}
+\lead{Oracle model} Theorem 5 is relativized throughout. It does not separate the corresponding unrelativized language classes. If the gate specification can vary uniformly with size, \(L_*^O\) itself admits an exact one-query procedure. Trial division of unary \(m\) and the descriptions of the required reflections have polynomial cost. For bounded arity, prepare each \(p^2\)-term state successively by two-level rotations splitting one coordinate from \(j\) remaining positions with amplitudes \(1/\sqrt j,\sqrt{(j-1)/j}\). Use reversible controls and reverse the preparation exactly. The format and prefix can be handled by classical control. See \cite{NO} for related questions on uniformity.
+
+\lead{Comparison} The query model without a gate restriction underlies \cite{QZ}. Our arithmetic obstruction uses the degree of unnormalized amplitudes \cite{BBC}. Synthesis for specified matrices is studied in \cite{Amy}. Here the lower bound quantifies over all implementations. For low-degree vanishing on layers see \cite{S,SV}. The earlier oracle results \cite{GV,STT} already separate exact quantum computation from prime-power modular classes, including an immunity theorem in \cite{STT}. Our comparison concerns named finite libraries and all moduli in one relativized world. It makes no immunity claim.
+
+\lead{Checks} The supplied scripts check exact identities and finite instances, including a 30-address reversible implementation. They do not provide a formal proof or certify novelty.
+
+{\small
+\renewcommand{\refname}{References}
+\begin{thebibliography}{10}\setlength{\itemsep}{1.2pt}\setlength{\parskip}{0pt}
+\bibitem{Amy} M. Amy, A. N. Glaudell, S. M. Li and N. J. Ross. \href{https://arxiv.org/abs/2305.11305}{Improved Synthesis of Toffoli-Hadamard Circuits}. 2023.
+\bibitem{BBC} R. Beals, H. Buhrman, R. Cleve, M. Mosca and R. de Wolf. \href{https://arxiv.org/pdf/quant-ph/9802049\#page=4}{Quantum Lower Bounds by Polynomials}. Lemma 4.1.
+\bibitem{GV} M. de Graaf and P. Valiant. \href{https://arxiv.org/abs/quant-ph/0211179}{Comparing EQP and {\normalsize\(\Mod_{p^k}\cP\)} using Polynomial Degree Lower Bounds}. 2002, Sections 4--5.
+\bibitem{GV2} M. de Graaf and P. Valiant. \href{https://doi.org/10.1137/S0895480103433562}{Polynomial Representations of Symmetric Partial Boolean Functions}. SIAM J. Discrete Math. 19, 2005.
+\bibitem{NO} H. Nishimura and M. Ozawa. \href{https://www.sciencedirect.com/science/article/pii/S0304397504008151}{Uniformity of quantum circuit families for error-free algorithms}. Theor. Comput. Sci. 332, 2005.
+\bibitem{QZ} D. Qiu and S. Zheng. \href{https://arxiv.org/abs/1603.06505}{Characterizations of symmetrically partial Boolean functions with exact quantum query complexity}. 2016.
+\bibitem{STT} H. Spakowski, M. Thakur and R. Tripathi. \href{https://www.sciencedirect.com/science/article/pii/S0890540105000210}{Quantum and classical complexity classes: Separations, collapses, and closure properties}. Inf. Comput. 200, 2005, Theorem 4.4.
+\bibitem{S} S. Srinivasan. \href{https://theoretics.episciences.org/10185/pdf\#page=2}{A Robust Version of Heged\H{u}s's Lemma, with Applications}. TheoretiCS 2, 2023, Lemma 1.1.
+\bibitem{SV} S. Srinivasan and S. Venkitesh. \href{https://arxiv.org/pdf/2111.05445\#page=3}{On Vanishing Properties of Polynomials on Symmetric Sets of the Boolean Cube, in Positive Characteristic}. Theorem 1.5.
+\end{thebibliography}}
+\end{document}

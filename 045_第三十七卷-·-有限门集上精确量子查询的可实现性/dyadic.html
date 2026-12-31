@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>让 22 个零点保持为零 · 量子查询实验</title>
+<style>
+:root{--bg:#f5f7f3;--paper:#fff;--deep:#113d3c;--ink:#102f2f;--mute:#506964;--line:#d2dfd9;--green:#006956;--soft:#e7f6ee;--mint:#99eed1;--apricot:#ffcea2;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{scroll-padding:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.68 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+button,input{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #c06320;outline-offset:3px}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h2{font-size:19px;line-height:1.45}
+small,.small{font-size:13px;color:var(--mute)}
+strong{font-weight:650}
+.num,code{font-family:var(--mono);letter-spacing:-.015em}
+.wrap{width:min(1100px,92%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.top,.brand,nav,.line,.picker,.chip,.tools,.stages,.detailhead,.people,.guide,.navbuttons,.sumhead,.scale,.identity,footer{display:flex;align-items:center}
+.top,.line,.tools,.detailhead,.people,.sumhead,.scale,footer{justify-content:space-between;gap:10px}
+.top{min-height:65px}
+.brand{gap:11px;font-size:16px;font-weight:700}
+.brand svg{display:block}
+nav{gap:24px;color:var(--mute);font-size:14px}
+
+.hero{padding:26px 0 20px}
+.label{display:flex;align-items:center;gap:11px;font-size:13px;font-weight:700;color:var(--green)}
+.label:before{content:"";width:27px;height:2px;background:currentColor}
+h1{font-size:clamp(27px,3.35vw,41px);letter-spacing:-.035em;line-height:1.36;margin:6px 0}
+h1 em{color:var(--green);font-style:normal}
+.hero p{color:#455f5b}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:21px;min-width:0}
+.tools{padding:14px 20px;margin-bottom:15px}
+.picker{gap:15px;min-width:0;flex:auto;max-width:630px}
+.picker label{font-weight:650;font-size:14px}
+.picker input{width:130px;flex:1;accent-color:var(--green);cursor:pointer;min-height:25px}
+.picker output{min-width:70px;text-align:left;font-size:18px;font-weight:bold;color:var(--green);white-space:nowrap}
+.chip{gap:6px}
+.chip button,.export,.navbuttons button{padding:6px 10px;border:1px solid #c4d7ce;border-radius:8px;line-height:1.45;color:var(--green);font-size:13px}
+.chip button:hover,.export:hover,.chip [aria-pressed=true]{background:#e2f3ea;border-color:#739d8d}
+.export{font-weight:600;display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:minmax(0,1.33fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.matrix .line{flex-wrap:wrap;gap:5px 10px}
+.stages{gap:4px;background:#eef2ef;border-radius:10px;margin-top:14px;padding:4px}
+.stages button{width:33.333%;min-height:35px;border-radius:7px;color:#43635d;font-size:14px;font-weight:600}
+.stages [aria-pressed=true]{color:white;background:var(--green)}
+.stages #main[aria-pressed=true]{background:#9c481b}
+.stages button:not([aria-pressed=true]):hover{background:#fff}
+table{border-collapse:separate;border-spacing:5px 4px;table-layout:fixed;width:calc(100% + 10px);margin:6px -5px 8px}
+th{text-align:center;font-size:13px;font-weight:500;color:var(--mute)}
+thead th{padding-bottom:2px}
+th:first-child{width:19%}
+td,th{padding:0}
+tbody th{font:14px/1.3 var(--mono);letter-spacing:.06em}
+tbody tr.sel th{font-weight:bold;color:#006552;text-decoration:underline;text-underline-offset:4px}
+tbody tr:nth-child(6)>*{padding-top:5px;border-top:1px solid var(--line)}
+.cell{display:block;width:100%;min-height:32px;border-radius:6px;font:550 14px/1.3 var(--mono);position:relative}
+.cell.zero{background:#edf2ef;color:#4c6860}
+.cell.leak{background:#fff0df;color:#9e430d;font-weight:700}
+.cell.live{background:#d9efe7;color:#135445}
+.cell.medium{background:#b8e3d4;color:#0e5145}
+.cell.high{background:#38816c;color:white}
+.cell:hover{box-shadow:0 0 0 1.5px var(--ink) inset}
+.cell[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink) inset}
+.cell[aria-pressed=true]:after{content:"";position:absolute;right:5px;top:5px;width:5px;height:5px;border-radius:50%;background:currentColor}
+.guide{gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.guide span{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block;background:#77c4ae}
+.dot.zero{background:#d6dfd9}.dot.leak{background:#ffc793}
+.aside{display:flex;flex-direction:column;gap:15px;min-width:0}
+.view{background:var(--deep);color:white;flex:1;border-color:var(--deep);display:flex;flex-direction:column}
+.view .tag{font-size:13px;background:#245451;padding:3px 9px;color:var(--mint);border-radius:7px}
+.detailhead{align-items:baseline;flex-wrap:wrap;gap:7px}
+.detailhead h2{font-size:17px}
+.readout{font:600 clamp(29px,3vw,39px)/1.4 var(--mono);color:var(--mint);margin:9px 0 0;letter-spacing:-.045em;overflow-wrap:anywhere}
+.readout.leak{color:var(--apricot)}
+#meaning{font-size:14px;color:#deefeb;min-height:3.3em}
+.compare{margin:14px 0;border-top:1px solid #3d6661;padding-top:9px;display:grid;gap:5px;font-size:14px}
+.compare .num{font-size:15px}
+.people{color:#d7e8e2;min-height:24px}
+.people.on{color:var(--mint);font-weight:650}
+.people.hot{color:var(--apricot);font-weight:650}
+.navbuttons{gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.navbuttons button{flex:1;border-color:#5d827d;color:white}
+.navbuttons button:hover{background:#22534f;color:var(--mint)}
+.budget h2{font-size:17px}
+.pass{color:var(--green);background:#e6f7ec;border-radius:7px;padding:3px 8px;font-size:13px;font-weight:650}
+.budget .people{color:var(--mute);font-size:14px;gap:7px}
+.budget .num{color:var(--ink);font-size:15px}
+.budget .sumhead{margin:0 0 11px}
+.scale{font-size:13px;color:var(--mute);gap:4px}
+.budget p{font-size:13px;color:var(--mute);margin-top:10px}
+
+#numbers{margin:16px 0}
+#numbers .line{flex-wrap:wrap}
+.identity{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:13px;margin:17px 0 12px}
+.identity b{font-size:23px;font-weight:500;text-align:center;color:var(--mute)}
+.term{padding:14px 16px;background:#f1f5f2;border-radius:10px;min-width:0}
+.term small{display:block;margin-bottom:5px}
+.term strong{font:600 clamp(16px,1.8vw,22px) var(--mono);letter-spacing:-.03em}
+.term.last{background:#e1f3eb;color:var(--green)}
+#logic{font-size:14px}
+details{border:1px solid var(--line);margin-top:13px;border-radius:13px;background:white}
+summary{font-size:16px;font-weight:650;padding:15px 20px}
+.story{padding:0 20px 19px;overflow-wrap:anywhere}
+.story p{margin-top:8px}
+.story code{color:var(--green)}
+.values{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);font-size:14px}
+.values dt,.values dd{margin:0;padding:9px 4px;border-bottom:1px solid #e6ede9}
+.values dt{color:var(--mute)}
+.values dd{font-family:var(--mono);overflow-wrap:anywhere}
+.values dd:last-child,.values dt:last-of-type{border-bottom:none}
+footer{padding:17px 0 30px;margin-top:24px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;flex-wrap:wrap}
+@media(max-width:890px){
+ .grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px}.panel{padding:15px}.tools{flex-wrap:wrap}
+ .picker{gap:9px}.picker output{min-width:68px}.chip button{padding:5px 8px}
+ .cell{font-size:13px}.cell[aria-pressed=true]:after{width:4px;height:4px;right:4px;top:4px}
+ tbody th{letter-spacing:0;font-size:13px}.navbuttons button{padding:6px}.identity{gap:7px}.term{padding:12px}
+ .guide{gap:9px;font-size:12px}.people{font-size:13px}.compare .num,.budget .num{font-size:14px}
+}
+@media(max-width:735px){
+ .grid{grid-template-columns:minmax(0,1fr)}.wrap{width:92%}.hero{padding:22px 0 16px}
+ .top{min-height:56px}.brand{font-size:15px;gap:8px}nav{font-size:13px;gap:12px}
+ .tools{display:grid;grid-template-columns:1fr auto;gap:9px 12px}.picker{grid-column:1/-1}
+ .picker input{width:auto;min-width:55px}.picker output{min-width:64px;text-align:right}
+ .chip{justify-content:flex-start}.export{padding:6px 9px}
+ .cell{min-height:36px;font-size:14px}.panel{padding:16px}.view{padding:20px}.readout{font-size:34px}
+ .people{font-size:14px}.identity{grid-template-columns:1fr;gap:6px}
+ .identity b{line-height:1.1;font-size:18px}.term{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .term small{margin:0}.term strong{font-size:17px}.hero p{font-size:14px}
+ .values{display:block}.values dt{border:none;padding-bottom:0}.values dd{padding-top:2px}
+}
+@media(max-width:450px){
+ nav a:first-child{display:none}.panel{padding:13px}.view{padding:16px}.brand svg{width:27px}
+ .matrix h2{font-size:17px}.matrix .line small{font-size:12px}.cell{font-size:13px}
+ .stages button{font-size:13px}.picker label{font-size:13px}.picker{gap:6px}
+ .readout{font-size:29px}.chip{gap:4px}.export{font-size:12px;gap:5px}
+ .chip button{font-size:12px;padding:6px 7px}.navbuttons button{font-size:13px}
+ .budget .people{font-size:13px}.budget .num{font-size:14px}.term{padding:11px 10px}
+ .story{padding:0 15px 16px}summary{padding:13px 15px;font-size:15px}
+}
+@media(max-width:365px){
+ .cell{font-size:12px}.cell[aria-pressed=true]:after{display:none}.picker label{font-size:12px}
+ .brand{font-size:14px}.chip button{padding:5px}.export svg{display:none}.term strong{font-size:15px}
+ .term small{font-size:12px}.matrix .line small{font-size:12px}.stages button{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><div class="top wrap">
+ <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#103c3b"/><g fill="#99eed1"><rect x="6" y="6" width="5" height="5" rx="1"/><rect x="13" y="13" width="5" height="5" rx="1"/><rect x="20" y="20" width="5" height="5" rx="1"/></g><path stroke="#ffcea2" stroke-width="1.8" d="M7 23l16-16"/><path stroke="#effcf7" stroke-width="1.8" d="M8 13v5m5-10h5m-5 14h5m4-9v5"/></svg>量子查询实验</div>
+ <nav aria-label="页内导航"><a href="#lab">输入矩阵</a><a href="#numbers">振幅相加</a><a href="#proof">推导</a></nav>
+</div></header>
+<main class="wrap">
+ <div class="hero">
+  <div class="label">一次查询 · 六位输入 · 四种答复</div>
+  <h1>把 22 个微小的误报概率<em>精确归零</em></h1>
+  <p>直接近似会让本应消失的答复重新出现。切换修正前后，查看怎样用同一次查询抵消误报，把少量概率转入拒答。</p>
+ </div>
+ <section class="panel tools" id="lab" aria-label="选择绝对误差预算">
+  <div class="picker">
+   <label for="bits">绝对误差上限 ε</label><input id="bits" min="1" max="100" step="1" value="8" type="range">
+   <output for="bits" id="epsilon"></output>
+  </div>
+  <div class="chip" role="group" aria-label="精度预设">
+   <button id="b1" type="button">2⁻¹</button>
+   <button id="b8" type="button">2⁻⁸</button>
+   <button id="b32" type="button">2⁻³²</button>
+   <button id="b100" type="button">2⁻¹⁰⁰</button>
+  </div>
+  <button id="save" class="export" type="button" title="导出所有格子的精确分数及校验参数"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 2v9m-4-4 4 4 4-4M2 11v4h14v-4"/></svg>导出 JSON</button>
+ </section>
+ <div class="grid">
+  <section class="panel matrix" aria-labelledby="matTitle">
+   <div class="line"><h2 id="matTitle">40 个输入与答复组合</h2><small>每百万次试验的预计次数</small></div>
+   <div class="stages" role="group" aria-label="比较三个阶段">
+    <button id="ideal" type="button">理想目标</button><button id="main" type="button">直接近似</button><button id="fixed" type="button">修正后</button>
+   </div>
+   <table aria-label="点选单元格查看精确概率" aria-describedby="guide">
+    <thead><tr><th scope="col">输入</th><th scope="col">答复 1</th><th scope="col">答复 2</th><th scope="col">答复 3</th><th scope="col">答复 4</th></tr></thead>
+    <tbody id="body"></tbody>
+   </table>
+   <div class="guide" id="guide"><span><i class="dot"></i>正概率，约值</span><span><i class="dot zero"></i>严格为零</span><span><i class="dot leak"></i>≠ 0 误报</span></div>
+  </section>
+
+  <div class="aside">
+   <section class="panel view" aria-labelledby="location">
+    <div class="detailhead"><h2 id="location"></h2><span id="count" class="tag"></span></div>
+    <div class="readout" id="value" aria-live="polite"></div>
+    <p id="meaning"></p>
+    <div class="compare">
+     <div class="people" id="cmpideal"><span>理想概率</span><span class="num" id="idealVal"></span></div>
+     <div class="people" id="cmpmain"><span>直接近似概率</span><span class="num" id="mainVal"></span></div>
+     <div class="people" id="cmpfixed"><span>修正后概率</span><span class="num" id="fixedVal"></span></div>
+    </div>
+    <div class="navbuttons"><button type="button" id="nextZero">下一个零点 →</button><button type="button" id="nextLive">下一个正值 →</button></div>
+   </section>
+   <section class="panel budget" aria-labelledby="budgetTitle">
+    <div class="sumhead"><h2 id="budgetTitle">修正后的误差</h2><span id="pass" class="pass"></span></div>
+    <div class="people"><span>选中格的概率损失</span><span class="num" id="cellLoss"></span></div>
+    <div class="people"><span>该输入的拒答增量</span><span class="num" id="rowLoss"></span></div>
+    <div class="people"><span>全部输入中最大增量</span><span class="num" id="maxLoss"></span></div>
+    <div class="people"><span>绝对误差上限 ε</span><span class="num" id="usage"></span></div>
+    <p id="budgetNote"></p>
+   </section>
+  </div>
+ </div>
+ <section class="panel" id="numbers" aria-labelledby="identityTitle">
+  <div class="line"><h2 id="identityTitle">先加振幅，再算概率</h2><small id="slot"></small></div>
+  <div class="identity">
+   <div class="term"><small>缩放后的主支</small><strong id="first"></strong></div><b>+</b>
+   <div class="term"><small>辅助支路</small><strong id="second"></strong></div><b>=</b>
+   <div class="term last"><small>修正后振幅</small><strong id="total"></strong></div>
+  </div>
+  <p id="logic"></p>
+  <details id="exact">
+   <summary>查看当前格的精确分数</summary>
+   <div class="story">
+    <p>所有“≈”数值只用于阅读。是否为零、两项能否抵消和概率大小关系均用整数判定。以下概率以 1 为单位。</p>
+    <dl class="values">
+     <dt>理想概率</dt><dd id="pi"></dd>
+     <dt>直接近似概率</dt><dd id="pm"></dd>
+     <dt>修正后概率</dt><dd id="pf"></dd>
+     <dt>理想概率减修正后概率</dt><dd id="pd"></dd>
+     <dt>缩放后的主支振幅</dt><dd id="amp1"></dd>
+     <dt>辅助支路振幅</dt><dd id="amp2"></dd>
+     <dt>修正后振幅</dt><dd id="amp3"></dd>
+     <dt>该输入的拒答增量</dt><dd id="rowExact"></dd>
+     <dt>全部输入中最大增量</dt><dd id="maxExact"></dd>
+     <dt>绝对误差上限 ε</dt><dd id="epsExact"></dd>
+    </dl>
+   </div>
+  </details>
+ </section>
+ <details id="proof">
+  <summary>为什么十个输入只用一次查询？</summary>
+  <div class="story">
+   <p>每行代表一次实验可能收到的六位输入。前四位要么全为零，要么恰有三个一。第五位任意，第六位是前四位的逻辑或。每次只收到其中一行，表格把十种可能性并列列出。</p>
+   <p>一次标准位查询把地址 i 上的回答位翻转 xᵢ 次。在振幅相反的两个回答坐标上，它等价于乘以 χᵢ = (−1)<sup>xᵢ</sup>。把不同地址安排在同一次量子查询的不同分量里，辅助分量也在这一轮取得所需的符号。输入之后的处理使用一套固定矩阵。</p>
+   <p>这里有四个非拒答标签和一个拒答标签。表中每格对应一个实振幅的平方，理想概率为零的格不允许答出。修正后每格都满足 0 ≤ P′ ≤ P，损失的概率转入拒答。误差上限 ε 约束每一行的四项损失之和，十行各自检验。</p>
+  </div>
+ </details>
+ <details>
+  <summary>怎样保证 22 个零点不受舍入影响？</summary>
+  <div class="story">
+   <p>写 B = (1, χ₁, χ₂, χ₃, χ₄, χ₅)。在这些输入上，χ₆ = (−1 + χ₁ + χ₂ + χ₃ + χ₄) / 3。四种答复的整数方向依次为</p>
+   <p><code>u₁ = (1, −1, 0, 0, 0, 0)<br>u₂ = (2, 1, 1, 1, 1, 0)<br>u₃ = (0, 0, 1, −1, 0, 0)<br>u₄ = (0, 1, 0, −1, −1, 1)</code></p>
+   <p>令 t = Buⱼ，p 依次取 2、3、5、7。目标振幅为 t√p / 256。主支把 √p 换成 ⌊2ᵐ√p⌋ / 2ᵐ，又故意加上 χ₆ / 2ᵐ⁺⁴。该小项用来检验修正，即使振幅极小，平方仍严格为正。</p>
+   <p>先沿 uⱼ 取分母为 2ᵐ 的网格点，所得振幅 y 必须逐行通过检查。要么 y = 0，要么 y 与主支振幅 b 同号且 |b| − |y| ≥ 2⁻ᵐ⁻¹。主支误差至多 2⁻ᵐ⁻²，因而 y 的绝对值不超过理想值。若 t 为零，y 就为零。</p>
+   <p>修正电路先在主支乘 λs，辅助支路再给出 λs(y − b)。相加后恰为 λsy。两个因子都不大于一，非零格从下方逼近目标，零点保持为零。这一步修正振幅，概率则在相加以后取平方。</p>
+  </div>
+ </details>
+ <details>
+  <summary>奇分母 3 在哪里消失？</summary>
+  <div class="story">
+   <p>把七个符号换到六列 B 上，χ₆ 带来因子 1/3。B 的前六行行列式绝对值为 96。在分母为 2ᵐ 的网格上，选不超过 λ 的最大 96 倍网格点 s，保证 s / 96 的分母也是二的幂。辅助读出系数再乘 s，即使 λ 的分子不能消去 3 也可精确实现。</p>
+   <dl class="values">
+    <dt>网格步长 δ</dt><dd id="mesh"></dd>
+    <dt>主支初始系数 λ</dt><dd id="lambda"></dd>
+    <dt>读出缩放 s</dt><dd id="scaleS"></dd>
+    <dt>辅助起始振幅 a</dt><dd id="aux"></dd>
+    <dt>λ 单独能否消去 3</dt><dd id="odd"></dd>
+   </dl>
+   <p>页面计算的是《不增加查询次数的严格零错误逼近》第 8 节的矩阵与概率。可在同目录用 <code>verify_dyadic_preserve.py</code> 和 <code>verify_dyadic_html.py</code> 复核。本页没有模拟底层门序列，也不估计硬件噪声。</p>
+  </div>
+ </details>
+ <footer class="line"><span>RuoyuLiu · 
+</main>
+<noscript>请在本地浏览器启用 JavaScript，查看精确概率矩阵。</noscript>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const put=(id,value)=>{el(id).textContent=value};
+const check=(ok)=>{if(!ok)throw Error("整数核对失败")};
+const sq=x=>x*x, abs=x=>x<0n?-x:x, sign=x=>x>0n?1n:-1n;
+const dot=(u,v)=>u.reduce((total,t,i)=>total+t*v[i],0n);
+function root(n){
+ let x=1n;
+ while(x*x<=n)x*=2n;
+ while(true){const y=(x+n/x)/2n;if(y>=x)return x;x=y}
+}
+function rat(n,d){
+ let a=abs(n),b=d;
+ while(b){const r=a%b;a=b;b=r}
+ return (n/a).toString()+(d===a?"":"/"+d/a);
+}
+const sup=x=>String(x).split("").map(k=>k==="-"?"⁻":"⁰¹²³⁴⁵⁶⁷⁸⁹"[k]).join("");
+const power=bits=>"2"+sup(-bits);
+function sci(n,d){
+ if(!n)return "0";
+ let a=abs(n),b=d,e=0;
+ while(a<b){a*=10n;e--}
+ while(a>=10n*b){b*=10n;e++}
+ let digits=(a*10000n+b/2n)/b;
+ if(digits===100000n){digits=10000n;e++}
+ return (n<0n?"−":"")+String(digits)[0]+"."+String(digits).slice(1)+(e?" × 10"+sup(e):"");
+}
+const approx=(n,d)=>n?"≈ "+sci(n,d):"0";
+const inputs=["0","1"].flatMap(y=>["0000","0111","1011","1101","1110"].map(x=>x+y+(x==="0000"?"0":"1")));
+const B=inputs.map(x=>[1n,...x.slice(0,5).split("").map(c=>c==="0"?1n:-1n)]);
+const chi=inputs.map(x=>x[5]==="0"?1n:-1n);
+const w=[-1n,1n,1n,1n,1n,0n];
+const U=[[1n,-1n,0n,0n,0n,0n],[2n,1n,1n,1n,1n,0n],[0n,0n,1n,-1n,0n,0n],[0n,1n,0n,-1n,-1n,1n]];
+const primes=[2n,3n,5n,7n];
+const stages=["ideal","main","fixed"];
+function calculate(bits){
+ const E=1n<<BigInt(bits), L=8n*E;
+ let M=1n,A=1n,m=0;
+ while(M<64n*6n*6n*120n*4n*L){M*=2n;m++}
+ while(A*A<12n*L)A*=2n;
+ const S=96n*((M-M/L)/96n);
+ check((M-2n*M/L)<=S&&S<=(M-M/L)&&sq(L-1n)*sq(A)+12n*sq(L)<sq(L*A));
+ const Q=256n*M*M*L,D=Q*Q,Z=(L-1n)*(S/3n);
+ const cells=[],sums=inputs.map(()=>0n),C=[];
+ let norm=0n;
+ for(let j=0;j<4;j++){
+  const p=primes[j],u=U[j],f=root(M*M*p);
+  check(f*f<M*M*p&&M*M*p<sq(f+1n));
+  const t=B.map(row=>dot(row,u));
+  const b=t.map((v,i)=>v*f+16n*chi[i]);
+  // Main coefficients have denominator 768 M, including the odd factor 3.
+  const c=u.map((v,i)=>3n*f*v+16n*w[i]);
+  const h=u.findIndex(v=>v!==0n);
+  let z=c[h]/(768n*u[h]),valid=false;
+  for(let step=0;step<5;step++){
+   valid=t.every((v,i)=>{
+    const y=256n*z*v;
+    return !y||sign(y)*(b[i]-y)>=128n;
+   });
+   if(valid)break;
+   if(z>0n)z--;
+  }
+  check(valid);
+  // Correction matrix and both signed amplitudes use denominator Q.
+  const diff=u.map((v,k)=>768n*z*v-c[k]);
+  check(diff.every(x=>abs(x)<=768n*2160n));
+  const row=diff.map(v=>v*Z*A);
+  C.push(row);norm+=dot(row,row);
+  for(let i=0;i<10;i++){
+   check(dot(B[i],c)===3n*b[i]&&16n+abs(t[i])<=64n);
+   const first=3n*Z*b[i],second=dot(B[i],row)/A,total=first+second;
+   check(total===3n*Z*256n*z*t[i]);
+   const ideal=p*sq(t[i]*M*M*L),main=sq(b[i]*M*L),fixed=sq(total);
+   check(fixed<=ideal&&(!ideal?total===0n:total*t[i]>0n));
+   const loss=ideal-fixed;
+   sums[i]+=loss;
+   cells[4*i+j]={i,j,ideal,main,fixed,loss,first,second,total};
+  }
+ }
+ const max=sums.reduce((a,b)=>a>b?a:b,0n);
+ check(max*E<=D&&32n*L*norm<D&&sq(S)*(D/sq(M))+norm<=D-D/L);
+ check(cells.filter(x=>!x.ideal&&x.main>0n&&!x.fixed).length===22);
+ return {bits,E,L,S,A,M,m,Q,D,C,cells,sums,max};
+}
+let data,stage="main",selected=0;
+const buttons=[],rows=[];
+function createTable(){
+ for(let i=0;i<10;i++){
+  const tr=document.createElement("tr"),label=document.createElement("th");
+  label.scope="row";label.textContent=inputs[i];tr.appendChild(label);
+  rows.push(tr);
+  for(let j=0;j<4;j++){
+   const td=document.createElement("td"),button=document.createElement("button");
+   button.type="button";button.addEventListener("click",()=>{selected=4*i+j;paint()});
+   buttons.push(button);td.appendChild(button);tr.appendChild(td);
+  }
+  el("body").appendChild(tr);
+ }
+}
+function tableVal(n,d){
+ const t=(10000000n*n+d/2n)/d;
+ return String(t/10n)+"."+String(t%10n);
+}
+function paint(){
+ const {bits,E,L,S,A,M,m,Q,D,cells,sums,max}=data;
+ const item=cells[selected],isZero=!item.ideal,leak=isZero&&stage==="main";
+ el("bits").value=String(bits);el("bits").setAttribute("aria-valuetext","二的负 "+bits+" 次方");
+ put("epsilon",power(bits));
+ for(const v of [1,8,32,100])el("b"+v).setAttribute("aria-pressed",String(bits===v));
+ for(const k of stages){
+  el(k).setAttribute("aria-pressed",String(stage===k));
+  put(k+"Val",approx(item[k],D));
+  el("cmp"+k).className="people"+(k===stage?(leak?" hot":" on"):"");
+ }
+ rows.forEach((row,i)=>row.className=item.i===i?"sel":"");
+ let leaked=0;
+ cells.forEach((c,index)=>{
+  const n=c[stage], btn=buttons[index],bad=!c.ideal&&!!n;
+  const label=inputs[c.i]+"，答复 "+(c.j+1)+"，";
+  if(bad)leaked++;
+  btn.textContent=bad?"≠ 0":n?tableVal(n,D):"0";
+  btn.className="cell "+(bad?"leak":!n?"zero":n*1000n>D?"high":n*4000n>D?"medium":"live");
+  btn.setAttribute("aria-pressed",String(index===selected));
+  btn.setAttribute("aria-label",label+(bad?"误报，概率大于零":n?"每百万次约 "+btn.textContent+" 次":"严格为零"));
+  btn.title=label+"概率 "+approx(n,D);
+ });
+ const location=inputs[item.i]+" · 答复 "+(item.j+1);
+ put("location",location);put("slot",location+" · 振幅近似值");
+ put("count",stage==="ideal"?"22 个目标零点":leaked+" / 22 个零点误报");
+ el("value").className="readout"+(leak?" leak":"");
+ put("value",leak?power(2*m+8):isZero?"0":approx(item[stage],D));
+ put("meaning",isZero?(leak?"这个答复本应为零。直接近似多出一个微小振幅，平方后仍严格大于零。":stage==="fixed"?"辅助振幅恰好抵消了主支。分子等于零，22 个零点全部恢复。":"这个输入不允许给出该答复。切到直接近似，查看误报从哪里来。"):"该格允许答出。修正后概率从下方逼近理想概率，显示相同的小数仍可能有差。");
+ put("pass","10 行均达标");
+ put("cellLoss",approx(item.loss,D));put("rowLoss",approx(sums[item.i],D));put("maxLoss",approx(max,D));
+ put("usage",approx(1n,E));
+ put("budgetNote","最大增量出现在 "+inputs[sums.indexOf(max)]+"，约占上限的 "+sci(100n*max*E,D)+"%。每行四项损失均转入拒答。");
+ for(const id of ["first","second","total"])put(id,sci(item[id],Q));
+ put("logic",isZero?"这两项的分母相同、分子互为相反数。先抵消振幅再取平方，误报概率恰好为零。":"主支先按 λs 缩放，再加上辅助振幅。所得振幅与目标同号，绝对值更小，因此概率不会超过理想值。");
+ for(const [id,field] of Object.entries({pi:"ideal",pm:"main",pf:"fixed",pd:"loss"}))put(id,rat(item[field],D));
+ for(const [id,field] of Object.entries({amp1:"first",amp2:"second",amp3:"total"}))put(id,rat(item[field],Q));
+ put("rowExact",rat(sums[item.i],D));put("maxExact",rat(max,D));put("epsExact",rat(1n,E));
+ put("mesh",power(m));put("lambda",rat(L-1n,L));put("scaleS",rat(S,M));put("aux",rat(1n,A));
+ put("odd",(L-1n)%3n===0n?"可以，分子是 3 的倍数":"不可以，须另作处理");
+}
+
+function report(){
+ const {bits,E,L,S,A,M,m,Q,D,C,cells,sums,max}=data;
+ return {bits,epsilon:rat(1n,E),m,lambda:rat(L-1n,L),s:rat(S,M),a:rat(1n,A),
+  C:C.map(row=>row.map(x=>rat(x,Q))),maxLoss:rat(max,D),
+  cells:cells.map(x=>({
+   input:inputs[x.i],label:x.j+1,ideal:rat(x.ideal,D),main:rat(x.main,D),
+   fixed:rat(x.fixed,D),loss:rat(x.loss,D),rowLoss:rat(sums[x.i],D),
+   scaledAmp:rat(x.first,Q),auxAmp:rat(x.second,Q),fixedAmp:rat(x.total,Q)
+  }))};
+}
+function update(b){data=calculate(b);paint()}
+function advance(zero){
+ for(let step=1;step<=40;step++){
+  const index=(selected+step)%40;
+  if((!data.cells[index].ideal)===zero){selected=index;paint();return}
+ }
+}
+el("nextZero").addEventListener("click",()=>advance(true));
+el("nextLive").addEventListener("click",()=>advance(false));
+el("bits").addEventListener("input",()=>update(Number(el("bits").value)));
+for(const b of [1,8,32,100])el("b"+b).addEventListener("click",()=>update(b));
+for(const k of stages)el(k).addEventListener("click",()=>{stage=k;paint()});
+el("save").addEventListener("click",()=>{
+ const text=JSON.stringify(report(),null,2);
+ const url=URL.createObjectURL(new Blob([text],{type:"application/json"}));
+ const link=document.createElement("a");link.href=url;link.download="dyadic-40-b"+data.bits+".json";
+ link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+createTable();
+update(8);
+</script>
+</body>
+</html>

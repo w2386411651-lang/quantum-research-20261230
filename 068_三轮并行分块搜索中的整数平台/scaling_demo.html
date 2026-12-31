@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>两轮量子搜索 | 等比例放大时的成功率</title>
+<style>
+:root{color-scheme:light;--ink:#142f38;--muted:#47616a;--line:#cad8da;--green:#006960;--mint:#e3f4f0;--rust:#a2400d;--peach:#fff2e8;--mono:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f8f8;color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main,footer{width:min(1160px,94%);margin:auto}
+header{padding:27px 0 18px}h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.6rem,3.4vw,2.4rem);line-height:1.35;font-weight:700;letter-spacing:-.02em;margin:6px 0 10px}
+h2{font-size:1.13rem;line-height:1.5}header p{max-width:62rem}
+p,small,footer,.hint{color:var(--muted)}small,.hint,footer{font-size:.875rem}
+.headline,.row,.topline,.group,.controls,.examples,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.headline,.topline,.controls{justify-content:space-between}
+.headline{font-weight:600;font-size:.86rem;color:var(--green)}
+.group{gap:0}
+button,input,select{font:inherit;line-height:1.4;border:1px solid #a9bfc2;background:white;color:var(--ink);border-radius:6px;min-height:42px;padding:7px 12px;max-width:100%}
+button,select,summary{cursor:pointer}
+button{font-weight:550;white-space:nowrap}
+button:hover,select:hover{background:var(--mint);border-color:var(--green)}
+button:disabled{opacity:.48;cursor:default}
+button[aria-pressed=true],#go{background:var(--green);border-color:var(--green);color:white}
+#go:hover{background:#00574f}
+:focus-visible{outline:3px solid #2063cc;outline-offset:3px}
+.group>*{border-radius:0;margin-left:-1px}
+.group>:first-child{margin-left:0;border-radius:6px 0 0 6px}
+.group>:last-child{border-radius:0 6px 6px 0}
+.group>*:focus-visible{position:relative;z-index:1}
+input{width:130px;text-align:center;font:1rem var(--mono)}
+label{font-weight:600}
+form{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#minus,#plus{font-size:1.1rem;padding-block:4px;min-width:42px}
+#warning{color:#9e301d;font-size:.9rem}
+#warning:not(:empty){margin-top:8px}
+#tool,#data,details{background:white;border:1px solid var(--line);border-radius:10px}
+#tool{padding:clamp(12px,2.15vw,25px);padding-bottom:0}
+.controls{gap:15px}
+.examples{margin:14px 0;gap:8px}
+.examples button,.examples select,figure button{min-height:37px;font-size:.88rem;padding:6px 10px}
+.examples button{border-color:var(--line)}
+#setup{font-size:.91rem;padding:10px 0 12px;border-top:1px solid var(--line)}
+#outcome{background:var(--mint);border-left:4px solid var(--green);padding:13px 17px;overflow-wrap:anywhere}
+#outcome.known{background:var(--peach);border-left-color:var(--rust)}
+#outcome.known b{color:var(--rust)}
+#outcome b{color:var(--green)}
+#result{font-size:clamp(1.05rem,2vw,1.3rem);font-weight:620}
+#comparison{font-size:.9rem;color:#38505b}
+.legend{justify-content:center;gap:12px 22px;font-size:.9rem;padding:19px 0 15px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.dot,.diamond{display:inline-block;width:11px;height:11px;flex-shrink:0}
+.dot{background:var(--green);border-radius:50%}
+.diamond{border:2px solid var(--rust);transform:rotate(45deg)}
+.guide{display:inline-block;background:#cae8e3;width:14px;height:14px;border-left:2px dashed #2d6261}
+.plots{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,38px);padding-bottom:20px}
+figure{min-width:0}
+figure .topline{gap:6px}
+figure .hint{margin-top:4px}
+svg{display:block;width:100%;height:240px;overflow:visible}
+svg text{font:12px var(--mono);fill:var(--muted)}
+svg .axis{stroke:#788f94;stroke-width:1}
+svg .grid{stroke:#dce6e7}
+svg .cut{stroke:#4e7374;stroke-dasharray:4 4}
+svg .guideLine{stroke:var(--green);stroke-dasharray:4 4}
+svg .curve{stroke:var(--green);fill:none;stroke-linejoin:round;stroke-width:2.35}
+svg .cert{stroke:var(--rust);stroke-width:1.9;fill:#fff;fill-opacity:.54}
+svg .current{fill:var(--green);stroke:white;stroke-width:1.5}
+svg .hit{cursor:pointer;fill:transparent}
+svg .hit:hover{fill:rgba(0,105,96,.13)}
+figcaption{font-size:.9rem;line-height:1.65;color:var(--muted)}
+figcaption b{color:var(--ink)}
+#data,details{margin-top:18px;padding:18px clamp(12px,2.15vw,25px)}
+#data h2{margin-bottom:10px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{padding:10px 6px;border-bottom:1px solid #deeaeb;text-align:right;vertical-align:middle}
+th:first-child,td:first-child{text-align:left;width:34%}
+th{font-size:.91rem}
+th:nth-child(2){color:var(--rust)}
+th:nth-child(3){color:var(--green)}
+td:not(:first-child),.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+td:not(:first-child){overflow-wrap:anywhere}
+#precise{margin-top:12px;display:grid;gap:5px;overflow-wrap:anywhere}
+#precise .num{font-size:.95rem}
+#support{padding-top:8px;font-size:.95rem}
+summary{font-weight:620}
+details p{margin-top:10px}
+.formula{display:block;padding:10px 12px;background:#f1f6f6;border-radius:6px;overflow-wrap:anywhere;font-family:var(--mono);line-height:1.9}
+footer{padding:22px 0 36px}
+@media(max-width:870px){
+ .plots{grid-template-columns:1fr}
+ .plots figure+figure{border-top:1px solid var(--line);padding-top:16px}
+ .controls{justify-content:flex-start}
+ svg{height:220px}
+}
+@media(max-width:580px){
+ main,footer{width:95%}
+ header{padding:20px 3px 14px}
+ header p{font-size:.92rem}
+ #family{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ #family button{font-size:.91rem;padding-inline:3px}
+ form{gap:7px;width:100%}form label{font-size:.9rem}
+ form .group{flex:1;flex-wrap:nowrap}
+ input{flex:1;min-width:68px;width:90px;padding-inline:3px}
+ #minus,#plus,#go{min-width:35px;padding-inline:6px}
+ .examples{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .examples select{grid-column:1/-1;width:100%}
+ #range{grid-column:1/-1}
+ #result{line-height:1.5}
+ .examples button,.examples select,figure button{font-size:.825rem;min-height:40px;padding-inline:8px}
+ #outcome{padding:10px 11px}
+ .legend{gap:6px 12px;font-size:.78rem}
+ th,td{font-size:.82rem;padding:9px 2px}
+ td:not(:first-child){font-size:clamp(.66rem,3.25vw,.82rem)}
+ th:first-child,td:first-child{width:28%}
+ #precise .num{display:block;font-size:.82rem}
+ #precise,.hint,figcaption,#support{font-size:.84rem}
+ h2{font-size:1.04rem}
+}
+@media print{body{background:white}main,footer{width:100%}.controls,.examples,figure button{display:none}figure,#data{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="headline"><span>量子计算研究笔记　/　并行分块搜索</span><span>离线交互图</span></div>
+ <h1>等比例放大，成功率为何有升有降？</h1>
+ <p>只有一个标记，两轮内要找出它所在的块。把每块的地址数和每轮的查询槽数同时乘以 q，最优成功率 P(q) 趋近极限 V。相邻两个倍数之间，成功率有时反而下降。</p>
+</header>
+<noscript>请在支持 BigInt 的现代浏览器中启用 JavaScript 后打开此页。</noscript>
+<section id="tool" aria-label="等比例放大交互演示">
+ <div class="controls">
+  <div class="group" id="family" role="group" aria-label="参数族">
+   <button id="k12" aria-pressed="true">12 块 · 10q / 11q</button>
+   <button id="k11" aria-pressed="false">11 块 · 13q / 14q</button>
+  </div>
+  <form id="choose" novalidate>
+   <label for="q">倍数 q</label>
+   <div class="group">
+    <button type="button" id="minus" aria-label="上一个倍数">−</button>
+    <input id="q" name="q" type="text" inputmode="numeric" value="143" autocomplete="off" aria-describedby="range warning">
+    <button type="button" id="plus" aria-label="下一个倍数">+</button>
+   </div>
+   <button type="submit" id="go">查看</button>
+  </form>
+ </div>
+ <p id="warning" role="alert"></p>
+ <div class="examples">
+  <button id="rise">上升例 1 → 2</button>
+  <button id="fall"></button>
+  <button id="single"></button>
+  <button id="huge">百万倍</button>
+  <select id="cases" aria-label="跳到已核验的倍数"></select>
+  <span class="hint" id="range">q 可取 1 至 10 亿的整数</span>
+ </div>
+ <p id="setup"></p>
+ <div id="outcome" role="status" aria-live="polite" aria-atomic="true">
+   <div id="result"></div>
+   <p id="comparison"></p>
+ </div>
+ <div class="legend">
+  <span><i class="dot"></i>渐近预测</span>
+  <span><i class="diamond"></i>已核验有限值</span>
+  <span><i class="guide"></i>当前选择</span>
+ </div>
+ <div class="plots">
+  <figure>
+   <div class="topline"><h2>相位与归一化损失</h2><button id="zoom" aria-pressed="false">放大整数附近</button></div>
+   <p class="hint">纵轴为 10⁹ q² (V − P(q))，消去 1/q² 的缩放。</p>
+   <svg id="phase" role="img" aria-label="相位与归一化损失曲线"></svg>
+   <figcaption id="phaseText"></figcaption>
+  </figure>
+  <figure>
+   <div class="topline"><h2>相邻倍数的成功率变化</h2><button id="span" aria-pressed="false">扩大范围</button></div>
+   <p class="hint" id="units"></p>
+   <svg id="adjacent" role="img" aria-label="各倍数到下一倍数的成功率变化"></svg>
+   <figcaption id="adjText"></figcaption>
+  </figure>
+ </div>
+</section>
+<section id="data" aria-label="数值对照">
+ <h2 id="tableTitle"></h2>
+ <table aria-labelledby="tableTitle">
+  <thead><tr><th>量</th><th>有限值核验</th><th>渐近预测</th></tr></thead>
+  <tbody id="values"></tbody>
+ </table>
+ <div id="precise"></div>
+ <p id="support"></p>
+</section>
+<details open>
+ <summary>为什么会出现相位曲线？</summary>
+ <p id="why"></p>
+ <p>长期看，相邻倍数间严格上升、严格下降各占一半。任何有限区间都可能偏离这个比例。两族中任一正整数倍的成功率都严格低于连续极限。</p>
+ <p id="statistics"></p>
+</details>
+<details>
+ <summary>公式、精度与本地复核方法</summary>
+ <p>记 t 为 qx* 的小数部分，d = min(t, 1 − t)，M = A + B，τ = A / (2M)。两轮最优最坏输入成功率满足下式。</p>
+ <p class="formula">q² (V − P(q)) = (K − 1) ψ(t) / K + O(1/q)<br>
+ d ≤ τ 时，ψ = M d² / 2<br>
+ d &gt; τ 时，ψ = A / 8 − AM (1/2 − d)² / (2B)</p>
+ <p id="constants" class="formula"></p>
+ <p>将主项除以 q² 可预测差距 V − P(q)。用当前倍数与下一倍数的预测差距相减，可预测成功率变化。小倍数、切换点附近或两预测值极接近时，实际差异可能显著，升降方向须用有限值证书确认。末轮分配从一种切换到两种的实际边界也随 q 变化。</p>
+ <p>每族收录 12 个有限倍数和 1 个连续极限。证书把成功率限定在所列 40 位小数起、宽度为 10⁻⁴⁰ 的左闭右开区间。网页将它们按整数相减，差的截断误差小于 10⁻⁴⁰，计算归一化损失时再乘 q²。表中差距和变化量取近似值，归一化损失乘 10⁹ 后截断至 6 位小数，极小值改用科学记数法。画图时才将高精度结果转为普通数值。</p>
+ <p>本地研究稿《哪些倍数会上升，哪些倍数会下降》对应 wide-oscillation.md。配套的 verify_wide_scale.py、verify_wide_hessian.py 和 verify_wide_large.py 分别核验基础样例、曲率常数与大倍数。若同目录有完整研究文件，可运行 python -B test_scaling_demo.py 逐项核对。页面本身无需安装软件或联网。</p>
+</details>
+</main>
+<footer>RuoyuLiu，本地研究材料，待独立复核。</footer>
+<script id="samples" type="application/json">
+[
+ {
+  "k": 12,
+  "b": 10,
+  "turn": 143,
+  "x": "0.0069764848618944296320664745615265895143",
+  "v": "0.9965246313399164023208004202022821985335",
+  "a": "0.000080539892171093380217420394063702",
+  "b2": "0.022541676150990336760679852898282202",
+  "cut": "0.0017801061579782795163722970523958",
+  "top": "0.000009228529311271116483246086",
+  "mean": "0.000006141401032943359812071025",
+  "rows": [
+   [
+    1,
+    "0.9965244208194922096851975148076295875087",
+    0,
+    2
+   ],
+   [
+    2,
+    "0.9965245156857926839867457295616779959818",
+    0,
+    2
+   ],
+   [
+    3,
+    "0.9965245522303999979662570836164115717935",
+    0,
+    2
+   ],
+   [
+    4,
+    "0.9965245714682079423769764192111414463305",
+    0,
+    2
+   ],
+   [
+    5,
+    "0.9965245833248240074637118617398061427462",
+    0,
+    2
+   ],
+   [
+    143,
+    "0.9965246313372582822320801056551807085419",
+    0,
+    2
+   ],
+   [
+    144,
+    "0.9965246313333038029387621213928173811100",
+    1,
+    2
+   ],
+   [
+    1000,
+    "0.9965246313390986724819531928493029473427",
+    6,
+    2
+   ],
+   [
+    1290,
+    "0.9965246313399157050487014088064622634986",
+    9,
+    1
+   ],
+   [
+    10000,
+    "0.9965246313398501026588716087660901648656",
+    69,
+    2
+   ],
+   [
+    100000,
+    "0.9965246313399155611473070669764301117937",
+    697,
+    2
+   ],
+   [
+    1000000,
+    "0.9965246313399163931007606723850423543457",
+    6976,
+    2
+   ]
+  ]
+ },
+ {
+  "k": 11,
+  "b": 13,
+  "turn": 51,
+  "x": "0.0194708684506274539676318258229976860356",
+  "v": "0.9999978566453168104970535208467599490859",
+  "a": "0.000001631453372994443183616547873058",
+  "b2": "0.000464979789796339518469908740140229",
+  "cut": "0.0017481933803322289021230239370588",
+  "top": "0.000000185392428749368543592789",
+  "mean": "0.000000123378884621776788735090",
+  "rows": [
+   [
+    1,
+    "0.9999978436252073702020716660811599404368",
+    0,
+    2
+   ],
+   [
+    2,
+    "0.9999978499694677707653979337410624651138",
+    0,
+    2
+   ],
+   [
+    3,
+    "0.9999978522212975376935539921298414462345",
+    0,
+    2
+   ],
+   [
+    4,
+    "0.9999978533726738494408286159756156954797",
+    0,
+    2
+   ],
+   [
+    5,
+    "0.9999978540716112374570830343812150833360",
+    0,
+    2
+   ],
+   [
+    51,
+    "0.9999978566435810583839026113535614582023",
+    0,
+    2
+   ],
+   [
+    52,
+    "0.9999978566421663739507000700980052961803",
+    1,
+    2
+   ],
+   [
+    1000,
+    "0.9999978566451320500306450206580754405839",
+    19,
+    2
+   ],
+   [
+    1284,
+    "0.9999978566453167649385882582224016099156",
+    25,
+    1
+   ],
+   [
+    10000,
+    "0.9999978566453152806511997239778290066850",
+    194,
+    2
+   ],
+   [
+    100000,
+    "0.9999978566453168046605991217417459196144",
+    1947,
+    2
+   ],
+   [
+    1000000,
+    "0.9999978566453168104126867524564752453735",
+    19470,
+    2
+   ]
+  ]
+ }
+]
+</script>
+<script id="engine">
+"use strict";
+const Scaling = (() => {
+  const S=10n**90n, MAX=1000000000;
+  const value = s => BigInt(s.slice(2).padEnd(90,"0"));
+  const abs = n => n<0n?-n:n;
+  function parse(raw){
+    const t=String(raw).trim();
+    if(!/^[0-9]+$/.test(t)||Number(t)<1||Number(t)>MAX) throw new RangeError("请输入 1 至 10 亿之间的整数。");
+    return Number(t);
+  }
+  function prepare(f){
+    const rows=new Map(f.rows.map(([q,p,j,count])=>[q,{p,j,count,P:value(p)}]));
+    const K=BigInt(f.k),A=value(f.a),B=value(f.b2),M=A+B,X=value(f.x),V=value(f.v);
+    // All values are fixed-point integers. The two expressions meet at A/(2M).
+    function main(t){
+      const d=t>S/2n ? S-t : t;
+      if(2n*M*d<=A*S)return (K-1n)*M*d*d/(2n*K*S*S);
+      const h=S-2n*d;
+      return (K-1n)*A*(B*S*S-M*h*h)/(8n*K*B*S*S);
+    }
+    function at(q){
+      const row=rows.get(q),Q=BigInt(q),t=Q*X%S,model=main(t);
+      const gap=row?V-row.P:null;
+      return {q,t,d:t>S/2n?S-t:t,model,guess:model/(Q*Q),row,gap,loss:row?gap*Q*Q:null};
+    }
+    function pair(q){
+      const a=at(q),b=at(q+1);
+      return {...a,next:b,change:a.row&&b.row?b.row.P-a.row.P:null,estimate:a.guess-b.guess};
+    }
+    return {f,at,pair,main,rows,rare:f.rows.find(r=>r[3]===1)[0]};
+  }
+  // q^2 gap multiplied by 10^9 with six digits after the decimal point.
+  function scaled(x){
+    const n=x/(S/10n**15n);
+    if(n===0n&&x>0n)return sci(x*1000000000n);
+    return (n/1000000n).toString()+"."+(n%1000000n).toString().padStart(6,"0");
+  }
+  function decimal(x,n=8){
+    const digits=abs(x).toString().padStart(91,"0");
+    return (x<0n?"−":"")+digits.slice(0,-90)+"."+digits.slice(-90,-90+n);
+  }
+  function power(n){
+    return String(n).split("").map(a=>a==="-"?"⁻":"⁰¹²³⁴⁵⁶⁷⁸⁹"[a]).join("");
+  }
+  function sci(x,sign=false){
+    if(x===0n)return "0";
+    let s=abs(x).toString(),e=s.length-91;
+    const m=((BigInt(s.padEnd(7,"0").slice(0,7))+5n)/10n).toString();
+    if(m.length>6)e++;
+    return (x<0n?"−":sign?"+":"")+m[0]+"."+m.slice(1,6)+" × 10"+power(e);
+  }
+  return {S,MAX,parse,prepare,scaled,decimal,power,sci,value};
+})();
+</script>
+<script id="interact">
+"use strict";
+(() => {
+const {S,MAX,parse,prepare,scaled,decimal,power,sci,value}=Scaling;
+const $=id=>document.getElementById(id);
+const families=JSON.parse($("samples").textContent).map(prepare);
+let F=families[0],q=F.f.turn,zoom=false,wide=false;
+const pretty=n=>n.toLocaleString("en-US");
+const ratio=n=>Number(n)/Number(S);
+const set=(id,t)=>{$(id).textContent=t;};
+const pressed=(id,state)=>$(id).setAttribute("aria-pressed",String(state));
+const line=(x,y,r,z,c="grid")=>'<line class="'+c+'" x1="'+x+'" y1="'+y+'" x2="'+r+'" y2="'+z+'"/>';
+const label=(x,y,s,a="middle")=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+s+'</text>';
+const diamond=(x,y,r,q)=>'<path class="cert" d="M'+x+' '+(y-r)+'l'+r+' '+r+' '+(-r)+' '+r+' '+(-r)+' '+(-r)+'Z"><title>q = '+q+'，已核验</title></path>';
+const dot=(x,y,r)=>'<circle class="current" cx="'+x+'" cy="'+y+'" r="'+r+'"/>';
+function frame(id,L=45,R=20){
+  const svg=$(id),w=Math.max(228,Math.floor(svg.clientWidth)),h=svg.clientHeight||220;
+  svg.setAttribute("viewBox","0 0 "+w+" "+h);
+  return {svg,w,h,L,R:w-R,T:16,H:h-52,W:w-L-R};
+}
+function drawPhase(a){
+  const f=F.f,{svg,L,R,T,H,W,w}=frame("phase",zoom?36:46);
+  const end=zoom?S/100n:S;
+  const max=zoom?(f.k===12?360:8):(f.k===12?10000:200);
+  const X=t=>L+W*Number(t)/Number(end),Y=m=>T+H*(1-1e9*ratio(m)/max);
+  let g="";
+  for(let j=0;j<=4;j++){
+    let y=T+H*(1-j/4);
+    g+=line(L,y,R,y,j?"grid":"axis")+label(L-7,y+4,max*j/4,"end");
+  }
+  const ticks=w<340&&zoom?2:4;
+  for(let j=0;j<=ticks;j++){
+    let x=L+W*j/ticks;
+    g+=line(x,T+H,x,T+H+4,"axis")+label(x,T+H+21,zoom?(j*.01/ticks).toFixed(ticks===4?4:3):j/ticks,j===ticks?"end":j?"middle":"start");
+  }
+  if(zoom){
+    const x=X(value(f.cut));
+    g+=line(x,T,x,T+H,"cut")+label(x+5,T+10,"τ","start");
+  }else{
+    const y=Y(value(f.mean));
+    g+=line(L,y,R,y,"cut")+label(L+6,y-6,"长期均值","start");
+  }
+  const selected=zoom?a.d:a.t;
+  if(selected<=end)g+=line(X(selected),T,X(selected),T+H,"guideLine");
+  const p=[];
+  for(let j=0n;j<=400n;j++){
+    let t=end*j/400n;
+    p.push(X(t).toFixed(2)+","+Y(F.main(t)).toFixed(2));
+  }
+  g+='<polyline class="curve" points="'+p.join(" ")+'"/>';
+  for(const n of F.rows.keys()){
+    const b=F.at(n),t=zoom?b.d:b.t;
+    if(t<=end&&n!==q)g+=diamond(X(t),Y(b.loss),4,n);
+  }
+  if(selected<=end){
+    const x=X(selected);
+    g+=dot(x,Y(a.model),5);
+    if(a.row)g+=diamond(x,Y(a.loss),7,q);
+  }
+  svg.innerHTML=g;
+  const detail=zoom?"横轴为距最近整数的距离 d，两端折叠显示。虚线是切换阈值 τ。":"横轴为 qx* 的小数部分 t。虚线是长期均值。";
+  const tiny=a.d<S/10000000n;
+  const current="t ≈ "+(tiny?(a.t>S/2n?"1 − ":"")+sci(a.d):decimal(a.t,8))+"，d ≈ "+(tiny?sci(a.d):decimal(a.d,8))+"。";
+  $("phaseText").innerHTML=detail+"<br><b>"+current+"</b>"+(selected>end?" 当前点在放大区外。":"");
+  svg.setAttribute("aria-label",detail+current+"当前预测归一化损失乘十亿后为 "+scaled(a.model));
+}
+function drawAdjacent(){
+  const {svg,L,R,T,H,W,w}=frame("adjacent",43,17);
+  const half=wide?(F.f.k===12?145:52):(w<380?3:5);
+  const n=2*half+1,start=Math.max(1,Math.min(q-half,MAX-n+1));
+  const points=Array.from({length:n},(_,i)=>{
+    const a=F.pair(start+i),factor=wide?BigInt(a.q)**2n:1n;
+    return {...a,estimate:a.estimate*factor,change:a.change===null?null:a.change*factor};
+  });
+  const unit=wide?"q² × 变化量":"变化量";
+  const peak=Math.max(...points.map(p=>Math.max(Math.abs(ratio(p.estimate)),Math.abs(ratio(p.change??0n)))));
+  const exp=Math.floor(Math.log10(peak)),step=10**exp;
+  let limit=Math.ceil(peak/step*2)/2;
+  const X=i=>L+(i+.5)*W/n;
+  const Y=v=>T+H/2*(1-ratio(v)/step/limit);
+  const zero=Y(0n),selected=X(q-start),rw=Math.max(W/n*.85,5);
+  let g='<rect x="'+(selected-rw/2)+'" y="'+T+'" width="'+rw+'" height="'+H+'" fill="#e3f4f0"/>';
+  for(let j=-2;j<=2;j++){
+    const y=T+H*(2-j)/4;
+    g+=line(L,y,R,y,j===0?"axis":"grid")+label(L-6,y+4,String(limit*j/2).replace("-","−"),"end");
+  }
+  g+=line(selected,T,selected,T+H,"guideLine");
+  const ticks=w>470&&start+n<100000?5:3;
+  let last=-1000;
+  for(let i=0;i<ticks;i++){
+    const j=Math.round((n-1)*i/(ticks-1)),x=X(j),txt=String(start+j),len=7.3*txt.length;
+    const anchor=i===0?"start":i===ticks-1?"end":"middle";
+    const left=i===0?x:i===ticks-1?x-len:x-len/2;
+    if(left-last<4||i<ticks-1&&i>0&&left+len>X(n-1)-String(start+n-1).length*7.3-4)continue;
+    g+=label(x,T+H+21,txt,anchor)+line(x,T+H,x,T+H+4,"axis");last=left+len;
+  }
+  if(wide){
+    g+='<polyline points="'+points.map((p,i)=>X(i)+","+Y(p.estimate)).join(" ")+'" class="curve"/>';
+  }else{
+    for(const [i,p] of points.entries()){
+      const x=X(i),y=Y(p.estimate);
+      g+=line(x,zero,x,y,"curve")+dot(x,y,p.q===q?5:3.8);
+    }
+  }
+  if(wide)g+=dot(selected,Y(points[q-start].estimate),5);
+  for(const [i,p] of points.entries()){
+    if(p.change!==null)g+=diamond(X(i),Y(p.change),p.q===q?7:5,p.q);
+  }
+  for(const [i,p] of points.entries()){
+    g+='<rect class="hit" data-q="'+p.q+'" x="'+(L+i*W/n)+'" y="'+T+'" width="'+(W/n)+'" height="'+H+'"><title>q = '+p.q+'，'+unit+'，预测 '+sci(p.estimate,true)+(p.change===null?"":"，核验 "+sci(p.change,true))+'</title></rect>';
+  }
+  svg.innerHTML=g;
+  set("units","纵轴为 "+(wide?"q² [P(q + 1) − P(q)]":"P(q + 1) − P(q)")+"，刻度单位 10"+power(exp)+"。");
+  set("adjText","横轴为起始倍数 q。上方表示上升，下方表示下降。点选图中任一列可查看该倍数。"+(wide?"连线仅引导读图。":"")+"只有相邻两项均已核验才画出菱形。");
+  svg.setAttribute("aria-label","q 从 "+start+" 到 "+(start+n-1)+" 的相邻变化。当前倍数预测"+unit+" "+sci(points[q-start].estimate,true));
+}
+function graphs(){
+  drawPhase(F.at(q));
+  drawAdjacent();
+}
+function result(a){
+  const known=a.change!==null,c=known?a.change:a.estimate;
+  const word=c>0n?"上升":c<0n?"下降":"变化接近零";
+  $("outcome").classList.toggle("known",known);
+  $("result").innerHTML="<b>"+(known?"已核验":"渐近预测")+"</b>　"+pretty(q)+" → "+pretty(q+1)+"，成功率"+word+" "+sci(c<0n?-c:c).replaceAll(" ","&nbsp;");
+  set("comparison",known?"同一对倍数的渐近预测变化量为 "+sci(a.estimate,true)+"。":"这对相邻倍数缺少完整的有限值证书，实际升降方向仍待核验。");
+  set("tableTitle","q = "+pretty(q)+" 时的数值对照");
+  const tr=(name,x,y)=>"<tr><td>"+name+"</td><td>"+(x===null?"未收录":x)+"</td><td>"+y+"</td></tr>";
+  $("values").innerHTML=tr("差距 V − P",a.row?sci(a.gap):null,sci(a.guess))+
+    tr("10⁹ × q² × 差距",a.row?scaled(a.loss):null,scaled(a.model))+
+    tr("下一步变化",known?sci(a.change,true):null,sci(a.estimate,true));
+  const item=(name,p)=>"<div>"+name+"　<span class='num'>"+p+"</span></div>";
+  $("precise").innerHTML=item("连续极限 V",F.f.v)+
+    (a.row?item("已核验 P("+q+")",a.row.p):"")+
+    (a.next.row?item("已核验 P("+(q+1)+")",a.next.row.p):"")+
+    "<small>以上概率均向下截断至小数点后 40 位。差距越小，成功率越高。</small>";
+  const support=j=>"("+(q+j)+", "+(F.f.b*q-j)+")";
+  set("support",a.row?"已核验的末轮方案在两个块中分别查询 "+support(a.row.j)+(a.row.count===2?" 或 "+support(a.row.j+1)+" 个地址，两种分配都有正权重。":" 个地址，只用一种分配。"):"该倍数的末轮方案未收录。渐近分段不能单独确定有限倍数使用几种分配。");
+}
+function render(){
+  $("q").value=q;$("q").removeAttribute("aria-invalid");set("warning","");
+  $("minus").disabled=q<=1;$("plus").disabled=q>=MAX;
+  $("cases").value=F.rows.has(q)?String(q):"";
+  pressed("zoom",zoom);pressed("span",wide);
+  set("zoom",zoom?"查看全相位":"放大整数附近");set("span",wide?"查看近邻":"扩大范围");
+  set("setup",F.f.k+" 个等长块，每块 "+pretty(F.f.b*q)+" 个地址，每轮最多同时查询 "+pretty((F.f.b+1)*q)+" 次。固定两轮，比较最坏输入。");
+  result(F.pair(q));
+  graphs();
+}
+function choose(n){
+  q=n;
+  if(zoom&&F.at(n).d>S/100n)zoom=false;
+  render();
+}
+function family(i){
+  F=families[i];const f=F.f;
+  pressed("k12",i===0);pressed("k11",i===1);
+  set("fall","下降例 "+f.turn+" → "+(f.turn+1));
+  set("single","单一分配 "+F.rare);
+  $("cases").innerHTML='<option value="" disabled>全部核验例</option>'+f.rows.map(([q])=>'<option value="'+q+'">已核验 q = '+pretty(q)+'</option>').join("");
+  set("why","连续问题允许按比例分配查询，第二轮最优方案会在两个块中分别取 q(1 + x*) 和 q("+f.b+" − x*) 个地址，其中 x* ≈ "+f.x.slice(0,16)+"。真实查询的地址数必须是整数。qx* 越靠近整数，分配越容易接近连续方案。乘以 q² 后，就能看到这种取整产生的起伏。");
+  set("statistics","按研究稿的渐近结果，严格局部峰值、谷值的长期比例各约为 "+decimal(value(f.x)*100n,5)+"%。末轮只用一种分配的比例约为 "+decimal(value(f.cut)*200n,5)+"%。按相位图的 10⁹ 倍刻度，归一化损失的长期均值约为 "+scaled(value(f.mean))+"，上极限约为 "+scaled(value(f.top))+"。");
+  $("constants").innerHTML=["x* ≈ "+f.x,"A ≈ "+f.a,"B ≈ "+f.b2,"τ ≈ "+f.cut].join("<br>");
+  zoom=false;wide=false;choose(f.turn);
+}
+$("choose").addEventListener("submit",e=>{
+  e.preventDefault();
+  let n;
+  try{n=parse($("q").value);}catch(err){
+    set("warning",err.message+" 下方仍显示 q = "+q+" 的结果。");
+    $("q").setAttribute("aria-invalid","true");$("q").focus();return;
+  }
+  choose(n);
+});
+$("k12").onclick=()=>family(0);$("k11").onclick=()=>family(1);
+$("minus").onclick=()=>choose(Math.max(1,q-1));$("plus").onclick=()=>choose(Math.min(MAX,q+1));
+$("rise").onclick=()=>choose(1);$("fall").onclick=()=>choose(F.f.turn);
+$("huge").onclick=()=>choose(1000000);
+$("single").onclick=()=>{zoom=true;choose(F.rare);};
+$("cases").onchange=e=>choose(parse(e.target.value));
+$("zoom").onclick=()=>{zoom=!zoom;render();};
+$("span").onclick=()=>{wide=!wide;render();};
+$("adjacent").onclick=e=>{if(e.target.dataset.q)choose(parse(e.target.dataset.q));};
+window.addEventListener("resize",graphs);
+family(0);
+})();
+</script>
+</body>
+</html>

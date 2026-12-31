@@ -1,0 +1,559 @@
+% Body for \input. All macros and cross-references specific to these sections
+% have the prefix inv. Bibliographic links are local to the text.
+\newcommand{\invAdj}{\operatorname{adj}}
+\newcommand{\invTr}{\operatorname{tr}}
+\newcommand{\invE}{\mathbb E}
+\newcommand{\invSU}{\mathrm{SU}(2)}
+\newcommand{\invcoef}{\mathrm{coef}}
+
+\section{Clean inversion with four fixed gates}\label{inv:model}
+
+A call applies an unknown \(U\in\mathrm U(2)\) to one qubit.
+The circuit has a fixed order of calls, arbitrary finite memory initialized
+to zero, and fixed unitaries between calls. It receives neither a controlled
+version of \(U\) nor its inverse. Our base library is
+\[
+ \mathcal G=\{X,\mathrm{CX},\mathrm{CCX},K\},
+ \qquad K=H\otimes H,\qquad D=\mathbb Z[1/2].
+\]
+With no oracle calls, every matrix entry belongs to \(D\).
+We require a single circuit that, for every \(U\), performs
+\begin{equation}\label{inv:task}
+ |0^m\rangle|\psi\rangle\longmapsto
+ |0^m\rangle\lambda(U)U^\dagger|\psi\rangle,
+ \qquad |\lambda(U)|=1 .
+\end{equation}
+The phase is common to all inputs, so the identity extends to entangled
+inputs. Coherent routing by known gates is allowed.
+
+\medskip
+\noindent\textbf{Theorem (four fixed gates).}
+\emph{The minimum number of calls in \eqref{inv:task} is seven.
+Seven calls suffice with sixteen auxiliary qubits and
+\(\lambda(U)=(\det U)^4\).
+Five calls are impossible even with arbitrary real orthogonal
+interleaving matrices over \(D\). More generally, if the fixed
+unitaries have entries in a conjugation-closed subring \(\mathcal A\)
+of \(\mathbb C\) containing \(D\), a five-call circuit requires
+\(1/3\in\mathcal A\).}
+
+\paragraph{Relation to prior work.}
+For unrestricted known gates,
+\href{https://arxiv.org/pdf/2209.02907\#page=4}{Yoshida, Soeda and Murao}
+give four-call deterministic inversion and explain how a fifth call
+erases the oracle-dependent auxiliary state.
+Their Fig.~S2 uses a rotation with angle \(2\arccos\sqrt{2/3}\).
+\href{https://arxiv.org/pdf/2403.03761\#page=12}{Mo et al.},
+Fig.~S4 and Eqs.~(S2)--(S16), use Pauli conjugation and a uniform state
+on three alternatives. See also
+\href{https://arxiv.org/pdf/2403.04704\#page=13}{Y.-A.~Chen et al.},
+Eqs.~(A.71)--(A.73), for the role of a complementary direction.
+A component that produces probability \(1/3\) cannot be synthesized
+directly over \(\mathcal G\). A lower bound on the full circuit must
+also rule out alternative implementations.
+
+The unrestricted lower bounds include the clean query congruence of
+\href{https://arxiv.org/pdf/2011.10031\#page=12}{Gavorov\'a, Seidel
+and Touati, Corollary~2}, and the \(d^2\) inversion bound of
+\href{https://doi.org/10.1103/drp2-rzzw}{Odake, Yoshida and Murao}.
+The preprint of
+\href{https://arxiv.org/pdf/2612.44117\#page=6}{R.~Chen et al.,
+Theorem~1.1}, gives clean cost \(d^2+d-1\) with arbitrary known
+isometries. We study the arithmetic restriction on the fixed gates.
+The key step below forces an identity on \emph{each memory coordinate}
+at the middle call of every clean five-call inverter.
+
+\section{A necessary coefficient at five calls}\label{inv:lower}
+
+\subsection{Phase and the middle call}
+
+It suffices for the lower bound to use \(U\in\invSU\).
+We recall a qubit version of the phase argument in
+\href{https://arxiv.org/pdf/2612.44117\#page=14}{R.~Chen et al.,
+Proposition~3.4}. Let \(F(U)\) be the final two-by-two block
+with zero memory on both sides. Then
+\(\lambda(U)=\invTr(UF(U))/2\) is polynomial in the entries of \(U\).
+For each traceless \(N\) with \(N^\dagger=-N,\ N^2=-I\), restrict to
+\(U=\cos\theta\,I+\sin\theta\,N\).
+A Laurent polynomial in \(e^{\mathrm i\theta}\) of modulus one has
+a single nonzero term, by the extreme Fourier coefficient of its
+squared modulus. Its exponent is constant as \(N\) varies over this
+two-sphere, since the moduli of the coefficients vary continuously in
+\(\{0,1\}\). Replacing \(N\) by \(-N\) negates the exponent, so the
+exponent vanishes. The circles cover \(\invSU\) and meet at \(I\).
+Thus \(\lambda\) is constant there. Its inverse
+\(\overline{\lambda(I)}\) lies in \(\mathcal A\), so we can remove
+the phase for the lower bound. Since \(U\mapsto -U\) negates the
+required output, the number of calls must be odd.
+
+Use fixed swaps to place all calls at the same port.
+For a five-call circuit, let \(A(U)\) be the two input columns
+immediately before call three, including the fixed gate preceding it.
+Starting instead at the output with zero memory and the two basis
+columns, undo all gates after call three. Denote the resulting columns
+by \(B(V)\), with the two reverse calls written in the variable
+\(V=U^\dagger\). Each of \(A,B\) is an isometry on unitary arguments
+and a homogeneous quadratic polynomial in its own variable.
+Write the port as a row index, the data input as a column index,
+and the rest of memory as a slice index \(\nu\).
+All two-by-two matrix products and classical adjugates below operate
+slice by slice. On \(\invSU\) the middle call gives
+\begin{equation}\label{inv:middle}
+ U A(U)=B(U^\dagger)U^\dagger,\qquad B(U^\dagger)=U A(U)U .
+\end{equation}
+In particular,
+\begin{equation}\label{inv:poly}
+ U A(U)=B(\invAdj U)\invAdj U
+\end{equation}
+holds for all complex two-by-two matrices. Indeed, on \(\invSU\),
+\(\invAdj U=U^\dagger\). Parameterize \(U\) by
+\(\left(\begin{smallmatrix}a&b\\-\bar b&\bar a\end{smallmatrix}\right)\).
+A homogeneous polynomial vanishing on the unit sphere in the four
+real coordinates of \(a,b\) vanishes on all four real coordinates.
+Complexifying these coordinates gives an invertible linear change of
+variables to the four matrix entries.
+
+\subsection{Two projections on quadratic polynomials}
+
+Take \(a=\sqrt z\,e^{\mathrm i\alpha}\) and
+\(b=\sqrt{1-z}\,e^{\mathrm i\beta}\) with \(z\) uniform on \([0,1]\)
+and the two angles uniform on the circle, all independent. This
+distribution of \(U\) is invariant under inversion. Set
+\[
+ \langle F,G\rangle=\tfrac12\invE\sum_\nu
+         \invTr\big(F_\nu(U)^\dagger G_\nu(U)\big).
+\]
+Use \(\|\cdot\|\) for the resulting norm, including on constant
+families, and \(\|\cdot\|_F\) for the ordinary Euclidean norm of
+an array of entries. In particular \(\|A\|=\|B\|=1\).
+
+Write \(\delta=\det U\). Each homogeneous quadratic family has a
+unique expansion
+\begin{equation}\label{inv:decomp}
+ F_{qi,\nu}(U)=\delta C_{qi,\nu}
+     +\sum_{r,h,s,t}T_{rhi;stq;\nu}\,U_{rs}U_{ht}
+\end{equation}
+with \(T\) symmetric separately in \(r,h\) and \(s,t\).
+All bit indices run through \(\invbit\).
+Interchanging the two factors permits us to retain just the
+symmetric--symmetric and antisymmetric--antisymmetric parts.
+The latter contributes a multiple of \(\delta\).
+Substitution \(U=xy^\top\) recovers the separately symmetric
+coefficients uniquely.
+
+We have
+\begin{equation}\label{inv:norm}
+ C=\invE F,\qquad
+ \|F\|^2=\|C\|^2+\tfrac16\|T\|_F^2 .
+\end{equation}
+Indeed, in the orthonormal basis \(00,(01+10)/\sqrt2,11\) of symmetric
+tensors the symmetric square of \(U\) is
+\[
+ \begin{pmatrix}
+ a^2&\sqrt2 ab&b^2\\
+ -\sqrt2 a\bar b&|a|^2-|b|^2&\sqrt2 b\bar a\\
+ \bar b^2&-\sqrt2\bar a\bar b&\bar a^2
+ \end{pmatrix}.
+\]
+Its entries have distinct angular frequencies. Each has mean zero
+and mean squared modulus \(1/3\), by direct integration in \(z\).
+
+Define \(L\) by averaging \(T\) over permutations of \(r,h,i\), and
+\(R\) by averaging over permutations of \(s,t,q\). Both kill the
+constant part. Equation~\eqref{inv:norm} makes them commuting
+orthogonal projections. Their coefficients, and those of \(LR\), are
+read off respectively from
+\begin{equation}\label{inv:read}
+ F(xy^\top)x,\qquad y^\top F(xy^\top),\qquad y^\top F(xy^\top)x .
+\end{equation}
+Repeated factors of the same variable automatically symmetrize
+the corresponding indices.
+
+\subsection{A bound for every two-call prefix}
+
+Let \(F\) arise from two calls with a fixed initial isometry.
+Write \(c_F=\|\invE F\|^2\) and \(e_F=\|LF\|^2\). We claim
+\begin{equation}\label{inv:prefix}
+                  c_F\ge \tfrac34-\tfrac98 e_F .
+\end{equation}
+Let \(D_0\) be the two columns before the first call and \(W_1,W_2\)
+the respective fixed isometries following the first and second calls.
+Define arrays
+\begin{align*}
+ H_{ri;st;\eta}&=\sum_\mu (W_1)_{t\eta,r\mu}(D_0)_{s\mu,i},\\
+ Z_{rhi;stq;\nu}&=\sum_\eta (W_2)_{q\nu,h\eta}H_{ri;st;\eta}.
+\end{align*}
+Thus \(F_{qi,\nu}(U)=\sum_{r,h,s,t}Z_{rhi;stq;\nu}U_{rs}U_{ht}\).
+Isometry gives
+\[
+ \sum_{t,\eta}\overline{H_{ri;st;\eta}}H_{r'i';s't;\eta}
+  =\mathbf1_{r=r'}\sum_\mu
+       \overline{(D_0)_{s\mu,i}}(D_0)_{s'\mu,i'} .
+\]
+Write \(P_\pm^{ij}\) for the symmetric and antisymmetric projections on
+two named indices. Then
+\(\|H\|_F^2=4\) and \(\|P_-^{ri}H\|_F^2=1\), since the \(01,10\)
+slices in \(ri\) are orthogonal unit vectors. Set
+\[
+ u=\tfrac14\|P_-^{ri}P_+^{st}H\|_F^2\le\tfrac14,\qquad
+ v=\tfrac14\|P_+^{ri}P_+^{st}H\|_F^2 .
+\]
+Let \(\epsilon_{01}=1,\epsilon_{10}=-1,\epsilon_{00}=\epsilon_{11}=0\).
+The second moment
+\(\invE(U_{rs}U_{ht})=\epsilon_{rh}\epsilon_{st}/2\) gives
+\[
+ (\invE F)_{qi,\nu}=\tfrac12\sum_{r,h,s,t,\eta}
+     \epsilon_{rh}\epsilon_{st}(W_2)_{q\nu,h\eta}H_{ri;st;\eta}.
+\]
+Squaring and summing over \(q,\nu\) eliminates \(W_2\).
+Using \(\epsilon\epsilon^\top=I\) and the unit antisymmetric vector
+\(\epsilon/\sqrt2\), we obtain
+\begin{equation}\label{inv:constant}
+ c_F=\tfrac14\|P_-^{st}H\|_F^2=1-u-v .
+\end{equation}
+Let \(S_{rhi}\) be the full three-index symmetrizer. Since
+\(T=P_+^{rh}P_+^{st}Z\) and \(S_{rhi}P_+^{rh}=S_{rhi}\),
+\begin{equation}\label{inv:high}
+ e_F=\tfrac16\|S_{rhi}P_+^{st}Z\|_F^2
+     =\tfrac16\cdot\tfrac43\|P_+^{ri}P_+^{st}H\|_F^2=\tfrac89 v .
+\end{equation}
+For the middle equality, the column orthogonality of \(W_2\)
+leaves \(\invTr_h S_{rhi}=(4/3)P_+^{ri}\).
+In the six-term average the identity and the swap of \(r,i\)
+contribute twice those operators. The other two swaps give one
+identity each and the two three-cycles give one swap each.
+Equations~\eqref{inv:constant} and~\eqref{inv:high} prove
+\eqref{inv:prefix}.
+
+\subsection{Matching at the middle call}
+
+Put \(J=\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)\),
+so \(\invAdj(xy^\top)=(Jy)(Jx)^\top\). At rank one,
+\eqref{inv:poly} becomes
+\begin{equation}\label{inv:rankone}
+ x\,[y^\top A(xy^\top)]
+       =[B((Jy)(Jx)^\top)Jy]\,(Jx)^\top .
+\end{equation}
+Multiplying on the right by \(x\) gives \(LRA=0\) by
+\eqref{inv:read}. Moreover,
+\begin{equation}\label{inv:transfer}
+                         \|RA\|^2=\|LB\|^2 .
+\end{equation}
+To see this, take the coefficient norm on polynomials of bidegree
+\((m,n)\) in \(x,y\) in which the monomials
+\(x_0^{m-j}x_1^j y_0^{n-k}y_1^k\) are orthogonal with squared norms
+\(\binom mj^{-1}\binom nk^{-1}\). Sum the squares over all matrix
+and memory coordinates. This is the Euclidean norm on separately
+symmetric coefficient arrays, since each monomial coefficient is
+distributed equally among the relevant permutations. Direct comparison
+on monomials gives
+\[
+  \sum_{j=0}^1 |x_j P|_{\invcoef}^2
+                   =\frac{m+2}{m+1}|P|_{\invcoef}^2 .
+\]
+Swapping variable groups or applying signed permutations within one
+group preserves this norm. The two bracketed expressions in
+\eqref{inv:rankone} have bidegree \((2,3)\). The outer factors on
+both sides therefore multiply squared norms by \(4/3\).
+The bracketed expressions have squared norms \(6\|RA\|^2\) and
+\(6\|LB\|^2\) by \eqref{inv:norm} and \eqref{inv:read}.
+This proves \eqref{inv:transfer}.
+
+Write \(e=e_A,\ d=e_B\). Since \(LRA=0\) and \(L,R\) commute,
+\begin{equation}\label{inv:remainder}
+ A_* = A-LA-RA \in \ker L\cap\ker R,\qquad \|A_*\|^2=1-e-d .
+\end{equation}
+
+\subsection{Equality forces a denominator}
+
+Put \(C=\invE A\) and \(C'=\invE B\). The orthogonal projections
+of \(A\) onto constant functions and onto functions of the form
+\(U^\dagger M U^\dagger\) with \(M\) constant are respectively
+\(C\) and \(U^\dagger C'U^\dagger\). For the latter, use
+\eqref{inv:middle}, invariance under inversion and the isometry of
+left and right unitary multiplication. Both subspaces lie in
+\(\ker L\cap\ker R\). Indeed their homogeneous representatives are
+\(\delta M\) and \((\invAdj U)M(\invAdj U)\), which vanish under
+both contractions in \eqref{inv:read}.
+
+Set \(S=\|C\|^2+\|C'\|^2\) and \(G(U)=C+U^\dagger C'U^\dagger\).
+Then \(\langle A_*,G\rangle=\langle A,G\rangle=S\).
+The same second moment used in \eqref{inv:constant} gives
+\(\invE(U^\dagger M U^\dagger)=-\invAdj M/2\).
+Since the two-by-two adjugate preserves the entrywise norm,
+\[
+ \|G\|^2=S-\operatorname{Re}\langle C,\invAdj C'\rangle
+             \le S+\|C\|\,\|C'\|\le\tfrac32 S .
+\]
+Cauchy--Schwarz and \eqref{inv:remainder} yield
+\(S^2\le(1-e-d)3S/2\).
+Applying \eqref{inv:prefix} to both prefixes now gives
+\begin{equation}\label{inv:squeeze}
+             \tfrac32-\tfrac98(e+d)\le S\le\tfrac32(1-e-d) .
+\end{equation}
+The right inequality holds also at \(S=0\).
+Thus \(e=d=0\), \(S=3/2\) and
+\(\|C\|^2=\|C'\|^2=3/4\).
+Since \(\|A\|=1\), \(\langle A,G\rangle=3/2\) and
+\(\|G\|^2\le9/4\), we obtain \(G=3A/2\) in norm, hence as a
+homogeneous identity by \eqref{inv:norm}. Taking expectations yields
+\(C'=-\invAdj C\).
+For every complex matrix \(U\) and every memory slice \(\nu\),
+\begin{equation}\label{inv:forced}
+ A_\nu(U)=\tfrac23\big[\delta C_\nu
+       -(\invAdj U)(\invAdj C_\nu)(\invAdj U)\big].
+\end{equation}
+
+Substitute the four matrix units for \(U\). Their adjugates run
+through the signed matrix units. Since
+\(E_{ij}ME_{ij}=M_{ji}E_{ij}\), the left side reads out all entries
+of \((2/3)\invAdj C_\nu\) up to sign. The forward prefix has
+coefficients in \(\mathcal A\), hence every entry of \(C_\nu\)
+belongs to \(3\mathcal A\). Closure under conjugation gives
+\[
+          \tfrac32=2\|C\|^2=\sum_{\nu,q,i}|C_{qi,\nu}|^2
+                           \in 9\mathcal A .
+\]
+Consequently \(1/6\), and thus \(1/3\), belongs to \(\mathcal A\).
+This excludes \(D\).
+
+\subsection{Fewer calls and the scope of the bound}
+
+For completeness, three calls can be ruled out by the same middle
+identity without arithmetic restrictions. Now \(A,B\) are one-call
+prefixes. For a linear family \(F_{qi,\nu}=\sum_{r,s}
+T_{ri;sq;\nu}U_{rs}\) we have \(\|F\|^2=\|T\|_F^2/4\) by
+\(\invE\overline{U_{rs}}U_{ht}=\mathbf1_{r=h}\mathbf1_{s=t}/2\). Define \(L,R\) by symmetrizing
+\(r,i\) and \(s,q\) respectively. Equation~\eqref{inv:rankone} holds
+as before, so \(LRA=0\) and \(\|RA\|^2=\|LB\|^2\), this time with
+brackets of bidegree \((1,2)\) and common factor \(3/2\).
+But \(T\) is precisely a first-call array of the form \(H\) above.
+Its squared norm is four and its antisymmetric \(ri\) part has squared
+norm one. Thus \(\|LA\|^2=\|LB\|^2=3/4\), contradicting
+\(\|LA\|^2+\|RA\|^2\le1\).
+
+A one-call inverter could be padded to three. Prepare two singlets
+using \(K\) on two fresh zeros, one fresh partner per bit, and
+\(\mathrm{CX},X,Z\) on each pair. Here
+\(K(X\otimes I)K=Z\otimes I\).
+Apply \(U\) to both qubits of the first singlet, multiplying the
+joint state by \(\det U\), and undo the preparation. Two singlets
+allow this padding entirely over \(\mathcal G\).
+The parity argument already excluded all even counts.
+
+The lower bound also applies to finite computational-basis measurement
+trees of depth at most five in oracle calls if each complete record
+has probability independent of \(U\). Include in the record the basis
+readout of every discarded system. Each unnormalized branch operator
+must equal \(\lambda_j(U)U^\dagger\), since a pure output forces
+collinearity on both basis states and their sum. For each nonzero
+branch, constant modulus implies constant \(\lambda_j\) on \(\invSU\)
+by the phase argument, and the call count must be odd.
+Pad these branches to five and store the records coherently.
+Known gates conditioned on records are block diagonal, and controlled
+swaps route the active registers to five unconditional calls.
+Null branches may be routed arbitrarily. The final record vector
+\(\sum_j\lambda_j|j\rangle\) is fixed on \(\invSU\) and has entries
+in \(\mathcal A\) by evaluation at \(I\). The reverse prefix can
+start from that fixed vector, as \eqref{inv:prefix} only requires
+initial isometric columns. If the distribution of records depends
+on the oracle, this argument gives no such lower bound.
+
+\section{A seven-call circuit over the four gates}\label{inv:upper}
+
+\subsection{A two-call identity}
+
+We now work with a formal two-by-two matrix \(U\), retaining
+\(\delta=\det U\). For \(0\le j<4\), put
+\[
+ P_j=X^{j\bmod 2}Z^{\lfloor j/2\rfloor},\qquad
+ U_j=P_jUP_j^\top,\qquad A_j=\invAdj U_j .
+\]
+Here \(A_j\) denotes a type of branch matrix, separate from the
+two-call prefix in Section~\ref{inv:lower}. Define
+\[
+ \mathcal D_U=\bigoplus_{j=0}^3 U_j,\qquad
+ O=J_4/2-I_4,\qquad S=\operatorname{diag}(-1,1,1,1),
+\]
+where \(J_4\) is all ones. A branch register stores the index \(j\).
+One unconditional call, preceded by \(P_j^\top\) and followed by
+\(P_j\), implements \(\mathcal D_U\) simultaneously in all groups.
+In particular \(P_3^\top=ZX\).
+
+We use the Pauli sum underlying the protocol of Mo et al.
+Since \(\sum_j U_j=2\invTr(U)I_2\) and
+\(\invAdj V=\invTr(V)I_2-V\) in dimension two,
+\[
+                   O(U_j)_{j=0}^3=(A_j)_{j=0}^3 .
+\]
+Start with four equal branches from \(K\). Applying
+\(\mathcal D_U\) and then \(O\) produces \(A_j/2\) in branch \(j\).
+
+Thereafter we suppress any common factor \(\delta^h\).
+In a group of four branches, put \(aA_\ell\) in slot zero
+and \(bA_0\) in each of the other three slots. The index \(\ell\)
+can be any of the four types. In slot zero apply \(U_\ell\), and in
+slot \(j>0\) apply \(U_j\), all using one call. The result is
+\[
+ \begin{aligned}
+ T(a,b)&=(a\delta I_2,bU_1A_0,bU_2A_0,bU_3A_0)^\top\\
+       &=b(U_j A_0)_{j=0}^3+(a-b)\delta e_0 I_2 .
+ \end{aligned}
+\]
+The transpose in the first line stacks blocks without transposing
+their entries. Apply \(O\), then \(\mathcal D_U\) with the second
+call, then \(S\) and \(O\). We get
+\begin{equation}\label{inv:pair}
+ OS\mathcal D_U O\,T(a,b)=\frac{\delta}{2}
+ \begin{pmatrix}
+ (a+3b)A_0\\ (a-b)A_1\\ (a-b)A_2\\ (a-b)A_3
+ \end{pmatrix}.
+\end{equation}
+Indeed the first term in \(T\) becomes four copies of \(b\delta A_0\)
+after \(O,\mathcal D_U\), and \(OS\mathbf1=2e_0\).
+For the second term use \(Oe_0=S\mathbf1/2\) and the Pauli sum.
+In particular all nontarget slots vanish when \(a=b\).
+
+\subsection{Three rounds with dyadic coefficients}
+
+Use eight branch bits, with group \(g\) occupying addresses \(4g+j\).
+After each round the type is exactly the low two bits \(j\).
+Before routing a round, equalize the coefficients on type zero
+using only that type and empty slots. In the table each nonempty
+type-zero slot after equalization has coefficient \(1/D_0\).
+Groups not listed have \(a=b=0\).
+\begin{center}
+\begin{tabular}{@{}cccrll@{}}
+\toprule
+Round & Calls & \(D_0\) & Type-zero count & \(g\) & \((D_0a,D_0b)\)\\
+\midrule
+1 & 2,3 & 4 & 4 & \(0\) & \((2,1)\)\\
+  &     &   &   & \(1,2\) & \((2,0)\)\\
+  &     &   &   & \(3\) & \((1,0)\)\\
+\midrule
+2 & 4,5 & 8 & 34 & \(0\)--\(5\) & \((2,1)\)\\
+  &     &   &    & \(6\)--\(10\) & \((1,1)\)\\
+  &     &   &    & \(11,12\) & \((1,0)\)\\
+\midrule
+3 & 6,7 & 16 & 232 & \(0\)--\(63\) & \((1,1)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For clarity, here are all the nonzero coefficients after each odd
+call and its fixed postprocessing. The notation \(w^{[n]}\) means
+\(n\) copies of \(w\). All entries in a row share the indicated factor.
+\begin{center}
+\begin{tabular}{@{}ccll@{}}
+\toprule
+Calls & Factor & Type zero & Other types together\\
+\midrule
+1 & \(1\) & \(1/2\) & \((1/2)^{[3]}\)\\
+3 & \(\delta\) & \(5/8,(1/4)^{[2]},1/8\)
+            & \((1/8)^{[6]},(1/4)^{[6]}\)\\
+5 & \(\delta^2\) & \((5/16)^{[6]},(1/4)^{[5]},(1/16)^{[2]}\)
+            & \((1/16)^{[24]}\)\\
+7 & \(\delta^3\) & \((1/8)^{[64]}\) & none\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+To check the routing, reserve three type-zero slots for each group
+with \(b\ne0\). Send all remaining nonzero slots, other types first
+in decreasing coefficient order, to slot zero of successive groups.
+In round one this supplies three halves and one quarter, in round
+two six copies of \(1/4\) and seven of \(1/8\), and in round
+three sixty-four copies of \(1/16\). The conjugation on slot zero uses its \emph{source}
+type. Complete the routing arbitrarily on zeros. Thus a fixed
+permutation supplies the inputs of \eqref{inv:pair} round by round,
+and the coefficient table follows from that identity.
+
+For equalization, \(K\) on four selected coordinates implements
+the following maps on numerators with a common denominator,
+with a preliminary sign flip for the last identity.
+\[
+ \begin{aligned}
+ (2v,0,0,0)&\longmapsto(v,v,v,v),\\
+ (v,v,1,1)&\longmapsto(v+1,0,v-1,0),\\
+ (5,2,2,-1)&\longmapsto(4,3,3,0).
+ \end{aligned}
+\]
+In round one split the single \(2\) into four ones.
+In round two start from \(5,2,2,1\), flip the last sign and apply
+the third map. Split the \(4\) into sixteen ones. Combine the two
+\(3\)'s with two ones by the second map, then split all even
+numerators to obtain \(34\) ones. For round three start from six
+\(5\)'s, five \(4\)'s and two ones. Split the \(4\)'s first.
+Each pair of \(5\)'s uses two ones and yields \(6,4\).
+Split each \(6\) into four \(3\)'s, then handle the \(3\)'s as
+in round two. The final number of ones is
+\(6\cdot25+5\cdot16+2=232\).
+Every nonzero numerator has square at least one. Conservation of
+the sum of squares therefore guarantees enough slots for each
+split, including the untouched other types.
+
+At the end the only nonzero addresses are \(4g\), for
+\(0\le g<64\). Apply \(K\) to three disjoint pairs among the six
+high bits. This leaves address zero alone, with data block
+\begin{equation}\label{inv:answer}
+                 (\det U)^3\invAdj U=(\det U)^4 U^\dagger
+                        \quad\text{for unitary }U .
+\end{equation}
+
+\subsection{Local implementation and verification}
+
+Here are explicit synthesis details for the fixed operations.
+Allow seven zero ancillas for conjunctions and one further qubit
+as a companion for \(K\), in addition to the eight branch bits.
+This totals sixteen auxiliary qubits.
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item Conjugating a target \(X,\mathrm{CX}\) or \(\mathrm{CCX}\)
+by \(K\) on the target and the companion gives
+\(Z,\mathrm{CZ}\) or \(\mathrm{CCZ}\), acting trivially on the
+companion. A conjunction on at most eight branch bits uses at
+most seven clean ancillas by a chain of Toffoli gates. Negative
+controls use surrounding \(X\)'s. Uncompute the conjunction after
+each operation. This implements single-coordinate sign flips as
+well as the known Pauli gates controlled by any branch address.
+The reflection \(O\) equals
+\(K\operatorname{diag}(1,-1,-1,-1)K\) on the low pair.
+The diagonal uses two \(Z\)'s and one \(\mathrm{CZ}\), while \(S\)
+flips the sign at \(00\).
+
+\item A transposition of two addresses reduces by CNOTs to a pair
+differing in one bit. Use a bit on which they differ as control
+to remove each other difference. Flip the remaining differing bit
+conditioned on the common pattern of the other seven, then undo the
+CNOTs. This realizes every branch permutation.
+
+\item To act by \(K\) on an ordered set of four addresses, permute
+them to \(0,1,2,3\), test that the six high bits are zero, and
+apply a controlled \(K\) on the low pair. Undo the test and the
+permutation. For a controlled \(K\), let \(P\) exchange the two
+target bits and put \(D_2=\mathrm{CZ}\).
+Direct multiplication gives
+\[
+                     K=P D_2 K D_2 K D_2.
+\]
+Control \(P\) and the three copies of \(D_2\) only.
+When the control is zero the remaining product is \(K^2=I\).
+A controlled swap uses two CNOTs from the first bit to the second,
+with a Toffoli between them targeting the first bit and controlled
+by the flag and the second bit.
+\end{enumerate}
+
+All temporary bits return to zero. The only uses of \(U\) in the
+construction are the seven unconditional calls. This proves the
+four-gate theorem.
+
+The accompanying \texttt{verify\_synthesis\_five.py} checks the
+prefix bilinear identities on 256 pairs of coefficient vectors and
+the projection identities on a 40-element polynomial basis for one
+memory slice. The independent symbolic circuit check in
+\texttt{verify\_synthesis\_seven.py} uses four formal matrix entries
+and both data columns. Its explicit implementation of
+\eqref{inv:answer} has \(12{,}991\) gates \(X\),
+\(6{,}543\) gates \(\mathrm{CX}\), \(15{,}870\) gates \(\mathrm{CCX}\)
+and \(1{,}016\) gates \(K\), in addition to the seven calls.
+These counts refer to one compilation.

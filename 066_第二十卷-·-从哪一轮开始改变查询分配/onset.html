@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>第一次领先在第几轮？ · 分块量子搜索</title>
+<style>
+:root{color-scheme:light;--paper:#f6f5ee;--ink:#132e29;--line:#c7d3c9;--forest:#133c36;--green:#006653;--leaf:#dfeee5;--rust:#9b431c;--muted:#4f655f;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--serif:"Songti SC","Noto Serif CJK SC","STSong","SimSun",serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.66 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+header,main,footer{width:min(1152px,92%);margin-inline:auto}
+header,footer,.line,.mark,.legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header,footer,.line{justify-content:space-between}
+header{padding:22px 0 16px;border-bottom:1px solid var(--line);font-size:14px}
+.mark{letter-spacing:.06em;font-weight:740}
+.tracks{display:inline-block;position:relative;width:32px;height:21px;border-block:3px solid var(--green)}
+.tracks:after{content:"";position:absolute;right:0;top:6px;width:15px;height:3px;background:#bd5623}
+h1,h2,h3,p{margin:0}
+h1{font:700 clamp(1.85rem,4.3vw,3.15rem)/1.28 var(--serif);margin:32px 0 13px;letter-spacing:.01em;text-wrap:balance}
+h2{font-size:22px;line-height:1.35}
+h3{font-size:16px}
+.lead{max-width:935px;font-size:clamp(16px,1.8vw,18px);color:#354e47}
+small,.hint,footer{font-size:14px;color:var(--muted)}
+button,textarea{color:inherit;font:inherit}
+button{line-height:1.35;font-weight:650;cursor:pointer;font-size:15px;border:1px solid #b7c6bc;background:#fffefa;border-radius:7px;min-width:0;min-height:44px;padding:7px 9px}
+button:hover:not(:disabled){color:#004f41;background:#e4f3eb;border-color:var(--green)}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--green);color:white;border-color:var(--green)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+[hidden]{display:none!important}
+.layout{display:grid;grid-template-columns:minmax(305px,32%) minmax(0,1fr);align-items:start;gap:clamp(18px,3vw,36px);margin:26px 0 32px}
+aside{background:#fffefa;border:1px solid var(--line);border-radius:15px;padding:clamp(17px,2vw,25px)}
+aside h2{font-size:19px}
+.reset{font-size:14px;background:none;border:none;color:var(--green);padding:4px 6px;min-height:36px;text-decoration:underline;text-underline-offset:4px}
+fieldset{padding:0;min-width:0;border:0;margin:16px 0 0}
+legend,label{font-weight:680;padding:0;font-size:15px}
+.selectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:7px}
+#limit{grid-template-columns:repeat(5,minmax(0,1fr))}
+aside p{margin-top:9px}
+.scale{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+.field{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:6px;margin-top:8px}
+.field button{font-size:23px;padding-inline:0}
+textarea{border:1px solid #7e9689;background:#fbfcf8;min-width:0;width:100%;border-radius:7px;resize:vertical;min-height:46px;height:46px;padding:9px;font:600 17px/1.45 var(--mono);word-break:break-all}
+textarea[data-size=long]{height:100px}
+textarea[aria-invalid=true]{border-color:#a8361d}
+#error{font-size:14px;color:#a8361d}
+.numbers{background:var(--forest);color:#fafffa;border-radius:15px;padding:clamp(19px,2.35vw,28px)}
+.numbers .hint{color:#c8ded5}
+.numbers h2{font-size:17px;font-weight:600}
+.values{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.94fr);align-items:center;margin:10px 0 9px}
+.scaled{border-left:1px solid #63887b;padding-left:18px}
+.val,td span{font-family:var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:break-all;max-height:7em;overflow:auto}
+#minimum{font:600 clamp(29px,3.85vw,51px)/1.3 var(--mono);color:#ffcd89;letter-spacing:-.04em}
+#scaled{font-size:clamp(17px,2.2vw,25px);line-height:1.35;font-weight:640;margin-top:3px}
+#minimumNote{margin-top:9px;font-size:14px;color:#dcece7}
+#results{min-width:0}
+.plan{margin-top:23px}
+.plan h2{font-size:20px}
+#deltaNote{margin:7px 0 11px;font-size:15px}
+table{table-layout:fixed;width:100%;border-collapse:collapse;text-align:right;line-height:1.45}
+caption{text-align:left;font-size:14px;margin:0 0 10px;color:var(--muted)}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px}
+th:first-child{text-align:left;padding-left:0;width:19%}
+th:nth-child(2){width:25%}
+th:nth-child(3){width:31%}
+th:last-child{width:25%;padding-right:2px}
+thead th{font-size:14px;color:var(--muted);font-weight:600;vertical-align:bottom}
+tbody th button{font-size:14px;min-height:40px;padding:6px 10px}
+td span{display:block;font-size:16px}
+td:last-child{color:var(--rust);font-weight:700;padding-right:2px}
+tr[data-selected=yes]{background:var(--leaf)}
+.preview{margin-top:20px}
+.preview h3{font-size:18px}
+.steps{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;max-width:720px;margin:11px 0}
+.steps span{font:600 15px/35px var(--mono);text-align:center;border-radius:5px;background:#d8e8dd;color:#134333}
+.steps span[data-first=yes]{color:white;background:var(--rust)}
+.legend{font-size:14px;gap:8px 20px;margin-top:4px}
+.legend span:before{display:inline-block;content:"";border-radius:3px;height:12px;width:12px;background:#d8e8dd;border:1px solid #8eaa98;margin-right:6px;vertical-align:-1px}
+.legend span+span:before{background:var(--rust);border-color:var(--rust)}
+#reading{margin-top:8px;color:#2c4a40}
+#gain{margin-top:10px;border-left:3px solid var(--rust);padding-left:12px;font-size:15px}
+.explain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 42px;border-top:1px solid var(--line);padding-top:24px}
+.explain h2{font-size:18px;margin-bottom:7px}
+.explain p{color:#38514b}
+footer{padding:18px 0 30px;margin-top:28px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+@media(max-width:950px){
+ .layout{grid-template-columns:280px minmax(0,1fr);gap:18px}
+ .steps{grid-template-columns:repeat(8,minmax(0,1fr))}
+ button{font-size:14px;padding-inline:5px}
+ td span{font-size:14px}
+ th,td{padding-inline:5px}
+}
+@media(max-width:810px){
+ .layout{grid-template-columns:minmax(0,1fr)}
+ .settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+ fieldset,.scale{margin:0}
+ aside .line:first-child{margin-bottom:11px}
+ .scale{padding-top:0;border:none}
+ .explain{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+ header{gap:4px;flex-direction:column;align-items:flex-start;padding-top:16px}
+ h1{margin-top:22px}
+ .settings{display:block}
+ fieldset,.scale{margin-top:14px}
+ .values{grid-template-columns:minmax(0,1fr)}
+ .scaled{border-left:0;padding:10px 0 0}
+ .scaled .hint,#scaled{display:inline}
+ .numbers .line{gap:4px}
+ #minimum{font-size:36px}
+ .plan .line{gap:4px}
+ .steps{grid-template-columns:repeat(8,minmax(0,1fr))}
+ table,tbody,tr,th,td{display:block}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ tr{position:relative;padding:10px 8px 10px 91px;border-bottom:1px solid var(--line)}
+ tbody th:first-child{position:absolute;left:4px;top:12px;width:82px;border:0;padding:0}
+ td,td:last-child{padding:3px 0;border:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px}
+ td:before{content:attr(data-label);font-size:13px;color:var(--muted);font-weight:500}
+ td span{font-size:15px;max-width:100%;min-width:0}
+ small,.hint,footer{font-size:13px}
+}
+@media print{.reset,.field button,button[aria-pressed=false]:not(tbody button){display:none}.layout{display:block}.numbers{print-color-adjust:exact}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark"><span class="tracks" aria-hidden="true"></span>分块量子搜索</div>
+  <small>离线交互页　/　理论推导，未经真机实测</small>
+</header>
+<main>
+<h1>多给一个查询名额，优势反而晚一轮出现？</h1>
+<p class="lead">在 65536 个等长块里寻找唯一标记所在的块。每块有 14377 个位置时，每轮最多查 <b>15704</b> 个位置，允许灵活分配查询的算法在<b>第 7 轮</b>首次胜过只准集中分配的算法。把预算加到 <b>15705</b>，首次领先就推迟到<b>第 8 轮</b>。</p>
+<noscript>请在支持大整数的现代浏览器中启用 JavaScript，数据与计算均在本地。</noscript>
+<div class="layout">
+  <aside aria-labelledby="controls">
+    <div class="line"><h2 id="controls">选择算例</h2><button id="reset" class="reset">回到开头的例子</button></div>
+    <div class="settings">
+      <fieldset>
+        <legend>块数 K</legend>
+        <div class="selectors">
+          <button id="small">65536 块</button><button id="large" aria-label="块数大于或等于十的十四次方">至少 10¹⁴ 块</button>
+        </div>
+        <p id="kNote" class="hint"></p>
+      </fieldset>
+      <fieldset>
+        <legend>从第 7 轮一直覆盖到第几轮？</legend>
+        <div class="selectors" id="limit">
+          <button id="r7" aria-label="目标上限为第 7 轮">7</button>
+          <button id="r8" aria-label="目标上限为第 8 轮">8</button>
+          <button id="r9" aria-label="目标上限为第 9 轮">9</button>
+          <button id="r10" aria-label="目标上限为第 10 轮">10</button>
+          <button id="r11" aria-label="目标上限为第 11 轮">11</button>
+          <button id="r12" aria-label="目标上限为第 12 轮">12</button>
+          <button id="r13" aria-label="目标上限为第 13 轮">13</button>
+          <button id="r14" aria-label="目标上限为第 14 轮">14</button>
+          <button id="r15" aria-label="目标上限为第 15 轮">15</button>
+          <button id="r16" aria-label="目标上限为第 16 轮">16</button>
+        </div>
+        <p class="hint" id="cover"></p>
+      </fieldset>
+      <fieldset>
+        <legend>放大前的每轮预算</legend>
+        <div class="selectors">
+          <button id="any">不限奇偶</button><button id="odd">只允许奇数</button>
+        </div>
+      </fieldset>
+      <div class="scale">
+        <label for="q">同比放大倍数 q</label>
+        <div class="field">
+          <button id="minus" aria-label="倍数减一">−</button>
+          <textarea id="q" inputmode="numeric" spellcheck="false" autocomplete="off" aria-describedby="scaleNote error" rows="1">1</textarea>
+          <button id="plus" aria-label="倍数加一">+</button>
+        </div>
+        <p id="error" role="alert" hidden></p>
+        <p id="scaleNote" class="hint"></p>
+      </div>
+    </div>
+  </aside>
+  <div id="results">
+    <section class="numbers" aria-labelledby="minTitle" aria-live="polite" aria-atomic="true">
+      <div class="line"><h2 id="minTitle">严格最小共同块长 n</h2><span class="hint" id="case"></span></div>
+      <div class="values">
+        <div class="val" id="minimum"></div>
+        <div class="scaled"><span class="hint">放大后每块位置数</span> <div class="val" id="scaled"></div></div>
+      </div>
+      <p id="minimumNote"></p>
+    </section>
+    <section class="plan" aria-labelledby="tableTitle">
+      <div class="line"><h2 id="tableTitle">各目标轮数的每轮预算</h2><small>点选轮数查看进程</small></div>
+      <p id="deltaNote"></p>
+      <table>
+        <caption>每一行都是一个独立方案。选定一行后，每轮都使用同一个预算上限。</caption>
+        <thead><tr><th scope="col">首次领先</th><th scope="col">原始预算 m<sub>J</sub></th><th scope="col">放大后预算</th><th scope="col">比上行多</th></tr></thead>
+        <tbody>
+            <tr id="row7" hidden><th scope="row"><button id="j7">第 7 轮</button></th><td data-label="原始预算"><span id="base7"></span></td><td data-label="放大后预算"><span id="real7"></span></td><td data-label="比上行多"><span id="diff7"></span></td></tr>
+            <tr id="row8" hidden><th scope="row"><button id="j8">第 8 轮</button></th><td data-label="原始预算"><span id="base8"></span></td><td data-label="放大后预算"><span id="real8"></span></td><td data-label="比上行多"><span id="diff8"></span></td></tr>
+            <tr id="row9" hidden><th scope="row"><button id="j9">第 9 轮</button></th><td data-label="原始预算"><span id="base9"></span></td><td data-label="放大后预算"><span id="real9"></span></td><td data-label="比上行多"><span id="diff9"></span></td></tr>
+            <tr id="row10" hidden><th scope="row"><button id="j10">第 10 轮</button></th><td data-label="原始预算"><span id="base10"></span></td><td data-label="放大后预算"><span id="real10"></span></td><td data-label="比上行多"><span id="diff10"></span></td></tr>
+            <tr id="row11" hidden><th scope="row"><button id="j11">第 11 轮</button></th><td data-label="原始预算"><span id="base11"></span></td><td data-label="放大后预算"><span id="real11"></span></td><td data-label="比上行多"><span id="diff11"></span></td></tr>
+            <tr id="row12" hidden><th scope="row"><button id="j12">第 12 轮</button></th><td data-label="原始预算"><span id="base12"></span></td><td data-label="放大后预算"><span id="real12"></span></td><td data-label="比上行多"><span id="diff12"></span></td></tr>
+            <tr id="row13" hidden><th scope="row"><button id="j13">第 13 轮</button></th><td data-label="原始预算"><span id="base13"></span></td><td data-label="放大后预算"><span id="real13"></span></td><td data-label="比上行多"><span id="diff13"></span></td></tr>
+            <tr id="row14" hidden><th scope="row"><button id="j14">第 14 轮</button></th><td data-label="原始预算"><span id="base14"></span></td><td data-label="放大后预算"><span id="real14"></span></td><td data-label="比上行多"><span id="diff14"></span></td></tr>
+            <tr id="row15" hidden><th scope="row"><button id="j15">第 15 轮</button></th><td data-label="原始预算"><span id="base15"></span></td><td data-label="放大后预算"><span id="real15"></span></td><td data-label="比上行多"><span id="diff15"></span></td></tr>
+            <tr id="row16" hidden><th scope="row"><button id="j16">第 16 轮</button></th><td data-label="原始预算"><span id="base16"></span></td><td data-label="放大后预算"><span id="real16"></span></td><td data-label="比上行多"><span id="diff16"></span></td></tr>
+        </tbody>
+      </table>
+      <p class="hint" style="margin-top:8px">最后一列比较两行放大后的预算。表中列出一组可行预算，最小性指所有行共用的原始块长。</p>
+    </section>
+    <section class="preview" aria-live="polite" aria-atomic="true" aria-labelledby="selected">
+      <h3 id="selected"></h3>
+      <div class="steps" aria-hidden="true"><span id="l1">1</span><span id="l2">2</span><span id="l3">3</span><span id="l4">4</span><span id="l5">5</span><span id="l6">6</span><span id="l7">7</span><span id="l8">8</span><span id="l9">9</span><span id="l10">10</span><span id="l11">11</span><span id="l12">12</span><span id="l13">13</span><span id="l14">14</span><span id="l15">15</span><span id="l16">16</span></div>
+      <div class="legend" aria-hidden="true"><span>与集中限制持平</span><span>首次严格领先</span></div>
+      <p id="reading"></p>
+      <p id="gain" hidden></p>
+    </section>
+  </div>
+</div>
+<section class="explain" aria-label="理解算例">
+  <div><h2>什么是集中限制？</h2><p>集中方案优先查满一块，余下的名额放在另一块，也允许闲置。灵活方案还可以采用其他分配。比较时，两边的块数、块长、轮数和每轮预算完全相同，看各自在最难输入上能保证多高的成功率。</p></div>
+  <div><h2>多一个名额为什么会推迟领先？</h2><p>预算增加时，受限方案也能用到新增名额。在开头的例子里，预算为 15705 时，第 7 轮集中方案仍能达到最优。首次拉开差距的时间推迟，并不意味着增加预算会使最优成功率下降。</p></div>
+  <div><h2>共同块长为什么要这么大？</h2><p>要让每个目标轮数都能通过调整整数预算实现，且对所有正整数倍都成立。每个目标对应很窄的预算比例范围。块越长，预算增加一格时，比例的变化越小，才有机会同时满足更多目标。</p></div>
+  <div><h2>这个最小值适用于哪里？</h2><p>只考虑每轮预算与块长之比在 1.09230 到 1.09242 之间的配置，包含两端。表中严格最小值对应整组目标和全部正整数倍。放大后的块长是可行值。结果不说明单独一个目标也需要这么长的块。</p></div>
+</section>
+</main>
+<footer><span>本地研究稿 · 40 组整数算例 · 待独立同行复核</span><span>数据见 verify_onset_example.py</span></footer>
+<script id="cases" type="application/json">
+{
+  "small": {
+    "7": [["65","71"],["65","71"]],
+    "8": [["14377","15704","15705"],["28689","31337","31339"]],
+    "9": [["27496","30034","30035","30036"],["54927","59997","59999","60001"]],
+    "10": [["109960","120110","120114","120117","120118"],["220353","240693","240701","240707","240709"]],
+    "11": [["440260","480896","480914","480927","480930","480931"],["878972","960103","960137","960163","960169","960171"]],
+    "12": [["1760280","1922754","1922826","1922877","1922890","1922893","1922894"],["3517778","3842469","3842613","3842715","3842741","3842747","3842749"]],
+    "13": [["7038325","7687963","7688249","7688455","7688506","7688519","7688522","7688523"],["14076217","15375453","15376025","15376437","15376539","15376565","15376571","15376573"]],
+    "14": [["28157985","30756968","30758114","30758937","30759142","30759193","30759206","30759209","30759210"],["56316403","61514407","61516701","61518347","61518757","61518859","61518885","61518891","61518893"]],
+    "15": [["112673841","123073637","123078223","123081517","123082339","123082544","123082595","123082608","123082611","123082612"],["225319678","246116685","246125857","246132445","246134087","246134497","246134599","246134625","246134631","246134633"]],
+    "16": [["450793273","492401493","492419841","492433021","492436308","492437129","492437334","492437385","492437398","492437401","492437402"],["901581415","984797381","984834077","984860437","984867011","984868653","984869063","984869165","984869191","984869197","984869199"]]
+  },
+  "large": {
+    "7": [["65","71"],["65","71"]],
+    "8": [["18104","19775","19776"],["36273","39621","39623"]],
+    "9": [["32026","34982","34983","34984"],["64106","70023","70025","70027"]],
+    "10": [["109999","120152","120155","120158","120159"],["220063","240375","240381","240387","240389"]],
+    "11": [["439983","480594","480605","480618","480621","480622"],["879154","960301","960323","960349","960355","960357"]],
+    "12": [["1758544","1920858","1920904","1920955","1920968","1920971","1920972"],["3517900","3842603","3842695","3842797","3842823","3842829","3842831"]],
+    "13": [["7036848","7686350","7686533","7686739","7686790","7686803","7686806","7686807"],["14071011","15369767","15370133","15370545","15370647","15370673","15370679","15370681"]],
+    "14": [["28152749","30751248","30751984","30752807","30753012","30753063","30753076","30753079","30753080"],["56300940","61497517","61498989","61500635","61501045","61501147","61501173","61501179","61501181"]],
+    "15": [["112644762","123041874","123044817","123048110","123048932","123049137","123049188","123049201","123049204","123049205"],["225273977","246066767","246072651","246079239","246080881","246081291","246081393","246081419","246081425","246081427"]],
+    "16": [["450689488","492288128","492299902","492313080","492316367","492317188","492317393","492317444","492317457","492317460","492317461"],["901343324","984537313","984560861","984587215","984593789","984595431","984595841","984595943","984595969","984595975","984595977"]]
+  }
+}
+</script>
+<script id="app">
+"use strict";
+const $ = id => document.getElementById(id);
+const put = (id, text) => { $(id).textContent = String(text); };
+const mark = (id, value) => $(id).setAttribute("aria-pressed", String(value));
+const examples = JSON.parse($("cases").textContent);
+// Rounded probability gaps for the five certified unscaled examples only.
+const gains = {
+  "7/65/71":"4.41 × 10⁻¹⁴",
+  "7/14377/15704":"6.80 × 10⁻¹⁴",
+  "8/14377/15705":"1.56 × 10⁻¹⁸",
+  "12/1760280/1922894":"2.59 × 10⁻²⁴",
+  "16/450793273/492437402":"1.52 × 10⁻³¹"
+};
+let mode = "small", R = 8, parity = 0, focusJ = 8;
+const current = () => examples[mode][R][parity];
+
+function multiplier() {
+  const v = $("q").value.trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0)-65248));
+  if (!/^[0-9]+$/.test(v)) return null;
+  const x = BigInt(v);
+  return x > 0n ? x : null;
+}
+
+function showGain() {
+  const row = current();
+  const key = focusJ+"/"+row[0]+"/"+row[focusJ-6];
+  const gain = mode === "small" && multiplier() === 1n ? gains[key] : null;
+  $("gain").hidden = !gain;
+  put("gain", gain ? "第 "+focusJ+" 轮的成功概率差约为 "+gain+"。这是理论上很小的差异，尚未验证设备能否测出。" : "");
+}
+function showProgress() {
+  for (let j=7; j<=16; j++) {
+    const active = j === focusJ;
+    mark("j"+j, active);
+    $("row"+j).setAttribute("data-selected", active ? "yes" : "no");
+  }
+  for (let j=1; j<=16; j++) {
+    $("l"+j).hidden = j > focusJ;
+    $("l"+j).setAttribute("data-first", j === focusJ ? "yes" : "no");
+  }
+  const m = current()[focusJ-6];
+  put("selected", "原始预算 "+m+" · 第 "+focusJ+" 轮首次领先");
+  put("reading", "从第 1 轮到第 "+(focusJ-1)+" 轮，两种策略能保证的最优成功率相同。到第 "+focusJ+
+    " 轮，灵活分配首次严格胜过集中限制。所有正整数倍都保持这一轮数。");
+  showGain();
+}
+
+function scale() {
+  const row = current();
+  const q = multiplier();
+  const bad = q === null;
+  $("q").setAttribute("aria-invalid", String(bad));
+  $("q").setAttribute("data-size", $("q").value.length > 12 ? "long" : "short");
+  $("error").hidden = !bad;
+  put("error", bad ? "请只输入大于 0 的整数，不加逗号或单位。" : "");
+  $("minus").disabled = bad || q === 1n;
+  $("plus").disabled = bad;
+  put("scaled", bad ? "—" : q * BigInt(row[0]));
+  let note = "块长和每轮预算同时乘以 q，块数和首次领先轮数保持不变。";
+  if (parity) note += (!bad && q%2n === 0n)
+    ? "当前倍数是偶数，放大后的预算全为偶数，仍符合原始预算为奇数的要求。"
+    : "只要求放大前的预算为奇数。";
+  put("scaleNote", note);
+  showGain();
+  for (let j=7; j<=16; j++) {
+    const i = j-6;
+    $("row"+j).hidden = j > R;
+    put("base"+j, j <= R ? row[i] : "");
+    put("real"+j, j > R ? "" : bad ? "—" : q * BigInt(row[i]));
+    put("diff"+j, j > R ? "" : bad || j === 7 ? "—" : "+" + q*(BigInt(row[i])-BigInt(row[i-1])));
+  }
+}
+
+function render() {
+  const row = current();
+  const base = BigInt(row[0]);
+  const fixed = mode === "small";
+  mark("small", fixed);
+  mark("large", !fixed);
+  mark("any", parity === 0);
+  mark("odd", parity === 1);
+  for (let j=7; j<=16; j++) mark("r"+j, R === j);
+  put("kNote", fixed ? "固定为 65536 个等长块。" : "同一组结果适用于所有不少于 100 万亿的整数块数。");
+  put("cover", R === 7 ? "只要求首次领先在第 7 轮出现。" :
+    "用同一块长分别实现第 7 至第 "+R+" 轮共 "+(R-6)+" 个目标。");
+  put("case", (fixed ? "65536 块" : "至少 10¹⁴ 块")+" · "+(parity ? "原始预算为奇数" : "不限奇偶"));
+  put("minimum", base);
+  put("minimumNote", "查询预算与块长之比限于 1.09230 至 1.09242。在这些条件下，块长为 "+
+    (base-1n)+" 或更小时，都无法对所有正整数倍实现所选的全部目标。");
+  if (R === 7) {
+    put("deltaNote", "只需一个目标。每块 "+base+" 个位置时，原始预算可取 "+row[1]+"。");
+  } else {
+    const diff = BigInt(row[row.length-1])-BigInt(row[row.length-2]);
+    put("deltaNote", "最后两个目标的原始预算是 "+row[row.length-2]+" 和 "+row[row.length-1]+
+        "，只差 "+diff+" 个名额。首次领先从第 "+(R-1)+" 轮推迟到第 "+R+" 轮。");
+  }
+  scale();
+  showProgress();
+}
+
+for (const key of ["small","large"]) $(key).onclick = () => { mode = key; render(); };
+for (let j=7; j<=16; j++) {
+  $("r"+j).onclick = () => { R = j; focusJ = j; render(); };
+  $("j"+j).onclick = () => { if (j <= R) { focusJ = j; showProgress(); } };
+}
+$("any").onclick = () => { parity = 0; render(); };
+$("odd").onclick = () => { parity = 1; render(); };
+$("q").oninput = scale;
+function changeQ(delta) {
+  const q = multiplier();
+  if (q === null || q+delta <= 0n) return;
+  $("q").value = String(q+delta);
+  scale();
+}
+$("plus").onclick = () => changeQ(1n);
+$("minus").onclick = () => changeQ(-1n);
+$("reset").onclick = () => {
+  mode = "small"; R = 8; parity = 0; focusJ = 8; $("q").value = "1"; render();
+};
+$("q").value = "1";
+render();
+</script>
+</body>
+</html>

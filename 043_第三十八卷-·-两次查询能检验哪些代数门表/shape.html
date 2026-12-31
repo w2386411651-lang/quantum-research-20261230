@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>怎样分块，更常省下一次查询？ · 量子搜索</title>
+<style>
+:root{--paper:#f5f7f6;--ink:#102e39;--muted:#4a636c;--rule:#d5dfdf;--teal:#006f63;--mint:#daf3e9;--rust:#a3421a;--pale:#fff0e6;--navy:#163a49;--num:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1150px,92%);margin:auto}
+header,nav,.mark,.line,.presets,.badge,footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header,.line,footer{justify-content:space-between}
+header{padding:16px 0;border-bottom:1px solid var(--rule)}
+.mark{font-weight:780;letter-spacing:.04em}
+nav{gap:20px;font-size:.92rem}
+a{color:var(--muted);text-decoration:none;font-weight:690}
+a:hover{text-decoration:underline;text-underline-offset:4px;color:var(--teal)}
+h1,h2,h3,p,figure,figcaption,dl,dd{margin:0}
+h1,h2,h3{line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.8rem,3.45vw,2.8rem);letter-spacing:-.02em}
+h2{font-size:clamp(1.3rem,2.35vw,1.65rem)}
+h3{font-size:1.06rem}
+p,figcaption,dt,footer,small,.note{color:var(--muted)}
+.note,figcaption,small,dt,footer{font-size:.88rem}
+strong{color:var(--ink)}
+.intro{padding:25px 0 20px}
+.intro p{max-width:63em;margin-top:9px}
+.badge{font-size:.88rem;padding:4px 10px;border-radius:6px;font-weight:680;background:var(--mint);color:var(--teal)}
+code,.digits{font:600 .95em/1.5 var(--num);overflow-wrap:anywhere}
+section,details{scroll-margin-top:18px}
+input,button{background:#fff;color:var(--ink);font:inherit}
+button,summary,input[type=range]{cursor:pointer}
+button{font-weight:640;border:1px solid #b3c3c6;line-height:1.4;border-radius:8px;padding:8px 13px;min-height:40px}
+button:disabled{cursor:default;opacity:.57}
+button:not(:disabled):hover{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+button[aria-pressed=true],.primary{color:#fff;background:var(--navy);border-color:var(--navy)}
+:focus-visible{outline:3px solid #3177be;outline-offset:3px}
+input[type=text]{padding:10px 12px;width:100%;font:650 1.14rem/1.3 var(--num);border-radius:7px;border:1px solid #95aaaf;margin:6px 0}
+input[aria-invalid=true]{border-color:var(--rust);box-shadow:0 0 0 1px var(--rust)}
+label{display:block;font-size:.98rem;font-weight:720}
+.presets{gap:7px;margin-top:10px}
+.presets button{min-height:35px;padding:6px 11px;font-size:.88rem}
+.error{font-size:.9rem;color:var(--rust);font-weight:680;margin:5px 0}
+.sheet,details{background:#fff;border:1px solid var(--rule);border-radius:15px;box-shadow:0 5px 14px #153a4a05}
+.work{display:grid;grid-template-columns:minmax(245px,29%) 1fr;overflow:hidden}
+.controls{padding:22px 24px;background:#edf3f2;border-right:1px solid var(--rule)}
+.controls .line{margin-bottom:12px}
+.controls .block+.block{border-top:1px solid #cbd8d7;margin-top:18px;padding-top:18px}
+.link{padding:4px 0;background:none;border:none;color:var(--teal);min-height:30px;font-size:.89rem;text-decoration:underline;text-underline-offset:4px}
+.plotarea{padding:22px 27px 18px}
+.totals,.pair,.steps{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.stat{display:flex;flex-direction:column;align-items:flex-start}
+.stat+.stat{border-left:1px solid var(--rule);padding-left:22px}
+.fixed{color:var(--teal)}.free{color:var(--rust)}
+.legend{display:flex;align-items:center;gap:8px;font-size:.93rem;font-weight:720}
+.legend:before{content:"";width:25px;border-top:3px solid currentColor}
+.free .legend:before{border-top-style:dashed}
+.stat output{display:block;font:700 clamp(1.65rem,3.55vw,2.62rem)/1.3 var(--num);letter-spacing:-.055em;overflow-wrap:anywhere}
+.stat p{font-size:.9rem}
+.plotlabel{margin:19px 0;font-size:.87rem;font-weight:670;color:var(--muted)}
+.chart{position:relative;margin:0 12px 0 44px;height:clamp(165px,18vw,230px);border-bottom:1px solid #9caeb0;cursor:crosshair;touch-action:pan-y}
+.chart svg{display:block;width:100%;height:100%;overflow:visible}
+.grid,.curve{vector-effect:non-scaling-stroke;fill:none}
+.grid{stroke:#d9e3e2;stroke-width:1}
+.curve{stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.y,.x{position:absolute;color:var(--muted);font:600 .82rem var(--num)}
+.y{right:calc(100% + 10px);transform:translateY(-50%)}
+.x{top:calc(100% + 10px);transform:translateX(-50%)}
+#guide{position:absolute;top:0;bottom:0;border-left:1px dashed var(--navy);pointer-events:none}
+.dot{position:absolute;width:13px;height:13px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;background:currentColor;box-shadow:0 0 0 1px currentColor;pointer-events:none}
+#dotFree{width:10px;height:10px;border-radius:1px;transform:translate(-50%,-50%) rotate(45deg)}
+.slide{margin:26px 12px 0 44px}
+input[type=range]{display:block;accent-color:var(--navy);background:transparent;width:calc(100% + 16px);margin:0 -8px;min-height:33px}
+figcaption{margin-top:6px}
+.title{margin:25px 0 12px}
+.pair{gap:16px;grid-template-columns:1fr 1fr}
+.card{padding:21px 23px}
+.card p{margin-top:9px}
+.combo{display:flex;gap:7px;flex-wrap:wrap}
+.combo button{font-size:.9rem}
+#useBest{font-size:.9rem}
+.bar,.scale{height:16px;border-radius:5px;overflow:hidden;margin:9px 0;background:#dce6e8;position:relative}
+.bar span,.scale span{display:block;height:100%;background:var(--teal)}
+.bar span{background:repeating-linear-gradient(90deg,#0b7466 0,#0b7466 16px,#38a28e 16px,#38a28e 18px)}
+.barhead{margin-top:13px;align-items:baseline}
+.barhead strong{font:700 clamp(1.4rem,2.4vw,1.9rem)/1.3 var(--num);color:var(--teal)}
+.barhead span{font-size:.92rem}
+.facts{margin-top:15px}
+.facts div{display:flex;justify-content:space-between;align-items:baseline;gap:13px;padding:7px 0;border-top:1px solid #e4ebeb}
+dd{font:650 .97rem/1.5 var(--num);text-align:right;overflow-wrap:anywhere}
+.facts dt{flex-shrink:0}
+#interval{display:block;min-height:2em;color:var(--teal);font:700 clamp(.99rem,1.9vw,1.3rem)/1.6 var(--num);margin-top:12px;overflow-wrap:anywhere}
+.scale{height:13px;margin:4px 0}
+.scale span{position:absolute}
+.labels{font:600 .78rem var(--num);color:var(--muted)}
+.message{margin-top:12px;background:#f0f6f4;padding:10px 13px;border-radius:7px;font-size:.9rem}
+.rule{padding:2px 0 0;font-size:.92rem}
+details{margin:14px 0;padding:0 23px}
+summary{padding:16px 0;font-size:1.04rem;font-weight:720}
+details[open]{padding-bottom:18px}
+details p+p{margin-top:7px}
+.scroll{overflow:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.94rem;text-align:right;white-space:nowrap}
+th,td{padding:9px 13px;border-bottom:1px solid #e1e8e9}
+th{font-weight:700}
+thead, tfoot{background:#eff4f4}
+th:first-child,td:first-child{text-align:left}
+tbody tr:nth-child(even){background:#f9fbfb}
+td button{padding:6px 10px;min-height:32px;font-size:.9rem}
+#example{margin:25px 0 16px}
+.example{padding:22px 24px}
+.example>p{margin-top:9px}
+.example .pair{grid-template-columns:1.12fr 1fr;gap:23px;align-items:center}
+.decisions{padding:16px 19px;background:var(--navy);color:white;border-radius:10px}
+.decisions p{color:#e1edf0;font-size:.91rem;margin:9px 0}
+.decisions .line{border-bottom:1px solid #ffffff38;padding:5px 0;align-items:baseline}
+.decisions strong{font:700 1.55rem var(--num);color:white}
+.decisions .win{color:#a2f3d8}
+#count{border-left:4px solid var(--teal);margin-top:17px;padding:12px 17px;background:#ecf4f2}
+#count p{font-size:.92rem;margin:4px 0}
+footer{padding:18px 0 31px;border-top:1px solid var(--rule)}
+footer p{font-size:.84rem}
+noscript{display:block;margin-bottom:16px;color:var(--rust)}
+@media(max-width:860px){
+  .work{grid-template-columns:1fr}
+  .controls{border-right:0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr 1fr;gap:14px 20px}
+  .controls .line{grid-column:1/-1;margin:0}.controls .block+.block{margin:0;padding:0;border:none}
+  .example .pair{grid-template-columns:1fr;gap:7px}
+  .card{padding:16px}.pair{gap:11px}
+}
+@media(max-width:710px){
+  .pair{grid-template-columns:1fr}
+  .plotarea,.controls,.example,details{padding-left:16px;padding-right:16px}
+  .title{margin-top:20px}.intro{padding-top:18px}
+  .intro p,.example>p{font-size:.94rem}.stat+.stat{padding-left:12px}
+  .totals{gap:10px}.stat p{font-size:.83rem}.legend{font-size:.86rem;gap:5px}.legend:before{width:17px}
+  nav{gap:13px;font-size:.85rem}
+}
+@media(max-width:500px){
+  .controls{grid-template-columns:1fr;gap:12px;padding:11px 16px}
+  .controls .block+.block{padding-top:10px;border-top:1px solid var(--rule)}
+  .presets{margin-top:5px}.presets button{font-size:.84rem;min-height:36px}
+  .chart{margin-left:35px}.slide{margin-left:35px}
+  .totals{gap:6px}.stat output{font-size:clamp(1.1rem,5.6vw,1.62rem)}
+  .stat+.stat{padding-left:8px}.legend{font-size:.78rem}.legend:before{width:12px}
+  .stat p{font-size:.8rem}
+  #table th,#table td{padding:7px 8px}
+  #sizes th,#sizes td{padding:8px 4px;font-size:.85rem}
+  .decisions{padding:12px}.decisions strong{font-size:1.3rem}
+  .facts dt{flex-shrink:1}
+}
+@media print{
+  body{background:white}.sheet,details{box-shadow:none;break-inside:avoid}
+  header nav,.presets,.slide,.link,#useBest{display:none}
+  .work{display:block} .controls{display:flex;gap:14px;border:none}
+  .controls .block+.block{border:0;padding:0;margin:0}
+  .controls .note{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark"><svg width="32" height="27" viewBox="0 0 32 27" aria-hidden="true"><rect x="0" y="2" width="6" height="23" rx="1.5" fill="#006f63"></rect><rect x="9" y="2" width="6" height="23" rx="1.5" fill="#006f63"></rect><rect x="18" y="2" width="14" height="23" rx="1.5" fill="#163a49"></rect></svg>量子搜索 · 分块实验室</div>
+  <nav><a href="#choose">预算曲线</a><a href="#plan">分块方案</a><a href="#count">统计口径</a><a href="#example">整数算例</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>怎样分块，更常省下一次查询？</h1>
+    <p>数据库里恰有一个标记。要准确说出它在哪一块，能查大块有时会比禁查大块、或要求在小侧报出具体地址，<strong>都少用一次查询</strong>。调整下方预算，看看这种优势最多能出现在多少个查询档位。</p>
+  </div>
+  <noscript>需要启用本地 JavaScript 才能调整参数。整数算例和对照表仍可直接阅读。</noscript>
+  <section id="choose" class="sheet work" aria-label="调整参数和比较预算曲线">
+    <div class="controls">
+      <div class="line"><h3>选择条件</h3><button id="reset" class="link" type="button">重置</button></div>
+      <div class="block">
+        <label for="ratio">大块长度比 u</label>
+        <input type="text" id="ratio" inputmode="decimal" autocomplete="off" aria-describedby="ratioHelp ratioError" value="1.3225272100229757">
+        <div class="note" id="ratioHelp">小侧有 S 个地址，大块有 A 个地址。u 是 A / S 的极限，须大于 1。</div>
+        <div class="presets">
+          <button id="low" type="button">约 1.32 倍</button><button id="high" type="button">约 4.72 倍</button>
+        </div>
+        <p class="error" id="ratioError" role="alert" hidden>请输入大于 1 的有限数或分数。</p>
+      </div>
+      <div class="block">
+        <label for="budget">块数预算 m</label>
+        <input type="text" id="budget" inputmode="decimal" autocomplete="off" aria-describedby="budgetHelp budgetError" value="1/2">
+        <div class="note" id="budgetHelp">小侧最多约分成 <strong>m × 0.7854 × √S</strong> 块。可填非负小数或分数。</div>
+        <div class="presets">
+          <button id="mLow" type="button">1/10</button><button id="mMiddle" type="button">1/2</button><button id="mEven" type="button">2/3</button><button id="mTop" type="button">1</button>
+        </div>
+        <p class="error" id="budgetError" role="alert" hidden>请输入非负的有限数或分数，分母须大于零。</p>
+      </div>
+    </div>
+    <figure class="plotarea">
+      <div class="totals" aria-live="polite" aria-atomic="true">
+        <div class="stat fixed"><span class="legend">固定当前 u</span><output id="fixed" for="budget ratio">—</output><p id="fixedSub">最优档位比例</p></div>
+        <div class="stat free"><span class="legend">允许选择 u</span><output id="free" for="budget">—</output><p id="freeSub">同预算下的总体上限</p></div>
+      </div>
+      <div class="line plotlabel"><span>同时少查一次的档位比例</span><span id="at">预算 m</span></div>
+      <div id="chart" class="chart">
+        <svg viewBox="0 0 1000 250" preserveAspectRatio="none" role="img" aria-labelledby="chartTitle chartText">
+          <title id="chartTitle">块数预算与最大档位比例</title>
+          <desc id="chartText">实线表示固定大块比的最优比例，虚线表示各预算下可选择大块比的总体上限。横轴从零到二，纵轴从零到百分之二十五。</desc>
+          <path class="grid" d="M0 0H1000 M0 50H1000 M0 100H1000 M0 150H1000 M0 200H1000 M0 250H1000 M250 0V250 M500 0V250 M750 0V250 M1000 0V250"></path>
+          <path id="shade" fill="#007a6710"></path>
+          <path id="fixedPath" class="curve" stroke="#006f63"></path>
+          <path id="freePath" class="curve" stroke="#a3421a" stroke-dasharray="7 7"></path>
+        </svg>
+        <span class="y" style="top:0">25%</span><span class="y" style="top:20%">20%</span><span class="y" style="top:40%">15%</span><span class="y" style="top:60%">10%</span><span class="y" style="top:80%">5%</span><span class="y" style="top:100%">0%</span>
+        <span class="x" style="left:0">0</span><span class="x" style="left:25%">0.5</span><span class="x" style="left:50%">1</span><span class="x" style="left:75%">1.5</span><span class="x" style="left:100%">2</span>
+        <span id="guide" hidden></span><span class="dot fixed" id="dotFixed" hidden></span><span class="dot free" id="dotFree" hidden></span>
+      </div>
+      <div class="slide"><input id="slider" type="range" min="0" max="2000" step="1" value="500" aria-label="拖动选择预算 m，从零到二"></div>
+      <figcaption>点图或拖动滑块改变预算。虚线在 <strong>m = 1</strong> 时首次达到 <strong>25%</strong>。实线随大块长度比变化。两条线均按查询档位计数，每档至多计一次。</figcaption>
+    </figure>
+  </section>
+  <section id="plan" aria-label="推荐分块方案">
+    <div class="title line">
+      <h2>把预算用在哪些地址上？</h2>
+      <div class="combo" role="group" aria-label="选择要看的方案">
+        <button type="button" id="pickFixed" aria-pressed="true">当前 u</button>
+        <button type="button" id="pickFree" aria-pressed="false">最优 u</button>
+      </div>
+    </div>
+    <p id="planError" class="error" hidden>修正上方输入后，这里会显示分块方案和区间。</p>
+    <div class="pair" id="results">
+      <div class="sheet card">
+        <div class="line"><h3 id="recipe">推荐方案</h3><span class="badge" id="stage">—</span></div>
+        <div class="line barhead"><span>短块覆盖的地址占比 q</span><strong id="q">—</strong></div>
+        <div class="bar" aria-hidden="true"><span id="shortBar"></span></div>
+        <p id="split" class="note"></p>
+        <dl class="facts">
+          <div><dt>正尺度 k</dt><dd id="k">—</dd></div>
+          <div><dt>每个短块约含地址数</dt><dd id="length">—</dd></div>
+          <div><dt>短块总数约为</dt><dd id="blocks">—</dd></div>
+          <div><dt>实际占用预算 qk</dt><dd id="spent">—</dd></div>
+        </dl>
+        <p id="action" class="message"></p>
+      </div>
+      <div class="sheet card">
+        <div class="line"><h3>在哪些档位省一次？</h3><span class="badge" id="share">—</span></div>
+        <output id="interval">—</output>
+        <div class="scale" aria-hidden="true"><span id="window"></span></div>
+        <div class="line labels"><span>0</span><span>θ</span><span>1</span></div>
+        <p class="note">绿色区间宽度就是长期档位比例。θ 为这一档理论上界的小数部分，端点附近的有限情形还需单独判断。</p>
+        <dl class="facts">
+          <div><dt>能查大块，只报块 · v</dt><dd id="v">—</dd></div>
+          <div><dt>禁查大块，只报块 · w</dt><dd id="w">—</dd></div>
+          <div><dt>能查大块，报地址 · e</dt><dd id="e">—</dd></div>
+        </dl>
+        <p class="message" id="compare"></p>
+      </div>
+    </div>
+    <div class="title line">
+      <p class="rule" id="choice"></p>
+      <button class="primary" id="useBest" type="button">将最优 u 填回上方</button>
+    </div>
+    <details>
+      <summary>固定当前 u，何时改变分块方式？</summary>
+      <p id="regime" class="rule"></p>
+      <p class="rule" id="uniform"></p>
+      <p class="rule">举例说，先选约 4.72 倍，再选预算 2/3，就会看到小侧全部近等分。比例约为 152/1629。若 u 低于约 3.32024725，正预算的最优解始终要混合长、短两种尺度。</p>
+    </details>
+  </section>
+  <aside id="count">
+    <h3>分母是查询档位数</h3>
+    <p>先只判断标记在大块还是小侧。把完成这件事至少需要同样查询次数 T 的小侧长度 S 归为一档。如果档内有某个 S，能查大块且只报所在块恰需 T 次，另两种任务都恰需 T + 1 次，这档就计入一次。标记在大块时，三种任务都只报大块。</p>
+    <p>例如 25% 表示长期约每四个档位有一个符合条件。<strong>按所有整数 S 计，比例趋于零。</strong>三种任务都保证答对，图中比例与成功概率无关。</p>
+  </aside>
+  <details id="reference">
+    <summary>可选大块比时，八种预算的最优方案</summary>
+    <p class="rule">点预算数字可在图中查看该方案。表内各列独立舍入，实际计算使用公式。</p>
+    <div class="scroll" tabindex="0" aria-label="可横向滚动查看最优方案">
+      <table id="table">
+        <thead><tr><th scope="col">预算 m</th><th scope="col">最优 e</th><th scope="col">大块比 u</th><th scope="col">尺度 k</th><th scope="col">地址占比 q</th><th scope="col">档位比例</th></tr></thead>
+        <tbody>
+          <tr><td><button type="button" id="row0">1/20</button></td><td>0.09090028</td><td>1.09884077</td><td>0.22908713</td><td>0.21825757</td><td>7.1061%</td></tr>
+          <tr><td><button type="button" id="row1">1/10</button></td><td>0.15674952</td><td>1.18216964</td><td>0.35848434</td><td>0.27895221</td><td>11.3024%</td></tr>
+          <tr><td><button type="button" id="row2">1/4</button></td><td>0.28790007</td><td>1.38908977</td><td>0.68190525</td><td>0.36661985</td><td>18.2350%</td></tr>
+          <tr><td><button type="button" id="row3">32/77</button></td><td>0.37402597</td><td>1.56774483</td><td>1.00000000</td><td>0.41558442</td><td>21.8587%</td></tr>
+          <tr><td><button type="button" id="row4">1/2</button></td><td>0.40484575</td><td>1.64327604</td><td>1.15415878</td><td>0.43321596</td><td>22.9460%</td></tr>
+          <tr><td><button type="button" id="row5">3/4</button></td><td>0.46599535</td><td>1.81715893</td><td>1.58941427</td><td>0.47187194</td><td>24.6105%</td></tr>
+          <tr><td><button type="button" id="row6">9/10</button></td><td>0.48871420</td><td>1.89169417</td><td>1.83836609</td><td>0.48956517</td><td>24.9457%</td></tr>
+          <tr><td><button type="button" id="row7">1</button></td><td>0.50000000</td><td>1.93109553</td><td>2.00000000</td><td>0.50000000</td><td>25.0000%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>当 m = 32/77，恰有 k = 1，q = 32/77，e = 144/385，档位比例为 1296/5929。预算达到 1 后继续加大，也可沿用末行方案。</p>
+  </details>
+  <details>
+    <summary>计算口径、区间和取整</summary>
+    <p>采用理想量子查询模型，每轮一次标准位查询，按最坏情况计。假设 S 增大时大块比趋于固定的 u，两个报块临界值趋于固定点，分法不根据每档的小数部分另选极限点。图中每个预算对应一份长期设计。</p>
+    <p>令 C = π/4。小侧块数 K 满足 K ≤ (m + o(1)) C√S。按地址加权，每个短块尺度为 k = √S / (C × 块长)，长块长度远大于 √S 时尺度趋于零。把约 qS 个地址均分成约 qkC√S 个短块，块长至多相差一，其余地址合成一块。若有整数硬上限，可预留一到两个块的名额。预算 m = 0 允许有限个块。</p>
+    <p>用 <code>z = π/√u</code>，有 <code>e = [1 − 1/u + (1 + 1/u) sin(z)/z] / 2</code>。在 <code>k ≤ 2a</code> 时取 <code>Bₐ(k) = k(10a − k)/(4a + 6k)</code>，更大时取 <code>Bₐ(k) = a</code>。推荐方案的两个报块临界值为 <code>v = q Bₑ(k)</code> 与 <code>w = q B₁(k)</code>。</p>
+    <p>第 T 档长度上界是 <code>1 / sin²(π/(4T))</code>，θ 是其小数部分。长期档位比例为区间 <code>v &lt; θ &lt; min(e,w)</code> 的宽度。以所有不超过 X 的小侧长度计，符合条件的个数为 <code>C × 档位比例 × √X + o(√X)</code>。</p>
+    <p>页面以浮点数显示近似结果，不能据此判定任意有限数据库的精确次数。只给预算也不能保证有正比例的档位省下一次，分块方式同样重要。</p>
+  </details>
+  <section id="example" class="sheet example">
+    <div class="line"><h2>同样五种块长，恰好差一次</h2><span class="badge">独立的有限整数例</span></div>
+    <p>小侧有 98,301,600 个地址，大块有 196,603,200 个地址。两种分法的小侧块数、最长和最短块的数量均相同。这里只改动中间三种长度的块数。</p>
+    <div class="pair">
+      <div class="scroll">
+        <table id="sizes">
+          <thead><tr><th scope="col">小块长度</th><th scope="col">分法甲 · 块数</th><th scope="col">分法乙 · 块数</th></tr></thead>
+          <tbody>
+            <tr><td>2</td><td>1</td><td>1</td></tr>
+            <tr><td>4</td><td>12</td><td>1,424,668</td></tr>
+            <tr><td>27</td><td>3,033,998</td><td>1,609,338</td></tr>
+            <tr><td>8,191,799</td><td>1</td><td>5</td></tr>
+            <tr><td>8,191,805</td><td>1</td><td>1</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row">合计</th><td>3,034,013</td><td>3,034,013</td></tr></tfoot>
+        </table>
+      </div>
+      <div class="decisions">
+        <h3>能查大块且只需报块</h3>
+        <div class="line">分法甲的最少查询次数<strong>7,788</strong></div>
+        <div class="line">分法乙的最少查询次数<strong class="win">7,787</strong></div>
+        <p>禁查大块或要求小侧报具体地址时，两种分法都需要 7,788 次。</p>
+      </div>
+    </div>
+    <p class="note">有限结论另由上下界与区间运算验证。上面的预算滑块不会改变这组数据。若至多四种块长，固定首尾重数后，其余重数由地址总数与块数唯一确定。</p>
+  </section>
+</main>
+<footer><p>RuoyuLiu，理想查询模型，未在量子硬件实测，待独立复核。</p><a href="#choose">回到预算曲线 ↑</a></footer>
+<script>
+"use strict";
+const C=Math.PI/4;
+const $=id=>document.getElementById(id);
+const put=(id,t)=>{$(id).textContent=t;};
+const attr=(id,k,v)=>$(id).setAttribute(k,String(v));
+const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
+const lowU=1.3225272100229757, highU=4.723694565374472;
+const budgets=["1/20","1/10","1/4","32/77","1/2","3/4","9/10","1"];
+let mode="fixed", offer=NaN, lastCurve=NaN;
+function readNumber(id){
+  const parts=$(id).value.normalize("NFKC").trim().split("/");
+  if(parts.length>2)return NaN;
+  const nums=[];
+  for(const raw of parts){
+    const s=raw.trim();
+    if(!/^\+?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s))return NaN;
+    const value=Number(s);
+    if(!Number.isFinite(value)||(value===0&&/[1-9]/.test(s.split(/[eE]/)[0])))return NaN;
+    nums.push(value);
+  }
+  const x=nums[0]/(nums[1]??1);
+  return Number.isFinite(x)&&(x>0||nums[0]===0)?x:NaN;
+}
+function fmt(x,n=6){
+  if(x===0)return "0";
+  if(x<10**(-n)||x>=1e7)return x.toExponential(4);
+  return x.toFixed(n).replace(/\.?0+$/,"");
+}
+const pct=x=>x>0&&x<.000001?"<0.0001%":(x*100).toFixed(4)+"%";
+const closeTo=(a,b)=>Math.abs(a-b)<=2e-13*Math.max(a,b);
+function params(u){
+  // Retain both tails without a near-equal subtraction.
+  const root=Math.sqrt(u), z=Math.PI/root;
+  let e,f;
+  if(u<2){
+    const arc=Math.PI*(u-1)/(root*(root+1));
+    e=((u-1)/u+(1+1/u)*Math.sin(arc)/z)/2;
+    f=1-e;
+  }else{
+    const t=z*z;
+    const tail=z<.05?t*(1/6-t*(1/120-t*(1/5040-t/362880))):1-Math.sin(z)/z;
+    f=(1+1/u)*tail/2;
+    e=1-f;
+  }
+  const r=Math.sqrt(e), a=e<=1/9?2*r/(4-3*r):2*r/3;
+  const b=4*e/(5-3*e+Math.sqrt(f*(25-9*e)));
+  const k0=Math.max(a,b), m1=e*(4+6*k0)/(10-k0);
+  return {u,e,f,a,b,m1,end:2*e};
+}
+function cost(a,k){return k>=2*a?a:k*(10*a-k)/(4*a+6*k);}
+function fixedPlan(P,m){
+  const {u,e,f,a,b,m1,end}=P;
+  let k=0,q=0,stage=0;
+  if(m>0){
+    if(m>=end||closeTo(m,end)){stage=4;k=2;q=e;}
+    else if((a<b||closeTo(a,b))&&(m>=a||closeTo(m,a))&&(m<=b||closeTo(m,b))){
+      stage=2;k=m;q=1;
+    }else if(m<=Math.min(a,m1)){stage=1;k=a;q=m/a;}
+    else{stage=3;k=(10*m-4*e)/(m+6*e);q=Math.min(1,m/k);}
+  }
+  const v=q*cost(e,k), w=q*cost(1,k);
+  const diff=k<=2*e?16*f*k*k/((2+3*k)*(2*e+3*k)):f-(2-k)**2/(4+6*k);
+  return {u,e,k,q,rest:stage===4?f:1-q,stage,v,w,value:clamp(q*diff,0,.25)};
+}
+function joint(m,findU=true){
+  if(m===0)return {u:null,e:null,k:0,q:0,v:0,w:0,value:0,stage:0};
+  const x=Math.min(1,m);
+  const k=x===1?2:(30*x+8*Math.sqrt(x)*Math.sqrt(5*(2+3*x)))/(32+3*x);
+  const q=x/k,e=x*(10-k)/(4+6*k);
+  let u=null;
+  if(findU){
+    let lo=1,hi=2;
+    for(let i=0;i<60;i++){
+      const mid=(lo+hi)/2;
+      if(params(mid).e<e)lo=mid;else hi=mid;
+    }
+    u=(lo+hi)/2;
+  }
+  return {u,e,k,q,v:q*e,w:e,value:e*(1-q),stage:x===1?4:3};
+}
+function curve(fn){
+  let path="";
+  for(let i=0;i<=500;i++){
+    const y=250-1000*fn(i/250);
+    path+=(i===0?"M":"L")+(2*i)+" "+y.toFixed(6);
+  }
+  return path;
+}
+function pointer(id,m,v){
+  $(id).hidden=false;
+  $(id).style.left=Math.min(2,m)*50+"%";
+  $(id).style.top=(100-400*v)+"%";
+}
+function describe(P){
+  const {a,b,m1,end}=P;
+  put("regime","先保持短块长度尺度不变，随预算扩大覆盖范围。第一段止于 m ≈ "+fmt(Math.min(a,m1))+
+    "。从 m ≈ "+fmt(m1)+" 起，短块逐渐变短。到 m ≈ "+fmt(end)+"，当前大块比下的上限 "+pct(P.e*P.f)+" 已经达到。");
+  put("uniform",closeTo(a,b)?"只有在 m ≈ "+fmt(a)+" 的正预算点，最优方案才是近等分。":
+    a<b?"中间还有一段近等分区间。m 约在 "+fmt(a)+" 到 "+fmt(b)+" 之间时，小侧所有地址都分成近等长块。":
+    "当前 u 下，所有正预算的最优方案都需要长短搭配。");
+}
+function detail(s,m,benefit){
+  const {q,k,e,u,stage,value,v,w}=s;
+  const zero=m===0;
+  put("recipe",mode==="free"&&!zero?"最优 u ≈ "+ratioText(u,e):"当前分块方案");
+  put("stage",["只有长块","扩大短块覆盖","小侧近等分","逐步缩短块长","已达上限"][stage]);
+  put("q",pct(q));
+  $("shortBar").style.width=100*q+"%";
+  put("split",zero?"可以只用两个近等长的大组，块数与 √S 的比值趋于零。":
+    stage===2?"把小侧全部地址均分，块长相差不超过一个地址。":
+    "绿色表示短块覆盖的地址，剩余 "+pct(s.rest??(1-q))+" 的地址合成一个长块。");
+  put("k",zero?"—":fmt(k,8));
+  put("length",zero?"—":fmt(1/(C*k))+" × √S");
+  put("blocks",zero?"0":fmt(q*k*C)+" × √S");
+  put("spent",fmt(q*k,8));
+  put("action",zero?"零预算指块数相对 √S 可忽略，此时优势比例为零。":
+    stage===2?"这时不必另留长块。把短块总数取整即可。":
+    stage===4?"这里给出一种达到上限的方案。继续增加预算，档位比例不再提高。":
+    "先按地址占比划出短块组，再在组内尽量均分。短块的尺度 k 越大，每块越短。");
+  put("share",pct(value));
+  let digits=6;
+  const hi=Math.min(w,e??0);
+  while(digits<12 && hi.toFixed(digits)===v.toFixed(digits))digits++;
+  put("interval",zero?"没有正宽度区间":hi.toFixed(digits)===v.toFixed(digits)?
+    "区间极窄，宽度约 "+value.toExponential(4):v.toFixed(digits)+" < θ < "+hi.toFixed(digits));
+  $("window").style.left=(100*v)+"%";
+  $("window").style.width=(100*value)+"%";
+  put("v",fmt(v,8));put("w",fmt(w,8));put("e",e===null?"任意":fmt(e,8));
+  put("compare",zero?"两个报块临界值都为零，因此没有区间。":
+    "下界取 v，上界取 w 与 e 中较小的一个。"+(benefit<5e-10?"当前 u 已在显示精度内达到总体上限。":
+    "若可重新选择 u，较原先的固定比方案最多多出 "+fmt(100*benefit,4)+" 个百分点。"));
+}
+function ratioText(u,e){
+  return e<5e-9?"1 + "+fmt(e,10):fmt(u,8);
+}
+function refresh(){
+  const u=readNumber("ratio"),m=readNumber("budget");
+  const validU=u>1, validM=m>=0;
+  $("ratioError").hidden=validU;$("budgetError").hidden=validM;
+  attr("ratio","aria-invalid",!validU);attr("budget","aria-invalid",!validM);
+  const P=validU?params(u):null;
+  if(validU){
+    if(lastCurve!==u){
+      const path=curve(z=>fixedPlan(P,z).value);
+      attr("fixedPath","d",path);
+      attr("shade","d",path+"L1000 250L0 250Z");
+      lastCurve=u;
+    }
+    describe(P);
+  }else{
+    put("regime","请先输入有效的大块长度比。");put("uniform","");
+  }
+  for(const id of ["fixedPath","shade"])attr(id,"visibility",validU?"visible":"hidden");
+  $("dotFixed").hidden=true;$("dotFree").hidden=true;$("guide").hidden=true;
+  const ok=validU&&validM;
+  const free=validM?joint(m):null, fixed=ok?fixedPlan(P,m):null;
+  put("fixed",ok?pct(fixed.value):"—");put("free",validM?pct(free.value):"—");
+  put("fixedSub",validU?"该比例的上限 "+pct(P.e*P.f):"等待输入大块比");
+  put("freeSub",!validM?"等待输入预算":m===0?"任意 u 均可":"最优 u ≈ "+ratioText(free.u,free.e));
+  put("at",validM?"m = "+fmt(m,6)+(m>2?"，图中停在 2，已到上限":""):"请选择预算");
+  if(validM){
+    $("slider").value=String(Math.round(Math.min(m,2)*1000));
+    $("guide").hidden=false;$("guide").style.left=(Math.min(m,2)*50)+"%";
+    pointer("dotFree",m,free.value);
+    if(ok)pointer("dotFixed",m,fixed.value);
+  }
+  attr("pickFixed","aria-pressed",mode==="fixed");attr("pickFree","aria-pressed",mode==="free");
+  attr("low","aria-pressed",validU&&closeTo(u,lowU));attr("high","aria-pressed",validU&&closeTo(u,highU));
+  for(const [id,z] of [["mLow",.1],["mMiddle",.5],["mEven",2/3],["mTop",1]]){
+    attr(id,"aria-pressed",validM&&closeTo(m,z));
+  }
+  $("results").hidden=!ok;$("planError").hidden=ok;
+  if(ok)detail(mode==="free"?free:fixed,m,Math.max(0,free.value-fixed.value));
+  offer=validM&&m>0&&free.u>1?free.u:NaN;
+  $("useBest").disabled=!Number.isFinite(offer);
+  put("choice",!validM?"请先输入有效预算。":m===0?"预算为零时，任意大块比都能达到零上限。":
+    !Number.isFinite(offer)?"推荐比值与 1 的差小于输入精度。":"同一预算下，最优大块比约为 "+ratioText(free.u,free.e)+"，档位比例为 "+pct(free.value)+"。");
+}
+function selectBudget(s){
+  $("budget").value=String(s);
+  refresh();
+}
+function selectRatio(u){
+  $("ratio").value=String(u);mode="fixed";refresh();
+}
+function onClick(id,f){$(id).addEventListener("click",f);}
+$("ratio").addEventListener("input",()=>{mode="fixed";refresh();});
+$("budget").addEventListener("input",refresh);
+$("slider").addEventListener("input",()=>selectBudget(Number($("slider").value)/1000));
+$("chart").addEventListener("click",event=>{
+  const box=$("chart").getBoundingClientRect();
+  if(box.width>0)selectBudget(Math.round(2000*clamp((event.clientX-box.left)/box.width,0,1))/1000);
+});
+onClick("low",()=>selectRatio(lowU));onClick("high",()=>selectRatio(highU));
+onClick("reset",()=>{$("budget").value="1/2";selectRatio(lowU);});
+onClick("useBest",()=>{if(Number.isFinite(offer))selectRatio(offer);});
+onClick("pickFixed",()=>{mode="fixed";refresh();});
+onClick("pickFree",()=>{mode="free";refresh();});
+for(const [id,m] of [["mLow","1/10"],["mMiddle","1/2"],["mEven","2/3"],["mTop","1"]]){
+  onClick(id,()=>selectBudget(m));
+}
+budgets.forEach((m,i)=>onClick("row"+i,()=>{
+  if(!(readNumber("ratio")>1))$("ratio").value=String(lowU);
+  mode="free";
+  selectBudget(m);
+  $("choose").scrollIntoView({block:"start"});
+  $("budget").focus({preventScroll:true});
+}));
+attr("freePath","d",curve(m=>joint(m,false).value));
+refresh();
+</script>
+</body>
+</html>

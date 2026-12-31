@@ -1,0 +1,1087 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=21mm,right=21mm,top=21mm,bottom=20mm,headheight=15pt]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,xcolor,fancyhdr,hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\definecolor{ink}{HTML}{163148}
+\definecolor{accent}{HTML}{006961}
+\definecolor{graytext}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={Clean inversion and complex conjugation with finite gate libraries},pdfsubject={Local research draft}}
+\font\cn="[localcn.ttc]" at 10.3pt
+\font\cnsmall="[localcn.ttc]" at 8.8pt
+\font\ctiny="[localcn.ttc]" at 8pt
+\font\cb="[localbd.ttc]" at 10.3pt
+\font\cc="[localbd.ttc]" at 13pt
+\font\ct="[localbd.ttc]" at 18pt
+\font\cf="[localbd.ttc]" at 23pt
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 0.45pt minus 0.08pt
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\currentchapter}{研究摘要}
+\fancyhead[L]{\cnsmall\color{accent} 量子查询复杂度 \quad / \quad 未知门的反演与复共轭}
+\fancyhead[R]{\cnsmall\color{graytext}\currentchapter}
+\fancyfoot[L]{\cnsmall\color{graytext} 2026 年 12 月 30 日 \qquad 本地研究稿 \enspace / \enspace 未经独立同行复核}
+\fancyfoot[R]{\cb\color{accent}\thepage}
+\setlength{\parskip}{3.5pt plus 1.2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.2}
+\raggedbottom
+\newcommand{\sect}[1]{\par\addvspace{7pt}\penalty-200{\color{accent}\cc #1\par}\nobreak\smallskip\nobreak}
+\newcommand{\page}[3]{\clearpage\renewcommand{\currentchapter}{#1\quad #2}\pdfbookmark[1]{#1 #2}{ch#1}{\cb\color{accent} #1\quad #2\par}\medskip{\ct #3}\par\bigskip}
+\newcommand{\badge}[1]{{\cb\color{accent}#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\A}{\mathrm A}
+\newcommand{\B}{\mathrm B}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\qcc}[1]{\text{\cn #1}}
+\allowdisplaybreaks[2]
+\clubpenalty=7000
+\widowpenalty=7000
+\hypersetup{unicode=true}\newcommand{\rank}{\operatorname{rank}}\newcommand{\minor}[1]{\par\addvspace{4pt}{\cb\color{accent}#1\par}\nobreak}
+\DeclareFontShape{OML}{cmm}{m}{it}{<->cmmi10}{}
+\DeclareFontShape{OMS}{cmsy}{m}{n}{<->cmsy10}{}
+\setcounter{MaxMatrixCols}{16}\begin{document}
+\color{ink}\cn\baselineskip=16pt
+\abovedisplayskip=6pt plus 2pt minus 2pt\belowdisplayskip=6pt plus 2pt minus 2pt
+\abovedisplayshortskip=3pt plus 1pt\belowdisplayshortskip=4pt plus 1pt
+
+
+
+\vspace*{1mm}
+{\cb\color{accent} 量子查询复杂度 \quad / \quad 精确计算 \quad / \quad 第三十九卷}\par
+\vspace{7mm}
+{\cf 逆转未知量子门需要多少次正向调用}\par
+\medskip
+{\cc\color{accent} 单比特反演、多比特复共轭与有理门综合}\par
+\bigskip
+一个未知的单比特门只能正向使用。要把它对任意数据的作用精确撤销，且所有辅助位都回到零，允许任意已知操作时需要五次。若已知操作只有 \(X,\mathrm{CX},\mathrm{CCX},H\otimes H\)，本卷得到的最少次数是七次。\par
+\sect{决定次数的是哪些概率能精确制备}
+固定电路可以另有有限多个辅助门。下表中的 \(1/p\) 指从全零状态出发，能让某一组计算基结果的概率之和恰为 \(1/p\)。只统计对未知门的原样正向调用。\par
+\medskip
+{\cnsmall\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}\toprule
+操作 & 需要能精确制备的概率 & 条件满足 & 条件不满足\\\midrule
+单比特逆门 \(U^\dagger\) & \(1/3\) & 5 次 & 7 次\\
+两比特复共轭 \(\overline U\) & \(1/3\) & 3 次 & 7 次\\
+三比特复共轭 \(\overline U\) & \(1/3,1/5,1/7\) & 7 次 & 15 次\\
+\(d=2^h\) 维复共轭 & 每个奇素数 \(p<d\) 的 \(1/p\) & \(d-1\) 次 & \(2d-1\) 次\\\bottomrule
+\end{tabular*}}\par
+\medskip
+多比特的逆门还要处理转置。本卷在基础四门下给出少于 \(\pi d^2+2d\) 次的清洁构造，其最优次数仍未确定。这里的二次上界只计未知门调用，固定操作可能非常多。\par
+\sect{怎样复核}
+\hyperlink{part1}{第 1 章}给出七次电路及逐门验证。\hyperlink{part2}{第 2 章}证明所有五次电路都受到同一个奇分母限制。\hyperlink{part3}{第 3 章}和\hyperlink{part4}{第 4 章}从复共轭构造多比特反演。\par
+\hyperlink{part5}{第 5 章}把概率制备转成有理门综合。\hyperlink{part6}{第 6 章}证明复共轭下界。\hyperlink{part7}{第 7 章}汇总分类。\hyperlink{part8}{第 8 章}和\hyperlink{part9}{第 9 章}给出布尔查询的应用及八个局域门的具体实例。\par
+\vfill
+{\cnsmall\color{graytext} RuoyuLiu。\\
+本地理论研究稿，未经独立同行评审或硬件验证，未对外发布。}\par
+\page{01}{七次构造}{用七次正向调用精确实现单比特逆门}\hypertarget{part1}{}
+\sect{1. 结论和文献边界}
+设 \(U\) 是任意未知的单比特酉矩阵。一次正向调用表示在数据位上原样作用 \(U\)。不给受控 \(U\)，不给 \(U^\dagger\)，也不给含 \(U\) 信息的初态。固定门库为\par
+\[
+ \mathcal G=\{X,\mathrm{CX},\mathrm{CCX},K\},\qquad
+ K=H\otimes H=\frac12
+ \begin{pmatrix}
+ 1&1&1&1\\1&-1&1&-1\\1&1&-1&-1\\1&-1&-1&1
+ \end{pmatrix}.
+\]
+\badge{定理。} 存在一个与 \(U\) 条目无关的固定电路，使用七次正向调用、一个数据位和十六个辅助位，使\par
+\[
+ |0^{16}\rangle|\psi\rangle\ \longmapsto\
+ |0^{16}\rangle\,(\det U)^4U^\dagger|\psi\rangle .                \tag{1}
+\]
+所有辅助位从零开始，全部回到零。没有中途测量，没有概率性重试。任意参考系统与数据位的纠缠都被保留。实际验证的是更强的形式多项式恒等式，见第 7 节。\par
+\badge{已有工作。} \href{https://arxiv.org/pdf/2209.02907\#page=4}{Yoshida、Soeda、Murao，PRL 131, 120602 (2023)，第 4 页}给出未知单比特酉门的四次确定性精确反演，并说明第五次可清掉依赖输入门的辅助态。其\href{https://arxiv.org/pdf/2209.02907\#page=9}{补充材料图 S2、式 S18}列出的 Clebsch--Gordan 变换使用角度 \(2\arccos\sqrt{2/3}\)。\href{https://www.nature.com/articles/s41534-025-00979-1}{Mo 等，npj Quantum Information 11, 32 (2025)}进一步简化电路。\href{https://arxiv.org/pdf/2403.03761\#page=12}{其图 S4 和式 S2--S16}给出 Pauli 共轭求和关系和三项等幅态的制备。另见 \href{https://arxiv.org/pdf/2403.04704\#page=13}{Chen 等，附录 A 式 A.71--A.72}中以固定门制备正交补方向的构造。\par
+从计算基开始，单独使用 \(\mathcal G\) 的坐标都在 \(D=\mathbb Z[1/2]\) 中，计算基概率也在 \(D\) 中。给定角度的旋转及三项等幅态均可产生概率 \(1/3\)，故这些指定部件不能由该固定库直接精确替换。这不排除把已有完整协议重新编译成更短的四门电路。\par
+\badge{本稿的具体工作。} 沿用 Pauli 共轭求和的思想，改用整数重数和二进有理振幅安排三轮成对调用，给出从每个分支到四种局域门的显式编译。检索上述文章和相关未知单比特反演文献时，未发现直接给出这一固定库编译的文献。一般门模型的最优次数已有\href{https://arxiv.org/abs/2612.44117}{单独研究}。本章给出四门上界，\hyperlink{part2}{五次下界}另证本模型的七次最优性。\par
+\sect{2. 第一次调用产生四个伴随矩阵}
+这里的 \(\operatorname{adj}\) 表示经典伴随矩阵，即代数余子式矩阵的转置，区别于共轭转置 \({}^\dagger\)。令\par
+\[
+ \delta=\det U,\qquad
+ P_j=X^{j\bmod2} Z^{\lfloor j/2\rfloor},\quad
+ U_j=P_jUP_j^\top,\quad A_j=\operatorname{adj}(U_j),
+ \qquad 0\le j<4 .
+\]
+所以 \(P_j\) 依次是 \(I,X,Z,XZ\)，都是实符号置换。尤其在 \(j=3\) 时要使用 \(P_3^\top=ZX\)。我们把一条分支的振幅直接记成作用在数据输入上的矩阵，省略共同右乘的 \(|\psi\rangle\)。\par
+写\par
+\[
+ \mathcal D_U=\bigoplus_{j=0}^3 U_j,\qquad
+ O=J_4/2-I_4,\quad S=\operatorname{diag}(-1,1,1,1),
+\]
+其中 \(J_4\) 是全一矩阵。一个四元组上操作 \(\mathcal D_U\) 时，先按分支作用 \(P_j^\top\)，统一调用一次 \(U\)，再按分支作用 \(P_j\)。有许多组时仍只调用一次 \(U\)。分支编号是量子寄存器的一部分，不作测量。固定操作可用\par
+\[
+        O=K\operatorname{diag}(1,-1,-1,-1)K .
+\]
+按列堆叠四个矩阵，得到\par
+\[
+                     O(U_j)_{j=0}^3=(A_j)_{j=0}^3 .                \tag{2}
+\]
+事实上 \(\sum_jU_j=2\operatorname{tr}(U)I_2\)，且 \(\operatorname{adj}(V)=\operatorname{tr}(V)I_2-V\) 对每个二阶矩阵都成立。用 \(K\) 将前四个分支制成等幅，再施 \(\mathcal D_U\) 和 \(O\)，便得到这四个分支的 \(A_j/2\)。目标是最后只剩类型 \(A_0\)。\par
+\sect{3. 每增加两次调用的恒等式}
+假设现有各分支的矩阵形如 \(xA_j\)，允许所有分支还共同乘有 \(\delta^h\)。先暂时略去该共同因子。从各分支中取四条，按下表准备下一步。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}\toprule
+组内位置 & 来源 & 本轮第一次调用用哪个共轭 & 调用及共轭之后\\ \midrule
+0 & \(aA_\ell\)，\(\ell\) 任意 & \(U_\ell\) & \(a\delta I_2\)\\ 
+1 & \(bA_0\) & \(U_1\) & \(bU_1A_0\)\\ 
+2 & \(bA_0\) & \(U_2\) & \(bU_2A_0\)\\ 
+3 & \(bA_0\) & \(U_3\) & \(bU_3A_0\)\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+允许 \(a,b\) 为零。记这列结果为 \(T(a,b)\)。随后依次作用 \(O,\mathcal D_U,S,O\)，中间的 \(\mathcal D_U\) 使用本轮第二次调用，得到\par
+\[
+ OS\mathcal D_U O\,T(a,b)
+   =\frac{\delta}{2}
+      \begin{pmatrix}(a+3b)A_0\\(a-b)A_1\\(a-b)A_2\\(a-b)A_3\end{pmatrix}.
+                                                                    \tag{3}
+\]
+证明只需把 \(T(a,b)\) 写成\par
+\[
+                  b(U_j A_0)_{j=0}^3+(a-b)\delta e_0 I_2 .
+\]
+第一部分由式 (2) 和 \(U_jA_j=\delta I_2\)，经过 \(O,\mathcal D_U\) 后每个分量均为 \(b\delta A_0\)。又 \(OS\mathbf{1}=2e_0\)，故其最终贡献只在第 0 个位置，为 \(2b\delta A_0\)。第二部分用 \(Oe_0=S\mathbf{1}/2\)，再施 \(\mathcal D_U,S,O\)，恰为 \((a-b)\delta(A_j)_j/2\)。相加即得。\par
+因而每组的系数变换为\par
+\[
+       (a,b,b,b)\longmapsto
+       \big((a+3b)/2,(a-b)/2,(a-b)/2,(a-b)/2\big).
+\]
+两边的平方和均为 \(a^2+3b^2\)。当 \(a=b\) 时，三个非目标分量恰好同时消失。每完成一轮，之前略去的共同因子由 \(\delta^h\) 变为 \(\delta^{h+1}\)。\par
+\sect{4. 三轮的全部系数与坐标}
+八位分支寄存器的编号为 \(0,\ldots,255\)，组号 \(g=0,\ldots,63\)，组内位置 \(j=0,1,2,3\)，分支号 \(4g+j\)。每轮结束时，非零分支在位置 \(j\) 的类型恰为 \(A_j\)。重排期间类型跟着原分支移动，不能仅凭新位置认定类型。\par
+\minor{4.1 先把每轮的数值给全}
+每轮开始只在 \(A_0\) 型分支及空位上做等幅化，其余不动。表中的 \(d\) 是本轮共同分母，输入 \(a,b\) 都以分子列出。未列出的组全部为零。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llllll@{}}\toprule
+轮 & 调用编号 & \(d\) & \(A_0\) 等幅化后 & 组号 \(g\) & \((da,db)\)\\ \midrule
+1 & 2、3 & 4 & 4 条 \(1/4\) & 0 & (2,1)\\ 
+ &  &  &  & 1--2 & (2,0)\\ 
+ &  &  &  & 3 & (1,0)\\ 
+2 & 4、5 & 8 & 34 条 \(1/8\) & 0--5 & (2,1)\\ 
+ &  &  &  & 6--10 & (1,1)\\ 
+ &  &  &  & 11--12 & (1,0)\\ 
+3 & 6、7 & 16 & 232 条 \(1/16\) & 0--63 & (1,1)\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+以下的 \(m\times x\) 表示有 \(m\) 条系数为 \(x\) 的分支。把上表代入式 (3)，得到\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}\toprule
+已调用次数 & 共同因子 & \(A_0\) 型的系数 & 其余三型合计\\ \midrule
+1 & 1 & \(1/2\) & \(3\times1/2\)\\ 
+3 & \(\delta\) & \(5/8,\ 2\times1/4,\ 1/8\) & \(6\times1/8,\ 6\times1/4\)\\ 
+5 & \(\delta^2\) & \(6\times5/16,\ 5\times1/4,\ 2\times1/16\) & \(24\times1/16\)\\ 
+7 & \(\delta^3\) & \(64\times1/8\) & 无\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+第七次调用及末端固定操作完成后，只有编号 \(4g\) 的 64 个分支非零，均为 \(\delta^3 A_0/8\)。低两位已经为零。在高六位上作三个双 Hadamard，得到唯一一个分支 0，系数矩阵为 \(\delta^3 A_0\)。\par
+\minor{4.2 等幅化不需要三项等幅态}
+以下等式中的整数均按同一个固定分母解释。只用指定四坐标上的 \(K\) 与翻号即可。\par
+\[
+ \begin{aligned}
+ K(2v,0,0,0)^\top&=(v,v,v,v)^\top,\\
+ K(v,v,1,1)^\top&=(v+1,0,v-1,0)^\top,\\
+ K(5,2,2,-1)^\top&=(4,3,3,0)^\top .
+ \end{aligned}                                                       \tag{4}
+\]
+第一轮将一个 \(2/4\) 拆成四个 \(1/4\)。第二轮先把分支 12 翻号，在分支 \(0,4,8,12\) 上用第三式。将 4 拆成 16 个 1，再把两个 3 与两个 1 按第二式变成 4 和 2，全部拆完便有 \(16-2+16+4=34\) 个 1。\par
+第三轮在分母 16 下有六个 5、五个 4 和两个 1。先拆 4，每对 5 配两个 1 变成 6 和 4，6 拆成四个 3。每对 3 再与两个 1 化为 4 和 2，继续拆完。平方和给出 \(6\cdot25+5\cdot16+2=232\) 个 1。全过程只在 \(A_0\) 型和空位中进行，故未混合不同的数据矩阵。\par
+实现时每一步先处理最大非零偶数，将它与三个空位按第一式拆开。没有非零偶数时，取最大的大于 1 的奇数两份和两个 1，按第二式处理。同值坐标总取编号最小者，每次拆偶数时可用空位不会不足，因为相同平方和若拆成全 1 仍能装下。两轮中处理奇数时所需的 1 已由先拆完 4 保证。\par
+\minor{4.3 每个分支的来源和前后操作}
+以下三行用闭区间简记连续编号，按书写顺序排列。每轮等幅化后记 \(E\) 为 \(A_0\) 分支的升序编号表，\(F\) 为其余所有非零分支按系数从大到小、同值时按原编号升序的表。下标从 0 开始。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}\toprule
+轮 & \(E\) & \(F\) & 用于 \(b\) 的组数 \(m\)\\ \midrule
+1 & \(0,4,5,6\) & \(1,2,3\) & 1\\ 
+2 & \(0,4,8,12,[16,45]\) & \(5,6,7,9,10,11,1,2,3,13,14,15\) & 11\\ 
+3 & \([0,255]\) 中去掉右列后的升序表 & \((4i+1,4i+2,4i+3)\)，依次取 \(i=0,1,2,3,4,5,11,12\) & 64\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+这是式 (4) 按上述取位规则运行后的列表。由它确定 256 个位置的完整置换和两个调用的操作。\par
+1. 拼接 \(R=F\Vert E[3m:]\)，其中后一项保留从下标 \(3m\) 起的尾部。对 \(0\le g<|R|\)，把 \(R[g]\) 放在位置 \(4g\)。其共轭编号 \(\ell_g\) 在 \(g<|F|\) 时为 \(R[g]\bmod4\)，否则为 0。\par
+2. 对 \(0\le g<m,\ 1\le j\le3\)，把 \(E[3g+j-1]\) 放在位置 \(4g+j\)。剩余空位按来源和目的编号各自递增一一匹配，对全空组取 \(\ell_g=0\)。\par
+3. 本轮第一次调用，在位置 \(4g+j\) 使用编号 \(k=\ell_g\)（若 \(j=0\)）或 \(k=j\)（若 \(j\ne0\)）。按 \(k\) 的低位控制数据 \(X\)，再按高位控制数据 \(Z\)。所有分支共同正向调用 \(U\) 一次，之后反序作用这两层控制，净效果为 \(U_k\)。\par
+4. 对每组施 \(O\)。本轮第二次调用时，所有位置 \(4g+j\) 统一按 \(k=j\) 使用第 3 步的前后控制。再对每组施 \(S\)、\(O\)，完成式 (3)。\par
+例如第一轮组 0 的来源为 \(1,0,4,5\)，第一次共轭编号为 \(1,1,2,3\)，第二次为 \(0,1,2,3\)。第三轮末组的来源为 \(255,213,214,215\)，两次共轭编号都是 \(0,1,2,3\)。这些控制仅根据已知的分支地址，完全不依赖 \(U\) 或中途测量。\par
+\sect{5. 十六个辅助位和四种局域门}
+为明确本稿用到的固定门，在此列出二进有理综合的相关局域实现，并在程序中展开执行。编号 0 至 7 是分支寄存器，最低位为 0。数据位编号 8。编号 9 至 15 用于计算相等条件，编号 16 为临时伴随位。未提及的位均作恒等。\par
+{\color{accent}\(\bullet\)} 对任意指定若干个分支位，检验其是否与给定模式相等。把其中应为零的位用 \(X\) 翻转，再用连串 \(\mathrm{CCX}\) 把逻辑与逐步写入干净工作位。至多八位的检验使用七个工作位。完成受控操作后逆序撤销检验，所有检验位复原。\par
+{\color{accent}\(\bullet\)} \(Z\)、\(\mathrm{CZ}\)、\(\mathrm{CCZ}\) 都可由 \(X\)、\(\mathrm{CX}\)、\(\mathrm{CCX}\) 分别得到。在目标位和第 16 位上同时作用 \(K\)，执行原门，再作用 \(K\)。伴随位上净效果为恒等。单坐标翻号可先检验完整地址再在检验标志上施 \(Z\)。对上节的编号 \(k\)，先用低两位作默认控制，只有 \(j=0\) 且 \(\ell_g\ne0\) 的位置需额外按相等检验补上控制。\par
+{\color{accent}\(\bullet\)} 交换两个指定分支，选它们相异的最低位，用该位控制翻转其余相异位。这样两串只剩选定位不同。检验其他七位的共同模式，受控翻转选定位，再反算检验和前置翻转。任意已知分支置换可以用这些交换依次就位。\par
+{\color{accent}\(\bullet\)} 对四个指定有序坐标作 \(K\)，先把它们依次送到 \(0,1,2,3\)，检验高六位为零，受控在低两位上作用 \(K\)，再撤销检验和置换。令 \(D_2=\mathrm{CZ}\)，\(P\) 为两位交换。直接相乘可得\par
+\[
+                         K=P D_2 K D_2 K D_2 .                      \tag{5}
+\]
+只给右边的 \(P\) 与三个 \(D_2\) 加控制。控制为零时只剩 \(K^2=I\)。受控交换由两个 \(\mathrm{CX}_{a\to b}\) 夹住一个 \(\mathrm{CCX}_{f,b\to a}\) 完成，\(f\) 是控制位。受控 \(D_2\) 即上面的 \(\mathrm{CCZ}\)。\par
+{\color{accent}\(\bullet\)} 同时在所有组中操作 \(O\) 时，对低两位施 \(K\)、两个单比特 \(Z\) 和一个 \(\mathrm{CZ}\)、再施 \(K\)。操作 \(S\) 时将低两位都翻转，施 \(\mathrm{CZ}\)，再翻回。\par
+因此每个固定模块都清掉工作位，而且全电路从不需要控制未知门的调用。第 4 节的末端 Walsh 变换再清掉八位分支寄存器。\par
+\sect{6. 整体相位与逆向制备}
+对任意二阶复矩阵 \(U\)，上述运算按形式多项式得到\par
+\[
+                 (\det U)^3\operatorname{adj}(U).                  \tag{6}
+\]
+若 \(U\) 酉，则 \(\operatorname{adj}(U)=(\det U)U^\dagger\)，得到式 (1)。若物理代表元改为 \(e^{\mathrm i\theta}U\)，式 (6) 整体乘 \(e^{7\mathrm i\theta}\)，正好等于电路中七次正向调用给出的总相位。所有数据输入共用这个相位，故结论可直接张量任意参考系统上的恒等操作。\par
+若已知制备电路 \(V\) 由四门和若干额外单比特门组成，逆序书写其门，并把每个额外门的逆替换为上述完整子电路，可在辅助位归零时实现 \(\widetilde V^{-1}=\xi V^\dagger\)，其中 \(\xi\) 是每次额外门出现时的行列式四次方之积，\(|\xi|=1\)。用它替换一个固定电路中全寄存器上的反向制备，只产生共同相位。例如在先制备、再按标签操作、最后反向制备的电路中，所有标签同时经过同一个反向制备。若只在相干分支的一部分替换 \(V^\dagger\)，这个相位可能成为相对相位，不能直接略去。本定理也未给出未知多比特门的逆。\par
+\sect{7. 逐门符号复算}
+核验程序仅依赖 Python 标准库。运行 python verify\_synthesis\_seven.py 即可。程序将初态写为\par
+\[
+        |0^{16}\rangle(v_0|0\rangle+v_1|1\rangle),\qquad
+        U=\begin{pmatrix}a&b\\c&d\end{pmatrix}.
+\]
+六个变量彼此独立，所有坐标都是有理系数多项式。每个固定门均展开为 \(X,\mathrm{CX},\mathrm{CCX},K\) 之一，程序在完整的 17 位稀疏态上逐门更新，不在中途丢弃非零坐标。每次 \(U\) 直接对数据位的两个振幅应用 \((x,y)\mapsto(ax+by,cx+dy)\)。没有假设 \(\det U=1\)，也没有把任何门替换成数值近似。\par
+核验器逐次比较初次调用、每轮等幅化及每次调用连同规定后处理的全部非零坐标，并检查零坐标未出现额外振幅。最后要求精确留下\par
+\[
+              (ad-bc)^3
+              \begin{pmatrix}d v_0-b v_1\\-c v_0+a v_1\end{pmatrix}
+\]
+且只有辅助位全零的两个基坐标可非零。这是两个输入基列同时成立的形式恒等式。使用次数如下，数值对应当前直接编译，不作最优性主张。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllllll@{}}\toprule
+门 & \(X\) & \(\mathrm{CX}\) & \(\mathrm{CCX}\) & \(K\) & \(U\) & 合计\\ \midrule
+次数 & 12,991 & 6,543 & 15,870 & 1,016 & 7 & 36,427\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+可选参数 --routing 打印三轮全部 192 个四元组的目的编号、来源编号、第一次共轭编号及 \(a,b\)。第二次共轭编号总为 \(0,1,2,3\)。--branches 输出七次未知门调用紧邻前后的每个分支的两个完整振幅，包括零分支。--gates 按执行顺序输出每个局域门及所用位编号。参数可合用，程序本身不写文件。\par
+\sect{8. 为什么本规格中多用一轮}
+对于第 3 节这种成组变换，若从初次调用后的四条等幅支路开始，只再用两轮，并要求每轮所有支路都按表中方式分配，且最后消去全部非目标型，二进有理系数不能满足要求。这里仅允许在同一类型内部混合分支，再按类型送入表中的指定位置。\par
+确实，每次将所有组的参数记为向量 \(a,b\)，总质量为 \(\|a\|^2+3\|b\|^2=1\)。最后一轮必须 \(a=b\)，所以这轮至少需要 \(3/4\) 的目标型质量供应三元组。第一轮开始时只有 \(1/4\) 目标型质量，故 \(B=\|b\|^2\le1/12\)。因为 \(B\in D\)，严格有 \(B<1/12\)。第一轮结束时的非目标型质量由式 (3) 至少为\par
+\[
+     \tfrac34\|a-b\|^2\ \ge\
+     \tfrac34\big(\sqrt{1-3B}-\sqrt B\big)^2>\tfrac14 .
+\]
+所以第一轮不能为最后一轮留下足够的目标型质量。这解释了本构造增加一轮的原因。跨类型混合或其他调用结构不受这个局部下界约束。\par
+\page{02}{五次下界}{单比特未知门的清洁反演为什么不能只用五次}\hypertarget{part2}{}
+\sect{1. 门、调用方式和结论}
+令 \(D=\mathbb Z[1/2]\)，固定门为 \(X,\mathrm{CX},\mathrm{CCX},H\otimes H\)。给定任意未知的单比特酉 \(U\)，只能正向原样调用。允许任意有限个初始化为零的辅助位。先考虑由固定酉与固定次数的调用交错组成的电路，要求对每个 \(U\) 及每个数据输入 \(\psi\)，输出为\par
+\[
+             |0\cdots0\rangle\,\lambda(U) U^\dagger|\psi\rangle,
+             \qquad |\lambda(U)|=1.
+\]
+\badge{定理。} 在这一模型中，精确反演的最小调用次数为七。五次不可能性的证明允许把每个固定操作放宽到任意有限维、坐标属于 \(D\) 的实正交矩阵，不限制工作空间或不同分支之间怎样混合。带中途测量的范围见第 8 节。\par
+\hyperlink{part1}{七次构造}给出上界。下界只需要考察 \(U\in\mathrm{SU}(2)\)。以下把一个随门变化的态写成两列，分别对应数据输入的两个基态。每个辅助坐标对应一个 \(2\times2\) 切片，左侧作用在被查询位，右侧作用在数据输入列。对一族切片写 \(\operatorname{adj}\) 时，逐片取经典伴随。两阶经典伴随是线性映射。\par
+\sect{2. 整体相位和五次调用的中缝}
+在 \(\mathrm{SU}(2)\) 上，整体相位必为常数。取输出中辅助全零的两阶块 \(F(U)\)，则 \(\lambda(U)=\operatorname{tr}(UF(U))/2\) 是 \(U\) 条目的多项式。对任一满足 \(N^\dagger=-N,\ \operatorname{tr}N=0,\ N^2=-I\) 的矩阵 \(N\)，沿\par
+\[
+                         U=\cos\theta\,I+\sin\theta\,N
+\]
+限制，它是 \(e^{\mathrm i\theta}\) 的 Laurent 多项式。模恒等于一迫使仅有一个非零项，否则最大与最小次数之差对应的模平方系数非零。次数随 \(N\) 不变，因为各 Fourier 系数连续、模只取零或一，而这些 \(N\) 构成连通的二球面。具体地，\(N\) 的首行为 \((\mathrm i a,b+\mathrm i c)\)，第二行为 \((-b+\mathrm i c,-\mathrm i a)\)，其中 \(a^2+b^2+c^2=1\)。换 \(N\) 为 \(-N\) 会反转次数，故次数为零。上述圆覆盖整个 \(\mathrm{SU}(2)\)，且都经过 \(I\)。因固定矩阵为实，常数是 \(\pm1\)，可以吸收进最终固定操作。\par
+设有五次调用。通过固定交换可令每次作用在同一物理位置。把中间第三次调用前的两列记为 \(A(U)\)，由前两次调用和相应的固定操作产生。另从末端的辅助全零及两个数据基态出发，按相反顺序撤销最后两个调用以及相应的固定操作，所得两列记为 \(B(V)\)，这里逆向所用的门变量是 \(V=U^\dagger\)。故在 \(\mathrm{SU}(2)\) 上\par
+\[
+                U A(U)=B(U^\dagger)U^\dagger,\qquad
+                B(U^\dagger)=U A(U)U.                              \tag{1}
+\]
+\(A,B\) 各自都是两次调用得到的等距，两列正交归一。各自的条目均为本方变量的二次齐次多项式。因为 \(U^\dagger=\operatorname{adj}U\) 在此群上成立，式 (1) 左式给出\par
+\[
+                 U A(U)=B(\operatorname{adj}U)\operatorname{adj}U   \tag{2}
+\]
+对任意复二阶矩阵成立。这里用到的延拓只涉及齐次多项式。将 \(U=\left(\begin{smallmatrix}a&b\\-\bar b&\bar a\end{smallmatrix}\right)\) 用 \(a,b\) 的四个实坐标表示，单位球面上的恒等式由齐次性推广到全部实坐标，再将四个坐标复化。此线性换元在复数域可逆。\par
+\sect{3. 二次多项式的常数部分和两个对称投影}
+令 \(a=\sqrt z\,e^{\mathrm i\alpha}\)，\(b=\sqrt{1-z}\,e^{\mathrm i\beta}\)，取 \(z\) 在 \([0,1]\) 均匀，两角各自在整圆上均匀，三者独立，用上节的矩阵规定 \(U\)。该分布在取逆下不变。定义\par
+\[
+ \langle F,G\rangle=\tfrac12\mathbb{E}\sum_\nu
+               \operatorname{tr}(F_\nu(U)^\dagger G_\nu(U)).
+\]
+此处及以下 \(\nu\) 表示辅助切片，常矩阵族也使用同一范数。特别地，\(\|A\|=\|B\|=1\)。普通有限数组逐项模平方和的平方根另记为 \(\|\cdot\|_F\)。\par
+令 \(\delta=\det U\)。任意二次齐次 \(F\) 可以唯一写成\par
+\[
+ F_{qi,\nu}(U)=\delta C_{qi,\nu}
+          +\sum_{r,h,s,t}T_{rh i;st q;\nu}\,U_{rs}U_{ht},            \tag{3}
+\]
+其中全部位下标取 \(0,1\)，\(T\) 对 \(r,h\) 对称、对 \(s,t\) 对称。确实，交换两个完整因子不影响系数表示，因而只需保留两对均对称及两对均反对称的部分。后者给出行列式。前者在代入 \(U=xy^\top\) 后，由二组二次多项式的系数唯一恢复。\par
+有\par
+\[
+                  C=\mathbb{E} F,\qquad
+                  \|F\|^2=\|C\|^2+\tfrac16\|T\|_F^2.              \tag{4}
+\]
+为核实系数，在对称二阶张量的标准正交基 \(00,(01+10)/\sqrt2,11\) 中，\(U^{\otimes2}\) 的对称块为\par
+\[
+ \begin{pmatrix}
+ a^2&\sqrt2 ab&b^2\\
+ -\sqrt2 a\bar b&|a|^2-|b|^2&\sqrt2 b\bar a\\
+ \bar b^2&-\sqrt2\bar a\bar b&\bar a^2
+ \end{pmatrix}.
+\]
+九个条目两两正交，均值为零，逐项模平方的均值均为 \(1/3\)。这由不同角频率及对 \(z\) 的一次积分直接得到。再乘内积的 \(1/2\) 得式 (4)。\par
+定义 \(L\) 将 \(T\) 的 \(r,h,i\) 三个指标全部对称化，即对六个置换取平均。定义 \(R\) 对 \(s,t,q\) 同样操作。两者都将式 (3) 中的常数部分置零。由式 (4)，两者是可交换的正交投影。代入 \(U=xy^\top\) 时，三种对称系数可分别由下式读出\par
+\[
+         F(xy^\top)x,\qquad y^\top F(xy^\top),\qquad
+                           y^\top F(xy^\top)x ,                    \tag{5}
+\]
+它们分别对应 \(L,R,LR\)，因为同一变量的各坐标相乘已自动对称化。这里用普通转置。特别地，式 (5) 中某式恒为零，等价于相应投影为零。\par
+\sect{4. 任意两次调用必须满足的能量不等式}
+对任一两次调用的电路 \(F\)，从固定的两列等距开始，令 \(c_F=\|\mathbb{E} F\|^2\)，\(e_F=\|LF\|^2\)。将证明\par
+\[
+                         c_F\ge \tfrac34-\tfrac98 e_F .             \tag{6}
+\]
+记第一次调用前的两列为 \(D_{s\mu,i}\)。用 \(W_1\) 表示第一次到第二次之间的固定等距，\(W_2\) 表示第二次后的固定等距。定义\par
+\[
+ H_{ri;st;\eta}=\sum_\mu (W_1)_{t\eta,r\mu}D_{s\mu,i},\qquad
+ Z_{rh i;st q;\nu}=\sum_\eta(W_2)_{q\nu,h\eta}H_{ri;st;\eta}.
+\]
+因而 \(F_{qi,\nu}(U)=\sum_{r,h,s,t}Z_{rh i;st q;\nu}U_{rs}U_{ht}\)。\(H\) 满足\par
+\[
+ \sum_{t,\eta}\overline{H_{ri;st;\eta}}H_{r'i';s't;\eta}
+          =\mathrm{1}_{r=r'}\sum_\mu\overline{D_{s\mu,i}}D_{s'\mu,i'} .
+\]
+令 \(P_\pm^{ab}\) 表示两个指标上的对称、反对称投影。于是 \(\|H\|_F^2=4\)，\(\|P_-^{ri} H\|_F^2=1\)。后一式是把 \(ri=01,10\) 两片之差除以 \(\sqrt2\)，这两片各有模平方和一，交叉内积为零。记\par
+\[
+ u=\tfrac14\|P_-^{ri}P_+^{st}H\|_F^2\le\tfrac14,\qquad
+ v=\tfrac14\|P_+^{ri}P_+^{st}H\|_F^2 .
+\]
+取 \(\epsilon_{01}=1,\ \epsilon_{10}=-1,\ \epsilon_{00}=\epsilon_{11}=0\)。由第 3 节的分布\par
+\[
+ \mathbb{E} (U_{rs}U_{ht})=\epsilon_{rh}\epsilon_{st}/2,\qquad
+ (\mathbb{E} F)_{qi,\nu}=\tfrac12\sum_{r,h,s,t,\eta}
+                   \epsilon_{rh}\epsilon_{st}(W_2)_{q\nu,h\eta}H_{ri;st;\eta}.
+\]
+对 \(q,\nu\) 求模平方和时，\(W_2\) 的列正交，再由 \(\sum_h\epsilon_{rh}\epsilon_{r'h}=\mathrm{1}_{r=r'}\) 和两位反对称单位向量 \(\epsilon/\sqrt2\)，得到\par
+\[
+                    c_F=\tfrac14\|P_-^{st}H\|_F^2=1-u-v .          \tag{7}
+\]
+式 (3) 的 \(T=P_+^{rh}P_+^{st}Z\)。三指标全对称投影记为 \(S_{rhi}\)。因 \(S_{rhi}P_+^{rh}=S_{rhi}\)，式 (4) 给出\par
+\[
+ \begin{aligned}
+  e_F&=\tfrac16\|S_{rhi}P_+^{st}Z\|_F^2
+      =\tfrac16\cdot\tfrac43\|P_+^{ri}P_+^{st}H\|_F^2
+      =\tfrac89v .                                                
+ \end{aligned} \tag{8}
+\]
+中间等式用到对输出 \(q,\nu\) 求和后 \(W_2\) 的列正交，使 \(h\) 上出现部分迹 \(\operatorname{Tr}_h S_{rhi}=(4/3)P_+^{ri}\)。直接对六种置换取迹，恒等和交换 \(r,i\) 分别给 \(2I,2\,\mathrm{Swap}\)，另两种交换分别给 \(I\)，两个三循环分别给 \(\mathrm{Swap}\)。六项之和除以六即所需系数。由 \(u\le1/4\) 及式 (7)、(8) 得式 (6)。\par
+\sect{5. 中间一次调用把两种对称部分接在一起}
+令 \(J=\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)\)，则 \(\operatorname{adj}(xy^\top)=(Jy)(Jx)^\top\)。式 (2) 变为逐片的三次恒等式\par
+\[
+ x\, [y^\top A(xy^\top)]
+          =[B((Jy)(Jx)^\top)Jy]\,(Jx)^\top .                     \tag{9}
+\]
+右乘 \(x\) 可见 \(y^\top A(xy^\top)x=0\)，即 \(LRA=0\)。\par
+还需要\par
+\[
+                              \|RA\|^2=\|LB\|^2 .                   \tag{10}
+\]
+给关于 \(x,y\) 的双齐次多项式规定一个系数范数。若次数为 \(m,n\)，单项式 \(x_0^{m-j}x_1^j y_0^{n-k}y_1^k\) 互相正交，模平方规定为 \(\binom mj^{-1}\binom nk^{-1}\)。向量或矩阵的各分量求和，所得范数记为 \(|\cdot|_{\rm coef}\)。它正好等于分别对两组指标对称化后的张量的普通数组范数，因为每个单项式的系数在所有相同类型的指标排列上平均分摊。尤其\par
+\[
+ |x_0 P|_{\rm coef}^2+|x_1 P|_{\rm coef}^2
+                 =\frac{m+2}{m+1}|P|_{\rm coef}^2 ,
+\]
+逐单项式比较即可。交换 \(x,y\) 或在某组变量上作符号置换也保持该范数。\par
+式 (9) 两侧方括号内的式子次数均为 \((2,3)\)。对完整的等式取系数范数平方，左侧乘列 \(x\) 与右侧乘行 \((Jx)^\top\) 均带来因子 \(4/3\)，可以约掉。由式 (4)、(5)，两方括号内的系数范数平方分别为 \(6\|RA\|^2\) 与 \(6\|LB\|^2\)，证明了式 (10)。\par
+写 \(e=e_A,\ d=e_B\)。因 \(L,R\) 可交换且 \(LRA=0\)，由式 (10) 有\par
+\[
+                 A_0=A-LA-RA,\quad LA_0=RA_0=0,\quad
+                 \|A_0\|^2=1-e-d.                                 \tag{11}
+\]
+这里 \(A_0\) 表示同时落在两个核内的部分，不是某个辅助坐标。\par
+\sect{6. 两个常数投影必须同时取到等号}
+写 \(C=\mathbb{E} A,\ C'=\mathbb{E} B\)。在第 3 节的函数内积下，\(A\) 到常矩阵族的正交投影是 \(C\)，到形如 \(U^\dagger M U^\dagger\) 的函数子空间的正交投影是 \(U^\dagger C' U^\dagger\)。第二点直接来自式 (1)、取逆下分布不变以及左右乘酉矩阵保持内积。这两个子空间都在 \(L,R\) 的公共核内。前者取齐次代表 \(\delta M\)，后者取 \((\operatorname{adj}U)M(\operatorname{adj}U)\)，将 \(U=xy^\top\) 代入式 (5) 即得。\par
+记\par
+\[
+               S=\|C\|^2+\|C'\|^2,\qquad
+               G(U)=C+U^\dagger C'U^\dagger .
+\]
+因为两项分别为正交投影的结果，\(\langle A_0,G\rangle=\langle A,G\rangle=S\)。由 \(\mathbb{E}(U_{rs}U_{ht})=\epsilon_{rh}\epsilon_{st}/2\) 及取逆不变性，对任何固定的二阶矩阵 \(M\) 有\par
+\[
+              \mathbb{E}(U^\dagger M U^\dagger)
+                                =-\tfrac12\operatorname{adj} M .
+\]
+经典伴随保持两阶矩阵的数组范数，故\par
+\[
+       \|G\|^2=S-\operatorname{Re}\langle C,\operatorname{adj}C'\rangle
+                   \le S+\|C\|\,\|C'\|\le\tfrac32 S .
+\]
+结合式 (11) 及 Cauchy--Schwarz 不等式得 \(S^2\le(1-e-d)\,3S/2\)。另一方面，前后两次调用分别满足式 (6)。因此\par
+\[
+             \tfrac32-\tfrac98(e+d)\ \le\ S\
+                             \le\ \tfrac32(1-e-d).                 \tag{12}
+\]
+即使 \(S=0\)，上界也因式 (11) 成立。由于 \(e,d\) 非负，必有 \(e=d=0,\ S=3/2\)，而两边常数质量各为 \(3/4\)。\par
+现在 \(A_0=A\)，且 \(\langle A,G\rangle=3/2,\ \|A\|=1,\ \|G\|^2\le9/4\)，故 \(\|G-3A/2\|=0\)。由式 (4)，对应的二次齐次多项式处处相等。求平均得 \(3C/2=C-\operatorname{adj}C'/2\)，即 \(C'=-\operatorname{adj}C\)。于是对任意复二阶 \(U\) 及每个辅助坐标 \(\nu\) 都有\par
+\[
+ A_\nu(U)=\tfrac23\big[(\det U)\,C_\nu
+              -(\operatorname{adj}U)(\operatorname{adj} C_\nu)
+                                     (\operatorname{adj}U)\big].   \tag{13}
+\]
+到此还没有用到二进有理的限制。式 (13) 来自任意五次清洁电路的正、反两个前缀，因而也约束不按 Pauli 共轭分组的方案。\par
+\sect{7. 奇分母障碍及更少的次数}
+对 \(U\) 依次代入四个矩阵单位。此时 \(\det U=0\)，\(\operatorname{adj}U\) 遍历带符号的四个矩阵单位。由 \(E_{ij}M E_{ij}=M_{ji}E_{ij}\)，式 (13) 逐个读出 \(\tfrac23\operatorname{adj} C_\nu\) 的全部条目，至多差符号。左侧条目都在 \(D\)，所以 \(C_\nu\) 的每个条目都属于 \(3D\)。然而\par
+\[
+                   \sum_{\nu,q,i}|C_{qi,\nu}|^2=2\|C\|^2=3/2
+\]
+必同时属于 \(9D\)，这要求 \(1/6\in D\)，矛盾。\par
+实际上，只要坐标属于对复共轭封闭、含 \(D\) 的子环，五次清洁反演就要求该环含 \(1/3\)。在复数情形第 2 节的常相位 \(\lambda(I)\) 在环中且逆为其共轭，可在证明里将其去掉。式 (13) 仍迫使每个 \(C_\nu\) 的条目属于三倍该环，再用模平方和即可。这是必要条件。\par
+偶数次时，未知门从 \(U\) 换成 \(-U\) 不改变电路的输出，但第 2 节所证常相位乘逆门会变号。故偶数次均排除。一次、三次若可行，就能每次多补两次直至五次。具体地，先用双 Hadamard 产生两个均匀位，分别配一个零位，用受控非和 \(X,Z\) 将两对制成\par
+\[
+                    \frac{|01\rangle-|10\rangle}{\sqrt2}
+                    \otimes
+                    \frac{|01\rangle-|10\rangle}{\sqrt2}.
+\]
+这里 \(Z\) 可由双 Hadamard 夹住对应位置的 \(X\) 得到。仅在第一对的两位上各调用 \(U\) 一次，得到共同因子 \(\det U\)，再撤销制备，工作位全部归零。以上覆盖所有固定调用次数。结合七次构造，得到所述最小值。\par
+\sect{8. 适用边界和检查}
+主定理覆盖任意有限工作空间、跨支路混合，以及把数据相干路由到某个查询位置的固定电路。它没有假设可受控地调用未知 \(U\)，也没有假设各次调用只处理原数据位。调用数取电路实际使用未知门的总次数。\par
+\badge{有测量的一种延伸。} 若有有限次计算基测量及经典控制，每条记录至多五次查询，最终仍要确定性精确反演，并且所有完整记录的概率与未知 \(U\) 无关，也能排除。这里把所有丢弃的量子位都在计算基中读出，包含进完整记录。取一条记录的未归一化数据算子 \(F_j(U)\)。输出要求为纯态，故对每个 \(\psi\)，\(F_j(U)\psi\) 与 \(U^\dagger\psi\) 共线或为零。由线性及两个基态之和可知 \(F_j(U)=\lambda_j(U)U^\dagger\)，记录概率自动与数据输入无关。概率若与 \(U\) 也无关，非零记录的 \(\lambda_j\) 在 \(\mathrm{SU}(2)\) 上为常数，证明同第 2 节。非零记录只能用奇数次，零概率的枝条可以任意补齐。\par
+将每条非零记录按第 7 节补到五次。测量改为把基值相干复制到空白记录位，按记录控制固定操作并保留旧记录。按调用先后把各枝条对齐至五个时隙，受控交换把各自要查询的位置送到统一端口，再统一调用。无效记录任意路由。各固定操作均是二进有理等距或正交操作。最终对 \(U\in\mathrm{SU}(2)\) 得到 \(\big(\sum_j\lambda_j|j\rangle\big)\otimes U^\dagger\psi\)，第一因子为固定单位向量，在 \(U=I\) 处可见其坐标在 \(D\) 内。第 2 节逆向前缀直接从这个固定向量及两个数据基态开始，第 4 节只要求初始两列等距，矛盾仍成立。\par
+如果允许测量记录的分布依赖 \(U\)，或允许留下依赖 \(U\) 的未读垃圾态，以上论证不能直接排除，因为逆向前缀未必能从固定状态开始。仅把量子工作位在测量后重置为零，不能保证完整记录的概率与 \(U\) 无关。本章没有给出这类扩展模型的最优次数。\par
+独立算术检查使用 Python 标准库。在本目录运行\par
+{\small
+\begin{verbatim}
+python -B verify_synthesis_five.py
+\end{verbatim}
+}
+程序在一个辅助切片的全部二次单项式基上，直接按有理数检查投影、取逆变换和常数投影之和的谱恒等式，并核对部分迹及式 (13) 中读出分母的步骤。它验证有限维系数运算，任意辅助宽度的论证在正文中给出。没有进行量子硬件试验。\par
+\page{03}{反对称张量}{用两组反对称张量合成复共轭}\hypertarget{part3}{}
+\sect{1. 两个清洁电路}
+令 \(d=2^h,\ h\ge1\)，\(U\) 为作用在 \(h\) 位上的任意未知酉门，\(\delta=\det U\)。固定门表为 \(X,\mathrm{CX},\mathrm{CCX},H\otimes H\)。只允许原样正向调用 \(U\)，无须受控版、逆门、未知资源态或测量。下列两个转换均可由有限电路精确实现。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}\toprule
+输入 & 输出 & 正向调用次数\\ \midrule
+\(\lvert 0^a\rangle\) & \(\delta^2\lvert 0^a\rangle\) & \(2d\)\\ 
+\(\lvert0^b\rangle\lvert\psi\rangle\) & \(\lvert0^b\rangle\,\delta^2\overline U\lvert\psi\rangle\) & \(2d-1\)\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+辅助位数 \(a,b\) 可随 \(d\) 增大。第一行是关于状态向量本身的精确多项式恒等式，单独运行只有整体相位。第二行给出逐项复共轭。例如未知两比特门只需七次正向调用即可得到带指定整体相位的复共轭。得到逆门还需处理转置。本章不讨论最少调用次数。\par
+设 \(D=\mathbb Z[1/2]\)。普通反对称张量归一化出现阶乘，例如三阶时需要 \(1/\sqrt6\)。本章只将这些张量用于\badge{列出多项式和证明实正定解存在}。另作一次带符号的子式展开，构造同一组线性方程的 \(D\) 解。结合两者才得到物理电路。\par
+\sect{2. 参考张量和每次查询的坐标}
+用一套记号证明两行。第一组用 \(d\) 个 \(d\) 维位置，第二组用 \(m\) 个，\(m=d\) 或 \(d-1\)。共 \(n=d+m\) 个位置。所有指标从 1 开始。记 \([d]=\{1,\ldots,d\}\)，\(\Delta_{I,A}(X)\) 为矩阵 \(X\) 按有序行表 \(I\) 和列表 \(A\) 取的子式。集合默认升序，追加一个指标时放在最后。重复指标给零，空子式为一。令\par
+\[
+ w_A=\sum_{\pi\in S_{|A|}}\operatorname{sgn}(\pi)
+       \lvert A_{\pi(1)},\ldots,A_{\pi(|A|)}\rangle .
+\]
+定义整数矩阵 \(W\) 及所求多项式矩阵 \(\Phi\) 如下，\(q\) 是外部数据维度，\(e_j\) 是其坐标列。\par
+{\color{accent}\(\bullet\)} 若 \(m=d\)，取 \(q=1\)，\(W=w_{[d]}\otimes w_{[d]}\)，\(\Phi(X)=\det(X)^2\)。\par
+{\color{accent}\(\bullet\)} 若 \(m=d-1\)，取 \(q=d\)，\(W e_j=(-1)^j w_{[d]}\otimes w_{[d]\setminus\{j\}}\)，\par
+\[
+ \Phi(X)_{ij}=\det(X)(-1)^{i+j}
+        \Delta_{[d]\setminus\{i\},[d]\setminus\{j\}}(X).
+\]
+两种情形均有\par
+\[
+  W^\top W=cI_q,\qquad c=d!\,m!,\qquad
+  X^{\otimes n}W=W\Phi(X).                                      \tag{1}
+\]
+最后一式由行列式的交错展开得到。第二种情形在可逆矩阵上满足 \(\Phi(X)=\det(X)^2 X^{-\top}\)，在酉矩阵上即为 \(\delta^2\overline U\)。\par
+令 \(X_s\) 表示只在位置 \(s\) 作用 \(X\)，并记\par
+\[
+              \Psi_S(X)=\Big(\prod_{s\in S} X_s\Big)W .
+\]
+在第 \(t\) 次调用前，列出全部三元组 \(\eta=(S,p,r)\)，其中 \(|S|=t-1\)，\(p\notin S\)，\(r\) 固定除 \(p\) 外所有位置的计算基指标。对每个三元组取 \(d\) 个 \(1\times q\) 的行\par
+\[
+ \begin{aligned}
+ f_{\eta,b}(X)&=\langle r,\ p=b\mid\Psi_S(X),\\
+ g_{\eta,a}(X)&=\sum_b X_{ab}f_{\eta,b}(X)
+                 =\langle r,\ p=a\mid\Psi_{S\cup\{p\}}(X).
+ \end{aligned}                                                     \tag{2}
+\]
+这里的记号按位置编号放回各个指标。这些行全是整数系数多项式。允许保留重复行和零行。对给定 \(t\)，所有 \(f\) 组成待查询的一组坐标，\(g\) 则是查询后的坐标。\par
+\sect{3. 只须解一个线性拼接问题}
+取两组独立的形式变量矩阵 \(X,Y\)。对第 \(t\) 层的实矩阵 \(C_t\)，行列指标均为该层三元组，定义\par
+\[
+ L_t(X,Y)=\sum_{\eta,\nu}(C_t)_{\eta\nu}
+                 \sum_b f_{\eta,b}(X)^\top f_{\nu,b}(Y),\qquad
+ R_t(X,Y)=\sum_{\eta,\nu}(C_t)_{\eta\nu}
+                 \sum_a g_{\eta,a}(X)^\top g_{\nu,a}(Y).
+\]
+需要的线性方程为\par
+\[
+ L_1=I_q,\qquad R_t=L_{t+1}\ (1\le t<n),\qquad
+ R_n=\Phi(X)^\top\Phi(Y).                                      \tag{3}
+\]
+这些式子在独立多项式变量上逐系数成立。转置只用于配对实系数。代回复数矩阵时可取 \(X=\overline U,\ Y=U\)。\par
+\badge{有实对称正定解。} 令\par
+\[
+ C_t=\frac{I}{c\binom n{t-1}(n-t+1)} .
+\]
+此时 \(L_t\) 是 \(\Psi_S(X)^\top\Psi_S(Y)/c\) 在所有 \(|S|=t-1\) 上的平均。\(R_t\) 是它在所有 \(|S|=t\) 上的平均，因为每个大小为 \(t\) 的集合有 \(t\) 种选最后一个位置的方法。端点由式 (1) 给出。这个解的分母可以含奇素数。\par
+\badge{只要另有任意 \(D\) 解，就有对称正定的 \(D\) 解。} 转置每个 \(C_t\) 的作用是把每个核 \(K(X,Y)\) 换为 \(K(Y,X)^\top\)，故与转置平均即可得到对称的 \(D\) 解。式 (3) 加上对称条件是整数系数的有限线性方程。取其实齐次解空间的一组整数向量基，从上面的对称 \(D\) 解出发，沿这些向量取 \(D\) 系数组合，能任意逼近实正定解。正定性为开条件，故能取到全部正定。此步骤可用精确有理消元和二进网格搜索实施。\par
+下两节构造所需的 \(D\) 解，暂时允许不对称且不定。\par
+\sect{4. 一个方向上可回推任意 \(d\) 步}
+对两个大小为 \(s\) 的列表 \(A,B\)，定义\par
+\[
+    \Gamma_s(A,B)=\sum_{|I|=s}
+          \Delta_{I,A}(X)\Delta_{I,B}(Y).
+\]
+令 \(\mathcal H_s\) 是 \(\Gamma_s(A,B)e_j e_k^\top\) 在 \(D\) 上生成的模。特别地，\(\mathcal H_0\) 是所有 \(q\times q\) 的常数 \(D\) 矩阵。\par
+\badge{回推引理。} 对 \(1\le s\le d\) 和任意 \(K\in\mathcal H_s\)，可在第 \(s\) 层选 \(D\) 矩阵 \(C_s\)，使 \(R_s=K\) 且 \(L_s\in\mathcal H_{s-1}\)。因此，若从某个 \(K\in\mathcal H_s\) 一直推到零层，得到的常数核必为 \(K(I_d,I_d)\)，因为在 \(X=Y=I_d\) 处每一步都有 \(L_s=R_s\)。\par
+只需处理一个生成元。对每个升序的 \(s-1\) 元组 \(I\)，分别选式 (2) 的左、右两组三元组线性组合，系数在 \(D\) 内。把左右系数列的外积加进 \(C_s\)，就能让两个组合按同一个查询指标 \(b\) 或 \(a\) 配对。\badge{左右可以选不同的已查位置集合。} 所有 \(I\) 的贡献相加，组合内的各系数只用固定的指标顺序与符号。\par
+右边总选第一组已查前 \(s-1\) 个位置，当前查询第一组第 \(s\) 个位置。已查输出取 \(I\)，其余未查位置排成 \(B\) 的补集，第二组全未查，固定其坐标使外部行是 \(e_k^\top\)，忽略可校正的整体翻号。按最后一行展开得\par
+\[
+ g^R_a(Y)=\Delta_{(I,a),B}(Y)e_k^\top,\qquad
+ f^R_b(Y)=
+ \begin{cases}
+ (-1)^{s+\operatorname{pos}_B(b)}\Delta_{I,B\setminus b}(Y)e_k^\top,
+                  & b\in B,\\
+ 0,& b\notin B .
+ \end{cases}                                                    \tag{4}
+\]
+其中 \(\operatorname{pos}_B(b)\) 从 1 开始。\par
+左边选择的关键是下面的求和恒等式。对任意长度 \(s-1\) 的列表 \(L\) 和指标 \(b\)，\par
+\[
+ \sum_{|I|=s-1}\sum_a X_{ab}\Delta_{I,L}(X)\Delta_{(I,a),B}(Y)
+                 =\Gamma_s((L,b),B).                            \tag{5}
+\]
+重复行时右边的 \(Y\) 子式贡献为零。其余项按行集合 \(I\cup\{a\}\) 分组，\(Y\) 的行重排符号正好是 \(X\) 子式沿末列展开的符号。若 \(b\in L\)，整个和为零。\par
+\badge{标量情形。} 令左边第一组已查前 \(s-1\) 个位置，其输出取 \(I\)，其余第一组位置固定为 \(L\) 的补集。当前查询第二组的首个位置，将第二组其余位置固定为 \(b\) 的补集。便得到\par
+\[
+         f^L_u(X)=\mathrm{1}_{u=b}\Delta_{I,L}(X),\qquad
+         g^L_a(X)=X_{ab}\Delta_{I,L}(X)
+\]
+至多差共同符号。取 \((L,b)=A\)，由式 (5) 得到所需的 \(R_s\)。从式 (4) 可见，查询前配对再对 \(I\) 求和，\(L_s\) 是 \(\Gamma_{s-1}\) 的整数线性组合。\par
+\badge{携带数据时。} 若 \(s=1\)，左边也查第一组首个位置，其他位置固定即可任选 \(f^L_u=\mathrm{1}_{u=b} e_j^\top\)。下设 \(s\ge2\)。令第一组仍已查前 \(s-1\) 个位置，给出因子 \(\Delta_{I,L}(X)\)。当前查询第二组的首个位置。选两个不同的指标 \(b,j\)，让第二组其余 \(d-2\) 个位置排成 \([d]\setminus\{b,j\}\)。由 \(W\) 中的 \((-1)^j\) 和张量的交错性，外部缺失指标和当前查询指标互换时符号相反。所以校正共同符号后\par
+\[
+ \begin{aligned}
+ f^L_u(X)&=\Delta_{I,L}(X)
+        \big(\mathrm{1}_{u=b}e_j^\top-\mathrm{1}_{u=j}e_b^\top\big),\\
+ g^L_a(X)&=\Delta_{I,L}(X)(X_{ab}e_j^\top-X_{aj}e_b^\top).
+ \end{aligned}                                                     \tag{6}
+\]
+查询前用式 (4) 配对并对 \(I\) 求和，总落在 \(\mathcal H_{s-1}\)。查询后按式 (5) 得\par
+\[
+       \Gamma_s((L,b),B)e_j e_k^\top
+       -\Gamma_s((L,j),B)e_b e_k^\top .                         \tag{7}
+\]
+若 \(j\in A\)，选 \(b\in A\setminus\{j\}\) 和 \(L=A\setminus\{b\}\)。第二项因重复列消失，第一项只需调顺序符号。\par
+若 \(j\notin A\)，固定升序集合 \(C=A\cup\{j\}\)，大小为 \(s+1\ge3\)。记\par
+\[
+    v_i=(-1)^{\operatorname{pos}_C(i)}
+                    \Gamma_s(C\setminus\{i\},B)e_i e_k^\top .
+\]
+对 \(C\) 内任意两点 \(i,b\)，在式 (7) 中用 \(i\) 替换 \(j\)，令 \(L=C\setminus\{i,b\}\)。将末列移回升序可得 \(\pm(v_i+v_b)\)。具体地，当 \(i\) 在 \(b\) 之前时，两项调序后的总符号分别为 \((-1)^{s+1-\operatorname{pos}_C(b)}\) 和 \((-1)^{s+1-\operatorname{pos}_C(i)}\)，与 \(v_i,v_b\) 只差同一翻号。任选另外两个不同的点 \(b,c\)，\par
+\[
+           v_j=\tfrac12\big((v_j+v_b)+(v_j+v_c)-(v_b+v_c)\big).
+\]
+这样得到所需生成元，只用除二。引理得证。\par
+\sect{5. 在两组长度的分界处拼接}
+先用引理从第 \(d\) 层的核\par
+\[
+                   K_d(X,Y)=\det(X)\det(Y) I_q
+\]
+向前推到零层，得 \(K_0=I_q\)。记中间各核为 \(K_u\)，每个转移的输入核为 \(K_{u-1}\)，输出核为 \(K_u\)。\par
+将这 \(d\) 步倒序安放在全电路的末 \(d\) 层。对可逆形式矩阵暂记\par
+\[
+  \widetilde K_{n-u}(X,Y)=
+         \Phi(X)^\top K_u(X^{-1},Y^{-1})\Phi(Y).                \tag{8}
+\]
+这一步\badge{只重排线性方程中三元组的指标}。事实上，对任意 \(S\subseteq[n]\)，由式 (1) 有\par
+\[
+            \Psi_S(X^{-1})\Phi(X)=\Psi_{[n]\setminus S}(X).
+\]
+故原三元组 \((S,p,r)\) 换成\par
+\[
+               ([n]\setminus(S\cup\{p\}),p,r)
+\]
+时，原来的 \(g(X^{-1})\Phi(X)\) 恰为新 \(f(X)\)，原来的 \(f(X^{-1})\Phi(X)\) 恰为新 \(g(X)\)。两边同时做此置换，\(C_u\) 的数值无须变化，就得到式 (8) 的相邻两核。它们本身都是多项式，原先按可逆矩阵验证的恒等式因此处处成立。物理电路中每层仅有一次正向调用。\par
+末端 \(\widetilde K_n=\Phi(X)^\top\Phi(Y)\)。分界处\par
+\[
+   \widetilde K_m=\frac{\Phi(X)^\top\Phi(Y)}{\det(X)\det(Y)}
+                \in\mathcal H_m .
+\]
+标量情形这是 \(\Gamma_d([d],[d])\)。携带数据时，第 \(j,k\) 项恰为\par
+\[
+          (-1)^{j+k}\Gamma_{d-1}([d]\setminus\{j\},
+                                        [d]\setminus\{k\}).
+\]
+两种情形在 \(X=Y=I_d\) 处都是 \(I_q\)。现在从该核用引理回推前 \(m\) 层，起点正是 \(I_q\)。这就给出了式 (3) 的 \(D\) 解。\par
+\sect{6. 把正定解编译为只用四门的电路}
+由第 3 节取一组对称正定的 \(D\) 解。用指定行模分解的定理一，对每层取 \(P_t\) 满足\par
+\[
+         P_t^\top P_t=C_t,\qquad
+         \operatorname{row}_D(P_t)=D^{1\times N_t},
+\]
+其中 \(N_t\) 为该层三元组数。正定性保证可以指定整个行模，分解时额外放进一个小的二进单位阵即可。定义实际查询前的坐标行\par
+\[
+          F_{t,\ell,b}(X)=\sum_{\eta}(P_t)_{\ell\eta} f_{\eta,b}(X),
+\]
+查询后的 \(G_{t,\ell,a}(X)\) 同样用 \(g\) 定义。由式 (2)，在指标 \(b\) 的 \(h\) 位寄存器上正向调用 \(U\) 一次，就把 \(F_t(U)\) 变成 \(G_t(U)\)。其余指标只作旁观寄存器。可以把所有寄存器统一补零至足够大的二幂维度。\par
+还须说明每个切口均能用同一个固定电路对所有 \(U\) 和输入数据对齐。将每个行多项式展开，列指标取单项式与数据指标的有序对。\par
+1. 在第 \(t\) 次调用后与第 \(t+1\) 次前，系数矩阵的 Gram 相同。这是式 (3) 中 \(R_t=L_{t+1}\) 的逐系数含义。两端对应输入的 \(I_q\) 和所需输出的 \(\Phi\)。\par
+2. 每次乘 \(P_t\) 均保持坐标行生成的 \(D\) 模，因为 \(P_t\) 在 \(D\) 上有左逆。式 (2) 中上一层所有 \(g\) 行与下一层所有 \(f\) 行都恰好枚举大小为 \(t\) 的各个 \(S\) 所对应的 \(\Psi_S\) 的全部行，重复次数无关。因此两侧的系数行模相同。\par
+3. 首尾枚举的是 \(W\) 和 \(W\Phi\) 的行。每个外部指标在 \(W\) 中都有只含该指标、值为 \(\pm1\) 的坐标行，故首尾行模分别与 \(I_q\) 和 \(\Phi\) 一致。\par
+依态族对齐定理，相同 Gram 和相同行模足以在每个切口构造固定四门电路，只需补零和可清零的工作位。这些电路对整个实系数矩阵一次对齐，故对复数代入和任意复线性叠加也同时成立。末端只有指定数据位可能非零，其余位全部回零。所有声称的查询次数与相位均由此得到。\par
+该构造是有限的精确综合算法，三元组可以非常多。正定扰动只发生在选择满足同一批精确线性等式的系数时，最终的多项式恒等式和物理输出没有近似误差。\par
+\sect{7. 与一般门模型的关系}
+\href{https://arxiv.org/abs/1706.03481}{反对称编码的通用复共轭协议}给出一般已知操作下的 \(d-1\) 次算法。\href{https://arxiv.org/abs/1909.01366}{关于精确酉变换的结果}排除了用少于 \(d-1\) 次获得正成功概率的可能。本章处理归一化反对称张量所需的固定操作受到限制时，如何仍用有限次调用得到精确确定性的清洁结果。\par
+独立整数核验在 \(d=2,4\) 上检查 232 组子式配对及 88 组三项消元，也核查复共轭下界中的低维递推。它没有枚举任意维数下的整个四门电路。\par
+\page{04}{精确放大}{只用二进有理固定门的未知酉反演}\hypertarget{part4}{}
+\sect{1. 结果与成本}
+未知酉门 \(U\) 作用在 \(h\ge1\) 个量子比特上，\(d=2^h,\ n=d^2\)。除正向调用 \(U\) 外，只允许固定门\par
+\[
+               X,\quad\mathrm{CX},\quad\mathrm{CCX},\quad H\otimes H .
+\]
+辅助位初末全零。整个电路固定，不读入矩阵元。一个与数据无关的整体相位允许保留。\par
+\badge{放大定理。} 假设其中有一个用 \(g\) 次正向调用、工作位清零的电路实现逐项复共轭 \(B=\overline U\) 到整体相位。记\par
+\[
+         \Delta=\arcsin(1/d),\qquad L=\left\lfloor\frac{\pi}{2\Delta}\right\rfloor .
+\]
+则用至多 \(g+L(g+1)\) 次正向调用可实现 \(A=U^\dagger\)，同样清零，不要求受控未知门。若 \(B\) 电路的相位为 \(\omega\)，实际执行 \(k\) 轮时最终整体相位为 \(\omega^{k+1}\)。\par
+对单比特，\(XZ\) 共轭给出 \((\det U)\overline U\)，故 \(g=1\)，上界七次，另有\hyperlink{part1}{逐门的较小实例}。一般维数中带入\hyperlink{part3}{外幂构造}的 \(g=2d-1\)，得到\par
+\[
+                      2d(L+1)-1 < \pi d^2+2d.
+\]
+这里仅计未知门调用。证明不保证非查询门数、辅助位数或经典编译时间实用。\par
+\href{https://arxiv.org/pdf/2403.04704}{Chen 等的 QURA}已在一般固定操作下得到二次查询上界。本文采用其通过复共轭放大反演的思路，关心全部固定操作能否落在四门库。下面用实 Pauli 标签写出轮更新，把连续角度只放在证明里，实际电路只用二进有理数。没有改进一般模型的最优阶之意。\par
+\sect{2. 用标签变换做转置}
+标签 \(i=(x,z)\) 的两部分均在 \(\mathbb{F}_2^h\)。定义\par
+\[
+ P_i=X^x Z^z,\qquad \tau_i=(-1)^{x\cdot z},\quad
+ M_i=P_i M P_i^\top,\qquad J_{ij}=\tau_{i+j}/d .
+\]
+\(X^x,Z^z\) 指逐位张量积。\(P_i\) 为实符号置换，\(P_i^\top=\tau_i P_i\)。写 \([i,k]=x\cdot z'+z\cdot x'\)，其中 \(k=(x',z')\)。字符 \(\chi_k(i)=(-1)^{[i,k]}\) 为标签空间的正交基。逐位求和得到\par
+\[
+      \sum_i \tau_i\chi_k(i)=d\tau_k,\qquad J\chi_k=\tau_k\chi_k .
+\]
+故 \(J\) 是实对称正交矩阵，\(Je_0=\tau/d,\ J\tau=d e_0\)。由于 \((P_k)_i=\chi_k(i)P_k\)，将任意复矩阵 \(M\) 展开到实 Pauli 基，得到\par
+\[
+                       J(M_i)_i=((M^\top)_i)_i .                  \tag{1}
+\]
+\(J\) 只作用于标签。所有固定的二进有理正交操作都可用四门精确实现。操作 \(D_M=\bigoplus_i M_i\) 只需一次统一的 \(M\) 调用，前后用已知的受控符号置换即可。多个组共用同一次调用。\par
+均匀制备 \(n\) 个标签，振幅为 \(1/d\)。作用 \(D_B\) 再作用 \(J\) 即有各分支矩阵 \(A_i/d\)。以后暂略所有分支的共同相位。下称类型 \(A_0\) 为目标，其他类型为余项。它们只是已知标签的划分，不要求实际的 \(A_i\) 彼此不同。\par
+\sect{3. 一轮完全精确的更新}
+每组放 \(n\) 条分支。位置零放 \(a A_j\)，其中 \(j\) 由分支来源指定。其余每个位置放 \(b A_0\)，同组的 \(b\) 相同。\(a,b\) 可以为零。第一步位置零调用 \(U_j\)，位置 \(i\ne0\) 调用 \(U_i\)，共用一次 \(U\)。于是这一组为\par
+\[
+                 b(U_i A_0)_i+(a-b)e_0 I .
+\]
+接着依次做 \(J,D_B,\operatorname{diag}(\tau),J\)。第一项经前两步后成为常列 \(b A_0\)，因为 \(B_i U_i^\top=I\)。后两步使它变为 \(db e_0 A_0\)。第二项经前三步后成为 \((a-b)(B_i)_i/d\)，最后用式 (1) 得 \((a-b)(A_i)_i/d\)。\par
+各组的 \(a,b\) 竖排成列向量，输出每种类型的系数列为\par
+\[
+              x_0=\frac{a+(n-1)b}{d},\qquad
+              x_i=\frac{a-b}{d}\quad(i\ne0).                      \tag{2}
+\]
+总平方和仍为 \(\|a\|^2+(n-1)\|b\|^2=1\)。一轮花 \(1+g\) 次，且当 \(a=b\) 时余项全消失。\par
+\sect{4. 只移动目标类型的系数}
+令 \(D=\mathbb Z[1/2]\)。若某个 \(D\) 向量各坐标可在 \(D\) 上线性组合为一，就称它为本原向量。含任一二的整数次幂即足够。由态族对齐定理，补零后，任意两个范数相同的本原列可用四门互换。只对指定标签做这个操作、其他标签不动，也属于二进有理正交操作。这里转换的是同一矩阵 \(A_0\) 前面的系数列，所以对任何未知输入态都有效。\par
+保持目标系数列本原，记其范数平方为 \(S\)。开始 \(S=1/n\)。每次把所有余项原封不动排入位置零，系数串接成向量 \(c\)，有 \(\|c\|^2=1-S\)。若另把目标型的分量放到位置零，取其来源类型为 \(j=0\)。这些位置每个所需的 \(j\) 都是已知的。\par
+\badge{收尾。} 若 \(S\ge1-1/n\)，取 \(t\) 满足\par
+\[
+                \|t\|^2=S-(1-1/n),\qquad a=b=(c,t).
+\]
+若右侧正，将它写成二进有理平方和，至少一项为二的整数次幂。具体做法是将其乘 \(4^k\) 化为正整数，再按四进制数字拆成平方之和。若为零，\(t\) 为空。此时 \(\|a\|^2=1/n\) 本身是 \(D\) 的单位，故 \(a\) 必本原。旧目标列要变成 \(t\) 及 \(n-1\) 份 \(b\) 的串接，仍本原，总范数平方正好为 \(S\)。对齐后做一轮式 (2)，只剩目标列 \(da\)，范数一，故可精确对齐至首坐标。这样连标签都已清除。\par
+\badge{增长。} 若 \(S<1-1/n\)，选正二进有理数\par
+\[
+           \lambda<\lambda_*=\sqrt{\frac{S}{(n-1)(1-S)}} .
+\]
+取 \(\|t\|^2=S-(n-1)\lambda^2(1-S)>0\)，仍按上法拆分，设置\par
+\[
+                    a=(c,t),\qquad b=(\lambda c,0).
+\]
+旧目标列转成 \(t\) 及 \(n-1\) 份 \(b\)，同样本原且等范数。式 (2) 输出的新目标列含 \(t/d\)，因此也本原。其平方和为\par
+\[
+      S'=\frac{(1+(n-1)\lambda)^2(1-S)+\|t\|^2}{n}.
+\]
+当 \(\lambda\) 从下趋于 \(\lambda_*\) 时，若 \(S=\sin^2\theta\) 且 \(0<\theta<\pi/2-\Delta\)，则\par
+\[
+           S'\longrightarrow
+           \frac{(\sqrt{1-S}+\sqrt{(n-1)S})^2}{n}
+           =\sin^2(\theta+\Delta).
+\]
+\sect{5. 如何保证停在有限轮}
+选一个正数 \(\eta\) 使\par
+\[
+                L\Delta-(L-1)\eta>\pi/2-\Delta .
+\]
+总能做到，因为 \((L+1)\Delta>\pi/2\)。每次增长时由连续性选 \(\lambda\) 足够近，使新角严格大于 \(\theta+\Delta-\eta\)。初值 \(\theta=\Delta\)。最迟经 \(L-1\) 轮增长就满足收尾不等式，加一轮收尾即可。此处用严格余量，因而也覆盖 \(d=2,\ L=3\) 的整比值情况。\par
+实际无需把任何超越数放进电路。可以枚举二进有理的有限选择序列，检查正残差和最终阈值，全用有理数。要计算 \(L\)，从 \((\cos\Delta,\sin\Delta)=(\sqrt{n-1}/d,1/d)\) 做角度递推，遇到第一次余弦为负即取前一整数，等号时继续。仅需比较含一个平方根的实数。存在性证明保证搜索能停止。还可在每一轮选同一网格上严格小于 \(\lambda_*\) 的最近点，若轮数不够就加密网格从头再算。因为在 \(\theta\in[\Delta,\pi/2-\Delta]\) 上增长公式及反正弦复合连续，\(\lambda_*\) 有正下界，充分细的网格可统一保证角度损失小于 \(\eta\)。取 \(\eta<\Delta\) 即不会跌出区间下端。\par
+整数复算程序检验标签谱、转置以及每轮系数的严格平方和关系。它只检查放大层，不以此代替复共轭层的证明，也没有展开一般维数的全部局域门。\par
+\page{05}{有理门综合}{从可测概率到任意有理正交门}\hypertarget{part5}{}
+\sect{1. 只用矩阵元之间的相对信息}
+固定基础四门 \(\mathcal G=\{X,\mathrm{CX},\mathrm{CCX},H\otimes H\}\)。另有有限组常数酉门 \(\mathcal U\)，本章暂不要求条目为代数数。允许任意有限个初始为零的辅助位。制备指从基态经过酉电路得到纯态。把计算基坐标分配给各标签，标签内部的辅助状态可以不同。不允许后选择。新增门按原样调用，原生受控门若提供则另列。\par
+将每个 \(U\) 的条目展平为 \(u_i\)，取\par
+\[
+ \begin{aligned}
+ D&=\mathbb Z[1/2],& B^U_{ij}&=\operatorname{Re}(u_i\overline{u_j}),\\
+ A&=D[B^U_{ij}:U\in\mathcal U,\ i,j],&
+ \mathcal P&=\{p:p\qcc{ 是奇素数},\ 1/p\in A\},\\
+ D_{\mathcal P}&=D[1/p:p\in\mathcal P]=A\cap\mathbb Q .
+ \end{aligned}
+\]
+最后一步用 Bezout 等式。按有限生成子环引理，\(\mathcal P\) 有限。这里所有量都与单个门的整体相位无关。\par
+\badge{定理一。} 任一有限有理概率分布能由该门表精确制备，当且仅当每项都属于 \(D_{\mathcal P}\)。不要求能调用逆门。\par
+\badge{定理二。} 再假设每个新增门的逆都能由给定门表相干实现，允许一个与输入无关的整体相位，所有临时工作位归零。任一有限有理正交矩阵在补零后能精确实现到整体相位，当且仅当每项都属于 \(D_{\mathcal P}\)。矩形有理等距同样成立。若可原样调用逆门，可以使整体相位为一。\par
+七次\hyperlink{part1}{单比特反演构造}说明，若每个新增门都只作用在一位上，定理二所需的相位版逆门可以从正向调用取得。对多位门，同一结论由\hyperlink{part3}{两组外幂}和\hyperlink{part4}{精确放大}给出。故本卷模型下，定理二的假设自动成立。结论关注有限精确实现，可能需要很大的工作空间和门数。\par
+\sect{2. 哪些概率可以精确制备}
+按代数门分类第 2、3 节的极化，\(B_{ij}^U\) 是三个可制备事件概率的 \(D\) 线性组合。具体地，用一次 \(U\) 作用于最大纠缠态的一半，读出单个坐标或两个坐标和的适当缩放，就能得到 \(|u_i|^2\) 和 \(|u_i+u_j|^2\) 乘已知的二次幂。上述步骤完全不需反演 \(U\)，对任意复数门都成立。\par
+反过来，任意制备事件的概率都在 \(A\) 的某个整扩张里。展开振幅与其共轭的乘积，各次固定门成对出现，每项由\par
+\[
+              c=u_i\overline{u_j},\qquad
+              c^2-2B_{ij}^U c+B_{ii}^U B_{jj}^U=0
+\]
+中的元素及 \(D\) 中常数组成，故整于 \(A\)。保留有限测量历史时，每条历史也是门序列固定的未归一化贡献。若有理概率的既约分母含奇素数 \(p\)，由整扩张中有 \(1/p\)，其首一方程乘以 \(p^{n-1}\) 便给出 \(1/p\in A\)。故定理一的必要性成立。定理二的必要性也已成立，因为从基态输入测量每个矩阵元的平方，任何有理数的平方保留原有分母的全部素因子。\par
+\badge{处理负系数。} 设给定概率 \(w_1,\ldots,w_m\in D_{\mathcal P}\)，总和一。删去零项并指定 \(m\) 为补标签，故 \(w_m>0\)。单一标签直接输出即可。对每个 \(i<m\)，将 \(w_i\in A\) 写成极化事件概率的 \(D\) 系数多项式。将每个单项式视为独立实验的联合事件，常数用必然事件，负项按 \(-a y=a(1-y)-a\) 改用补事件。于是\par
+\[
+          w_i=\sum_j a_{ij}y_{ij}-b_i,\qquad
+          a_{ij},b_i\in D_{\ge0},\quad 0\le y_{ij}\le1 .
+\]
+这里的 \(y_{ij}\) 都有具体制备电路。它们不必是有理数。\par
+取共同分母的奇部 \(q\)，选充分大的 \(s\) 使 \(2^s\equiv1\bmod q\)。因为二在奇数模数下可逆，可以取任意大，\(q=1\) 时无同余限制。设 \(\epsilon=2^{-s}\)。令\par
+\[
+         d_i=(1-\epsilon)w_i-\epsilon b_i,\qquad
+         w_i=d_i+\sum_j\epsilon a_{ij}y_{ij}.
+\]
+各 \(d_i\) 精确落在 \(D\) 中。增大 \(s\) 可令它们全为正，且\par
+\[
+                  \sum_{i<m}(d_i+\sum_j\epsilon a_{ij})\le1 ,
+\]
+因为左侧趋于 \(1-w_m<1\)。\par
+用一组双 Hadamard 制备所需的二进概率选择。概率 \(d_i\) 的支路直接报告 \(i\)，概率 \(\epsilon a_{ij}\) 的支路只在事件 \(y_{ij}\) 发生时报告 \(i\)，其余报告 \(m\)。可以预先在不同寄存器中并行制备所有事件，只在末端根据基坐标可逆地计算标签，不需要任何受控新增门。保留全体寄存器得到一个纯态制备酉电路 \(P\)，按标签分组的范数平方恰为 \(w_i\)。定理一得证。\par
+这个证明也给出将概率表达式编译成实际电路的方法，前提是知道该表达式。代数门情形可由多元范数证书计算所需倒数。给定任意超越常数时不主张能自动识别其中所有代数关系。\par
+\sect{3. 把矩阵分成可控的几部分}
+设 \(U\) 是 \(n\) 阶、各项在 \(D_{\mathcal P}\) 的实正交矩阵。先只考虑 \(n\) 是二的幂。找一个二进有理收缩矩阵 \(C\)，满足\par
+\[
+           E=U-C,\qquad \sum_{i,j}|E_{ij}|\le1 .
+\]
+例如取 \(\delta=1/(4n^2)\)，将 \((1-\delta)U\) 的每项舍入到绝对误差至多 \(\delta/(2n)\) 的二进网格。舍入矩阵的算子范数误差至多 \(\delta/2\)，所以 \(\|C\|\le1-\delta/2\)。各项总误差至多 \(n^2\delta+n\delta/2\le3/8\)。注意原目标 \(U\) 仍以精确有理数给出，误差矩阵也精确保留。\par
+令 \(e_i\) 是第 \(i\) 个标准基列。我们有下面的精确恒等式，\par
+\[
+    \frac{U}{2}
+       =\frac12 C+
+        \sum_{E_{ij}\ne0}\frac{|E_{ij}|}2
+                    \left(\operatorname{sgn}(E_{ij})e_i e_j^\top\right)
+          +\frac{1-\sum_{i,j}|E_{ij}|}{2}\,0 .                     \tag{1}
+\]
+所有系数都是非负的 \(D_{\mathcal P}\) 元素，总和一。每个被加权的矩阵都是二进有理收缩，按收缩综合可作为某个精确四门电路的左上块。用空白位补到统一大小，并把成功坐标排在最前的工作位全零区。所需受控选择也能由四门完成，因为这些电路各自是二进有理正交矩阵，按标签作直和仍属此类。只需控制这些已知的二进门，不要求任一新门能受控调用。\par
+\sect{4. 一次放大精确完成目标}
+以定理一制备式 (1) 的标签分布。保留所有寄存器。先制备，再按标签选择，最后对整套制备作逆。暂略共同整体相位，记所得操作为 \(W\)。令 \(\Pi\) 投向所有工作位全零的输入数据子空间。压缩 \(B=\Pi W\Pi\) 在该空间上恰为式 (1) 右端，即 \(U/2\)。事实上不同标签的选择寄存器正交，每项出现的系数恰为该标签所有准备振幅的绝对值平方和。标签内部的状态不需要知道，也不必相同。\par
+记 \(J=I-2\Pi\)，则\par
+\[
+ \Pi(-WJW^\dagger JW)\Pi=3B-4BB^\dagger B=U.                      \tag{2}
+\]
+第一步由展开和 \(WW^\dagger=W^\dagger W=I\) 得出。这是\href{https://arxiv.org/pdf/1412.4687\#page=2}{Berry 等关于截断 Taylor 级数模拟的式 (12)}所用的精确二倍归一化情形。整个操作是酉的，而在所需输出块上已经保留全部范数，所以从该子空间出发的所有其他输出坐标严格为零，无需后选择。负号和 \(J\) 都是二进有理正交门。\par
+若某个逆门只能实现到整体相位，在需要反向调用它的每一处对整个寄存器统一代换。这样的相位只给最终算子乘一个共同标量，不会给不同标签引入不同相位。若能原样调用全部逆门，式 (2) 原样成立。每个子电路只使用会复原的额外工作位，所以可串联。若需要控制最终有理操作，直接以受控后的整块矩阵作目标，避免把分别综合的相位暴露为相对相位。\par
+矩阵阶数非二次幂时可直和恒等补齐。对于矩形等距 \(V\)，对下列有理正交矩阵应用前面的构造即可，\par
+\[
+                       \begin{pmatrix}
+                        0&V^\top\\ V&I-VV^\top
+                       \end{pmatrix}.
+\]
+因为 \(V^\top V=I\)，它的平方为恒等，并把输入坐标组送到第二组指定列。各项仍在 \(D_{\mathcal P}\)。定理二得证。\par
+\page{06}{复共轭下界}{复共轭的最少调用次数由哪些奇素数决定}\hypertarget{part6}{}
+\sect{1. 清洁复共轭只有两种最优次数}
+令 \(d=2^h,\ h\ge1\)。未知 \(d\) 阶酉门 \(U\) 只允许原样正向调用。除基础四门 \(X,\mathrm{CX},\mathrm{CCX},H\otimes H\) 外，允许任意有限组\badge{固定}的已知酉门 \(V\)，均作用在有限个量子比特上。原生受控门若提供，作为另一门列入。无外部资源态。固定电路的工作位从零开始，最后全部复原，数据上精确实现逐项复共轭 \(\overline U\)，允许与数据无关的整体相位。只计未知 \(U\) 的调用。\par
+按\hyperlink{part5}{有理综合定理}的记法，展平每个固定新增门为 \((v_i)\)，令\par
+\[
+ D=\mathbb Z[1/2],\qquad
+ A=D[\operatorname{Re}(v_i\overline{v_j}):\qcc{同一固定门内的全部对，遍历各门}].
+\]
+\badge{定理。} 上述清洁酉电路的最优调用次数为\par
+\[
+ g=
+ \begin{cases}
+ d-1,&\qcc{每个奇素数 }p<d\qcc{ 均有 }1/p\in A,\\
+ 2d-1,&\qcc{否则}.
+ \end{cases}                                                     \tag{1}
+\]
+只有四门时，单比特需要一次，两比特需要七次，八维需要十五次。若允许额外固定门，要把八维从十五次降到七次，恰须同时提供 \(1/3,1/5,1/7\) 这三种环元素。\par
+下界中最主要的一步是排除 \(d-1\) 次。这个排除即使允许有限测量、经典控制、保留或丢弃辅助系统，且只要求确定性精确实现目标信道，仍然有效。由 \(d-1\) 跳到 \(2d-1\) 则还用到了清洁酉电路的相位约束。\par
+以下下界只用有限维线性代数与多项式恒等式。上界使用\hyperlink{part3}{两组交错反对称张量}、\hyperlink{part4}{由复共轭得到反演}和\hyperlink{part5}{有理等距综合}。前两项的四门构造不依赖本章。\par
+\sect{2. 全局相位和次数的限制}
+用独立复变量矩阵 \(X\) 代替 \(U\)，记 \(\delta(X)=\det X\)。固定调用 \(k\) 次的电路，各振幅都是 \(X\) 元素的 \(k\) 次齐次多项式。若一个多项式在所有酉矩阵上为零，则它恒为零。事实上任一可逆矩阵可写成 \(V\exp(H)\)，其中 \(V\) 酉，\(H\) 厄米。先代入 \(V\exp(\mathrm itH)\) 的实数 \(t\)，再按整函数恒等定理取 \(t=-\mathrm i\) 即可。\par
+清洁电路的数据块记为 \(F(X)\)。在酉矩阵上 \(F(U)=z(U)\overline U\)，\(|z(U)|=1\)。故有多项式恒等式\par
+\[
+                    F(X)X^\top=s(X) I_d ,
+\]
+其中 \(s\) 为 \(k+1\) 次齐次多项式。在酉矩阵上 \(\overline U=U^{-\top}\)，因此把 \(s\) 的系数取复共轭记作 \(s^*\)，得到\par
+\[
+                   s(X)s^*(X^{-\top})=1 .
+\]
+这是清分母后在所有酉矩阵上成立的恒等式。故 \(s(X)\) 整除 \(\delta(X)^{k+1}\)。一般矩阵的行列式在复多项式环中不可约。一个理由是其零集恰为所有 \(d\times(d-1)\) 与 \((d-1)\times d\) 矩阵乘积的像，因而不可约，且行列式对单个对角变量次数为一，排除了非平凡幂。于是\par
+\[
+           s(X)=c\delta(X)^r,\qquad |c|=1,\qquad k=dr-1,\quad r\ge1.
+                                                                    \tag{2}
+\]
+所以清洁情形只需在 \(d-1\) 与 \(2d-1\) 两个预算间作判别，后一预算总有四门构造。\par
+\badge{更宽模型的最小预算。} 设允许有限测量和经典控制，总调用至多 \(d-1\)，不允许后选择。记录完整测量历史及末端所有非数据坐标，始终使用未归一化振幅。任一历史的输出数据矩阵 \(F_\lambda(X)\) 按实际调用数 \(k_\lambda\) 齐次。因为目标是酉信道，对任意纯输入，各历史的输出必须与目标向量共线，否则求和后密度矩阵的秩大于一。对基向量及两两之和使用线性性，每个历史的比例只依赖 \(U\)，与数据无关。照上面第一步有 \(F_\lambda(X)X^\top=s_\lambda(X)I_d\)。\par
+即使不再有单个比例模长为一，仍有\par
+\[
+         \delta(X) F_\lambda(X)=s_\lambda(X)\operatorname{adj}(X)^\top .
+\]
+非零余子式次数小于 \(d\)，故 \(\delta\) 必整除 \(s_\lambda\)。这意味着短于 \(d-1\) 次的终止历史都恒为零。非零历史只能用满 \(d-1\) 次，且\par
+\[
+        F_\lambda(X)=c_\lambda\,\delta(X)X^{-\top},\qquad
+                       \sum_\lambda |c_\lambda|^2=1.              \tag{3}
+\]
+为统一层数，可在提前终止的零支路上补任意空白寄存器调用。把历史保留为正交坐标，查询之间的固定操作就是等距映射。所有分支通过已知置换把被调用寄存器路由到同一位置。这里没有假定物理门表原生提供任何未知受控操作。\par
+\sect{3. 倒推时单行次数至多一}
+以下假定式 (3) 可实现。先把所有固定操作的矩阵元及其复共轭放在同一个复数子环 \(R\) 中，含 \(D\)。第 5 节再选取与整体相位无关的整扩张。用 \(P(X)\) 表示任意时刻的前缀态矩阵，行是工作空间和数据空间的全部坐标，列是数据输入 \(j\in[d]\)。引入独立矩阵 \(Z\)，定义\par
+\[
+                       K(Z)=\delta(Z)P(Z^{-1}).
+\]
+末端由式 (3) 得到堆叠的 \(c_\lambda Z^\top\)，其中 \(c_\lambda\) 可在 \(X=I_d\) 处读取，属于 \(R\)。从后向前越过一次查询，就是在相应寄存器上左乘 \(Z\)。越过固定等距 \(J\)，就是左乘 \(J^\dagger\)。所以每个切口的 \(K\) 都是 \(R\) 系数多项式。\par
+\badge{关键限制。} \(K\) 对 \(Z\) 的每一行分别至多一次。将某一行乘以形式变量 \(u\)，行列式多出一个 \(u\)，逆矩阵则有对应一列乘以 \(u^{-1}\)。由于 \(P\) 本身是多项式，所得 Laurent 多项式的最高次数不超过一。这条限制只用正向前缀的多项式性，倒推时用的逆矩阵都属于证明中的形式运算。\par
+\sect{4. 逐层交错与每一层的平方和}
+沿着倒推方向，把末端称作 \(s=1\) 层，每越过一次查询，\(s\) 增加一。用 \(\eta\) 表示所有物理坐标行，下标 \(I,B\) 均按升序，\((B,j)\) 表示在 \(B\) 后追加 \(j\)，重复行子式取零。将证明在第 \(s\) 层总有\par
+\[
+ K_{\eta,j}(Z)=
+ \sum_{|B|=s-1,\ |I|=s}
+       c^{(s)}_{\eta,I,B}\,\Delta_{(B,j),I}(Z).                  \tag{4}
+\]
+这里 \(\Delta\) 的第一下标是行，第二下标是列。系数唯一，因为固定 \(j\notin B\) 时，子式的行集和列集可以从其任一单项式恢复。对每个 \(B\) 总有这样的 \(j\)。对固定 \(B\) 记\par
+\[
+                    T_s(B)=\sum_{\eta,I}|c^{(s)}_{\eta,I,B}|^2 .
+\]
+末端式 (3) 给出式 (4) 以及 \(T_1(\varnothing)=d\)。\par
+\badge{倒退固定操作保持每一组平方和。} 设 \(K=J K_{\mathrm{prev}}\)，其中 \(J^\dagger J=I\)。由 \(K_{\mathrm{prev}}=J^\dagger K\)，式 (4) 仍成立。由系数唯一性，原先每个固定 \(I,B\) 的系数列都属于 \(J\) 的像。故乘 \(J^\dagger\) 对它保范数，尽管 \(J\) 可以是矩形。\par
+\badge{倒退一次查询强制全交错。} 以下 \(1\le s<d\)。把倒退查询前的行坐标写成 \((\mu,a)\)，其中 \(a\) 是被查询寄存器，\(\mu\) 是其余坐标。记这一刻式 (4) 中的系数为 \(c_{\mu,a,I,B}\)。倒退查询后的坐标为\par
+\[
+           K'_{\mu,b,j}=\sum_{a,I,B}
+                c_{\mu,a,I,B}\, Z_{ba}\Delta_{(B,j),I}(Z).       \tag{5}
+\]
+固定 \(\mu,B\) 并取 \(j\notin B\)。令 \(b\) 是 \((B,j)\) 的第一项，允许 \(s=1\) 时 \(b=j\)。式 (5) 里来自这个 \(B\) 的项对第 \(b\) 行次数为二，对 \((B,j)\) 中其余各行次数为一。固定 \(b,j\) 时别的非零项若有同一行多重次数，必须来自相同的 \(B\)。由第 3 节可知\par
+\[
+              \sum_{a,I} c_{\mu,a,I,B}\,Z_{ba}\Delta_{(B,j),I}(Z)
+                      =0 .                                      \tag{6}
+\]
+把 \(c_{\mu,a,I,B}\) 对 \(I\) 内的 \(s\) 个指标按交错符号延拓到任意顺序，重复指标取零。这定义一个 \(s+1\) 线性形式，后 \(s\) 个变量交错。式 (6) 恰说该形式在前两个变量相同时为零，其余变量任意。极化后得前两个变量也交错。因此它在全部 \(s+1\) 个变量上交错。\par
+以 \(H\) 为升序的 \(s+1\) 元列集，可写\par
+\[
+ c_{\mu,a,I,B}=
+ \begin{cases}
+ (-1)^{\operatorname{pos}_{H}(a)-1}u_{\mu,H,B},&
+                     a\notin I,\quad H=I\cup\{a\},\\
+ 0,&a\in I.
+ \end{cases}
+\]
+各 \(u_{\mu,H,B}\) 本身就是相应的一个系数，仍属 \(R\)，不需要除法。式 (5) 按首行展开即变成\par
+\[
+        K'_{\mu,b,j}=\sum_{H,B}u_{\mu,H,B}\Delta_{(b,B,j),H}(Z).
+\]
+这正是式 (4) 在下一层的形式。重排 \((b,B)\) 时只改变符号，若 \(b\in B\) 则整项为零。\par
+\badge{平方和递推。} 记 \(W_{s+1}(B)=\sum_{\mu,H}|u_{\mu,H,B}|^2\)。查询前每个交错系数按 \(a\in H\) 出现 \(s+1\) 次，倒退后每个大小为 \(s\) 的 \(B'\) 按 \(b\in B'\) 分到互相独立的物理行。故\par
+\[
+       T_s(B)=(s+1)W_{s+1}(B),\qquad
+       T_{s+1}(B')=\sum_{b\in B'}W_{s+1}(B'\setminus\{b\}).
+\]
+从 \(T_1=d\) 开始，归纳得到对每个允许的集合均有\par
+\[
+       T_s(B)=\frac d s,\qquad
+       W_{s+1}(B)=\frac{d}{s(s+1)}\quad(1\le s<d).               \tag{7}
+\]
+这些分母由物理振幅系数的平方和强制给出，推导无需对称化未知电路或假定所有调用并行。\par
+例如 \(d=4\) 时，最后一次查询迫使 \(W_2=2\)，倒数第二次查询对每个单点 \(B\) 都迫使 \(W_3(B)=2/3\)。四门的系数全在 \(D\)，绝对值平方的有限和不可能等于 \(2/3\)。只看这两层就能排除三次调用。\par
+\sect{5. 从平方和得到固定门表的必要条件}
+可以把固定门逐个改换整体相位，使它们的条目及其复共轭均整于 \(A\)。具体地，对某个 \(l\) 阶固定酉门 \(V\) 取 \(\xi^l=\det V\)，使用 \(V/\xi\)。对于 \(z=v_i\overline{v_j}\)，有\par
+\[
+       z^2-2\operatorname{Re}(z)z+|v_i|^2|v_j|^2=0 .
+\]
+因此这些成对乘积都整于 \(A\)。每个 \((v_i/\xi)^l=v_i^l\overline{\det V}\) 是成对乘积的整数系数多项式，故归一化后的条目也整于 \(A\)，共轭同理。此处理只给整条酉电路或每条已测量历史乘上整体相位。若某个受控门是原生门，对整个受控矩阵处理。\par
+取 \(R\) 为上述全部条目和共轭在 \(A\) 上生成的环。由式 (7)，对每个奇素数 \(p<d\)，在 \(s=p\) 层有 \(d/p\in R\)。因为 \(d\) 是二的幂，所以 \(1/p\in R\)。元素 \(1/p\) 整于 \(A\)，其次数为 \(l\) 的首一方程乘 \(p^{l-1}\) 即给 \(1/p\in A\)。这就得到了全部必要条件。\par
+\sect{6. 反向构造只用有理等距}
+假定每个奇素数 \(p<d\) 都有 \(1/p\in A\)。令 \(M=(d-1)!\)，则 \(1/M\in A\cap\mathbb Q\)。用\hyperlink{part3}{反对称张量的定义}取矩形等距\par
+\[
+      E e_j=\frac{(-1)^j}{M}\sum_{r=1}^{M}
+            \lvert r\rangle\otimes w_{[d]\setminus\{j\}} .
+\]
+每列恰有 \(M^2\) 个非零条目，大小为 \(1/M\)，不同列支撑不交。故 \(E^\top E=I_d\)，并且所有条目都属于 \(A\cap\mathbb Q\)。额外的 \(r\) 寄存器使这里无需开平方。\par
+每个\badge{固定}门的逆可以用自身的有限次正向调用加四门实现到整体相位。对该门先用\hyperlink{part3}{交错反对称构造}实现复共轭，再用\hyperlink{part4}{放大定理}得到逆。此处不调用待处理的未知 \(U\)。于是\hyperlink{part5}{有理综合定理二}的逆门前提满足，可以把 \(E\) 补零后精确编码，并在编码子空间上逆向清零，均允许共同整体相位。\par
+由外幂的余子式公式，\par
+\[
+          (I\otimes U^{\otimes(d-1)}) E
+                     = E\,\delta(U)\overline U .
+\]
+按顺序在编码后各位置正向调用一次未知门，再解码，恰用 \(d-1\) 次。结合式 (2)、式 (7) 及总能实现的 \(2d-1\) 次上界，式 (1) 得证。\par
+本分类针对精确复共轭。它没有给出精确逆门的最少调用次数。对任意指定的超越常数也不承诺能自动判断所有环成员关系。\par
+\page{07}{门表分类}{单比特逆门与多比特复共轭的最少正向调用}\hypertarget{part7}{}
+\sect{1. 两个精确分类}
+辅助库由 \(X,\mathrm{CX},\mathrm{CCX},H\otimes H\) 和任意有限个已知固定酉门组成。不额外提供它们的受控版本或逆门。把每个辅助门的条目展开为 \(u_i\)，设\par
+\[
+ D=\mathbb Z[1/2],\qquad
+ A=D[\operatorname{Re}(u_i\overline{u_j})],\qquad
+ \mathcal P=\{p\qcc{ 奇素数}:1/p\in A\}.
+\]
+同一对条目属于同一门。只计对另一个未知酉门 \(U\) 的原样正向调用。电路为固定酉电路，辅助位初末全零。允许最终有一个依赖于 \(U\) 但与输入无关的共同相位。\par
+\badge{定理。} 最少调用数如下。\par
+1. 单比特未知门的逆 \(U^\dagger\)，若 \(3\in\mathcal P\) 则为五次，否则为七次。\par
+2. \(d=2^h,\ h\ge1\) 维未知门的逐项复共轭 \(\overline U\)，若每个小于 \(d\) 的奇素数均属于 \(\mathcal P\) 则为 \(d-1\) 次，否则为 \(2d-1\) 次。\par
+这两个目标不同。单比特的复共轭只需要一次，逆还需要转置。多比特的逆本卷只证\hyperlink{part4}{一般上界}。\par
+\href{https://arxiv.org/abs/2612.44117}{Chen、Tang、Zhang、Cao 和 Wang 的预印本}给出一般固定操作时清洁反演的最小次数 \(d^2+d-1\)，单比特为五次。这里比较辅助门表不同会怎样改变精确次数。允许给未知门加控制、只要求近似或允许最终留下关于未知门的记录，都可能改变问题。\par
+\sect{2. 为什么用相对乘积的环就够}
+\hyperlink{part3}{复共轭构造}与\hyperlink{part4}{精确放大}表明，每个辅助门都可以只靠它的正向调用及基础四门实现逆，临时位归零，允许整体相位。因此\hyperlink{part5}{有理综合定理}适用于全部这种门表。特别地，每个元素属于 \(D_{\mathcal P}=A\cap\mathbb Q\) 的有理正交矩阵或等距均可精确实现到整体相位。这里还没有调用待反演的未知门。\par
+反过来，对每个 \(m\) 阶辅助门 \(V\)，取 \(\rho^m=\det V\)，把 \(V\) 换成 \(V/\rho\)。固定电路只改变共同相位。记 \(S\) 为所有替换后的辅助门条目、共轭及 \(D\) 生成的环。则\par
+\[
+                    S\cap\mathbb Q=A\cap\mathbb Q .
+\]
+确实，辅助门内的成对乘积整于 \(A\)，而 \((v_i/\rho)^m=v_i^m\overline{\det V}\) 是这些乘积的整数多项式。故 \(A\subseteq S\) 为整扩张。任一素数倒数在 \(S\) 中都可由首一方程降回 \(A\)。这是下界能够忽略辅助门整体相位的原因。\par
+\sect{3. 五次和七次之间只有一个开关}
+\hyperlink{part2}{五次下界}第 6 节说明，一切五次清洁反演算法在前两次调用结束后，对 \(\mathrm{SU}(2)\) 积分得到的常数投影范数平方恰为 \(3/4\)。故三次及更少的奇数次均不可能。否则在开头补若干对专用于行列式的调用凑到五次，前两次结束后态与特殊酉门无关，常数投影范数平方为一，矛盾。偶数次由整体相位恒定与 \(U\mapsto-U\) 排除。\par
+同一证明第 7 节对共轭封闭环 \(S\) 给出五次可行必有 \(1/3\in S\)，即 \(3\in\mathcal P\)。若它不成立，七次构造已最优。\par
+若 \(3\in\mathcal P\)，九个坐标可作均匀展开，一个系数 \(x\) 变成九个 \(x/3\)。具体地，记 \(u\) 为九维每项 \(1/3\) 的列，令 \(v=e_1-u\)，用反射\par
+\[
+                   I-\tfrac32 vv^\top .
+\]
+它将 \(e_1\) 送至 \(u\)，且各项均在 \(D_{\mathcal P}\)。需要同时变换多组时，直接综合整块直和，以使可能出现的整体相位对所有分支相同。\par
+沿用\hyperlink{part1}{七次构造}式 (3)。第一次调用之后，每种类型各有一条系数 \(1/2\)。第一轮将目标型展开为九条 \(1/6\)，其余三条各作一组的位置零，三组的 \(a=1/2,\ b=1/6\)。每组输出目标系数 \(1/2\)，其余三条系数各 \(1/6\)。第二轮将三条目标各展开成九条 \(1/6\)，其余九条各作一组的位置零。这次 \(a=b=1/6\)，输出九条目标型各 \(1/3\)，反射即可收回一条。前后共 \(1+2+2=5\) 次。这个构造只要求九项有理等幅展开。\par
+\sect{4. 复共轭的全部素数条件}
+按\hyperlink{part6}{子式下界}，清洁复共轭的调用次数只能取 \(d-1,2d-1,\ldots\)。若达到 \(d-1\)，每个小于 \(d\) 的奇素数 \(p\) 都须满足 \(1/p\in S\)。重定相位后即得所需的必要条件。达不到时，\hyperlink{part3}{两组外幂构造}已经给出次小的 \(2d-1\)。\par
+反过来，若这些素数均有倒数，置 \(c=(d-1)!\)，则 \(1/c\in D_{\mathcal P}\)。令 \(W e_j=(-1)^j w_{[d]\setminus\{j\}}\) 为未归一化的交错张量，每列恰有 \(c\) 个符号坐标，且各列支撑不交。将 \(c\) 份 \(W/c\) 纵向堆叠为 \(V\)，则\par
+\[
+ V^\top V=I,\qquad (I_c\otimes U^{\otimes(d-1)}) V
+                    =V\,(\det U)\overline U .
+\]
+复制编号寄存器可以补齐至二幂维，只在其余寄存器原样调用 \(U\)。由有理综合先实现 \(V\) 再于末端撤销，便得 \(d-1\) 次清洁共轭。这里用复制标签代替单独的 \(1/\sqrt{c}\) 振幅，所以不会额外要求任一平方根门。\par
+例如 \(d=4\) 时，基础四门需要七次调用，能生成 \(1/3\) 的辅助库只需三次。\(d=8\) 时，需要一起检验 \(3,5,7\)。这些门库条件只用于固定操作，未知 \(U\) 的条目绝不能作为辅助门表生成元。\par
+\page{08}{查询复杂度}{任意有限扩充门表上的精确查询数}\hypertarget{part8}{}
+\sect{1. 不用猜哪些门能制备均匀叠加}
+令 \(D=\mathbb Z[1/2]\)。在 \(X,\mathrm{CX},\mathrm{CCX},H\otimes H\) 之外加入任意有限组固定酉门，记门表为 \(\mathcal G\)。给每个新增门的条目编号 \(u_i\)，定义\par
+\[
+             A=D[\operatorname{Re}(u_i\overline{u_j})],\qquad
+             \mathcal P=\{p\qcc{ 奇素数}:1/p\in A\}.
+\]
+每一对条目取自同一门，生成元合并全部门。称门表可反演，若每个门的逆可以由门表精确实现到整体相位，所有临时位归零。由\hyperlink{part3}{复共轭构造}与\hyperlink{part4}{精确放大}，每个这样的门表都可反演。\par
+对偶数 \(N\ge2\)，输入 \(N\) 个未知比特，承诺全同或一半为一。要求完全正确地区分两类，计最坏情况下的标准位查询次数。记\par
+\[
+               r=\max\left(\{1\}\cup
+                 \{p^{v_p(N)}:p\mid N,\ p\qcc{ 奇素数},\
+                                                   p\notin\mathcal P\}\right).
+\]
+\badge{定理。} 任意这样的门表都至少需 \(r\) 次，并且总有电路恰好使用 \(r\) 次。下界允许任意初态。上界从普通基态出发，查询地址可以预先全部相干准备好。对每个固定可反演门表，非查询门数和辅助位数可取关于 \(N\) 的多项式。门表中的常数可以是超越数。只有判定具体常数间的代数关系时才另需有效的输入表示。\par
+\sect{2. 为什么整体相位不能冒充额外的有理分母}
+对每个 \(m\) 阶门 \(U\)，选 \(\delta^m=\det U\)，改用 \(V=U/\delta\)。这保留每条实际测量历史的最终概率。若受控门作为独立原语，须对该受控矩阵整体作此操作。\par
+由分类证明第 2 节，\(V\) 和其共轭的各项整于 \(A\)。所用等式 \(v_i^m=u_i^m\overline{\det U}\) 和 \(u_i\overline{u_j}\) 满足的二次方程不要求 \(u_i\) 代数。于是所有重定相位后的门及共轭条目生成的环 \(S\) 满足\par
+\[
+                         S\cap\mathbb Q=A\cap\mathbb Q .
+\]
+因为 \(A\subseteq S\) 且 \(S\) 整于 \(A\)，若 \(1/p\in S\)，其首一方程乘 \(p^{d-1}\) 便得 \(1/p\in A\)。\par
+现取 \(q=p^{v_p(N)}\)，其中 \(p\) 为未倒置的奇素数。按长度定理第 3 至 4 节，把原输入限制成 \(2q\) 位各自重复 \(N/(2q)\) 次，最后一位固定为零。设 \(M(x)\) 为所有报告全同的未归一化分支由初态到末态的堆叠矩阵。若查询次数小于 \(q\)，多重线性展开给出\par
+\[
+                      M(0)-\sum_{|x|=q}M(x)=pB,\qquad B\qcc{ 在 }S\qcc{ 上}.
+\]
+这是由于次数 \(d<q\) 的平方自由单项式在剩余 \(2q-1\) 位重量 \(q\) 层上之和为 \(\binom{2q-1-d}{q-d}\)。由 \((1+z)^q\equiv1+z^q\bmod p\)，它在 \(d=0\) 时模 \(p\) 为一，其他时候为零。\par
+若精确解出，任一正权初始纯态 \(\psi\) 都满足 \(M(0)^\dagger M(0)\psi=\psi\)，且求和中各 \(M(x)\psi=0\)。故 \(M(0)^\dagger B\) 有本征值 \(1/p\)。把它代入首一特征方程即得 \(1/p\in S\)，矛盾。两类均非空，零次不够。下界得证。\par
+\sect{3. 匹配电路}
+记 \(D_{\mathcal P}=\mathbb Z[1/2,1/p:p\in\mathcal P]\)。对每个 \(p\in\mathcal P\)，固定一个由 \(p^2\) 个坐标组成的单位向量 \(u\)，每项为 \(1/p\)。与其支撑不交的坐标 \(e_0\) 和 \(u\) 之间的交换\par
+\[
+                   U_p=I-(e_0-u)(e_0-u)^\top
+\]
+是 \(D_{\mathcal P}\) 上的正交矩阵。按\hyperlink{part5}{有理正交综合定理}，可反演的门表能实现它到整体相位并清除工作位。只需在电路中无条件调用这些固定操作。每个 \(p\) 的编译开销只依赖固定门表。实际上这里只需均匀标签分布的制备及反向制备，不必把分布内部各坐标振幅都做成相等。\par
+令 \(\mathcal J\) 为定义 \(r\) 的全部未倒置奇素数幂，\(F=N/\prod_{j\in\mathcal J}j\)。按长度定理第 5 至 6 节，取足够大的\par
+\[
+                   M=F^2 4^s,\qquad
+                   M=Nc_1+\sum_{j\in\mathcal J}\binom Nj c_j .
+\]
+由 \(F\) 只有已倒置的奇素因子及二，\(M\) 个相等振幅的标签可由固定的 \(U_p\) 和双 Hadamard 的张量积产生。\par
+具体取 \(M>\sum_j(j-1)\binom Nj\)，对每个 \(j=p^{v_p(N)}\) 取 \(0\le c_j<j\) 唯一满足\par
+\[
+                      c_j\binom Nj\equiv M\pmod{j}.
+\]
+因为 \(\binom Nj\equiv N/j\pmod p\) 非零，且 \(\binom Nk\) 含 \(N/k\) 因子，对其他 \(k\) 的项都被 \(j\) 整除。所有项也都被 \(F\) 整除，故余量是 \(N\) 的正倍数。取商得 \(c_1\)。\par
+把每个大小为 \(j\) 的地址子集分给 \(c_j\) 个标签，单地址分给 \(c_1\) 个。用相位回踢查询子集，空槽用正相位态填充，逆算并检测是否回到起点。全同输入下全部分支同号，平衡输入下对大小为 \(j\) 的所有子集求和恰为 \((1-z^2)^{N/2}\) 的第 \(j\) 次系数，因 \(j\) 奇而为零。这里也包括单地址。回到起点与否恰好区分两类。最小满足所需大小的 \(M\) 只有 \(O(N)\) 位，按混合进位编号和子集字典序可在多项式开销内安排标签。具体可逆编址见长度定理第 5 节。\par
+\sect{4. 同一对门把任意大的预算压到一次}
+令 \(t_\pm=(5\pm2\sqrt3)/13\)，取第一列为 \((\sqrt t,\sqrt{1-t})^\top\) 的平面旋转。由范数检查可知，两门单独使用时均不提供任何奇素数的倒数。合用时 \(t_++t_-=10/13\)，得到 \(1/13\)，没有其他新增素数倒数。故对每个 \(a\ge1\) 都有\par
+\[
+\begin{array}{c|ccc}
+ N & \qcc{基础四门} & \qcc{再加其中一个} & \qcc{再加两个}\\ \hline
+ 2\cdot13^a &13^a&13^a&1\\
+ 338&169&169&1\\
+ 1014&169&169&3
+\end{array}
+\]
+\hyperlink{part9}{八门实例}说明这个分母还可用于直接实现有理正交门。可在交互页切换门表与长度。若允许拒答或近似，上述精确下界不再自动成立。\par
+\sect{5. 即使固定分母三，也可能必须把任意多种门全部加上}
+多旋转构造允许按门数选择分母素数。这里把它固定为三，以便还可以控制\hyperlink{part7}{单比特五次反演判据}。\par
+给定任意 \(m\ge2\)，取最小 \(k\) 使 \(2^k\ge m\)。选两两互素的正非平方整数 \(a_i\equiv1\bmod 3\)，例如依次取\par
+\[
+              a_i=1+(3a_1\cdots a_{i-1})^2 .
+\]
+各 \(a_i\) 的平方类独立，因每个各有一个只出现在自己分解中的奇重素因子。记 \(z_i=\sqrt{a_i}\)。这些根的平方自由乘积在有理数上线性无关。可以归纳证明，若下一个平方根已在前面的域内，则在每个独立翻号下它只能变号或不变。前面各乘积具有不同的符号字符，所以它必为其中一项的有理倍数，与平方类独立矛盾。这也证明所有符号替换均为域嵌入。\par
+把全部 \(2^k\) 个符号向量 \(\sigma\) 任意分成 \(m\) 个非空组 \(C_j\)。设\par
+\[
+        E_\sigma=\prod_{i=1}^k\frac{1+\sigma_i z_i}{2},
+        \qquad \beta_j=\frac13\sum_{\sigma\in C_j}E_\sigma .
+\]
+则 \(\sum_j\beta_j=1/3\)。删去任一组，选其中的符号向量 \(\tau\)。对每个 \(h\ge1\)，均可把 \(z_i\) 代成模 \(3^h\) 的平方根，且其模三值为 \(\tau_i\)。逐位提升只用到 \(2\tau_i\) 模三非零。由于刚证的线性无关性，环 \(D[z_1,\ldots,z_k]\) 的等式只需按 \(z_i^2=a_i\) 化简，因而允许这种代入。所有保留的 \(3\beta_j\) 在该代入下都被三整除。若 \(1/3\) 为所选 \(\beta_j\) 的总次数 \(h\ge1\) 的 \(D\) 系数多项式，乘 \(3^h\) 后右边每项都被 \(3^h\) 整除，左边为 \(3^{h-1}\)，矛盾。\par
+取足够大的统一 \(s\) 使 \(t_j=1/2+2^{-s}\beta_j\) 在每个实嵌入下都严格介于零与一，取第 4 节相应的 \(m\) 个旋转。各旋转的交叉项 \(\sqrt{t_j(1-t_j)}\) 只形成整扩张，倒数判据不变。故任意真子表在 \(N=2\cdot3^a\) 时需 \(3^a\) 次查询，合在一起只需一次。同样，任意真子表使单比特清洁反演需要七次，两比特清洁复共轭也需要七次。全体合用时前者降至五次，后者降至三次。门的个数 \(m\) 没有固定上限。\par
+复算程序检查 \(2\le m\le33\) 的符号分组与十层模三提升，并对 512 种偶数长度及四种分母集合验证标签重数。另检查英文单比特稿的三标签分布。\par
+\page{09}{分母十三}{两种旋转怎样精确合成分母为 13 的有理矩阵}\hypertarget{part9}{}
+\sect{1. 一个无需辅助位的八门电路}
+取\par
+\[
+ t_\pm=\frac{5\pm2\sqrt3}{13},\qquad
+ c_\pm=\sqrt{t_\pm},\qquad s_\pm=\sqrt{1-t_\pm},\qquad
+ R_\pm=\begin{pmatrix}c_\pm&-s_\pm\\s_\pm&c_\pm\end{pmatrix}.
+\]
+所有平方根取正。记 \(A=R_-\)、\(B=R_+\)。目标是精确实现\par
+\[
+                  R=\frac1{13}\begin{pmatrix}5&-12\\12&5\end{pmatrix}.
+\]
+两个门各自对应的实坐标内积环都没有额外有理分母，但 \(t_-t_+=1/13\)。因此把它们分别用于两个零位，两个读出均为零的联合概率恰为 \(1/13\)。这里直接把这对门合成一个真正的单比特正交操作，输入可以与参考系统纠缠。\par
+首先注意\par
+\[
+ s_-=(1+\sqrt3)c_-,\qquad s_+=(\sqrt3-1)c_+,\qquad
+ c_-c_+=1/\sqrt{13}.
+\]
+逐项相乘得\par
+\[
+ AB^\top=
+ \begin{pmatrix}
+ c_-c_++s_-s_+&c_-s_+-s_-c_+\\
+ s_-c_+-c_-s_+&c_-c_++s_-s_+
+ \end{pmatrix}
+ =\frac{1}{\sqrt{13}}\begin{pmatrix}3&-2\\2&3\end{pmatrix}.
+\]
+因此\par
+\[
+                     R=(AB^\top)^2=(AXBX)^2 .                     \tag{1}
+\]
+第二个等号利用 \(XB X=B^\top\)。实际执行顺序为\par
+\[
+            X,\ B,\ X,\ A,\ X,\ B,\ X,\ A .
+\]
+这里只用了各两次 \(A,B\) 和四次 \(X\)，没有辅助位，也没有调用专用的逆门。若可直接调用 \(B^\top\)，则只需按顺序施 \(B^\top,A,B^\top,A\)。这里未证明最少门数。\par
+\sect{2. 利用 \(1/13\) 事件的独立合成}
+式 (1) 用到了两种旋转的特定角度关系。若手中只有一个可相干制备且可逆算的 \(1/13\) 事件，以下电路也能完成同一目标。它演示如何把一个精确概率转成能作用于任意数据输入的矩阵元素。\par
+写 \(J=XZ=\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)\)，则\par
+\[
+ \frac R2=\frac1{13}\left(-\frac I2\right)
+        +\frac{12}{13}\left(\frac I4+\frac J2\right)
+        =\frac{5I+12J}{26}.                                       \tag{2}
+\]
+两个括号都可以用四个等幅控制分支制成。\par
+使用一位数据 \(d\)，五位信号寄存器 \(a,b,u,v,f\)，两位临时工作位 \(h,q\)。所有非数据位从零开始。用 \(K=H\otimes H\) 记基础四门库中的双 Hadamard。\par
+{\color{accent}\(\bullet\)} 制备 \(V\)。在 \(a,b\) 上分别作用 \(A,B\)，再对两位分别施 \(X\)。因而 \(a=b=1\) 是原来的联合零事件，概率为 \(1/13\)。在 \(u,v\) 上施 \(K\)，得到独立的四项等幅态。保留 \(f=0\)。\par
+{\color{accent}\(\bullet\)} 条件选择 \(S\)。按下表作用在数据和 \(f\) 上，保持前四个信号位。表中 \(X_f\) 表示只翻转 \(f\)，其余条目均保持 \(f\)。\par
+{\color{accent}\(\bullet\)} 逆算 \(V^\dagger\)。只撤销制备，不读取任何中途结果。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}\toprule
+\(u,v\) & 命中 \(a=b=1\) & 其他情况\\ \midrule
+00 & \(I\) & \(I\)\\ 
+01 & \(-I\) & \(J\)\\ 
+10 & \(-I\) & \(J\)\\ 
+11 & \(-I\) & \(X_f\)\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+在 \(f\) 的零坐标上，\(X_f\) 对应零矩阵。令 \(E\) 表示把数据嵌入所有辅助位为零的子空间。于是 \(W=V^\dagger S V\) 的零坐标块为\par
+\[
+ E^\dagger WE
+ =\frac1{13}\frac{I-I-I-I}{4}
+ +\frac{12}{13}\frac{I+J+J+0}{4}
+ =R/2.                                                            \tag{3}
+\]
+每个权重都来自同一振幅与其共轭在制备、逆算时的乘积。式 (3) 对任意输入成立，仍有部分振幅在零坐标之外。本步骤没有测量或筛选成功分支。\par
+\sect{3. 一次相位放大使所有辅助位归零}
+在两位临时工作位为零的子空间上，令 \(\Pi=EE^\dagger,\ F=I-2\Pi\)。\(F\) 将五位信号全零时的振幅翻号，对数据位无条件。所有固定模块在此子空间上都保持临时工作位为零。\par
+令 \(L=E^\dagger WE\)。用 \(\Pi WE=EL\) 和 \(\Pi W^\dagger E=EL^\dagger\) 展开，得\par
+\[
+       -WF W^\dagger F WE=2EL+WE(I-4L^\dagger L).
+\]
+由于 \(L=R/2\) 且 \(R^\top R=I\)，右边恰为 \(ER\)。因此按执行顺序使用\par
+\[
+                      W,\ F,\ W^\dagger,\ F,\ W,\ -I               \tag{4}
+\]
+就能实现目标，连共同负号也已消去。辅助位的零状态精确恢复。这是无需知道数据输入的振幅放大（oblivious amplitude amplification）在成功振幅为 \(1/2\) 时的形式，使用了完整的 \(W^\dagger\)。\par
+\sect{4. 展成局域门}
+程序中编号由低位到高位依次为 \(d,a,b,u,v,f,h,q\)。记 \(Z,\mathrm{CZ},\mathrm{CCZ}\) 为对全部指定位为一时翻号。用 \(K\) 在目标位及另一位旁用位上共轭 \(X,\mathrm{CX},\mathrm{CCX}\)，分别得到这三个门。旁用位与目标及所有控制位均不同，其净操作恒为 \(I\)，因此可借用已有位，即使该位处于叠加或与数据纠缠。\par
+\badge{选择操作。} 先作 \(\mathrm{CCX}_{a,b\to h}\)、\(\mathrm{CCX}_{u,v\to q}\)、\(\mathrm{CX}_{u\to v}\)。此时 \(h\) 表示命中，\(q\) 表示原两枚均匀位均为一，\(v\) 存放原两个均匀位的异或，且 \(v,q\) 不会同时为一。\par
+1. 施 \(\mathrm{CZ}_{h,v}\)、\(\mathrm{CZ}_{h,q}\)。恰在命中且原均匀位不全为零时翻号。\par
+2. 翻转 \(h\)。施 \(\mathrm{CCZ}_{h,v,d}\)、\(\mathrm{CCX}_{h,v\to d}\)，在未命中且奇偶为一时实现 \(XZ=J\)。再施 \(\mathrm{CCX}_{h,q\to f}\)。\par
+3. 翻回 \(h\)，把最初三项计算逆序撤销。这得到表中全部情况，\(h,q\) 回到零。\par
+\badge{反射与末端负号。} 将五个信号位都翻转，用两次 \(\mathrm{CCX}\) 将 \(ab,uv\) 暂存于 \(h,q\)。作用 \(\mathrm{CCZ}_{h,q,f}\)，撤销暂存与翻转，即为 \(F\)。最后在数据位依次作 \(X,Z,X,Z\)，乘积为 \(-I\)。\par
+\badge{正向门计数。} 每次用到 \(A^\dagger\) 或 \(B^\dagger\)，均以两个 \(X\) 夹住同一正向门代替。所有基础门均自逆。直接将门序列反向并逐个替换，即可精确制作 \(W^\dagger\)。下表未消去相邻抵消门。\par
+\par\medskip\noindent\begin{minipage}{\linewidth}
+{\cnsmall\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llllllllll@{}}\toprule
+实现 & 数据位 & 辅助位 & \(A\) & \(B\) & \(X\) & \(\mathrm{CX}\) & \(\mathrm{CCX}\) & \(K\) & 总门数\\ \midrule
+直接合成式 (1) & 1 & 0 & 2 & 2 & 4 & 0 & 0 & 0 & 8\\ 
+主块 \(W\) & 1 & 7 & 2 & 2 & 10 & 4 & 7 & 8 & 33\\ 
+放大后式 (4) & 1 & 7 & 6 & 6 & 62 & 12 & 31 & 32 & 149\\ 
+\bottomrule\end{tabular*}}\end{minipage}\par\medskip
+计数对这里给出的实矩阵逐项相等。如果实际器件分别多出固定整体相位 \(e^{\mathrm i\alpha},e^{\mathrm i\beta}\)，正向门替换仍然在全部分支上统一执行。直接电路多出 \(e^{2\mathrm i(\alpha+\beta)}\)，放大电路多出 \(e^{6\mathrm i(\alpha+\beta)}\)。这些是整个电路的公共相位。若要受控地只在部分分支上调用该电路，相位也须相应处理。\par
+\sect{5. 精确复算}
+逐门复算程序只用 Python 标准库。运行 python verify\_synthesis\_thirteen.py 复核两条方案，加 --gates 可按执行顺序列出所有局域门。\par
+程序用三个形式根 \(x,y,z\)，在有理系数商环\par
+\[
+           x^2=3,\qquad y^2=13,\qquad 13z^2=5-2x
+\]
+中按 \(x^iy^jz^k,\ 0\le i,j,k\le1\) 保存八项系数。取正根后，\par
+\[
+              c_-=z,\qquad c_+=\frac{y z(5+2x)}{13},
+              \qquad s_-=(1+x)c_-,\qquad s_+=(x-1)c_+ .
+\]
+程序首先检查这四个值的平方关系和两组乘积。逐门模拟时，所有非零辅助坐标都被保留。对数据及五个信号位的 64 个基态，分别核验选择表、信号反射、公共负号及临时位归零。对两个数据基列，分别核验联合事件概率 \(1/13\)、主块 \(R/2\)、该块概率 \(1/4\)，以及直接电路和放大电路的完整输出。两个输入基列的严格相等保证任意叠加和外部参考系统上的相等。\par
+\end{document}

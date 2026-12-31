@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>并行量子分块搜索 · 最少轮数计算器</title>
+<style>
+:root{--ink:#173742;--muted:#4b646b;--teal:#00675a;--mint:#deeee9;--amber:#944608;--line:#d2dedb;--paper:#fff;--bg:#f3f6f4;--bar:#b8d4ce}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1136px;margin:auto;padding:36px 32px 30px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4.4vw,39px);letter-spacing:-.025em;line-height:1.3;margin:16px 0 6px}
+h2{font-size:18px;line-height:1.4}p{color:var(--muted)}strong{color:var(--ink)}
+.top,.row,.budget,.stepper,.pair{display:flex;align-items:center;gap:10px}
+.top,.row,.pair{justify-content:space-between}
+.top{padding-bottom:13px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.brand{display:flex;align-items:center;gap:11px;color:var(--teal);font-weight:700;letter-spacing:.08em}
+.symbol{display:grid;grid-template-columns:repeat(3,5px);gap:3px}
+.symbol i{width:5px;height:5px;background:var(--teal);border-radius:1px}
+.symbol i:nth-child(6){background:#cc6315;transform:rotate(45deg)}
+.workspace{display:grid;grid-template-columns:minmax(295px,.95fr) minmax(0,2fr);gap:20px;margin:24px 0 18px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:15px;overflow:hidden;min-width:0}
+form,.plot,.compare{padding:23px 24px}
+fieldset{padding:0;border:none;margin:20px 0 0;min-width:0}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
+label{display:block;font-size:14px;font-weight:590;min-width:0}
+input,select,button{font:inherit;color:inherit;border-radius:7px;border:1px solid #b9cac6;background:var(--paper);min-width:0}
+button,select,input[type=range],summary{cursor:pointer}
+input:not([type=range]),select{display:block;margin-top:5px;width:100%;padding:9px 11px;font-size:16px;font-weight:450;line-height:1.45;min-height:44px}
+select{font-size:14px}button{padding:8px 14px;font-weight:600}
+input:hover,button:hover,select:hover{border-color:var(--teal)}
+button:disabled{opacity:.38;cursor:default}
+:focus-visible{outline:3px solid #c36d28;outline-offset:3px}
+#apply{display:block;width:100%;background:var(--teal);border-color:var(--teal);color:#fff;font-size:16px;min-height:46px;margin-top:19px}
+#apply:hover{background:#00574c}
+.examples{padding-top:18px;margin-top:20px;border-top:1px solid var(--line)}
+.examples label{font-weight:600}
+.note,.line,.top,.caption,footer,details{font-size:13px;color:var(--muted)}
+.note{margin-top:8px}.line{margin:11px 0 0;overflow-wrap:anywhere}
+#alert{color:var(--amber);font-weight:600;margin-top:12px}
+#alert:empty{display:none}
+#pending{padding:28px;background:var(--paper);border:1px dashed var(--line);border-radius:15px}
+#results{min-width:0}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 26px;background:var(--mint);color:var(--teal)}
+.hero h2{font-size:15px;font-weight:650}
+.hero p{margin-top:6px;color:var(--ink);overflow-wrap:anywhere;max-width:38em}
+.hero .numbers{display:flex;align-items:baseline;gap:11px;flex-shrink:0}
+.numbers b{font-size:clamp(49px,6vw,67px);font-weight:650;line-height:1.12;letter-spacing:-.05em}
+.numbers span{font-size:20px;font-weight:600}
+.compare{padding-top:17px;padding-bottom:16px}
+.resultrow{display:grid;grid-template-columns:minmax(95px,.85fr) minmax(0,1.8fr) auto;gap:10px;align-items:center;padding:12px 0}
+.resultrow+.resultrow{border-top:1px solid var(--line)}
+.roundtag{font-size:14px;color:var(--muted)}
+.roundtag strong,.percentage{display:block;font-size:18px;color:var(--ink);font-weight:640;overflow-wrap:anywhere}
+.verdict{font-weight:650;color:var(--teal);font-size:14px}
+.verdict.miss{color:var(--amber)}
+.detailsmall{font-size:12px;color:var(--muted)}
+.plot{margin-top:16px}
+.budget{margin:13px 0 8px}
+.stepper{gap:6px}
+.stepper button{font-size:18px;padding:0;line-height:1;width:35px;height:35px}
+input[type=range]{width:100%;margin:0;padding:0;background:none;border:none;accent-color:var(--teal)}
+#jump{font-size:13px;padding:6px 10px;color:var(--teal);white-space:nowrap}
+#inspect{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:10px}
+#inspect b{font-size:17px}#inspect span{font-size:14px}
+#chart{display:block;width:100%;height:112px;margin:9px 0 0}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+#steps{color:var(--muted);font-size:13px;margin-top:3px}
+details{border-top:1px solid var(--line);padding:14px 0}
+summary{font-size:14px;color:var(--ink);font-weight:650}
+details p{margin:8px 0}
+code{display:block;background:var(--paper);color:var(--ink);font:13px/1.5 Consolas,monospace;border:1px solid var(--line);padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px}
+footer{margin-top:3px}
+@media(max-width:850px){
+ main{padding:27px 20px}.workspace{grid-template-columns:minmax(0,1fr);gap:15px;margin:20px 0}
+ .fields{grid-template-columns:1fr 1.2fr 1.2fr 1.5fr}
+ .inputs{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 18px}
+ .inputs .examples{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;margin-top:10px;padding-top:12px}
+ .inputs .examples .note{margin:0}#apply{margin-top:6px;min-width:150px}
+ .inputs #alert{grid-column:1/-1}
+ fieldset{margin-top:12px}form{padding:18px 21px}
+}
+@media(max-width:600px){
+ main{padding:18px 14px 24px}.top{font-size:12px}.brand{gap:8px}
+ .fields{grid-template-columns:1fr 1fr;gap:10px}
+ form,.plot,.compare{padding:16px}.inputs{display:block}
+ .inputs .examples{display:block;margin-top:14px;padding-top:10px}
+ .inputs .examples .note{margin-top:5px}
+ #apply{margin-top:13px}
+ .hero{padding:16px;gap:8px}.hero p{font-size:14px}
+ .hero .numbers{gap:6px}.numbers b{font-size:46px}.numbers span{font-size:17px}
+ .resultrow{grid-template-columns:minmax(75px,.65fr) minmax(0,1.6fr);gap:0 8px;align-items:start}
+ .resultrow .verdict{grid-column:1/2;grid-row:2/3}
+ .ratio{grid-column:2/3;grid-row:1/3;align-self:center}
+ .roundtag strong,.percentage{font-size:16px}.roundtag,.verdict{font-size:13px}
+ .compare{padding-top:6px;padding-bottom:12px}.stepper button{width:31px;height:33px}
+ #chart{height:96px}#jump{padding:6px}header p{font-size:14px}
+}
+@media(prefers-color-scheme:dark){
+ :root{--ink:#e3f3f0;--muted:#b2c8c8;--teal:#76d8c4;--mint:#133d39;--line:#385553;--paper:#182e32;--bg:#102125;--bar:#487069}
+ body{color-scheme:dark}input,select,button{border-color:#52716f}#apply{color:#12362e}#apply:hover{background:#9ae7d8}
+ :root{--amber:#ffb584}
+}
+@media print{body{background:white}.budget,#jump,#apply{display:none}.workspace{display:block}.panel{margin-bottom:16px;break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top">
+    <div class="brand"><span class="symbol" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>量子分块搜索</div>
+    <span>离线计算器</span>
+  </div>
+  <h1>并行查询最少需要几轮？</h1>
+  <p>所有位置中恰有一个标记。每轮最多同时查询 m 个位置，目标是找出标记所在的块。</p>
+</header>
+<noscript>请在支持 BigInt 的浏览器中启用 JavaScript，然后重新打开本页。</noscript>
+<div class="workspace">
+  <form class="panel" id="config" novalidate autocomplete="off">
+    <h2>设置搜索条件</h2>
+    <fieldset class="fields" aria-label="参数">
+      <label>块数 K<input id="K" inputmode="numeric" value="10" required></label>
+      <label>每块位置数 n<input id="n" inputmode="numeric" value="63" required></label>
+      <label>并行槽数 m<input id="m" inputmode="numeric" value="2" required></label>
+      <label>目标成功率<input id="goal" spellcheck="false" value="1" required></label>
+    </fieldset>
+    <div class="inputs">
+      <p class="note">成功率可填 1、9/10、0.9 或 90%。<br>输入 1 表示要求保证答对。</p>
+      <button id="apply" type="submit">计算最少轮数</button>
+      <p role="alert" id="alert"></p>
+      <div class="examples">
+        <label>复算九个实例<select id="examples"><option value="">自定义参数</option></select></label>
+        <p class="note">选择实例会填入 K、n、m，并以保证答对为目标重新计算。</p>
+      </div>
+    </div>
+  </form>
+  <p id="pending" hidden>条件已更改。点击“计算最少轮数”查看新结果。</p>
+  <div id="results" hidden>
+    <section class="panel" aria-live="polite" aria-atomic="true">
+      <div class="hero">
+        <div><h2>达到目标的最少轮数</h2><p id="summary"></p></div>
+        <div class="numbers"><b id="need"></b><span>轮</span></div>
+      </div>
+      <div class="compare">
+        <div id="checks"></div>
+        <p class="line" id="precision"></p>
+      </div>
+    </section>
+    <section class="panel plot">
+      <div class="row"><h2>逐轮查看最优成功率</h2><button id="jump">回到最少轮数</button></div>
+      <div id="inspect" aria-live="polite"></div>
+      <p id="steps"></p>
+      <svg id="chart" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 600 110"></svg>
+      <div class="axis"><span>0 轮</span><span id="axisEnd"></span></div>
+      <div class="budget">
+        <div class="stepper"><button id="prev" aria-label="减少一轮">−</button></div>
+        <input id="range" type="range" min="0" value="0" step="1" aria-label="查询轮数">
+        <div class="stepper"><button id="next" aria-label="增加一轮">＋</button></div>
+      </div>
+      <p class="caption" id="chartnote"></p>
+    </section>
+  </div>
+</div>
+<details id="method">
+  <summary>查看计算依据和复算方式</summary>
+  <p>这里采用理想量子位查询模型，允许叠加、相干控制和辅助空间，只统计并行查询的轮数。成功率指对所有标记位置都能保证的最优值。轮数为零时，随机猜块的成功率为 1/K。</p>
+  <p>轮数判定使用 BigInt 整数运算。先检查根式两边的符号，再逐次平方并比较。计算器分别处理单槽、双块、整块、已知精确的比例区间和两类过渡步骤。研究稿中的公式仍待独立复核。</p>
+  <p>网页仅支持整数 K ≥ 2、1 ≤ m ≤ n，且 K × n ≤ 1,000,000、K × n / m ≤ 100,000。目标成功率最多 80 个字符。较大规模可用附带的 Python 程序。</p>
+  <div id="replay"><p>在程序所在目录执行以下命令，可核对当前输入。</p><code id="command"></code></div>
+</details>
+<footer>仅在本机计算，无需网络。RuoyuLiu，</footer>
+</main>
+<script id="engine">
+'use strict';
+// BigInt exact arithmetic. Round indices alone use small integer Numbers.
+const BlockSearch = (() => {
+  const examples = [[6,65,2],[7,54,2],[10,7,2],[10,63,2],[11,63,5],
+                    [16,31,2],[32,27,7],[32,54,14],[32,63,2]];
+  const sq = a => a*a;
+  function gcd(a,b) {
+    if (a<0n) a=-a;
+    if (b<0n) b=-b;
+    while (b) [a,b]=[b,a%b];
+    return a;
+  }
+  function isqrt(n) {
+    if (n<0n) throw Error('根式参数无效。');
+    if (n<2n) return n;
+    let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));
+    for (;;) {
+      const y=(x+n/x)>>1n;
+      if (y>=x) return x;
+      x=y;
+    }
+  }
+  class Fraction {
+    constructor(a,b=1n) {
+      if (!b) throw Error('分母必须为正整数。');
+      const d=gcd(a,b)*(b<0n ? -1n : 1n);
+      this.n=a/d; this.d=b/d;
+    }
+    add(v) {const t=q(v); return q(this.n*t.d+t.n*this.d,this.d*t.d);}
+    sub(v) {const t=q(v); return q(this.n*t.d-t.n*this.d,this.d*t.d);}
+    mul(v) {const t=q(v); return q(this.n*t.n,this.d*t.d);}
+    div(v) {const t=q(v); return q(this.n*t.d,this.d*t.n);}
+    square() {return q(sq(this.n),sq(this.d));}
+    le(v) {const t=q(v); return this.n*t.d<=t.n*this.d;}
+    toString() {return this.d===1n ? String(this.n) : this.n+'/'+this.d;}
+  }
+  function q(n,d=1n) {return n instanceof Fraction ? n : new Fraction(BigInt(n),BigInt(d));}
+  const zero=q(0), one=q(1);
+  function probability(s) {
+    s=String(s).trim().replace(/％/g,'%');
+    if (s.length>80) throw Error('成功率最多输入 80 个字符。');
+    let value;
+    if (/^\d+\s*\/\s*\d+$/.test(s)) {
+      const [a,b]=s.split('/'); value=q(a,b);
+    } else if (/^(?:\d+(?:\.\d*)?|\.\d+)%?$/.test(s)) {
+      const [a,b='']=s.replace('%','').split('.');
+      value=q((a||'0')+b,10n**BigInt(b.length)*(s.endsWith('%')?100n:1n));
+    } else throw Error('目标成功率可填 1、9/10、0.9 或 90%。');
+    if (!value.le(one)) throw Error('目标成功率应在 0 到 1 之间，含两个端点。');
+    return value;
+  }
+  function parameters(K,n,m) {
+    const input=[K,n,m].map(v=>String(v).trim());
+    if (input.some(v=>!/^\d{1,9}$/.test(v))) throw Error('块数、每块位置数和并行槽数都要填正整数。');
+    [K,n,m]=input.map(v=>BigInt(v));
+    if (K<2n || n<1n || m<1n || m>n) throw Error('至少需要 2 个块，并行槽数应在 1 到每块位置数之间。');
+    if (K*n>1000000n || K*n>100000n*m) throw Error('本页支持 K × n ≤ 1,000,000 且 K × n / m ≤ 100,000。更大规模请用 full_curve.py。');
+    return [K,n,m];
+  }
+
+  // Sign comparisons for a+b sqrt(y), including square y and exact ties.
+  function nonpos(a,b,y) {
+    if (!b || !y) return a<=0n;
+    return b>0n ? a<0n && a*a>=b*b*y : a<=0n || a*a<=b*b*y;
+  }
+  // x - sqrt(y) - sqrt(w + v sqrt(y)) <= sqrt(a) + sqrt(b).
+  // Positive signs are checked before squaring. The remaining terms stay
+  // in the two-dimensional span of 1 and sqrt(y).
+  function compare(x,y,w,v,a,b) {
+    if (x<=0n || x*x<=y) return true;
+    if (!w && !v && !b) {
+      const z=x*x-y-a;
+      return z<=0n || z*z<=4n*y*a;
+    }
+    const t0=x*x+y, t1=-2n*x;
+    if (nonpos(t0-w,t1-v,y)) return true;
+    const g0=t0+w-a-b, g1=t1+v;
+    if (nonpos(g0,g1,y)) return true;
+    const L0=4n*(t0*w+y*t1*v), L1=4n*(t0*v+t1*w), R=4n*a*b;
+    const h0=g0*g0+y*g1*g1-L0-R, h1=2n*g0*g1-L1;
+    return nonpos(h0,h1,y) || nonpos(h0*h0+y*h1*h1-4n*R*L0,2n*h0*h1-4n*R*L1,y);
+  }
+  function radical(x,y=zero,w=zero,v=zero) {
+    // Common denominator d: d0 = (X-sqrt(Y)-sqrt(W+V sqrt(Y)))/d.
+    const d=[x,y,w,v].reduce((a,b)=>a/gcd(a,b.d)*b.d,1n);
+    return [x.n*(d/x.d), y.n*(d*d/y.d), w.n*(d*d/w.d), v.n*(d/v.d), d];
+  }
+  function crossing(fn) {
+    let lo=0,hi=1;
+    while (!fn(hi)) {lo=hi; hi*=2;}
+    while (hi-lo>1) {
+      const mid=Math.floor((lo+hi)/2);
+      if (fn(mid)) hi=mid; else lo=mid;
+    }
+    return hi;
+  }
+  function rotation(n,m) {
+    const gcd0=gcd(n,m); n/=gcd0; m/=gcd0;
+    const memory=new Map();
+    // Returns [x,y,d] for cos(t delta)=x/d and
+    // sin(t delta)=sqrt((n-m)/m) y/d, delta=2 asin sqrt(m/n).
+    return function(t) {
+      if (memory.has(t)) return memory.get(t);
+      let i=t,x=1n,y=0n,d=1n,a=n-2n*m,b=2n,c=n;
+      const z=(n-m)*m;
+      while (i>0) {
+        if (i%2) [x,y,d]=[x*a-z*y*b,x*b+y*a,d*c];
+        i=Math.floor(i/2);
+        if (i) [a,b,c]=[a*a-z*b*b,2n*a*b,c*c];
+      }
+      const triple=[x,y*m,d]; memory.set(t,triple); return triple;
+    };
+  }
+  function engine(K,n,m) {
+    [K,n,m]=parameters(K,n,m);
+    const k=K-1n,N=K*n, global=rotation(N,m), local=rotation(n,m);
+    const G=crossing(t=>{const [p,s]=global(t);return p<=s;});
+    const hit=K===2n ? crossing(t=>local(t)[0]<=0n) : 0;
+    const ell=K===2n || m===n ? 0 : crossing(t=>{
+      const [x,y,d]=local(t); return 2n*k*(x-y)<=(K-2n)*d;
+    });
+    const cache=new Map();
+    let transition=null;
+    function result(T,branch,[X,Y,W,V,d],cos=one) {
+      const c2=sq(cos.n),den=sq(cos.d);
+      function meets(goal) {
+        if (c2*goal.d<=den*(goal.d-goal.n)) return true;
+        const s=goal.d*k*den;
+        const factor=K*s*d*d;
+        // Multiply both sides by d*s to remove every denominator.
+        return compare(X*s,Y*s*s,W*s*s,V*s,
+          factor*(goal.d-goal.n)*c2, factor*goal.n*(den-c2));
+      }
+      let fields;
+      // Fixed-point evaluation is used for presentation only. Never infer a
+      // zero error or a target decision from rounded numbers.
+      function value() {
+        if (fields) return fields;
+        if (meets(one)) return fields={perfect:true,error:0,success:1};
+        const S=10n**42n, y=isqrt(Y*S*S);
+        const z=(X*S-y-isqrt(W*S*S+V*y*S))/d;
+        const l=K*S*S/k-z*z;
+        const diff=(z*cos.n-isqrt((l<0n?0n:l)*(den-c2)))/cos.d;
+        const error=Number(k*diff*diff/K)/1e84;
+        return fields={perfect:false,error,success:1-error};
+      }
+      const answer={T,branch,meets,value}; cache.set(T,answer); return answer;
+    }
+    function plain(T,branch,x,d) {return result(T,branch,[x,0n,0n,0n,d]);}
+    // Single-slot formula. Integer numerators follow exact.py and the
+    // earlier single-query calculator, including a partially active step.
+    function single(T) {
+      const M2=N-K,H=1n+M2;
+      if (n<=2n) {
+        const [p,s,d]=global(T); return plain(T,'single',p-s,d);
+      }
+      const limit=crossing(i=>{
+        const [x,,d]=local(i); return 2n*k*x<=(K-2n)*d;
+      });
+      for (let l=Math.min(T-1,limit-1);l>=0;l--) {
+        let j=T-l,[x,y,h]=local(l),[p,s,d]=global(j);
+        const A=(K-2n)*h+2n*x,C=(K-2n)*h-2n*k*x,MB=2n*M2*y,e=K*h;
+        if (k*s*(A-MB)-(p+M2*s)*C<0n) continue;
+        if (j===1 || k*s*(A+MB)-(p-M2*s)*C>=0n)
+          return plain(T,'single',A*p+(C-MB)*s,d*e);
+        [p,s,d]=global(j-1);
+        const a=p-s, D=k*sq(A+MB)+H*C*C, z=H*d*d-M2*a*a;
+        return result(T,'single',[k*(A*M2-MB)*a,k*z*D,0n,0n,k*H*d*e]);
+      }
+      throw Error('单槽计算未找到可行分支。');
+    }
+    function prepare() {
+      const [x,y,d]=local(ell), j=m%K, L=q(N,m), M2=L.sub(K), S=L.sub(k);
+      const A=q((K-2n)*d+2n*x,K*d), c2=q((K-2n)*d-2n*k*x,K*d).square().div(k);
+      const W2=q(K,k).sub(A.square()),low=q(j*(K-j),m*(N-m));
+      if (low.mul(W2).le(c2)) return {branch:'envelope',rad:radical(A)};
+      const p=one.sub(q(2n*m,N)), u2=one.sub(p.square()).mul(low), r2=one.sub(p.square()).sub(u2);
+      const b=q(2n*y,K*d), f=A.add(b), g=M2.mul(b).sub(A);
+      // b=B/M, f=F/M. Test Gu <= cP using rational squares.
+      const z=g.square().mul(u2).sub(c2.mul(p.square().add(M2.mul(r2))));
+      if (z.le(zero) || z.square().le(c2.square().mul(p.square()).mul(M2).mul(r2).mul(4n)))
+        return {branch:'complete',rad:radical(A.mul(p),c2.mul(u2),b.square().mul(M2).mul(r2))};
+      const Q2=g.square().add(S.mul(c2));
+      return {branch:'partial',rad:radical(
+        M2.mul(f).mul(p).div(S), f.div(S).square().mul(M2).mul(r2),
+        Q2.mul(p.square().add(M2.mul(r2)).add(S.mul(u2))).div(S.square()),
+        p.mul(2n).mul(Q2).div(S.mul(f)))};
+    }
+    function at(T) {
+      if (!Number.isSafeInteger(T) || T<0) throw Error('轮数必须是非负整数。');
+      if (cache.has(T)) return cache.get(T);
+      if (!T) return plain(T,'guess',1n,1n);
+      if (T>=G) return plain(T,'saturated',0n,1n);
+      if (K===2n) {
+        const [x,,d]=local(Math.min(T,hit));return plain(T,'two',x,d);
+      }
+      if (m===n) {const [p,s,d]=global(T);return plain(T,'whole',p-s,d);}
+      if (T<=ell) {
+        const [x,,d]=local(T);return plain(T,'local',(K-2n)*d+2n*x,K*d);
+      }
+      if (m===1n) return single(T);
+      if (!transition) transition=prepare();
+      const {branch,rad}=transition;
+      const [p,,d]=global(T-ell-(branch==='envelope'?0:1));
+      return result(T,branch,rad,q(p,d));
+    }
+    function first(goal=one) {
+      let lo=-1,hi=G;
+      while (hi-lo>1) {
+        const mid=Math.floor((hi+lo)/2);
+        if (at(mid).meets(goal)) hi=mid; else lo=mid;
+      }
+      return hi;
+    }
+    return {K,n,m,N,G,ell,at,first};
+  }
+  return {engine,probability,examples,one};
+})();
+</script>
+<script id="ui">
+'use strict';
+(() => {
+  const byId=id=>document.getElementById(id);
+  const {engine,probability,examples,one}=BlockSearch;
+  let curve,goal,need,cap,T,samples;
+  const types={guess:'随机猜块',saturated:'全局搜索已足够',two:'双块搜索',whole:'整块查询',
+    local:'块内旋转',single:'单槽搜索',envelope:'全局前缀与块内后缀',complete:'均分查询与完整块内旋转',partial:'均分查询与部分块内旋转'};
+  function tag(kind,text,cls='') {
+    const el=document.createElement(kind);el.textContent=text;el.className=cls;return el;
+  }
+  function scientific(x) {
+    const [a,b]=x.toExponential(5).split('e');
+    return Number(a)+' × 10'+String(Number(b)).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(d)]).join('');
+  }
+  function fields(answer) {
+    const f=answer.value();
+    if (f.perfect) return ['100%','可以保证答对'];
+    const rate=Number((100*f.success).toFixed(10));
+    const label=rate>=100 ? '接近 100%，仍有误差' : '约 '+rate+'%';
+    const gap=f.error<1e-19 ? '错误概率非零，低于显示精度' :
+      '错误概率约 '+(f.error<1e-4 ? scientific(f.error) : Number(f.error.toPrecision(7)));
+    return [label,gap];
+  }
+  function row(t,name) {
+    const answer=curve.at(t),hit=answer.meets(goal);
+    const [rate,gap]=fields(answer);
+    const wrap=tag('div','','resultrow'), budget=tag('div','','roundtag'), ratio=tag('div','','ratio');
+    budget.append(tag('strong',t+' 轮'),tag('span',name));
+    ratio.append(tag('span',rate,'percentage'),tag('span',gap,'detailsmall'));
+    wrap.append(budget,ratio,tag('div',hit?'已达标':'未达标','verdict'+(hit?'':' miss')));
+    return wrap;
+  }
+  function draw() {
+    const svg=byId('chart'); svg.replaceChildren();
+    function shape(name,attrs) {
+      const e=document.createElementNS('http://www.w3.org/2000/svg',name);
+      for (const [key,value] of Object.entries(attrs)) e.setAttribute(key,String(value));
+      svg.append(e);
+    }
+    const width=Math.min(32,460/(cap+1)*Math.max(1,Math.ceil(cap/36)));
+    const pos=i=>20+560*i/cap;
+    const y=p=>105-100*p;
+    for (const p of [0,.5,1]) shape('line',{x1:0,y1:y(p),x2:600,y2:y(p),stroke:'var(--line)'});
+    for (const i of samples) {
+      const p=curve.at(i).value().success;
+      shape('rect',{x:pos(i)-width/2,y:y(p),width,height:100*p,fill:'var(--bar)',rx:2});
+    }
+    const level=y(Number(goal.n)/Number(goal.d));
+    shape('line',{x1:0,y1:level,x2:600,y2:level,stroke:'var(--amber)','stroke-dasharray':'5 5','stroke-width':1.5});
+    const p=curve.at(T).value().success;
+    shape('rect',{x:pos(T)-width/2,y:y(p),width,height:Math.max(1,100*p),fill:'var(--teal)',rx:2});
+  }
+  function show(t) {
+    if (!curve) return;
+    T=Math.max(0,Math.min(cap,t));
+    const answer=curve.at(T), hit=answer.meets(goal);
+    const [rate,gap]=fields(answer);
+    byId('inspect').replaceChildren(tag('strong',T+' 轮'),tag('b',rate),
+      tag('span',hit?'已达标':'未达标','verdict'+(hit?'':' miss')));
+    byId('steps').textContent=gap+'。计算分支为'+types[answer.branch]+'。';
+    byId('range').value=String(T);
+    byId('range').setAttribute('aria-valuetext',T+' 轮');
+    byId('prev').disabled=T===0; byId('next').disabled=T===cap; byId('jump').disabled=T===need;
+    draw();
+  }
+  function run() {
+    byId('alert').textContent='';
+    byId('pending').hidden=true;
+    try {
+      goal=probability(byId('goal').value);
+      curve=engine(byId('K').value,byId('n').value,byId('m').value);
+      need=curve.first(goal);cap=goal.n===goal.d?need:curve.first(one);
+      byId('range').max=String(cap);
+      byId('need').textContent=String(need);
+      const target=goal.n===goal.d ? '要求保证答对' : '目标成功率为 '+goal.toString();
+      byId('summary').textContent='共 '+curve.N.toLocaleString('en-US')+' 个位置，'+target+'。';
+      const check=byId('checks');check.replaceChildren();
+      if (need) check.append(row(need-1,'少一轮'));
+      check.append(row(need,'最少轮数'));
+      byId('precision').textContent=(need===0?'随机猜块已经达标，无需查询。':'')+
+        '是否达标用整数精确判定。标有“约”的数值经过舍入。';
+      const step=Math.max(1,Math.ceil(cap/36));
+      samples=new Set([cap]); for (let t=0;t<cap;t+=step) samples.add(t);
+      byId('axisEnd').textContent=cap+' 轮可保证答对';
+      byId('chartnote').textContent='深色柱为当前轮数，虚线为目标。'+
+        (step===1?'每根柱表示一轮预算下的最优值。':'图中每 '+step+' 轮取一点，滑杆可逐轮查看。');
+      const prefix='python -B full_curve.py '+[curve.K,curve.n,curve.m].join(' ');
+      const tests=[prefix+' --target '+goal];
+      if (need) tests.push(prefix+' --budget '+(need-1)+' --target '+goal);
+      byId('command').textContent=tests.join('\n');
+      byId('replay').hidden=false;
+      byId('results').hidden=false;
+      show(need);
+    } catch (error) {
+      byId('alert').textContent=error.message;
+      byId('results').hidden=byId('replay').hidden=true;
+      curve=null;
+    }
+  }
+  examples.forEach(([K,n,m],i)=>{
+    const label='例 '+(i+1)+'　K='+K+'，n='+n+'，m='+m;
+    byId('examples').append(new Option(label,String(i)));
+  });
+  byId('examples').value='3';
+  byId('examples').addEventListener('change',event=>{
+    if (event.target.value==='') return;
+    const ex=examples[Number(event.target.value)];
+    ['K','n','m'].forEach((name,i)=>byId(name).value=ex[i]);
+    byId('goal').value='1';
+    run();
+  });
+  for (const id of ['K','n','m','goal']) byId(id).addEventListener('input',()=>{
+    byId('examples').value=''; byId('results').hidden=byId('replay').hidden=true;
+    byId('alert').textContent=''; byId('pending').hidden=false; curve=null;
+  });
+  byId('config').addEventListener('submit',event=>{event.preventDefault();run();});
+  byId('range').addEventListener('input',event=>show(Number(event.target.value)));
+  byId('prev').addEventListener('click',()=>show(T-1));
+  byId('next').addEventListener('click',()=>show(T+1));
+  byId('jump').addEventListener('click',()=>show(need));
+  run();
+})();
+</script>
+</body>
+</html>

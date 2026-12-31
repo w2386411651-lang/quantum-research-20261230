@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>一次查询的拒答率与代数次数</title>
+<style>
+:root{
+ --ink:#113a39;--note:#3e5e5a;--mint:#dbf5e8;--teal:#006956;--border:#ccdcd6;
+ --deep:#113d3c;--warm:#fdd3aa;--rust:#963e13;--paper:#f5f7f3;
+ --digits:"SFMono-Regular",Consolas,"Liberation Mono",monospace
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1100px,93%);margin:auto}
+header,footer,.row,nav,.list,.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header,footer{padding:16px 0}
+header{border-bottom:1px solid var(--border)}
+footer{margin-top:25px;border-top:1px solid var(--border)}
+.brand{font-weight:760}
+.seal{color:white;background:var(--deep);display:grid;place-items:center;width:31px;height:31px;font:750 1.34rem Georgia,serif;border-radius:6px}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+h1,h2,h3{line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,3.8vw,2.8rem);letter-spacing:-.025em}
+h2{font-size:1.23rem}h3{font-size:1.02rem}
+section,details{scroll-margin-top:15px}
+a{font-weight:700;color:var(--teal);text-underline-offset:4px}
+nav{gap:18px}nav a{text-decoration:none;font-size:.9rem}nav a:hover{text-decoration:underline}
+p,.small,footer,dt,figcaption{color:var(--note)}
+.small,footer,dt,figcaption{font-size:.875rem}
+.mono,output,dd{font-family:var(--digits);overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit;min-height:40px;border:1px solid #aec6bc;border-radius:8px;background:white}
+button{font-weight:690;line-height:1.4;padding:7px 12px;cursor:pointer}
+button:hover:enabled{box-shadow:0 0 0 1px var(--teal);border-color:var(--teal)}
+button[aria-pressed=true]{background:var(--deep);color:white;border-color:var(--deep)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #366fb2;outline-offset:3px}
+input[type=range]{accent-color:var(--teal);cursor:pointer;width:100%;display:block;margin:6px 0;min-height:23px}
+input[type=text],textarea{font:670 1.14rem/1.55 var(--digits);padding:7px 10px;width:100%}
+textarea{display:block;height:48px;resize:vertical;margin:6px 0}
+input[type=text]{text-align:center}
+label{font-size:.96rem;font-weight:730}
+.intro{padding:23px 0 15px}
+.intro p{margin-top:8px}
+#presets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#presets button{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1px 12px;text-align:left;padding:11px 15px;border-radius:10px}
+#presets b{grid-row:1/3;font:760 1.76rem var(--digits);color:var(--teal)}
+#presets small{font-size:.82rem;font-weight:560}
+#presets button[aria-pressed=true] b{color:#aaf1d5}
+#caseHint{margin-top:8px}
+.page,.block,details{background:white;margin-top:14px;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.page,.two{display:grid;grid-template-columns:1.17fr 1fr}
+.settings,.display,.block,details{padding:20px 23px}
+.inline{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center}
+.inline label{padding-right:3px}
+.inline button{width:41px;font:740 1.13rem var(--digits);padding:3px}
+#sliderLeft,#sliderRight{color:var(--note);font:600 .8rem var(--digits)}
+.mini{font-size:.84rem;min-height:33px;padding:5px 10px;border-radius:18px}
+.quick{gap:6px;margin:8px 0 14px}
+.controls{gap:7px;margin-top:12px}
+#after{color:white;background:var(--teal);border-color:var(--teal)}
+#trip{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+#trip span{font:660 .91rem var(--digits);color:var(--teal);background:var(--mint);padding:5px 9px;border-radius:6px}
+.bad{color:var(--rust);font-size:.89rem;font-weight:680;padding:10px 0}
+.display{background:var(--deep);color:white;display:flex;flex-direction:column;gap:15px;justify-content:center}
+.display p,.display dt,.display .small{color:#cbe1dc}
+.display h2{font-size:1.04rem}
+#rate{font-size:clamp(1.75rem,3.5vw,2.9rem);font-weight:720;line-height:1.2;letter-spacing:-.04em;color:#99eed1}
+#district{padding:4px 8px;border-radius:7px;background:#ffffff20;font-size:.8rem}
+.probbar{display:flex;height:11px;overflow:hidden;background:#96e8c9;border-radius:4px}
+#denyBar{height:100%;background:#76aac4}
+.barlabels{gap:3px;margin-top:5px;font-size:.84rem}
+.barlabels span{display:inline-flex;align-items:center;gap:6px}
+.barlabels span:before{content:"";display:block;width:9px;height:9px;border-radius:3px;background:#76aac4}
+.barlabels span+span:before{background:#96e8c9}
+.display dl{border-block:1px solid #ffffff3f;padding:11px 0;display:grid;gap:6px}
+.display dl div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.display dd{font-size:1.03rem;font-weight:700}
+#degree{color:var(--warm)}
+#reason{font-size:.94rem}
+.two{gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.two p{margin-top:8px;font-size:.93rem}
+.note{font-weight:700;color:var(--teal);font-size:.9rem}
+.formula{overflow-wrap:anywhere;font:610 .94rem/1.7 var(--digits);margin-top:10px;border-radius:8px;padding:9px 11px;background:#eff5f2}
+#certificate{border-top:1px solid var(--border);margin-top:15px;padding-top:14px}
+#certificate p{margin-top:7px;font-size:.92rem}
+#primes{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#primes span{font:650 .9rem var(--digits);border:1px solid #c6d9d0;background:#f4faf7;border-radius:6px;padding:6px 10px}
+summary{font-weight:720;cursor:pointer}
+details p{font-size:.91rem;margin-top:9px}
+#samples{margin-top:14px;border-top:1px solid var(--border);padding-top:13px}
+#samples article{display:grid;grid-template-columns:minmax(76px,.7fr) minmax(0,2.3fr) auto;align-items:center;gap:12px;margin-top:7px;font-size:.85rem}
+#samples article i{height:12px;display:block;background:#eff3f2;border-radius:3px;overflow:hidden}
+#samples article i span{display:block;height:100%;background:#458b7d}
+#samples article.active i span{background:#c05e2c}
+#samples article b{font:660 .88rem var(--digits)}
+@media(max-width:900px){
+.settings,.display,.block,details{padding:16px}
+.page{grid-template-columns:1.15fr 1fr}
+#presets button{gap:2px 8px;padding:10px}
+#presets b{font-size:1.35rem}
+#presets span{font-size:.91rem}
+#presets small{font-size:.77rem}
+}
+@media(max-width:745px){
+.page,.two{grid-template-columns:1fr}
+#presets{grid-template-columns:1fr 1fr;gap:7px}
+#presets b{font-size:1.6rem}
+#rate{font-size:2.35rem}
+header{padding:11px 0}
+}
+@media(max-width:460px){
+#presets button{grid-template-columns:1fr;padding:8px;gap:2px}
+#presets b{grid-row:auto;font-size:1.3rem}
+.inline{grid-template-columns:1fr 40px 40px}
+.inline label{grid-column:1/-1}
+.settings,.display,.block,details{padding:13px}
+#rate{font-size:1.92rem}
+.controls,.quick{gap:5px}
+#samples article{grid-template-columns:62px 1fr auto;gap:7px}
+#samples article b{font-size:.79rem}
+.mini{font-size:.81rem}
+.formula{font-size:.88rem}
+}
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="brand"><span class="seal" aria-hidden="true">√</span>量子查询研究 · 一次查询</div>
+  <nav aria-label="页面导航"><a href="#cases">算例</a><a href="#editor">改分拆</a><a href="#fields">看次数</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>只查一次，最少要拒答多少？</h1>
+    <p>标记恰好有一个，每个地址等可能。算法可以拒答，一旦作答就必须报对所在块。这里计算最小平均拒答率 R，并观察表示这个数需要多高次数的方程。</p>
+  </div>
+  <noscript>本页需要 JavaScript 和 BigInt。所有计算都在本机完成。</noscript>
+  <section id="cases" aria-label="四个有实证的分拆">
+    <div id="presets"></div>
+    <p class="small" id="caseHint">大号数字是地址总数 N。四个预设的实际代数次数均有证明。可改动任意一个预设继续探索。</p>
+  </section>
+  <section class="page" id="editor" aria-label="平均拒答率计算器">
+    <div class="settings">
+      <label for="tail">除去一个最长块，剩余各块有多长？</label>
+      <textarea id="tail" rows="1" spellcheck="false" autocomplete="off" aria-describedby="syntax error">3 + 2 + 1</textarea>
+      <p class="small" id="syntax">用加号、空格或逗号分隔。1×2 表示两个单点，留空表示只有一个块。</p>
+      <div class="list quick">
+        <button type="button" class="mini" id="oneMore">多一个单点</button>
+        <button type="button" class="mini" id="join" title="合并小侧，重新选择最长块，保持总地址数">合并小侧</button>
+        <button type="button" class="mini" id="unit">都拆成单点</button>
+      </div>
+      <div class="inline">
+        <label for="largest">最长块 A</label>
+        <input type="text" id="largest" inputmode="numeric" value="18" autocomplete="off" aria-describedby="rangeInfo error">
+        <button type="button" id="minus" aria-label="最长块减一">−</button>
+        <button type="button" id="plus" aria-label="最长块加一">＋</button>
+      </div>
+      <input id="slider" type="range" min="3" max="36" step="1" value="18" aria-label="围绕门槛调节最长块">
+      <div class="row"><span id="sliderLeft"></span><span id="sliderRight"></span></div>
+      <p id="rangeInfo" class="small">滑杆用于观察门槛附近的变化。大整数可直接输入。</p>
+      <p class="bad" hidden id="error" role="alert"></p>
+      <div class="list controls">
+        <button class="mini" type="button" id="before">前一个整数</button>
+        <button class="mini" type="button" id="after">首次严格改善</button>
+        <button class="mini" type="button" id="jump">下一个同余例</button>
+      </div>
+      <div id="trip"></div>
+    </div>
+    <div class="display" id="result" aria-live="polite" aria-atomic="true">
+      <div class="row"><h2>最小平均拒答率 R</h2><span id="district"></span></div>
+      <output id="rate" for="largest tail">—</output>
+      <div id="bar">
+        <div class="probbar" aria-hidden="true"><div id="denyBar"></div></div>
+        <div class="row barlabels"><span id="decline"></span><span id="answer"></span></div>
+      </div>
+      <dl>
+        <div><dt>总长 N · 小侧总长 S</dt><dd id="totals">—</dd></div>
+        <div><dt id="limitLabel">严格改善从何时开始</dt><dd id="limit">—</dd></div>
+        <div><dt>本次代数次数</dt><dd id="degree">—</dd></div>
+      </dl>
+      <p id="reason"></p>
+    </div>
+  </section>
+  <section id="fields" class="block" aria-label="求根和代数次数">
+    <div class="two">
+      <article>
+        <h2>门槛由平方根之和决定</h2>
+        <p>有多个块且 N &gt; 4 时，把小侧每个块长开平方后相加，再平方得到 L²。恰在 A &gt; L² 时，平均答出率能超过均匀查询的 4/N。</p>
+        <div id="shapeEq" class="formula"></div>
+        <p id="thresholdText"></p>
+        <p id="gain" class="note"></p>
+      </article>
+      <article>
+        <h2>同长的小块只算一种</h2>
+        <p>代数次数是 R 满足的有理系数非零多项式的最低次数。消掉根号得到的多项式可能继续分解，因此先得到一个上界。</p>
+        <div class="formula" id="degreeEq"></div>
+        <p id="typical"></p>
+        <p id="growthHint" class="note"></p>
+      </article>
+    </div>
+    <div id="certificate">
+      <h3 id="certTitle">具体分拆的证据</h3>
+      <p id="certText"></p>
+      <div id="primes"></div>
+      <p class="small" id="proofNote"></p>
+    </div>
+    <div id="samples">
+      <h3>四个预设的实际代数次数</h3>
+      <div id="compare"></div>
+      <p class="small">24 与 34 两例的小侧都有三种长度。34 例中的两个单点合在同一个根号项里，这一项的总权重为 2。48 例有四种长度，但只有一个单点。</p>
+      <p class="small">在这个模型里，拒答率不能用根式表示的最小地址总数为 24。若要求所有块长都至少为 2，最小总数变为 36。每个最小总数下都只有一个这样的分拆，忽略块的顺序。</p>
+    </div>
+  </section>
+  <details id="numeric">
+    <summary>查看当前方程、数值外包与计算范围</summary>
+    <p id="method"></p>
+    <div class="formula" id="equation"></div>
+    <div class="formula" id="interval"></div>
+    <p>适用模型是至多一次单槽标准位查询、允许辅助空间和相干闲置。拒答率按地址均匀平均。逐输入最坏情形的最优值可能不同。</p>
+    <p>输入均为正整数。小侧总长至多 1,000,000，最多 32 种长度。A 至多 10¹⁵，且须不小于每个小侧块长。门槛与根的外包由整数平方根、逐项向外取整和二分法计算。若精度不足以判定，则提示未决。</p>
+    <p>依据同卷的一次查询门槛、平均拒答与次数增长定理。四个预设及其显示的同余族使用模素数分解证据。可用 verify_radicals_html.py 核验。</p>
+  </details>
+</main>
+<footer>
+ <span>RuoyuLiu · 仅讨论理想查询模型。</span>
+  <a href="#top">返回顶部 ↑</a>
+</footer>
+<script id="examples" type="application/json">[{"A":18,"tail":[3,2,1],"d":7,"pr":[[13,[7]],[23,[1,6]],[59,[2,5]]],"title":"最小非根式例"},{"A":27,"tail":[3,2,1,1],"d":8,"pr":[[11,[8]],[23,[1,7]],[67,[1,2,5]]],"title":"两个单点"},{"A":27,"tail":[4,3,2],"d":8,"pr":[[13,[8]],[31,[1,7]],[11,[2,3,3]]],"title":"最小无单点例"},{"A":38,"tail":[4,3,2,1],"d":15,"pr":[[71,[15]],[107,[1,14]],[61,[2,13]]],"title":"四种小块"}]</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const show=(id,val)=>{$(id).textContent=String(val);};
+const bind=(id,fn)=>$(id).addEventListener("click",fn);
+function put(el,tag,s){
+  const node=document.createElement(tag);
+  node.textContent=String(s);
+  el.appendChild(node);
+  return node;
+}
+const cases=JSON.parse($("examples").textContent);
+const LIMIT=10n**15n,MAXSIDE=1000000n,MAXTYPES=32;
+const XUNIT=10n**20n,SQUNIT=10n**64n,PROB=10n**16n;
+const max=(a,b)=>a>b?a:b,min=(a,b)=>a<b?a:b;
+const ceil=(v,d)=>(v+d-1n)/d;
+const human=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,",");
+const normalize=s=>s.trim().replace(/[０-９＋＊，]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-65248));
+function dec(v,d){
+  const p=10n**BigInt(d);
+  return String(v/p)+"."+String(v%p).padStart(d,"0");
+}
+function interval(a,b,d){
+  return a===b?dec(a,d):"["+dec(a,d)+", "+dec(b,d)+"]";
+}
+function sqrtInt(n){
+  if(n<2n)return n;
+  let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));
+  while(true){
+    const y=(x+n/x)/2n;
+    if(y>=x)return x;
+    x=y;
+  }
+}
+function parseTail(raw){
+  raw=normalize(raw);
+  if(raw.length>4096)throw Error("输入过长。同样的块长可用 × 和个数合并。");
+  const terms=raw?raw.replace(/\s*[×xX*]\s*/g,"×").replace(/\s*[,、+]\s*/g,",").replace(/\s+/g,",").split(","):[];
+  let S=0n;
+  const values=new Map();
+  for(const t of terms){
+    if(!/^\d+(?:×\d+)?$/.test(t))throw Error("小侧请填写正整数，或用“块长 × 个数”表示重复。");
+    const [j,m=1n]=t.split("×").map(BigInt);
+    if(!j||!m)throw Error("块长和个数都要大于 0。");
+    S+=j*m;
+    if(S>MAXSIDE)throw Error("本页支持的小侧总长至多为 1,000,000。");
+    values.set(j,(values.get(j)||0n)+m);
+    if(values.size>MAXTYPES)throw Error("本页最多支持 32 种不同的小侧块长。");
+  }
+  const groups=[...values].sort(([a],[b])=>a>b?-1:1);
+  return {S,groups,r:groups.length,singles:values.get(1n)||0n,largest:groups.length?groups[0][0]:1n};
+}
+function minimalA(tail){
+  // If each j*j0 is square, the root sum is a rational multiple of sqrt(j0).
+  const {S,groups,largest}=tail;
+  if(!S)return null;
+  let num=0n,exact=true;
+  for(const [j,m] of groups){
+    const v=j*largest,q=sqrtInt(v);
+    if(q*q!==v){exact=false;break;}
+    num+=m*q;
+  }
+  if(exact&&num*num%largest===0n){
+    const n=num*num/largest;
+    return {floor:n,lo:n,hi:n,unit:1n,first:max(n+1n,5n-S)};
+  }
+  for(const digits of [30n,64n,128n,256n]){
+    const D=10n**digits;
+    let lo=0n,hi=0n;
+    for(const [j,m] of groups){
+      const n=j*D*D,q=sqrtInt(n);
+      lo+=m*q;hi+=m*(q+(q*q===n?0n:1n));
+    }
+    const floor=lo*lo/(D*D);
+    if(floor===(hi*hi-1n)/(D*D)){
+      return {floor,lo:lo*lo,hi:hi*hi,unit:D*D,first:max(floor+1n,5n-S)};
+    }
+  }
+  throw Error("当前精度不足以确定门槛。此输入暂不判定。");
+}
+function rootBracket(A,tail){
+  const {S,groups}=tail,C=A+S-2n;
+  const table=groups.map(([j,m])=>[j*j,A*j,m]);
+  if(S>2n)table.push([1n,1n,S-2n]);
+  // X=t/XUNIT. Bound every radicand before comparing the original sum with C.
+  function sign(t,D){
+    const mul=D*D/XUNIT;
+    let lo=0n,hi=0n;
+    for(const [a,b,m] of table){
+      const n=(a*t+b*XUNIT)*mul,u=sqrtInt(n);
+      lo+=m*u;hi+=m*(u+(u*u===n?0n:1n));
+    }
+    if(hi<C*D)return -1;
+    if(lo>C*D)return 1;
+    if(lo===hi)return 0;
+    return null;
+  }
+  let lo=0n,hi=C*C*XUNIT;
+  while(hi-lo>1n){
+    const t=(lo+hi)/2n;
+    let cmp=sign(t,SQUNIT);
+    if(cmp===null)cmp=sign(t,SQUNIT*SQUNIT);
+    if(cmp===null)throw Error("该正根与二分点太接近，当前精度不足以判定。");
+    if(!cmp)return [t,t];
+    if(cmp<0)lo=t;else hi=t;
+  }
+  return [lo,hi];
+}
+function period(ref){return ref.pr.reduce((M,[p])=>M*BigInt(p),1n);}
+function reference(A,tail){
+  const ref=cases.find(e=>e.tail.join("+")===expanded(tail));
+  if(!ref)return {ref:null,cert:false,future:null};
+  const base=BigInt(ref.A),mod=period(ref);
+  const cert=A>=base&&(A-base)%mod===0n;
+  const future=A<base?base:base+((A-base)/mod+1n)*mod;
+  return {ref,cert,future};
+}
+function expanded({S,groups}){
+  if(S>10n)return "";
+  return groups.flatMap(([n,m])=>Array(Number(m)).fill(String(n))).join("+");
+}
+function solve(A,tail){
+  const {S,r,singles,largest}=tail,N=S+A;
+  if(A<largest||A>LIMIT)throw Error("请将最长块 A 设在 "+human(largest)+" 至 10¹⁵ 之间。");
+  const cut=minimalA(tail);
+  let branch,root=null,low=0n,high=0n,den=1n;
+  if(!S)branch="single";
+  else if(N<=4n)branch="tiny";
+  else if(A<=cut.floor){
+    branch="uniform";low=high=N-4n;den=N;
+  }else if(S===1n||(S===2n&&!singles)){
+    branch="perfect";
+  }else if(singles===S){
+    branch="units";den=A*(S-1n)**2n*N;low=high=den-(A+S*(S-2n))**2n;
+  }else{
+    branch="root";
+    root=rootBracket(A,tail);
+    den=A*N*XUNIT;
+    low=max(0n,den-4n*(A*XUNIT+root[1]));
+    high=min(den,den-4n*(A*XUNIT+root[0]));
+  }
+  const bounds=[low*PROB/den,ceil(high*PROB,den)];
+  const upper=(1n<<BigInt(r))-(singles===1n&&r>=2?1n:0n);
+  const {ref,cert,future}=reference(A,tail);
+  const degree=branch!=="root"?1n:cert?BigInt(ref.d):null;
+  return {A,N,tail,cut,branch,root,low,high,den,bounds,upper,ref,cert,future,degree};
+}
+const branchTitle={single:"只有一块",tiny:"四址内定位",uniform:"均匀查询取等",perfect:"可精确报块",units:"全单点公式",root:"唯一正根"};
+const branchText={
+  single:"只有一个可能的答案，直接报出它即可。",
+  tiny:"地址总数不超过 4，一次查询就能定位标记。",
+  uniform:"门槛未严格越过。最小平均拒答率是有理数 1 − 4/N。",
+  perfect:"只有两个答案，较小块至多含两个地址。一次查询可以保证答对。",
+  units:"所有小块都是单点。合并同类项后，最优平均拒答率有直接的有理公式。",
+  root:"已严格越过门槛。此处给出代数次数的上界，尚未判定这个具体分拆的实际次数。"
+};
+function percent(num,den){
+  if(num===0n)return "0%";
+  if(num===den)return "100%";
+  if(num*10n**8n<den)return (Number(num)*100/Number(den)).toExponential(3)+"%";
+  if((den-num)*10n**8n<den)return "> 99.999999%";
+  return (Number(num)*100/Number(den)).toFixed(6)+"%";
+}
+function renderRate(q){
+  const {A,N,tail,cut,branch,bounds,low,high,den,cert,degree,upper}=q;
+  const {S}=tail;
+  const numer=low+high,divider=2n*den;
+  const value=percent(numer,divider);
+  $("result").setAttribute("data-branch",branch);
+  show("rate",!numer?"0%":value.startsWith(">")?value:"≈ "+value);
+  show("decline","拒答 "+value);
+  show("answer","报对 "+percent(divider-numer,divider));
+  $("denyBar").style.width=String(Number(numer)*100/Number(divider))+"%";
+  show("district",branchTitle[branch]);
+  show("totals",human(N)+" · "+human(S));
+  show("limit",cut?"A ≥ "+human(cut.first):"不适用");
+  show("degree",degree!==null?degree+" 次 · 已确定":"≤ "+human(upper)+" 次");
+  show("reason",cert?"此例的最优拒答率不能由有理数经有限次四则运算和开方表示。下方给出对应的判据。":branchText[branch]);
+  let gain="";
+  if(S&&N>4n){
+    const diff=(N-4n)*divider-N*numer;
+    if(branch==="uniform")gain="与均匀查询相比，拒答率相同。";
+    else if(diff<=0n||(q.root&&q.root[0]===0n))gain="拒答率严格下降，降幅小于本页显示精度。";
+    else{
+      const amount=percent(diff,N*divider).replace("%","");
+      gain="相较均匀查询，拒答率降低"+(amount.startsWith(">")?"超过 "+amount.slice(2):"约 "+amount)+" 个百分点。";
+    }
+  }
+  show("gain",gain);
+  const {groups}=tail;
+  const C=N-2n;
+  if(branch==="root"){
+    const terms=groups.map(([j,m])=>(m===1n?"":m+"·")+"√("+j*j+"X + "+A*j+")");
+    if(S>2n)terms.push((S===3n?"":(S-2n)+"·")+"√(X + 1)");
+    show("method","取原方程唯一的正根 X，再用 R = 1 − 4(A + X)/(AN) 换算。带有错误根号符号的消元解不会被选中。");
+    show("equation",terms.join(" + ")+" = "+C+"。X ∈ "+interval(q.root[0],q.root[1],20));
+  }else{
+    show("method","此处由直接公式得到精确的有理数。");
+    show("equation",branch==="units"?"R = 1 − (A + S(S − 2))² / [A(S − 1)²(A + S)] = "+low+"/"+den:
+      branch==="uniform"?"R = 1 − 4/N = "+low+"/"+den:"R = 0");
+  }
+  show("interval","R ∈ "+interval(bounds[0],bounds[1],16)+"  （概率）");
+}
+function renderDegree(q){
+  const {A,tail,cut,upper,branch,ref,cert}=q;
+  const {S,r,singles,groups}=tail;
+  const expression=groups.map(([j,m])=>(m===1n?"":m+"·")+"√"+j);
+  show("shapeEq",!S?"只有一个答案":cut.unit===1n?"L² = ("+expression.join(" + ")+")² = "+cut.floor:
+    "L² = ("+expression.join(" + ")+")² ≈ "+(Number(cut.lo)/Number(cut.unit)).toFixed(6));
+  if(!S)show("thresholdText","没有小侧，直接报块即可。");
+  else{
+    const v=cut.unit===1n?"门槛恰为整数，等号不算严格改善。":
+      "整数外包确认 "+human(cut.floor)+" < L² < "+human(cut.floor+1n)+"。";
+    show("thresholdText",v+" 满足 N > 4 和 A > L² 的首个整数是 "+human(cut.first)+"。");
+  }
+  const unique=singles===1n;
+  const loss=unique&&r>=2;
+  const formula="2^"+r+(loss?" − 1":"")+" = "+human(upper);
+  show("degreeEq",r?"小侧 "+r+" 种长度 · "+human(singles)+" 个单点"+(r>=2?"。正根分支的消元次数上界为 "+formula:"。同类只保留一个根号项。"):"没有需要消元的根号。");
+  if(r>=3){
+    const w=unique?"恰有一个单点，最高次项中有一对抵消。":
+      singles>1n?"多个单点归为同一类，总权重大于一，因此不减一次。":"没有单点，最高次项没有这项抵消。";
+    show("typical",w+"固定这组小块，从 1 到 B 改变正整数 A。除至多 O(√B log B) 个例外，实际代数次数为 "+human(upper)+"。");
+    show("growthHint","该结论在 B 趋向无穷时成立，常数依赖小侧形状。它不判定当前的 A，也不由次数高低直接判定能否开方。");
+  }else{
+    show("typical",!r?"拒答率恒为零。":r===1?"小侧只有一种长度。若需要求正根，消元次数至多为二。":"两种长度的消元次数至多为四，可以用根式表示。");
+    show("growthHint","小侧至少有三种不同长度时，才适用这里的指数增长定理。");
+  }
+  $("primes").replaceChildren();
+  show("certTitle",cert?"此例的实际次数已确定":branch==="root"?"这个 A 的实际次数尚未核实":"这个 A 的最优值是有理数");
+  let proof=cert?"以下三组数字给出消元多项式在对应素数下的无重因子次数。第一组证明不可约，第二组给出固定一点的长圈，第三组可取幂得到单个对换。它们共同确定了全对称群。":
+    branch==="root"?"这里只显示消元次数上界。求根区间再窄，也不能单独证明多项式不可约。":"所有有理数的代数次数都是一，包括零。";
+  if(cert){
+    const d=ref.d;
+    show("certText","代数次数为 "+d+"，分裂域的伽罗瓦群是 S"+d+"。因此不能用根式表示，即使允许中间量为复数。");
+    for(const [p,cycle] of ref.pr)put($("primes"),"span","模 "+p+" · "+cycle.join(" + "));
+  }else{
+    show("certText",proof);
+    proof="";
+  }
+  if(ref){
+    const message="小侧固定时，A ≥ "+ref.A+" 且 A ≡ "+ref.A+"（模 "+period(ref)+"）的整数都继承该预设的证明。此条件只保证一部分实例。";
+    proof+=message;
+  }
+  show("proofNote",proof);
+  $("proofNote").hidden=!proof;
+}
+let current=null,nextA=null,lastTail=null;
+function parseA(){
+  const s=normalize($("largest").value);
+  if(!/^\d+$/.test(s)||s.length>40)throw Error("最长块 A 要填入正整数，不加千位分隔符。");
+  return BigInt(s);
+}
+function controls(q){
+  const {A,tail,cut,future}=q;
+  const {S,groups,largest,singles}=tail;
+  $("trip").replaceChildren();
+  if(S){
+    for(const [j,m] of groups)put($("trip"),"span",j+" × "+m);
+  }else put($("trip"),"span","小侧为空");
+  const end=cut?min(LIMIT,2n*cut.first):20n;
+  const slider=$("slider");
+  slider.min=String(largest);slider.max=String(end);
+  slider.value=String(min(A,end));
+  slider.disabled=false;
+  slider.setAttribute("aria-valuetext",A>end?"当前输入超过滑杆范围":String(A));
+  show("sliderLeft",human(largest));show("sliderRight",human(end));
+  show("rangeInfo",A>end?"当前 A 超过滑杆范围，输入值仍参与计算。":"滑杆用于观察门槛附近的变化。大整数可直接输入。");
+  $("minus").disabled=A<=largest;
+  $("plus").disabled=A===LIMIT;
+  $("before").disabled=!cut||cut.first<=largest;
+  $("after").disabled=!cut;
+  show("before",cut?"A = "+human(cut.first-1n):"前一个整数");
+  show("after",cut?"首次改善 · "+human(cut.first):"首次严格改善");
+  nextA=future;
+  $("jump").hidden=!future||future>LIMIT;
+  $("jump").disabled=$("jump").hidden;
+  $("oneMore").disabled=S===MAXSIDE||(!singles&&groups.length===MAXTYPES);
+  $("join").disabled=!S||S===largest;
+  $("unit").disabled=!S||S===singles;
+  for(const [i,button] of [...$("presets").children].entries()){
+    const selected=q.ref===cases[i]&&A===BigInt(cases[i].A);
+    button.setAttribute("aria-pressed",String(selected));
+    $("compare").children[i].className=selected?"active":"";
+  }
+}
+function invalid(err,field){
+  current=null;nextA=null;
+  show("error",err.message);$("error").hidden=false;
+  if(field)$(field).setAttribute("aria-invalid","true");
+  $("result").setAttribute("data-branch","invalid");
+  for(const id of ["rate","totals","limit","degree"])show(id,"—");
+  show("district","等待有效输入");show("reason","请检查块长或选择一个预设。");
+  $("bar").hidden=true;$("fields").hidden=true;$("numeric").hidden=true;
+  $("trip").replaceChildren();
+  for(const btn of $("presets").children)btn.setAttribute("aria-pressed","false");
+  for(const id of ["minus","plus","before","after","oneMore","join","unit","jump","slider"])$(id).disabled=true;
+  $("jump").hidden=true;
+  show("before","前一个整数");show("after","首次严格改善");
+  show("sliderLeft","");show("sliderRight","");show("rangeInfo","");
+}
+function update(){
+  let origin="tail";
+  try{
+    for(const id of ["largest","tail"])$(id).setAttribute("aria-invalid","false");
+    lastTail=parseTail($("tail").value);
+    origin="largest";
+    current=solve(parseA(),lastTail);
+    $("error").hidden=true;show("error","");
+    $("bar").hidden=false;$("fields").hidden=false;$("numeric").hidden=false;
+    controls(current);renderRate(current);renderDegree(current);
+  }catch(err){
+    if(err instanceof TypeError||err instanceof ReferenceError)throw err;
+    invalid(err,origin);
+  }
+}
+function setA(a){$("largest").value=String(a);update();}
+function setShape(text,a){
+  $("tail").value=text;
+  setA(a);
+}
+for(const [i,ref] of cases.entries()){
+  const N=ref.A+ref.tail.reduce((a,b)=>a+b,0);
+  const btn=put($("presets"),"button","");
+  btn.type="button";
+  put(btn,"b",String(N));put(btn,"span",ref.title);
+  put(btn,"small",[ref.A,...ref.tail].join(" + "));
+  btn.addEventListener("click",()=>setShape(ref.tail.join(" + "),ref.A));
+  const row=put($("compare"),"article","");
+  put(row,"span","N = "+N);
+  const bar=put(row,"i","");
+  put(bar,"span","").style.width=100*ref.d/15+"%";
+  put(row,"b",ref.d+" 次");
+}
+$("tail").addEventListener("input",update);
+$("largest").addEventListener("input",update);
+$("slider").addEventListener("input",()=>setA($("slider").value));
+bind("minus",()=>setA(current.A-1n));
+bind("plus",()=>setA(current.A+1n));
+bind("before",()=>setA(current.cut.first-1n));
+bind("after",()=>setA(current.cut.first));
+bind("jump",()=>setA(nextA));
+bind("oneMore",()=>{
+  const terms=current.tail.groups.map(([n,m])=>n+"×"+(m+(n===1n?1n:0n)));
+  if(!current.tail.singles)terms.push("1");
+  setShape(terms.join(" + "),current.A);
+});
+bind("join",()=>setShape(String(min(current.A,current.tail.S)),max(current.A,current.tail.S)));
+bind("unit",()=>setShape("1×"+current.tail.S,current.A));
+update();
+</script>
+</body>
+</html>
